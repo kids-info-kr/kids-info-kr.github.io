@@ -272,9 +272,35 @@
 
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
   var CURRENT_META = null;
+  var PLAYGROUND_KINDS = { '공공 놀이터': true, '일반 놀이터': true };
+  function isPlaygroundKind(item) {
+    return !!(item && PLAYGROUND_KINDS[item.kind]);
+  }
+  /* 주소에서 [*미고시]·(미고시)·(명지동, 아파트명) 같은 괄호 주석을 안쪽부터
+     반복해서 지우고, 남은 쉼표·공백을 정리한다. */
+  function cleanAddressForMap(address) {
+    var s = String(address == null ? '' : address);
+    var inner = /[\[\(\uFF08\u3010][^\[\]\(\)\uFF08\uFF09\u3010\u3011]*[\]\)\uFF09\u3011]/g;
+    var prev;
+    do { prev = s; s = s.replace(inner, ' '); } while (s !== prev);
+    s = s.replace(/[\[\]\(\)\uFF08\uFF09\u3010\u3011]/g, ' ');
+    s = s.replace(/\s+/g, ' ');
+    s = s.replace(/\s*,\s*,+/g, ', ');
+    s = s.replace(/\s+,/g, ',');
+    s = s.replace(/^[\s,]+|[\s,]+$/g, '');
+    return s.trim();
+  }
   function mapQueryText(item, districtHint) {
     var area = CURRENT_META ? CURRENT_META.fullName : '';
     var dist = item.district || districtHint || '';
+    /* 공공·일반 놀이터는 네이버/카카오 지도에 장소명이 등록되지 않은 곳이 많아
+       시설명 대신 등록된 주소로 검색한다. 주소가 비어 있을 때만 시설명으로 찾는다. */
+    if (isPlaygroundKind(item)) {
+      var addr = cleanAddressForMap(item.address);
+      if (addr) return addr;
+    }
+    /* 지도에 장소로 등록되는 키즈카페·체험형 놀이공간·병원·약국·맛집·카페·요금표
+       항목은 시설명+시·군·구+시·도로 검색해 장소 카드·사진·리뷰가 뜨게 둔다. */
     return [item.name || '', dist, area].filter(Boolean).join(' ');
   }
   function naverMapUrl(item, districtHint) {
