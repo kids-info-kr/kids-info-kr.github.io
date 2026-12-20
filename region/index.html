@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>지역 육아 생활정보 — 놀이터·키즈카페·아이랑 맛집·카페·소아과·약국 | 육아온</title>
-  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 아이랑 가기 좋은 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.21 확인) 기준.">
+  <title>지역 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·동물병원 | 육아온</title>
+  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 아이랑 가기 좋은 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 공영·민간 주차장과 주변 1km 주차장, 공원·도서관·관광지·동물병원, 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.21 확인) 기준.">
   <meta name="theme-color" content="#F26B4E">
   <meta property="og:title" content="육아온 — 전국 17개 시·도 육아 생활정보">
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261221d">
+  <link rel="stylesheet" href="../assets/style.css?v=20261221f">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -49,7 +49,7 @@
           </div>
           <div class="sample-box" role="note">
             <strong>📊 실제 공공데이터·네이버 플레이스 반영 (2026-12-21 확인)</strong>
-            <p>공공데이터포털(행정안전부 전국어린이놀이시설·심평원 병원/약국정보·E-Gen 등)과 민간 시설 공식 홈페이지, 아이랑 맛집·카페는 네이버 플레이스 공개 정보(2026-12-21 확인)에서 확인한 실제 데이터예요. 가상의 예시 데이터는 없으며, 각 카드의 ‘출처’와 기준일을 확인한 뒤 방문 전 공식 안내를 한 번 더 확인하세요.</p>
+            <p>공공데이터포털(행정안전부 전국어린이놀이시설·심평원 병원/약국정보·E-Gen, 국토교통부 전국주차장정보·전국도시공원정보, 전국도서관표준데이터, 문화체육관광부 전국관광지정보, 행정안전부 동물_동물병원 등)과 민간 시설 공식 홈페이지, 아이랑 맛집·카페는 네이버 플레이스 공개 정보(2026-12-21 확인)에서 확인한 실제 데이터예요. 가상의 예시 데이터는 없으며, 각 카드의 ‘출처’와 기준일을 확인한 뒤 방문 전 공식 안내를 한 번 더 확인하세요.</p>
           </div>
         </div>
 
@@ -73,6 +73,11 @@
           <button class="tab" type="button" id="tab-paid" role="tab" aria-selected="false" aria-controls="panel" data-tab="paid" tabindex="-1">💳 유료<span class="tab-count" data-count="paid"></span></button>
           <button class="tab" type="button" id="tab-food" role="tab" aria-selected="false" aria-controls="panel" data-tab="food" tabindex="-1">🍽️ 아이랑 맛집·카페<span class="tab-count" data-count="food"></span></button>
           <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1">🩺 소아과·병원·약국<span class="tab-count" data-count="medical"></span></button>
+          <button class="tab" type="button" id="tab-parking" role="tab" aria-selected="false" aria-controls="panel" data-tab="parking" tabindex="-1">🅿️ 주차장<span class="tab-count" data-count="parking"></span></button>
+          <button class="tab" type="button" id="tab-park" role="tab" aria-selected="false" aria-controls="panel" data-tab="park" tabindex="-1">🌳 공원<span class="tab-count" data-count="park"></span></button>
+          <button class="tab" type="button" id="tab-library" role="tab" aria-selected="false" aria-controls="panel" data-tab="library" tabindex="-1">📚 도서관<span class="tab-count" data-count="library"></span></button>
+          <button class="tab" type="button" id="tab-tour" role="tab" aria-selected="false" aria-controls="panel" data-tab="tour" tabindex="-1">🎡 관광지<span class="tab-count" data-count="tour"></span></button>
+          <button class="tab" type="button" id="tab-vet" role="tab" aria-selected="false" aria-controls="panel" data-tab="vet" tabindex="-1">🐾 동물병원<span class="tab-count" data-count="vet"></span></button>
           <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 입장료·이용요금 비교<span class="tab-count" data-count="prices"></span></button>
         </div>
       </div>
@@ -286,7 +291,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261221d"></script>
-  <script src="../assets/app.js?v=20261221e"></script>
+  <script src="../assets/data/common.js?v=20261221f"></script>
+  <script src="../assets/app.js?v=20261221f"></script>
 </body>
 </html>

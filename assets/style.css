@@ -2680,3 +2680,217 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 480px) {
   .review-num { font-size: 1.2rem; }
 }
+
+/* ==========================================================================
+   🅿️ 주변 1km 주차장 · 새 카테고리(주차장·공원·도서관·관광지·동물병원)
+   ========================================================================== */
+.nearby-parking {
+  margin: 10px 0 2px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nearby-parking > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+  min-width: 0;
+}
+
+.nearby-parking > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nearby-parking > summary::after {
+  content: '▾';
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.nearby-parking[open] > summary::after {
+  content: '▴';
+}
+
+.nearby-parking > summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.nearby-parking.is-pending,
+.nearby-parking.is-empty {
+  padding: 8px 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--muted);
+  background: #FAF6F1;
+}
+
+.nearby-parking-body {
+  padding: 0 12px 10px;
+  min-width: 0;
+}
+
+.nearby-parking-note,
+.nearby-parking-more {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.nearby-parking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-parking-body > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-parking-body li {
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 8px;
+  min-width: 0;
+}
+
+.np-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.np-head strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.np-badge {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+
+.np-badge.is-private {
+  background: #FDEBDD;
+  color: #B8432A;
+}
+
+.np-dist {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+
+.np-meta {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.np-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.np-links a {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--brand-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 2px 0;
+}
+
+.parking-badge,
+.fee-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.parking-badge.is-public {
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+
+.parking-badge.is-private {
+  background: #FDEBDD;
+  color: #B8432A;
+}
+
+.fee-badge.is-free {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+}
+
+.fee-badge.is-paid {
+  background: var(--honey-soft);
+  color: var(--honey-deep);
+}
+
+.data-badge.is-24 {
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+}
+
+.info-card.is-parking .price-line,
+.info-card.is-park .price-line,
+.info-card.is-library .price-line,
+.info-card.is-tour .price-line {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.info-card.is-parking .info-row dd,
+.info-card.is-park .info-row dd,
+.info-card.is-library .info-row dd,
+.info-card.is-tour .info-row dd,
+.info-card.is-vet .info-row dd {
+  overflow-wrap: anywhere;
+}
+
+.parking-guide {
+  border-color: #F3D8C0;
+  background: #FFF7EE;
+}
