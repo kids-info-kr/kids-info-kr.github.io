@@ -272,48 +272,19 @@
 
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
   var CURRENT_META = null;
-  var PLAYGROUND_KINDS = { '공공 놀이터': true, '일반 놀이터': true };
-  function isPlaygroundKind(item) {
-    return !!(item && PLAYGROUND_KINDS[item.kind]);
+  /* 지도 검색어는 시설명(item.name)만 사용한다.
+     예전처럼 뒤에 시·군·구나 시·도를 붙이지 않고, 놀이터·주차장·공원도
+     주소 대신 시설명으로 검색한다. */
+  function mapQueryText(item) {
+    return String(item && item.name != null ? item.name : '').trim();
   }
-  /* 주소에서 [*미고시]·(미고시)·(명지동, 아파트명) 같은 괄호 주석을 안쪽부터
-     반복해서 지우고, 남은 쉼표·공백을 정리한다. */
-  function cleanAddressForMap(address) {
-    var s = String(address == null ? '' : address);
-    var inner = /[\[\(\uFF08\u3010][^\[\]\(\)\uFF08\uFF09\u3010\u3011]*[\]\)\uFF09\u3011]/g;
-    var prev;
-    do { prev = s; s = s.replace(inner, ' '); } while (s !== prev);
-    s = s.replace(/[\[\]\(\)\uFF08\uFF09\u3010\u3011]/g, ' ');
-    s = s.replace(/\s+/g, ' ');
-    s = s.replace(/\s*,\s*,+/g, ', ');
-    s = s.replace(/\s+,/g, ',');
-    s = s.replace(/^[\s,]+|[\s,]+$/g, '');
-    return s.trim();
-  }
-  function isAddressOnlyPlace(item) {
-    /* 놀이터·주차장·공원은 지도에 장소명이 등록되지 않은 곳이 많아 주소로 찾는다. */
-    return !!(item && (isPlaygroundKind(item) || item.ptype || item.parkType));
-  }
-  function mapQueryText(item, districtHint) {
-    var area = CURRENT_META ? CURRENT_META.fullName : '';
-    var dist = item.district || districtHint || '';
-    /* 공공·일반 놀이터, 주차장, 공원은 네이버/카카오 지도에 장소명이 등록되지 않은 곳이
-       많아 시설명 대신 등록된 주소로 검색한다. 주소가 비어 있을 때만 시설명으로 찾는다. */
-    if (isAddressOnlyPlace(item)) {
-      var addr = cleanAddressForMap(item.address);
-      if (addr) return addr;
-    }
-    /* 지도에 장소로 등록되는 키즈카페·체험형 놀이공간·병원·약국·맛집·카페·도서관·관광지·
-       동물병원·요금표 항목은 시설명+시·군·구+시·도로 검색해 장소 카드·사진·리뷰가 뜨게 둔다. */
-    return [item.name || '', dist, area].filter(Boolean).join(' ');
-  }
-  function naverMapUrl(item, districtHint) {
+  function naverMapUrl(item) {
     /* 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…) */
-    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(mapQueryText(item, districtHint));
+    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(mapQueryText(item));
   }
-  function kakaoMapUrl(item, districtHint) {
+  function kakaoMapUrl(item) {
     /* 카카오맵 공식 검색 링크 (map.kakao.com/link/search/<검색어>) */
-    return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQueryText(item, districtHint));
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQueryText(item));
   }
   function mapActionsHtml(item) {
     var n = esc(naverMapUrl(item));
@@ -488,7 +459,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221f') : (DATA_BASE + regionId + '_extra.js?v=20261221f');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221g') : (DATA_BASE + regionId + '_extra.js?v=20261221g');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -512,7 +483,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221f') : (DATA_BASE + regionId + '.js?v=20261221f');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221g') : (DATA_BASE + regionId + '.js?v=20261221g');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
