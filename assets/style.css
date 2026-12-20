@@ -1993,7 +1993,9 @@ img {
 
 .chip-group-label {
   flex-shrink: 0;
-  width: 32px;
+  width: auto;
+  min-width: 32px;
+  white-space: nowrap;
   padding-top: 8px;
   font-size: 0.72rem;
   font-weight: 800;
