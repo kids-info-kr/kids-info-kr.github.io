@@ -1,11 +1,22 @@
 /* ==========================================================================
-   육아온 — 전국 육아 생활정보 (실제 공공데이터 반영 v0.3, 2026-12-20)
-   공통 스크립트: 토스트, 자리표시 링크, 지역 허브 검색,
-   지역 상세 페이지(17개 시·도 공통) 탭·검색·필터·입장료·이용요금 비교표 렌더링,
-   놀이터·키즈카페 가격 3단 분류, 병원·약국 현재 운영 상태 계산
+   육아온 — 전국 육아 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
+   공통 스크립트:
+   - 지역별 데이터(assets/data/<region_id>.js) 동적 로딩
+   - 지역 상세 페이지: 탭·시·군·구 필터·검색·가격 3단·현재 운영 상태·입장료 비교표
+   - 카드 한 줄 공간 설명 + 지도/사진/리뷰 검색 버튼 + 이미지 필드 지원
+   - 상단 통계 칩 클릭 → 해당 탭 이동
+   - 허브: 시·도 + 시·군·구 검색 바로가기
+   - 📍 장소 추가 요청 모달 (GitHub 이슈 링크 / 복사 / Pickle prompt:)
    ========================================================================== */
 (function () {
   'use strict';
+
+  var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+  if (!SCRIPT_SRC) {
+    var sc = document.querySelector('script[src*="app.js"]');
+    SCRIPT_SRC = sc ? sc.src : '';
+  }
+  var DATA_BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/app\.js(\?.*)?$/, 'data/') : 'assets/data/';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -52,16 +63,18 @@
     });
   }
 
-  /* ---------- 가격 3단 분류 · 운영 상태 도우미 ---------- */
-  var TIER_LIST = window.YOOKAON_TIERS || [];
-  var TIER_MAP = {};
-  TIER_LIST.forEach(function (t) { TIER_MAP[t.id] = t; });
-  var KIND_LIST = window.YOOKAON_KINDS || [];
+  /* ---------- 문자열 테이블 도우미 ---------- */
   var STRING_TABLE = window.YOOKAON_STRINGS || [];
   function sval(v) {
     if (typeof v === 'number') return STRING_TABLE[v] || '';
     return v == null ? '' : v;
   }
+
+  /* ---------- 가격 3단 분류 · 운영 상태 도우미 ---------- */
+  var TIER_LIST = window.YOOKAON_TIERS || [];
+  var TIER_MAP = {};
+  TIER_LIST.forEach(function (t) { TIER_MAP[t.id] = t; });
+  var KIND_LIST = window.YOOKAON_KINDS || [];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function minutesToHHMM(m) {
@@ -84,13 +97,23 @@
 
   /*
     지금 시각(now) 기준 운영 상태를 계산합니다.
-    반환: { state: 'open'|'closing'|'open24'|'closed', isOpen, label, cls, detail }
-    · schedule: { is24h: true } 또는
-      { is24h: false, weekday:[openMin, closeMin], sat, sun, holiday } (null = 휴진)
+    반환: { state: 'open'|'closing'|'open24'|'closed'|'unknown', isOpen, label, cls, detail }
+    · schedule 이 없고 hoursUnknown 인 항목(심평원 병원·약국)은 운영시간을 지어내지 않고
+      '운영시간 확인 필요 (낮 진료/영업)' 로 표시합니다.
   */
   function getOpenStatus(item, now) {
     var sch = item && item.schedule;
-    if (!sch) return null;
+    if (!sch) {
+      if (item && item.hoursUnknown) {
+        var isPharm = (item.tags || []).indexOf('약국') !== -1;
+        return {
+          state: 'unknown', isOpen: false,
+          label: isPharm ? '🕘 운영시간 확인 필요 (낮 영업)' : '🕘 운영시간 확인 필요 (낮 진료)',
+          cls: 'status-unknown', detail: ''
+        };
+      }
+      return null;
+    }
     now = now || new Date();
     var cur = now.getHours() * 60 + now.getMinutes();
 
@@ -163,7 +186,7 @@
         '<span class="open-status ' + esc(st.cls) + '">' + esc(st.label) + '</span>' +
         (st.detail ? '<span class="hours-detail">' + esc(st.detail) + '</span>' : '') +
       '</div>' +
-      hoursGridHtml(item.schedule || {}) +
+      (item.schedule ? hoursGridHtml(item.schedule) : '') +
       '<p class="hours-note">' + esc(sval(item.statusNote) || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
       '</div>';
   }
@@ -174,7 +197,79 @@
     return '<span class="tier-badge ' + esc(t.tone) + '">' + esc(t.emoji + ' ' + t.label) + '</span>';
   }
 
-  /* ---------- 메인 허브 페이지 ---------- */
+  /* ---------- 카드 한 줄 공간 설명 ---------- */
+  function spaceDescription(item) {
+    if (item.desc) return item.desc;
+    var typ = item.type || '';
+    var kind = item.kind || '';
+    var feats = (item.features || []).filter(Boolean);
+    if (item.tier) {
+      if (kind === '공공 놀이터') {
+        if (typ.indexOf('물놀이') !== -1) return '여름철 물놀이와 놀이시설을 함께 즐기는 하천·물놀이형 공공 놀이터예요.';
+        if (typ.indexOf('휴양림') !== -1) return '자연휴양림 안에서 숲과 함께 즐기는 무료 어린이 놀이시설이에요.';
+        if (typ.indexOf('야영장') !== -1) return '야영·캠핑장에 함께 있는 무료 어린이 놀이시설이에요.';
+        return '공원이나 야외에 설치된 미끄럼틀·그네·조합놀이대에서 무료로 뛰어노는 공공 놀이터예요.';
+      }
+      if (kind === '일반 놀이터') {
+        return '실외 놀이터에서 미끄럼틀·그네·모래놀이 등 기본 놀이시설을 즐길 수 있는 곳이에요.';
+      }
+      if (kind === '실내 키즈카페') {
+        var h = feats.slice(0, 3).join('·');
+        if (item.private) return '실내에서 ' + (h || '다양한 놀이시설') + '을(를) 즐기는 유료 실내 키즈카페예요.';
+        return '비 오는 날에도 아이가 실내에서 놀 수 있는 공공·실내 키즈카페예요' + (h ? ' (' + h + ')' : '') + '.';
+      }
+      if (typ.indexOf('수목원') !== -1 || typ === '정원' || typ.indexOf('정원') !== -1) {
+        return '정원과 숲길을 걸으며 산책하고, 아이와 자연·피크닉을 즐기기 좋은 곳이에요.';
+      }
+      if (typ.indexOf('유아숲') !== -1) {
+        return '숲에서 자연 놀이와 체험 프로그램을 즐기는 무료 숲놀이터예요.';
+      }
+      if (typ.indexOf('직업체험') !== -1) {
+        return '아이가 다양한 직업을 직접 체험하며 노는 직업체험 테마파크예요.';
+      }
+      if (typ.indexOf('들락날락') !== -1) {
+        return '도서관·놀이·체험을 함께 즐기는 부산형 어린이 복합문화공간이에요.';
+      }
+      if (typ.indexOf('트램폴린') !== -1 || typ.indexOf('바운스') !== -1) {
+        return '트램폴린·클라이밍·볼풀 같은 액티비티 놀이시설을 즐기는 실내 테마파크예요.';
+      }
+      var h3 = feats.slice(0, 3).join('·');
+      return '아이들이 직접 보고·만지고·체험하며 노는 체험형 놀이공간이에요' + (h3 ? ' (' + h3 + ')' : '') + '.';
+    }
+    if ((item.tags || []).indexOf('약국') !== -1) {
+      return '처방전 조제와 일반 의약품 구매가 가능한 동네 약국이에요. 방문 전 영업시간을 확인하세요.';
+    }
+    if (typ.indexOf('응급') !== -1) return '소아 응급 진료와 야간·휴일 진료를 확인할 수 있는 응급의료기관이에요.';
+    if (typ.indexOf('달빛') !== -1) return '평일 야간과 주말·공휴일에 소아 진료를 보는 달빛어린이병원이에요.';
+    if (typ.indexOf('의원') !== -1) return '동네에서 소아청소년과 진료를 보는 의원이에요. 방문 전 진료시간을 확인하세요.';
+    return '소아청소년과 진료가 가능한 의료기관이에요. 방문 전 진료시간을 확인하세요.';
+  }
+
+  /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
+  var CURRENT_META = null;
+  function mapQueryText(item, districtHint) {
+    var area = CURRENT_META ? CURRENT_META.fullName : '';
+    var dist = item.district || districtHint || '';
+    return [item.name || '', dist, area].filter(Boolean).join(' ');
+  }
+  function naverMapUrl(item, districtHint) {
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(mapQueryText(item, districtHint));
+  }
+  function kakaoMapUrl(item, districtHint) {
+    return 'https://map.kakao.com/?q=' + encodeURIComponent(mapQueryText(item, districtHint));
+  }
+  function mapActionsHtml(item) {
+    var n = esc(naverMapUrl(item));
+    var k = esc(kakaoMapUrl(item));
+    return '<div class="card-actions">' +
+      '<a class="btn btn-outline btn-map" href="' + n + '" target="_blank" rel="noopener">🗺️ 지도·사진/리뷰 보기</a>' +
+      '<a class="btn btn-outline btn-map-kakao" href="' + k + '" target="_blank" rel="noopener">카카오맵</a>' +
+      '</div>';
+  }
+
+  /* ======================================================================
+     메인 허브 페이지
+     ====================================================================== */
   function initHub(root) {
     root = root || document;
     var grid = $('#regionGrid', root);
@@ -185,16 +280,64 @@
     var heroInput = $('#heroSearch', root);
     var countEl = $('#regionCount', root);
     var emptyEl = $('#regionEmpty', root);
+    var quickEl = $('#districtQuickLinks', root);
     var cards = $$('.region-card', grid);
     var total = cards.length;
+    var store = window.YookaonData || {};
+    var regions = store.regions || [];
+    var metaById = {};
+    regions.forEach(function (r) { metaById[r.id] = r; });
+
+    function renderQuickLinks(matches, q) {
+      if (!quickEl) return;
+      if (!q || !matches.length) {
+        quickEl.hidden = true;
+        quickEl.innerHTML = '';
+        return;
+      }
+      var spa = !!document.getElementById('view-region');
+      var html = '<p class="quick-title">🔎 시·군·구 바로가기 <small>' + matches.length + '곳</small></p><div class="quick-links">';
+      matches.forEach(function (m) {
+        var href = spa
+          ? ('#region-' + m.region.id)
+          : ('region/index.html?id=' + encodeURIComponent(m.region.id) + '&district=' + encodeURIComponent(m.district));
+        html += '<a class="quick-link" href="' + esc(href) + '" data-region-id="' + esc(m.region.id) +
+          '" data-region-district="' + esc(m.district) + '">' + esc(m.region.name) + ' · ' + esc(m.district) + ' 바로가기 →</a>';
+      });
+      html += '</div>';
+      quickEl.innerHTML = html;
+      quickEl.hidden = false;
+    }
 
     function applyFilter(query) {
       var q = String(query || '').trim().toLowerCase();
       var visible = 0;
 
+      var districtMatches = [];
+      if (q) {
+        regions.forEach(function (reg) {
+          (reg.districts || []).forEach(function (d) {
+            if (d.toLowerCase().indexOf(q) !== -1) districtMatches.push({ region: reg, district: d });
+          });
+        });
+        districtMatches.sort(function (a, b) {
+          var ai = a.district.toLowerCase().indexOf(q);
+          var bi = b.district.toLowerCase().indexOf(q);
+          if (ai !== bi) return ai - bi;
+          return a.district.length - b.district.length;
+        });
+        districtMatches = districtMatches.slice(0, 24);
+      }
+
       cards.forEach(function (card) {
         var haystack = (card.getAttribute('data-region') || card.textContent || '').toLowerCase();
-        var match = !q || haystack.indexOf(q) !== -1;
+        var rid = card.getAttribute('data-region-id') || '';
+        var reg = metaById[rid];
+        var districtHit = false;
+        if (q && reg) {
+          districtHit = (reg.districts || []).some(function (d) { return d.toLowerCase().indexOf(q) !== -1; });
+        }
+        var match = !q || haystack.indexOf(q) !== -1 || districtHit;
         card.hidden = !match;
         if (match) visible += 1;
       });
@@ -202,7 +345,8 @@
       if (countEl) {
         countEl.textContent = q ? visible + ' / ' + total + '개 시·도' : total + '개 시·도';
       }
-      if (emptyEl) emptyEl.hidden = visible !== 0;
+      if (emptyEl) emptyEl.hidden = visible !== 0 || districtMatches.length !== 0;
+      renderQuickLinks(districtMatches, q);
     }
 
     if (input) {
@@ -215,13 +359,15 @@
         var q = heroInput.value.trim();
         if (input) input.value = q;
         applyFilter(q);
-        var target = document.getElementById('regions');
+        var target = (quickEl && !quickEl.hidden) ? quickEl : document.getElementById('regions');
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
   }
 
-  /* ---------- 지역 상세 페이지 (17개 시·도 공통) ---------- */
+  /* ======================================================================
+     지역 상세 페이지 (17개 시·도 공통)
+     ====================================================================== */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
     { id: 'free', kind: 'play', tier: 'free' },
@@ -234,6 +380,27 @@
   var TAB_ORDER = [];
   REGION_TABS.forEach(function (t) { TAB_MAP[t.id] = t; TAB_ORDER.push(t.id); });
 
+  var regionScriptWaiters = {};
+  function loadRegionScript(regionId, cb) {
+    var store = window.YookaonData;
+    if (!store) { cb(false); return; }
+    if (store.hasRegion(regionId)) { cb(true); return; }
+    if (!store.getMeta(regionId)) { cb(false); return; }
+    if (regionScriptWaiters[regionId]) { regionScriptWaiters[regionId].push(cb); return; }
+    regionScriptWaiters[regionId] = [cb];
+    var finish = function (ok) {
+      var list = regionScriptWaiters[regionId] || [];
+      delete regionScriptWaiters[regionId];
+      list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
+    };
+    var s = document.createElement('script');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js') : (DATA_BASE + regionId + '.js');
+    s.async = true;
+    s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
+    s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function createRegionController(root) {
     root = root || document;
 
@@ -243,13 +410,15 @@
     var resultArea = $('#resultArea', root);
     var searchInput = $('#itemSearch', root);
     var chipsEl = $('#filterChips', root);
+    var districtEl = $('#districtChips', root);
+    var statEl = $('#statChips', root);
     var countEl = $('#resultCount', root);
     var toolbar = $('#toolbar', root);
     var hashEnabled = document.body.getAttribute('data-page') === 'region';
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', district: 'all', query: '' };
 
     function setText(sel, text) {
       var el = $(sel, root);
@@ -265,7 +434,7 @@
       var tier = TIER_MAP[item.tier];
       return normalize([
         item.name, item.type, item.district, item.address, item.hours,
-        item.price, item.priceNote, item.target, item.kind, item.tier,
+        item.price, item.priceNote, item.target, item.kind, item.tier, item.desc,
         tier ? tier.label : '', (item.tags || []).join(' '),
         (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone
       ].join(' '));
@@ -274,7 +443,7 @@
     function medHay(item) {
       return normalize([
         item.name, item.type, item.district, item.address, item.hours,
-        item.price, item.priceNote, item.target, item.category,
+        item.price, item.priceNote, item.target, item.category, item.desc,
         (item.tags || []).join(' '), (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone
       ].join(' '));
     }
@@ -283,12 +452,17 @@
       return normalize([item.name, item.district, item.target, item.feature, item.hours, sval(item.source), groupLabel].join(' '));
     }
 
+    function districtMatch(item) {
+      return state.district === 'all' || (item.district || '') === state.district;
+    }
+
     /* ----- 헤더 정보 채우기 ----- */
     function fillHeader() {
       if (!meta || !data) return;
+      CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 모든 항목은 공공데이터 출처·기준일을 표시했어요.');
+      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아청소년과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -298,7 +472,7 @@
       var content = $('#regionContent', root);
       if (content) content.setAttribute('aria-label', meta.name + ' 상세 정보');
       var stats = $('#statChips', root);
-      if (stats) stats.setAttribute('aria-label', meta.name + ' 페이지 구성');
+      if (stats) stats.setAttribute('aria-label', meta.name + ' 페이지 구성 (누르면 해당 탭으로 이동)');
 
       var c = data.counts || {};
       var statMap = {
@@ -322,6 +496,33 @@
       if (hashEnabled) {
         document.title = meta.name + ' 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 육아온';
       }
+    }
+
+    /* ----- 시·군·구 필터 칩 ----- */
+    function renderDistrictChips() {
+      if (!districtEl) return;
+      if (!data) { districtEl.innerHTML = ''; return; }
+      var districts = data.districts || [];
+      if (!districts.length) { districtEl.innerHTML = ''; return; }
+      var html = '<span class="chip-group-label">지역</span>' +
+        '<div class="district-scroll" role="group" aria-label="시·군·구 지역 필터">' +
+        '<button type="button" class="chip district-chip' + (state.district === 'all' ? ' is-active' : '') +
+        '" data-district="all" aria-pressed="' + (state.district === 'all' ? 'true' : 'false') + '">전체</button>';
+      districts.forEach(function (d) {
+        var active = state.district === d;
+        html += '<button type="button" class="chip district-chip' + (active ? ' is-active' : '') +
+          '" data-district="' + esc(d) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(d) + '</button>';
+      });
+      html += '</div>';
+      districtEl.innerHTML = html;
+    }
+
+    function syncDistrictUrl() {
+      if (!hashEnabled || !meta || !window.history || !window.history.replaceState) return;
+      var url = '?id=' + encodeURIComponent(meta.id);
+      if (state.district && state.district !== 'all') url += '&district=' + encodeURIComponent(state.district);
+      url += (window.location.hash || '');
+      try { window.history.replaceState(null, '', url); } catch (e) { /* noop */ }
     }
 
     /* ----- 탭 전환 ----- */
@@ -399,6 +600,7 @@
       } else if (tabDef.kind === 'medical') {
         var now = new Date();
         var openCount = (data.tabs.medical.items || []).filter(function (it) {
+          if (!districtMatch(it)) return false;
           var st = getOpenStatus(it, now);
           return !!(st && st.isOpen);
         }).length;
@@ -431,19 +633,23 @@
 
       var badges = '';
       if (isPlay) badges += tierBadgeHtml(item.tier);
-      badges += item.real
-        ? '<span class="data-badge is-real">실제 공공데이터</span>'
-        : '<span class="data-badge">시안 예시 데이터</span>';
+      if (item.real) {
+        badges += item.private
+          ? '<span class="data-badge is-real">공식 홈페이지 확인</span>'
+          : '<span class="data-badge is-real">실제 공공데이터</span>';
+      } else {
+        badges += '<span class="data-badge">시안 예시 데이터</span>';
+      }
 
       var statusHtml = '';
-      if (opts.showStatus && item.schedule) statusHtml = hoursBoxHtml(item, opts.now);
+      if (opts.showStatus && (item.schedule || item.hoursUnknown)) statusHtml = hoursBoxHtml(item, opts.now);
 
       var facts = [
         item.address ? ['위치', item.address] : null,
         item.hours ? ['운영', item.hours] : null,
         item.target ? ['대상', item.target] : null,
         item.phone ? ['문의', item.phone] : null,
-        item.source ? ['출처', sval(item.source)] : null
+        item.source != null && item.source !== '' ? ['출처', sval(item.source)] : null
       ].filter(Boolean);
 
       var factsHtml = facts.map(function (pair) {
@@ -458,7 +664,12 @@
         return '<span class="tag">#' + esc(t) + '</span>';
       }).join('');
 
+      var photoHtml = item.image
+        ? '<img class="card-photo" src="' + esc(item.image) + '" alt="' + esc(item.name) + ' 사진" loading="lazy">'
+        : '';
+
       return '<article class="info-card' + (isPlay ? ' is-play' : ' is-medical') + '">' +
+        photoHtml +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + metaText + '</p>' +
@@ -467,31 +678,34 @@
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>' +
+        '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
         statusHtml +
         '<p class="price-line">' + esc(item.price) +
           (item.priceNote ? '<small>' + esc(item.priceNote) + '</small>' : '') +
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (features ? '<ul class="feature-list">' + features + '</ul>' : '') +
-        (item.note ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
+        ((item.note != null && item.note !== '') ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
         '<div class="tag-row">' + tags + '</div>' +
+        mapActionsHtml(item) +
         '</article>';
     }
 
     /* ----- 놀이터·키즈카페 탭 (가격 3단 분류) ----- */
     function tierGuideHtml() {
-      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 1만원 이하 · 1만원 초과</strong> 3단계와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. 모든 카드에 공공데이터 <strong>출처와 기준일</strong>을 표시했고(2026-12-20 확인), 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요.</p>';
+      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 1만원 이하 · 1만원 초과</strong> 3단계와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. 공공데이터와 민간 시설 공식 홈페이지에서 확인한 <strong>출처·기준일(2026-12-20 확인)</strong>을 표시했고, 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
     }
 
     function renderPlay(tabDef, q) {
       var items = (data.tabs.play.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
         if (tabDef.tier && item.tier !== tabDef.tier) return false;
         if (!tabDef.tier && state.tier !== 'all' && item.tier !== state.tier) return false;
         if (state.kind !== 'all' && item.kind !== state.kind) return false;
         return matchHay(playHay(item), q);
       });
 
-      if (countEl) countEl.textContent = '결과 ' + items.length + '곳';
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       if (!items.length) {
         resultArea.innerHTML = tierGuideHtml() + emptyStateHtml(data.tabs.play.emptyText);
@@ -508,6 +722,7 @@
     function renderMedical(tabDef, q) {
       var now = new Date();
       var items = (data.tabs.medical.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
         var filterOk;
         if (state.medical === 'all') {
           filterOk = true;
@@ -521,10 +736,10 @@
       });
 
       var nowText = statusNow(now);
-      if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준';
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> 기준 운영 상태예요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
+        '</strong> 기준 운영 상태예요. <strong>건강보험심사평가원 병원·약국 정보</strong>는 진료·영업시간이 API에 없어 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
 
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(
@@ -597,11 +812,12 @@
         : '';
 
       var rows = allItems.filter(function (item) {
+        if (state.district !== 'all' && (item.district || '') !== state.district) return false;
         var filterOk = state.price === 'all' || item.group === state.price;
         return filterOk && matchHay(priceHay(item, item.groupLabel), q);
       });
 
-      if (countEl) countEl.textContent = '결과 ' + rows.length + '곳';
+      if (countEl) countEl.textContent = '결과 ' + rows.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       var tableHtml;
       if (!rows.length) {
@@ -610,7 +826,7 @@
         tableHtml = '' +
           '<div class="table-scroll" tabindex="0" role="region" aria-label="입장료·이용요금 비교표 (가로로 스크롤할 수 있어요)">' +
             '<table class="price-table">' +
-              '<caption>표가 잘리면 좌우로 스크롤해 주세요 · 공공데이터에 공개된 공식 요금이며 방문 전 공식 홈페이지에서 확인하세요.</caption>' +
+              '<caption>표가 잘리면 좌우로 스크롤해 주세요 · 공공데이터 공개 요금 및 민간 시설 공식 홈페이지 요금이며 방문 전 공식 홈페이지에서 확인하세요.</caption>' +
               '<thead>' +
                 '<tr>' +
                   '<th scope="col">구분</th>' +
@@ -627,7 +843,8 @@
                   return '' +
                     '<tr>' +
                       '<td><span class="type-badge ' + (isLarge ? 'tone-coral' : 'tone-mint') + '">' + (isLarge ? '1만원 초과' : '1만원 이하') + '</span></td>' +
-                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small></td>' +
+                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small>' +
+                        '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '" target="_blank" rel="noopener">🗺️ 지도·사진/리뷰</a></td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
                       '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +
                       '<td>' + esc(it.hours) + '</td>' +
@@ -668,6 +885,29 @@
       });
     }
 
+    if (districtEl) {
+      districtEl.addEventListener('click', function (event) {
+        var chip = event.target.closest ? event.target.closest('.district-chip') : null;
+        if (!chip) return;
+        var val = chip.getAttribute('data-district') || 'all';
+        state.district = val;
+        renderDistrictChips();
+        renderChips();
+        renderResults();
+        syncDistrictUrl();
+      });
+    }
+
+    if (statEl) {
+      statEl.addEventListener('click', function (event) {
+        var btn = event.target.closest ? event.target.closest('[data-stat-tab]') : null;
+        if (!btn) return;
+        var tab = btn.getAttribute('data-stat-tab');
+        activateTab(tab);
+        scrollToToolbar();
+      });
+    }
+
     var searchTimer = null;
     if (searchInput) {
       searchInput.addEventListener('input', function () {
@@ -686,17 +926,22 @@
         state.kind = 'all';
         state.medical = 'all';
         state.price = 'all';
+        state.district = 'all';
         state.query = '';
         if (searchInput) searchInput.value = '';
+        renderDistrictChips();
         renderChips();
         renderResults();
+        syncDistrictUrl();
       });
     }
 
     function scrollToToolbar() {
       if (!toolbar) return;
       var top = toolbar.getBoundingClientRect().top + window.pageYOffset - 150;
-      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      if (window.pageYOffset > top || Math.abs(window.pageYOffset - top) > 4) {
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
     }
 
     tabBtns.forEach(function (tab) {
@@ -724,6 +969,7 @@
 
     function resolveHash(hash) {
       var h = String(hash || '').replace('#', '').trim();
+      if (h.indexOf('region-') === 0) return null;
       if (!h) return null;
       if (h === 'public') return { tab: 'play-all', kind: '공공 놀이터' };
       if (h === 'playground') return { tab: 'play-all', kind: '일반 놀이터' };
@@ -740,55 +986,235 @@
       activateTab(resolved.tab, { silent: true, kind: resolved.kind });
     });
 
-    /* ----- 지역 데이터 불러오기 ----- */
-    function load(regionId) {
-      var store = window.YookaonData;
-      var nextMeta = store && store.getMeta(regionId);
-      var nextData = store && store.getRegion(regionId);
+    /* ----- 지역 데이터 불러오기 (동적 로딩 + 시·군·구 파라미터) ----- */
+    function showNotFound(regionId) {
+      meta = null; data = null;
+      if (resultArea) {
+        var backHref = hashEnabled ? '../index.html' : '#hub';
+        resultArea.innerHTML = '<div class="empty-state">' +
+          '<span aria-hidden="true">🧭</span>' +
+          '<strong>지역 페이지를 찾을 수 없어요</strong>' +
+          '<p>요청한 지역(' + esc(regionId || '') + ')을 찾지 못했어요. 전국 허브에서 다시 골라 주세요.</p>' +
+          '<a class="btn btn-outline" href="' + backHref + '" data-nav-back>전국 허브로 가기</a>' +
+          '</div>';
+        if (countEl) countEl.textContent = '';
+        if (districtEl) districtEl.innerHTML = '';
+        if (chipsEl) chipsEl.innerHTML = '';
+      }
+    }
 
-      if (!nextMeta || !nextData) {
-        meta = null;
+    function load(regionId, opts) {
+      opts = opts || {};
+      return new Promise(function (resolve) {
+        var store = window.YookaonData;
+        var nextMeta = store && store.getMeta(regionId);
+        if (!nextMeta) {
+          showNotFound(regionId);
+          resolve(false);
+          return;
+        }
+        meta = nextMeta;
         data = null;
         if (resultArea) {
-          var backHref = hashEnabled ? '../index.html' : '#hub';
-          resultArea.innerHTML = '<div class="empty-state">' +
-            '<span aria-hidden="true">🧭</span>' +
-            '<strong>지역 페이지를 찾을 수 없어요</strong>' +
-            '<p>요청한 지역(' + esc(regionId || '') + ')을 찾지 못했어요. 전국 허브에서 다시 골라 주세요.</p>' +
-            '<a class="btn btn-outline" href="' + backHref + '" data-nav-back>전국 허브로 가기</a>' +
-            '</div>';
-          if (countEl) countEl.textContent = '';
+          resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(meta.name) + ' 지역 데이터를 불러오는 중…</div>';
         }
-        return false;
-      }
+        if (districtEl) districtEl.innerHTML = '';
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (countEl) countEl.textContent = '';
 
-      meta = nextMeta;
-      data = nextData;
-      fillHeader();
-
-      var initial = hashEnabled ? resolveHash(window.location.hash) : null;
-      if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind });
-      else activateTab('play-all', { silent: true });
-      return true;
+        loadRegionScript(regionId, function (ok) {
+          var loaded = window.YookaonData.getRegion(regionId);
+          if (!ok || !loaded) {
+            showNotFound(regionId);
+            resolve(false);
+            return;
+          }
+          data = loaded;
+          fillHeader();
+          var wanted = opts.district || (hashEnabled ? getQueryParam('district') : '') || 'all';
+          wanted = String(wanted).trim();
+          if (wanted && wanted !== 'all' && (data.districts || []).indexOf(wanted) !== -1) state.district = wanted;
+          else state.district = 'all';
+          renderDistrictChips();
+          var initial = hashEnabled ? resolveHash(window.location.hash) : null;
+          if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind });
+          else activateTab('play-all', { silent: true });
+          resolve(true);
+        });
+      });
     }
 
     return {
       load: load,
       activateTab: activateTab,
+      setDistrict: function (d) {
+        state.district = d || 'all';
+        renderDistrictChips();
+        renderChips();
+        renderResults();
+        syncDistrictUrl();
+      },
       getState: function () { return state; },
       getData: function () { return data; }
     };
   }
 
+  /* ======================================================================
+     📍 장소 추가 요청 모달
+     ====================================================================== */
+  function initRequestModal() {
+    var modal = document.getElementById('requestModal');
+    if (!modal) return;
+    var openBtns = $$('[data-open-request]');
+    var closeBtns = $$('[data-close-request]', modal);
+    var regionSel = document.getElementById('reqRegion');
+    var nameEl = document.getElementById('reqName');
+    var kindEl = document.getElementById('reqKind');
+    var tierEl = document.getElementById('reqTier');
+    var addrEl = document.getElementById('reqAddr');
+    var memoEl = document.getElementById('reqMemo');
+    var issueLink = document.getElementById('requestIssueLink');
+    var promptLink = document.getElementById('requestPromptLink');
+    var copyBtn = document.getElementById('copyRequestBtn');
+    var lastFocused = null;
+
+    function selectedRegionLabel() {
+      if (!regionSel) return '';
+      var opt = regionSel.options[regionSel.selectedIndex];
+      return opt ? opt.textContent : '';
+    }
+
+    function buildRequestText() {
+      var region = selectedRegionLabel();
+      var name = nameEl ? nameEl.value.trim() : '';
+      var kind = kindEl ? kindEl.value : '';
+      var tier = tierEl ? tierEl.value : '';
+      var addr = addrEl ? addrEl.value.trim() : '';
+      var memo = memoEl ? memoEl.value.trim() : '';
+      var lines = [
+        '[육아온 장소 추가 요청]',
+        '• 지역: ' + (region || '(미선택)'),
+        '• 장소명: ' + (name || '(미입력)'),
+        '• 종류: ' + (kind || '(미선택)'),
+        '• 가격대: ' + (tier || '(미선택)'),
+        '• 주소: ' + (addr || '(미입력)'),
+        '• 참고 링크·메모: ' + (memo || '(없음)')
+      ];
+      return lines.join('\n');
+    }
+
+    function buildPromptText() {
+      var region = selectedRegionLabel();
+      var name = nameEl ? nameEl.value.trim() : '';
+      var kind = kindEl ? kindEl.value : '';
+      var tier = tierEl ? tierEl.value : '';
+      var addr = addrEl ? addrEl.value.trim() : '';
+      var memo = memoEl ? memoEl.value.trim() : '';
+      var parts = ['지역 ' + (region || '미선택'), '장소명 ' + (name || '미입력'), '종류 ' + (kind || '미선택')];
+      if (tier) parts.push('가격대 ' + tier);
+      if (addr) parts.push('주소 ' + addr);
+      if (memo) parts.push('메모 ' + memo.replace(/\s+/g, ' '));
+      return '육아온에 장소 추가를 요청해요: ' + parts.join(' / ');
+    }
+
+    function updateRequestLinks() {
+      var text = buildRequestText();
+      var region = selectedRegionLabel();
+      var name = nameEl ? nameEl.value.trim() : '';
+      var title = '[장소 추가 요청] ' + [region, name].filter(Boolean).join(' ');
+      if (issueLink) {
+        issueLink.setAttribute('href',
+          'https://github.com/kids-info-kr/kids-info-kr.github.io/issues/new?title=' +
+          encodeURIComponent(title) + '&body=' + encodeURIComponent(text + '\n\n---\n육아온 장소 추가 요청 양식으로 보냈어요.'));
+      }
+      if (promptLink) {
+        promptLink.setAttribute('href', 'prompt:' + buildPromptText());
+      }
+    }
+
+    function openModal(trigger) {
+      lastFocused = trigger || document.activeElement;
+      if (regionSel) {
+        var currentRegion = document.body.getAttribute('data-region');
+        var meta = CURRENT_META || (window.YookaonData && window.YookaonApp && null);
+        if (document.body.getAttribute('data-page') === 'region' || window.YookaonApp && document.body.getAttribute('data-view') === 'region') {
+          var ctrlData = window.YookaonApp && window.YookaonApp.getController && window.YookaonApp.getController();
+          var cur = ctrlData && ctrlData.getData && ctrlData.getData();
+          var curId = (cur && cur.id) || currentRegion;
+          if (curId) regionSel.value = curId;
+        }
+      }
+      updateRequestLinks();
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      setTimeout(function () { if (nameEl) nameEl.focus(); }, 30);
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.classList.remove('modal-open');
+      if (lastFocused && lastFocused.focus) { try { lastFocused.focus(); } catch (e) { /* noop */ } }
+    }
+
+    openBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () { openModal(btn); });
+    });
+    closeBtns.forEach(function (btn) {
+      btn.addEventListener('click', closeModal);
+    });
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !modal.hidden) closeModal();
+    });
+
+    [regionSel, nameEl, kindEl, tierEl, addrEl, memoEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', updateRequestLinks);
+      el.addEventListener('change', updateRequestLinks);
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var text = buildRequestText();
+        var done = function () { showToast('제보 내용을 복사했어요. GitHub 이슈나 Pickle 채팅에 붙여넣어 주세요.'); };
+        var fallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) done();
+            else showToast('복사가 막혀 있어요. 내용을 길게 눌러 직접 복사해 주세요.');
+          } catch (e) {
+            showToast('복사가 막혀 있어요. 내용을 길게 눌러 직접 복사해 주세요.');
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     initPlaceholderLinks();
+    initRequestModal();
 
     var page = document.body.getAttribute('data-page');
     var regionRoot = document.getElementById('view-region');
     var controller = null;
 
-    if (page === 'region' || regionRoot) {
+    if (page === 'region' || (page === 'hub' && regionRoot)) {
       controller = createRegionController(regionRoot || document);
     }
 
@@ -802,9 +1228,10 @@
     }
 
     window.YookaonApp = {
-      loadRegion: function (id) { return controller ? controller.load(id) : null; },
+      loadRegion: function (id, opts) { return controller ? controller.load(id, opts) : Promise.resolve(false); },
       getOpenStatus: getOpenStatus,
-      getController: function () { return controller; }
+      getController: function () { return controller; },
+      showToast: showToast
     };
   }
 

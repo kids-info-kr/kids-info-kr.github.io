@@ -26,7 +26,6 @@
       </a>
       <nav class="site-nav" aria-label="주요 메뉴">
         <a href="#regions">지역별</a>
-        <a href="#tiers">가격 3단</a>
         <a href="#categories">카테고리</a>
         <a href="#rewards">알뜰쇼핑</a>
       </nav>
@@ -44,15 +43,15 @@
         <form class="hero-search" id="heroSearchForm" role="search">
           <span class="hero-search-icon" aria-hidden="true">🔍</span>
           <label class="sr-only" for="heroSearch">지역 이름으로 찾기</label>
-          <input id="heroSearch" type="search" placeholder="지역명 검색 (예: 부산)" autocomplete="off">
+          <input id="heroSearch" type="search" placeholder="지역·시군구 검색 (예: 부산, 해운대, 서산)" autocomplete="off">
           <button type="submit" class="btn btn-primary">지역 찾기</button>
         </form>
         <p class="hero-hint">전국 <strong>17개 시·도</strong>를 모두 열었어요. 지역을 고르면 가격 3단 분류와 병원·약국 운영 상태까지 바로 볼 수 있어요.</p>
 
         <ul class="hero-chips" aria-label="주요 카테고리">
-          <li><a href="#tiers">🆓 무료 놀이터</a></li>
-          <li><a href="#tiers">💰 1만원 이하</a></li>
-          <li><a href="#tiers">💎 1만원 초과</a></li>
+          <li><a href="#regions">🆓 무료 놀이터</a></li>
+          <li><a href="#regions">💰 1만원 이하</a></li>
+          <li><a href="#regions">💎 1만원 초과</a></li>
           <li><a href="#categories">🩺 지금 운영 중인 병원·약국</a></li>
           <li><a href="#categories">📊 입장료·이용요금 비교</a></li>
         </ul>
@@ -94,35 +93,36 @@
         <header class="section-head">
           <p class="eyebrow">지역 선택</p>
           <h2 id="regions-title">전국 17개 시·도 허브</h2>
-          <p class="section-desc">원하는 지역을 누르면 지역별 상세 페이지로 이동해요. 17개 시·도 모두 같은 구조로 무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·병원·약국, 입장료·이용요금 비교를 볼 수 있어요.</p>
+          <p class="section-desc">원하는 지역을 누르면 지역별 상세 페이지로 이동해요. 17개 시·도 모두 같은 구조로 무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·병원·약국, 입장료·이용요금 비교를 볼 수 있어요. 시·군·구(예: 서산, 당진, 해운대)로 검색하면 바로가기가 나타나요.</p>
         </header>
 
         <div class="region-tools">
           <div class="input-icon">
             <span aria-hidden="true">🔍</span>
             <label class="sr-only" for="regionFilter">지역 검색</label>
-            <input id="regionFilter" type="search" placeholder="지역명 검색 (예: 강원)" autocomplete="off">
+            <input id="regionFilter" type="search" placeholder="지역·시군구 검색 (예: 강원, 서산, 해운대)" autocomplete="off">
           </div>
           <p class="region-count" id="regionCount" aria-live="polite">17개 시·도</p>
         </div>
+        <div class="district-quick" id="districtQuickLinks" hidden></div>
 
         <div class="region-grid" id="regionGrid">
           <!-- 수도권 -->
-          <a class="region-card is-open" href="region/index.html?id=seoul" data-region="서울 seoul 수도권">
+          <a class="region-card is-open" href="region/index.html?id=seoul" data-region-id="seoul" data-region="서울 seoul 수도권">
             <span class="region-badge tone-coral" aria-hidden="true">서</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">서울</strong>
             <span class="region-meta">수도권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=gyeonggi" data-region="경기 gyeonggi 수도권">
+          <a class="region-card is-open" href="region/index.html?id=gyeonggi" data-region-id="gyeonggi" data-region="경기 gyeonggi 수도권">
             <span class="region-badge tone-coral" aria-hidden="true">경</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">경기</strong>
             <span class="region-meta">수도권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=incheon" data-region="인천 incheon 수도권">
+          <a class="region-card is-open" href="region/index.html?id=incheon" data-region-id="incheon" data-region="인천 incheon 수도권">
             <span class="region-badge tone-coral" aria-hidden="true">인</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">인천</strong>
@@ -131,7 +131,7 @@
           </a>
 
           <!-- 강원권 -->
-          <a class="region-card is-open" href="region/index.html?id=gangwon" data-region="강원 gangwon 강원권">
+          <a class="region-card is-open" href="region/index.html?id=gangwon" data-region-id="gangwon" data-region="강원 gangwon 강원권">
             <span class="region-badge tone-mint" aria-hidden="true">강</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">강원</strong>
@@ -140,28 +140,28 @@
           </a>
 
           <!-- 충청권 -->
-          <a class="region-card is-open" href="region/index.html?id=chungnam" data-region="충남 chungnam 충청권">
+          <a class="region-card is-open" href="region/index.html?id=chungnam" data-region-id="chungnam" data-region="충남 chungnam 충청권">
             <span class="region-badge tone-honey" aria-hidden="true">충</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">충남</strong>
             <span class="region-meta">충청권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=chungbuk" data-region="충북 chungbuk 충청권">
+          <a class="region-card is-open" href="region/index.html?id=chungbuk" data-region-id="chungbuk" data-region="충북 chungbuk 충청권">
             <span class="region-badge tone-honey" aria-hidden="true">충</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">충북</strong>
             <span class="region-meta">충청권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=daejeon" data-region="대전 daejeon 충청권">
+          <a class="region-card is-open" href="region/index.html?id=daejeon" data-region-id="daejeon" data-region="대전 daejeon 충청권">
             <span class="region-badge tone-honey" aria-hidden="true">대</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">대전</strong>
             <span class="region-meta">충청권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=sejong" data-region="세종 sejong 충청권">
+          <a class="region-card is-open" href="region/index.html?id=sejong" data-region-id="sejong" data-region="세종 sejong 충청권">
             <span class="region-badge tone-honey" aria-hidden="true">세</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">세종</strong>
@@ -170,21 +170,21 @@
           </a>
 
           <!-- 전라권 -->
-          <a class="region-card is-open" href="region/index.html?id=jeonbuk" data-region="전북 jeonbuk 전라권">
+          <a class="region-card is-open" href="region/index.html?id=jeonbuk" data-region-id="jeonbuk" data-region="전북 jeonbuk 전라권">
             <span class="region-badge tone-rose" aria-hidden="true">전</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">전북</strong>
             <span class="region-meta">전라권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=jeonnam" data-region="전남 jeonnam 전라권">
+          <a class="region-card is-open" href="region/index.html?id=jeonnam" data-region-id="jeonnam" data-region="전남 jeonnam 전라권">
             <span class="region-badge tone-rose" aria-hidden="true">전</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">전남</strong>
             <span class="region-meta">전라권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=gwangju" data-region="광주 gwangju 전라권">
+          <a class="region-card is-open" href="region/index.html?id=gwangju" data-region-id="gwangju" data-region="광주 gwangju 전라권">
             <span class="region-badge tone-rose" aria-hidden="true">광</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">광주</strong>
@@ -193,35 +193,35 @@
           </a>
 
           <!-- 경상권 -->
-          <a class="region-card is-open" href="region/index.html?id=gyeongbuk" data-region="경북 gyeongbuk 경상권">
+          <a class="region-card is-open" href="region/index.html?id=gyeongbuk" data-region-id="gyeongbuk" data-region="경북 gyeongbuk 경상권">
             <span class="region-badge tone-sky" aria-hidden="true">경</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">경북</strong>
             <span class="region-meta">경상권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=gyeongnam" data-region="경남 gyeongnam 경상권">
+          <a class="region-card is-open" href="region/index.html?id=gyeongnam" data-region-id="gyeongnam" data-region="경남 gyeongnam 경상권">
             <span class="region-badge tone-sky" aria-hidden="true">경</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">경남</strong>
             <span class="region-meta">경상권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=busan" data-region="부산 busan 경상권">
+          <a class="region-card is-open" href="region/index.html?id=busan" data-region-id="busan" data-region="부산 busan 경상권">
             <span class="region-badge tone-sky" aria-hidden="true">부</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">부산</strong>
             <span class="region-meta">경상권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=daegu" data-region="대구 daegu 경상권">
+          <a class="region-card is-open" href="region/index.html?id=daegu" data-region-id="daegu" data-region="대구 daegu 경상권">
             <span class="region-badge tone-sky" aria-hidden="true">대</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">대구</strong>
             <span class="region-meta">경상권 · 무료·1만원 이하·1만원 초과 놀이터 · 소아과·약국</span>
             <span class="region-cta">지역 페이지 열기 →</span>
           </a>
-          <a class="region-card is-open" href="region/index.html?id=ulsan" data-region="울산 ulsan 경상권">
+          <a class="region-card is-open" href="region/index.html?id=ulsan" data-region-id="ulsan" data-region="울산 ulsan 경상권">
             <span class="region-badge tone-sky" aria-hidden="true">울</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">울산</strong>
@@ -230,7 +230,7 @@
           </a>
 
           <!-- 제주권 -->
-          <a class="region-card is-open" href="region/index.html?id=jeju" data-region="제주 jeju 제주권">
+          <a class="region-card is-open" href="region/index.html?id=jeju" data-region-id="jeju" data-region="제주 jeju 제주권">
             <span class="region-badge tone-mint" aria-hidden="true">제</span>
             <span class="region-pill">상세 보기</span>
             <strong class="region-name">제주</strong>
@@ -243,54 +243,6 @@
       </div>
     </section>
 
-    <!-- 가격 3단 분류 안내 -->
-    <section class="section section-tint" id="tiers" aria-labelledby="tiers-title">
-      <div class="wrap">
-        <header class="section-head">
-          <p class="eyebrow">가격 3단 분류</p>
-          <h2 id="tiers-title">아이가 놀 수 있는 곳을 가격으로 세 갈래</h2>
-          <p class="section-desc">요즘 키즈카페·체험형 놀이터 가격 편차가 커서, 지역 페이지의 놀이터·키즈카페를 가격 기준으로 나눴어요. 탭을 누르면 해당 가격대만, 필터 칩으로는 종류(공공 놀이터·일반 놀이터·실내 키즈카페·체험형 놀이공간)를 좁힐 수 있어요.</p>
-        </header>
-
-        <div class="tier-grid">
-          <article class="tier-card tier-card--free">
-            <span class="tier-emoji" aria-hidden="true">🆓</span>
-            <h3>무료</h3>
-            <span class="tier-range">입장료 0원</span>
-            <p>지자체가 운영하는 무료 실내놀이터, 공원·야외 어린이 놀이터, 무료로 열린 어린이 공간.</p>
-            <ul>
-              <li>공공 놀이터 · 일반 놀이터</li>
-              <li>예약제·현장 접수 여부 확인</li>
-            </ul>
-            <a class="tier-card-link" href="#regions">지역 골라 무료만 보기 →</a>
-          </article>
-
-          <article class="tier-card tier-card--under">
-            <span class="tier-emoji" aria-hidden="true">💰</span>
-            <h3>1만원 이하</h3>
-            <span class="tier-range">1원 ~ 10,000원</span>
-            <p>공공 키즈카페, 동네 소형 키즈카페, 저렴한 어린이 체험관처럼 부담 적은 유료 놀이 공간.</p>
-            <ul>
-              <li>공공 키즈카페 · 소형 실내 키즈카페</li>
-              <li>2시간권·시간제 요금 기준</li>
-            </ul>
-            <a class="tier-card-link" href="#regions">지역 골라 1만원 이하만 보기 →</a>
-          </article>
-
-          <article class="tier-card tier-card--over">
-            <span class="tier-emoji" aria-hidden="true">💎</span>
-            <h3>1만원 초과</h3>
-            <span class="tier-range">10,001원 이상</span>
-            <p>대형·테마 키즈카페, 트램폴린·실내 놀이파크처럼 시설이 많은 대신 요금이 높은 곳.</p>
-            <ul>
-              <li>대형 실내 키즈카페 · 체험형 놀이공간</li>
-              <li>입장료는 입장료·이용요금 비교 탭에서</li>
-            </ul>
-            <a class="tier-card-link" href="#regions">지역 골라 1만원 초과만 보기 →</a>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- 카테고리 안내 -->
     <section class="section" id="categories" aria-labelledby="categories-title">
@@ -336,7 +288,7 @@
               <span class="category-no">03</span>
             </div>
             <h3>입장료·이용요금<br>비교</h3>
-            <p>수목원·정원 입장료 등 공공데이터에 공개된 공식 요금을 어린이·성인 기준으로 나란히 비교해요.</p>
+            <p>수목원·정원 입장료와 민간 키즈카페·실내 테마파크 공식 요금을 어린이·성인 기준으로 나란히 비교해요.</p>
             <ul>
               <li>1만원 초과 vs 1만원 이하·무료</li>
               <li>어린이·성인 공개 요금</li>
@@ -452,23 +404,89 @@
         <span class="brand-mark" aria-hidden="true">🌱</span>
         <div>
           <strong>육아온</strong>
-          <p>전국 17개 시·도 육아 생활정보 · 실제 공공데이터 반영 v0.3 (2026.12.20 확인)</p>
+          <p>전국 17개 시·도 육아 생활정보 · 실제 공공데이터 + 공식 홈페이지 확인 v0.4 (2026.12.20 확인)</p>
         </div>
       </div>
       <nav class="footer-links" aria-label="바닥글 메뉴">
         <a href="#regions">지역별</a>
-        <a href="#tiers">가격 3단</a>
         <a href="#categories">카테고리</a>
         <a href="#rewards">알뜰쇼핑</a>
         <a href="region/index.html?id=seoul">서울 페이지</a>
       </nav>
-      <p class="footer-note">이 사이트의 시설·의료기관·요금 정보는 공공데이터포털(지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국)에서 2026년 12월 20일에 직접 내려받은 실제 데이터예요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영시간·요금은 변경될 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 운영 상태 표시는 현재 기기 시각 기준이라 실제 휴진·공휴일 운영과 다를 수 있어요.</p>
+      <p class="footer-note">이 사이트의 시설·의료기관·요금 정보는 공공데이터포털(행정안전부 전국어린이놀이시설정보서비스, 지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국), 건강보험심사평가원 병원·약국정보서비스, 그리고 각 민간 키즈카페·실내 테마파크 공식 홈페이지에서 2026년 12월 20일 확인한 실제 정보예요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영시간·요금은 변경될 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 운영 상태 표시는 현재 기기 시각 기준이라 실제 휴진·공휴일 운영과 다를 수 있고, 심평원 병원·약국 정보는 운영시간이 제공되지 않아 ‘운영시간 확인 필요’로 표시했어요.</p>
       <p class="footer-copy">© 2026 육아온</p>
     </div>
   </footer>
 
+  <!-- 📍 장소 추가 요청 (플로팅 버튼 + 모달) -->
+  <button type="button" class="fab-request" data-open-request aria-haspopup="dialog" aria-controls="requestModal">📍 장소 추가 요청</button>
+  <div class="modal-backdrop" id="requestModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
+      <button type="button" class="modal-close" data-close-request aria-label="닫기">✕</button>
+      <h2 id="requestModalTitle">📍 장소 추가 요청</h2>
+      <p class="modal-desc">아이와 가본 좋은 장소를 알려주세요. 확인 후 사이트에 추가할게요.</p>
+      <form id="requestForm" class="request-form" novalidate>
+        <label>지역
+          <select id="reqRegion" name="region">
+          <option value="seoul">서울특별시</option>
+          <option value="gyeonggi">경기도</option>
+          <option value="incheon">인천광역시</option>
+          <option value="gangwon">강원특별자치도</option>
+          <option value="chungnam">충청남도</option>
+          <option value="chungbuk">충청북도</option>
+          <option value="daejeon">대전광역시</option>
+          <option value="sejong">세종특별자치시</option>
+          <option value="jeonbuk">전북특별자치도</option>
+          <option value="jeonnam">전라남도</option>
+          <option value="gwangju">광주광역시</option>
+          <option value="gyeongbuk">경상북도</option>
+          <option value="gyeongnam">경상남도</option>
+          <option value="busan">부산광역시</option>
+          <option value="daegu">대구광역시</option>
+          <option value="ulsan">울산광역시</option>
+          <option value="jeju">제주특별자치도</option>
+          </select>
+        </label>
+        <label>장소명
+          <input id="reqName" name="name" type="text" placeholder="예: 바운스 광교센터" maxlength="80" autocomplete="off">
+        </label>
+        <label>종류
+          <select id="reqKind" name="kind">
+            <option>실내 키즈카페</option>
+            <option>체험형 놀이공간</option>
+            <option>공공 놀이터</option>
+            <option>일반 놀이터</option>
+            <option>소아과·병원</option>
+            <option>약국</option>
+            <option>기타</option>
+          </select>
+        </label>
+        <label>가격대
+          <select id="reqTier" name="tier">
+            <option value="">선택 안 함</option>
+            <option value="무료">무료</option>
+            <option value="1만원 이하">1만원 이하</option>
+            <option value="1만원 초과">1만원 초과</option>
+          </select>
+        </label>
+        <label>주소·위치
+          <input id="reqAddr" name="address" type="text" placeholder="예: 경기 수원시 영통구 도청로 10 3층" maxlength="120" autocomplete="off">
+        </label>
+        <label>참고 링크·메모
+          <textarea id="reqMemo" name="memo" rows="3" placeholder="홈페이지 주소, 요금, 운영시간 등"></textarea>
+        </label>
+      </form>
+      <div class="request-actions">
+        <a class="btn btn-primary" id="requestIssueLink" href="https://github.com/kids-info-kr/kids-info-kr.github.io/issues/new" target="_blank" rel="noopener">GitHub 이슈로 제보하기</a>
+        <button type="button" class="btn btn-outline" id="copyRequestBtn">📋 제보 내용 복사하기</button>
+        <a class="btn btn-outline" id="requestPromptLink" href="prompt:육아온 장소 추가 요청">Pickle에게 요청 보내기</a>
+      </div>
+      <p class="modal-hint">GitHub 계정이 없어도 <strong>제보 내용 복사하기</strong>로 내용을 복사해 전달하거나, Pickle 앱에서는 <strong>Pickle에게 요청 보내기</strong>로 바로 보낼 수 있어요.</p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/regions-data.js"></script>
+  <script src="assets/data/common.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

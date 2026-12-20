@@ -198,38 +198,94 @@ def fetch_egen_er(out_path: str, points=None):
 # 3) data.go.kr OpenAPI (serviceKey 필요) — 전국 어린이놀이시설 등
 # --------------------------------------------------------------------------------------
 OPENAPI_ENDPOINTS = {
-    # 행정안전부_전국어린이놀이시설정보서비스 (활용신청 후 사용)
-    "playground": "https://apis.data.go.kr/1661000/ChildPlaygroundService/getChildPlaygroundList",
+    # 행정안전부_전국어린이놀이시설정보서비스 (15124519, JSON)
+    #   요청변수: serviceKey, pageIndex, recordCountPerPage, returnType=json, instlPlaceCd, pfctNm ...
+    "playground": "https://apis.data.go.kr/1741000/pfc3/getPfctInfo3",
+    # 건강보험심사평가원_병원정보서비스 (15001698, XML) — dgsbjtCd=11 은 소아청소년과
+    "hospital": "https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList",
+    # 건강보험심사평가원_약국정보서비스 (15001673, XML)
+    "pharmacy": "https://apis.data.go.kr/B551182/pharmacyInfoService/getParmacyBasisList",
     # 행정안전부_전국어린이놀이시설안전검사정보서비스
     "playground-safety": "https://apis.data.go.kr/1661000/ChildPlaygroundSafetyService/getChildPlaygroundSafetyList",
 }
 
+# 페이지네이션 파라미터 이름 (놀이시설 API는 pageIndex/recordCountPerPage, HIRA는 pageNo/numOfRows)
+OPENAPI_PAGING = {
+    "playground": ("pageIndex", "recordCountPerPage"),
+    "hospital": ("pageNo", "numOfRows"),
+    "pharmacy": ("pageNo", "numOfRows"),
+}
+OPENAPI_EXTRA = {
+    "playground": {"returnType": "json"},
+    "hospital": {"dgsbjtCd": "11"},  # 소아청소년과
+    "pharmacy": {},
+}
+
+
+def _xml_items(raw: str):
+    """HIRA OpenAPI(XML) 응답 → (items, totalCount)."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(raw)
+    header = root.find("header")
+    code = header.findtext("resultCode") if header is not None else None
+    msg = header.findtext("resultMsg") if header is not None else ""
+    if code != "00":
+        raise RuntimeError(f"OpenAPI 오류: code={code} {msg[:120]}")
+    body = root.find("body")
+    total = int(body.findtext("totalCount") or 0)
+    items = []
+    items_el = body.find("items")
+    if items_el is not None:
+        for item in items_el.findall("item"):
+            items.append({child.tag: (child.text or "") for child in item})
+    return items, total
+
 
 def fetch_openapi(kind: str, service_key: str, out_path: str, max_pages: int = 100, num_rows: int = 1000):
-    """data.go.kr OpenAPI JSON을 페이지네이션으로 전부 받아 JSONL로 저장."""
+    """data.go.kr OpenAPI를 페이지네이션으로 전부 받아 JSONL로 저장.
+    (행안부 놀이시설 API는 JSON, 심평원 병원·약국 API는 XML 응답입니다.)"""
     url_base = OPENAPI_ENDPOINTS[kind]
+    page_param, rows_param = OPENAPI_PAGING.get(kind, ("pageNo", "numOfRows"))
+    extra = dict(OPENAPI_EXTRA.get(kind, {}))
     with open(out_path, "w", encoding="utf-8") as out:
         total = 0
         for page in range(1, max_pages + 1):
-            q = urllib.parse.urlencode({
-                "serviceKey": service_key, "numOfRows": num_rows, "pageNo": page, "returnType": "json"})
-            raw = _req(f"{url_base}?{q}", timeout=60).decode("utf-8", "ignore")
-            try:
-                j = json.loads(raw)
-            except json.JSONDecodeError:
-                raise RuntimeError(f"OpenAPI 응답이 JSON이 아닙니다: {raw[:200]}")
-            body = j.get("response", {}).get("body", {})
-            items = body.get("items", {})
-            item_list = items.get("item", []) if isinstance(items, dict) else items
-            if isinstance(item_list, dict):
-                item_list = [item_list]
-            if not item_list:
-                break
-            for it in item_list:
-                out.write(json.dumps(it, ensure_ascii=False) + "\n")
-            total += len(item_list)
-            if len(item_list) < num_rows:
-                break
+            params = {"serviceKey": service_key, page_param: page, rows_param: num_rows}
+            params.update(extra)
+            q = urllib.parse.urlencode(params)
+            raw = _req(f"{url_base}?{q}", timeout=90).decode("utf-8", "ignore")
+            if raw.lstrip().startswith("<"):
+                if "ResourceLimitException" in raw:
+                    time.sleep(2)
+                    continue
+                item_list, api_total = _xml_items(raw)
+                if not item_list:
+                    break
+                for it in item_list:
+                    out.write(json.dumps(it, ensure_ascii=False) + "\n")
+                total += len(item_list)
+                if total >= api_total or len(item_list) < num_rows:
+                    break
+            else:
+                try:
+                    j = json.loads(raw)
+                except json.JSONDecodeError:
+                    raise RuntimeError(f"OpenAPI 응답이 JSON도 XML도 아닙니다: {raw[:200]}")
+                body = j.get("response", {}).get("body", {})
+                items = body.get("items", {})
+                item_list = items.get("item", []) if isinstance(items, dict) else items
+                if isinstance(item_list, dict):
+                    item_list = [item_list]
+                if not item_list:
+                    break
+                for it in item_list:
+                    out.write(json.dumps(it, ensure_ascii=False) + "\n")
+                total += len(item_list)
+                total_page = int(body.get("totalPageCnt") or 0)
+                if total_page and page >= total_page:
+                    break
+                if not total_page and len(item_list) < num_rows:
+                    break
             time.sleep(0.2)
     return total
 
