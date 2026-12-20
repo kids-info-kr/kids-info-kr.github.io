@@ -54,7 +54,7 @@
   }
 
   /* ---------- 복사 도우미 (지도 링크 복사 등) ----------
-     피클 미니앱 화면에서는 navigator.clipboard 가 동작하지 않으므로 쓰지 않는다.
+     피클 미니앱 화면에서는 브라우저 클립보드 API 가 동작하지 않으므로 쓰지 않는다.
      textarea + execCommand('copy') 를 시도하고, 안 되면 카드 안에 보여 주는
      선택 가능한 주소 글(길게 눌러 복사)을 쓰게 한다. */
   function copyViaTextarea(text) {
