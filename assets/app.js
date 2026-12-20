@@ -705,7 +705,9 @@
       var html = '';
       if (latAttr !== null && lngAttr !== null) {
         var near = nearbyParking(parseFloat(latAttr), parseFloat(lngAttr));
-        html = near.slice(0, 5).map(function (n) { return parkingRowHtml(n.p, fmtDistance(n.d)); }).join('');
+        html = '<ul class="nearby-parking-list">' +
+          near.slice(0, 5).map(function (n) { return parkingRowHtml(n.p, fmtDistance(n.d)); }).join('') +
+          '</ul>';
         if (near.length > 5) {
           html += '<p class="nearby-parking-more">가까운 5곳만 표시 · 주변 1km 주차장 ' + near.length + '곳 중 나머지는 주차장 탭에서 확인하세요.</p>';
         }
@@ -714,7 +716,9 @@
         var district = det.getAttribute('data-nearby-district') || '';
         var dm = dongParkingMatches(district, dong);
         html = '<p class="nearby-parking-note">좌표 정보가 없어 같은 동 기준으로 찾았어요.</p>' +
-          dm.slice(0, 5).map(function (p) { return parkingRowHtml(p, ''); }).join('');
+          '<ul class="nearby-parking-list">' +
+          dm.slice(0, 5).map(function (p) { return parkingRowHtml(p, ''); }).join('') +
+          '</ul>';
         if (dm.length > 5) {
           html += '<p class="nearby-parking-more">같은 동 주차장 ' + dm.length + '곳 중 5곳만 표시했어요. 전체는 주차장 탭에서 확인하세요.</p>';
         }
@@ -1205,7 +1209,7 @@
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
         item.hours ? ['운영', item.hours] : null,
-        item.spaces ? ['주차면수', '주차구획 ' + Number(item.spaces).toLocaleString('ko-KR') + '면'] : null,
+        item.spaces ? ['주차면', '주차구획 ' + Number(item.spaces).toLocaleString('ko-KR') + '면'] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       return '<article class="info-card is-parking">' +
