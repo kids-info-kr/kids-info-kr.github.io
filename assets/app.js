@@ -1196,29 +1196,21 @@
           selectPreviewText();
           showToast('이 기기에서는 자동 복사가 안 돼요. 미리보기 내용을 길게 눌러 복사해 주세요.');
         };
-        var fallback = function () {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            var ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-            if (ok) done();
-            else manual();
-          } catch (e) {
-            manual();
-          }
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            navigator.clipboard.writeText(text).then(done).catch(fallback);
-          } catch (e) { fallback(); }
-        } else {
-          fallback();
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) done();
+          else manual();
+        } catch (e) {
+          manual();
         }
       });
     }
