@@ -57,6 +57,11 @@
   var TIER_MAP = {};
   TIER_LIST.forEach(function (t) { TIER_MAP[t.id] = t; });
   var KIND_LIST = window.YOOKAON_KINDS || [];
+  var STRING_TABLE = window.YOOKAON_STRINGS || [];
+  function sval(v) {
+    if (typeof v === 'number') return STRING_TABLE[v] || '';
+    return v == null ? '' : v;
+  }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function minutesToHHMM(m) {
@@ -69,6 +74,9 @@
   }
   function scheduleIntervalForDay(schedule, dayIndex) {
     if (!schedule) return null;
+    if (schedule.daily && schedule.daily.length === 7 && schedule.daily[dayIndex] !== undefined) {
+      return schedule.daily[dayIndex] || null;
+    }
     if (dayIndex === 0) return schedule.sun || null;
     if (dayIndex === 6) return schedule.sat || null;
     return schedule.weekday || null;
@@ -91,17 +99,22 @@
     }
 
     var today = scheduleIntervalForDay(sch, now.getDay());
-    if (today && cur >= today[0] && cur < today[1]) {
-      var remain = today[1] - cur;
+    var prev = scheduleIntervalForDay(sch, (now.getDay() + 6) % 7);
+    var active = null;
+    if (today && cur >= today[0] && cur < today[1]) active = today;
+    else if (prev && prev[1] > 1440 && cur < prev[1] - 1440) active = [0, prev[1] - 1440];
+    if (active) {
+      var remain = active[1] - cur;
+      var closeTxt = active[1] > 1440 ? '내일 ' + minutesToHHMM(active[1]) : '오늘 ' + minutesToHHMM(active[1]);
       if (remain <= 30) {
         return {
           state: 'closing', isOpen: true, label: '🟡 곧 마감 (' + remain + '분 전)',
-          cls: 'status-closing', detail: '오늘 ' + minutesToHHMM(today[1]) + ' 마감'
+          cls: 'status-closing', detail: closeTxt + ' 마감'
         };
       }
       return {
         state: 'open', isOpen: true, label: '🟢 지금 운영 중',
-        cls: 'status-open', detail: '오늘 ' + minutesToHHMM(today[1]) + '까지'
+        cls: 'status-open', detail: closeTxt + '까지'
       };
     }
 
@@ -151,7 +164,7 @@
         (st.detail ? '<span class="hours-detail">' + esc(st.detail) + '</span>' : '') +
       '</div>' +
       hoursGridHtml(item.schedule || {}) +
-      '<p class="hours-note">' + esc(item.statusNote || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
+      '<p class="hours-note">' + esc(sval(item.statusNote) || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
       '</div>';
   }
 
@@ -254,7 +267,7 @@
         item.name, item.type, item.district, item.address, item.hours,
         item.price, item.priceNote, item.target, item.kind, item.tier,
         tier ? tier.label : '', (item.tags || []).join(' '),
-        (item.features || []).join(' '), item.note
+        (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone
       ].join(' '));
     }
 
@@ -262,12 +275,12 @@
       return normalize([
         item.name, item.type, item.district, item.address, item.hours,
         item.price, item.priceNote, item.target, item.category,
-        (item.tags || []).join(' '), (item.features || []).join(' '), item.note
+        (item.tags || []).join(' '), (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone
       ].join(' '));
     }
 
     function priceHay(item, groupLabel) {
-      return normalize([item.name, item.district, item.target, item.feature, groupLabel].join(' '));
+      return normalize([item.name, item.district, item.target, item.feature, item.hours, sval(item.source), groupLabel].join(' '));
     }
 
     /* ----- 헤더 정보 채우기 ----- */
@@ -275,7 +288,7 @@
       if (!meta || !data) return;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 키즈카페 가격 비교도 함께 담았어요.');
+      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 모든 항목은 공공데이터 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -338,7 +351,7 @@
       if (data) {
         if (tabDef.kind === 'play') { ph = data.tabs.play.placeholder; label = '놀이터·키즈카페'; }
         else if (tabDef.kind === 'medical') { ph = data.tabs.medical.placeholder; label = '소아과·병원·약국'; }
-        else { ph = data.tabs.prices.placeholder; label = '키즈카페 가격 비교'; }
+        else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
       if (searchInput) {
         searchInput.placeholder = ph || '시설명·지역·키워드로 검색';
@@ -419,7 +432,7 @@
       var badges = '';
       if (isPlay) badges += tierBadgeHtml(item.tier);
       badges += item.real
-        ? '<span class="data-badge is-real">실제 공공시설 참고</span>'
+        ? '<span class="data-badge is-real">실제 공공데이터</span>'
         : '<span class="data-badge">시안 예시 데이터</span>';
 
       var statusHtml = '';
@@ -429,7 +442,8 @@
         item.address ? ['위치', item.address] : null,
         item.hours ? ['운영', item.hours] : null,
         item.target ? ['대상', item.target] : null,
-        item.phone ? ['문의', item.phone] : null
+        item.phone ? ['문의', item.phone] : null,
+        item.source ? ['출처', sval(item.source)] : null
       ].filter(Boolean);
 
       var factsHtml = facts.map(function (pair) {
@@ -459,14 +473,14 @@
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (features ? '<ul class="feature-list">' + features + '</ul>' : '') +
-        (item.note ? '<p class="card-note">' + esc(item.note) + '</p>' : '') +
+        (item.note ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
         '<div class="tag-row">' + tags + '</div>' +
         '</article>';
     }
 
     /* ----- 놀이터·키즈카페 탭 (가격 3단 분류) ----- */
     function tierGuideHtml() {
-      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 1만원 이하 · 1만원 초과</strong> 3단계와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. 카드의 가격 표시는 시안 예시이며 방문 전 공식 안내를 확인하세요.</p>';
+      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 1만원 이하 · 1만원 초과</strong> 3단계와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. 모든 카드에 공공데이터 <strong>출처와 기준일</strong>을 표시했고(2026-12-20 확인), 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요.</p>';
     }
 
     function renderPlay(tabDef, q) {
@@ -525,7 +539,13 @@
         '</div>';
     }
 
-    /* ----- 키즈카페 가격 비교 탭 ----- */
+    /* ----- 입장료·이용요금 비교 탭 (실제 공개 요금) ----- */
+    function feeText(v) {
+      if (v == null) return '-';
+      if (v === 0) return '무료';
+      return Number(v).toLocaleString('ko-KR') + '원';
+    }
+
     function renderPrices(tab, q) {
       var groups = tab.groups || [];
       var allItems = [];
@@ -535,10 +555,11 @@
             name: item.name,
             district: item.district,
             target: item.target,
-            weekday: item.weekday,
-            weekend: item.weekend,
-            daypass: item.daypass,
+            feeChild: item.feeChild,
+            feeAdult: item.feeAdult,
+            hours: item.hours,
             feature: item.feature,
+            source: item.source,
             group: group.id,
             groupLabel: group.label
           });
@@ -546,40 +567,25 @@
       });
 
       var stats = groups.map(function (group) {
-        var list = group.items || [];
-        var sumW = 0, sumE = 0;
-        list.forEach(function (it) { sumW += it.weekday; sumE += it.weekend; });
-        return {
-          id: group.id,
-          label: group.label,
-          weekday: list.length ? Math.round(sumW / list.length) : 0,
-          weekend: list.length ? Math.round(sumE / list.length) : 0
-        };
+        return { id: group.id, label: group.label, count: (group.items || []).length };
       });
-
-      var maxVal = 1;
-      stats.forEach(function (s) { maxVal = Math.max(maxVal, s.weekday, s.weekend); });
+      var maxCount = 1;
+      stats.forEach(function (s) { maxCount = Math.max(maxCount, s.count); });
 
       var barsHtml = '' +
-        '<section class="price-summary" aria-label="평균 가격 요약">' +
-          '<h3>한눈에 보는 평균 가격 <small>2시간권 기준 · 시안 예시 데이터</small></h3>' +
+        '<section class="price-summary" aria-label="요금 구간 요약">' +
+          '<h3>한눈에 보는 이용요금 <small>' + esc(tab.summaryNote || '공공데이터 공개 공식 요금') + '</small></h3>' +
           '<div class="bar-chart">' +
             stats.map(function (s) {
               var tone = s.id === 'large' ? 'tone-coral' : 'tone-mint';
-              var wPct = Math.max(8, Math.round((s.weekday / maxVal) * 100));
-              var ePct = Math.max(8, Math.round((s.weekend / maxVal) * 100));
+              var pct = Math.max(8, Math.round((s.count / maxCount) * 100));
               return '' +
                 '<div class="bar-group">' +
                   '<p class="bar-label">' + esc(s.label) + '</p>' +
                   '<div class="bar-row">' +
-                    '<span class="bar-key">평일</span>' +
-                    '<div class="bar-track"><span class="bar-fill ' + tone + '" style="width:' + wPct + '%"></span></div>' +
-                    '<strong>' + s.weekday.toLocaleString('ko-KR') + '원</strong>' +
-                  '</div>' +
-                  '<div class="bar-row">' +
-                    '<span class="bar-key">주말</span>' +
-                    '<div class="bar-track"><span class="bar-fill ' + tone + ' is-weekend" style="width:' + ePct + '%"></span></div>' +
-                    '<strong>' + s.weekend.toLocaleString('ko-KR') + '원</strong>' +
+                    '<span class="bar-key">시설 수</span>' +
+                    '<div class="bar-track"><span class="bar-fill ' + tone + '" style="width:' + pct + '%"></span></div>' +
+                    '<strong>' + s.count + '곳</strong>' +
                   '</div>' +
                 '</div>';
             }).join('') +
@@ -602,16 +608,16 @@
         tableHtml = emptyStateHtml(tab.emptyText);
       } else {
         tableHtml = '' +
-          '<div class="table-scroll" tabindex="0" role="region" aria-label="키즈카페 가격 비교표 (가로로 스크롤할 수 있어요)">' +
+          '<div class="table-scroll" tabindex="0" role="region" aria-label="입장료·이용요금 비교표 (가로로 스크롤할 수 있어요)">' +
             '<table class="price-table">' +
-              '<caption>표가 잘리면 좌우로 스크롤해 주세요 · 시설명은 모두 예시이며 실제 업체명·요금으로 교체해 주세요.</caption>' +
+              '<caption>표가 잘리면 좌우로 스크롤해 주세요 · 공공데이터에 공개된 공식 요금이며 방문 전 공식 홈페이지에서 확인하세요.</caption>' +
               '<thead>' +
                 '<tr>' +
                   '<th scope="col">구분</th>' +
-                  '<th scope="col">시설명 (예시)</th>' +
-                  '<th scope="col">평일 2시간</th>' +
-                  '<th scope="col">주말 2시간</th>' +
-                  '<th scope="col">종일권</th>' +
+                  '<th scope="col">시설명</th>' +
+                  '<th scope="col">어린이</th>' +
+                  '<th scope="col">성인</th>' +
+                  '<th scope="col">운영·휴관</th>' +
                   '<th scope="col">특징</th>' +
                 '</tr>' +
               '</thead>' +
@@ -620,11 +626,11 @@
                   var isLarge = it.group === 'large';
                   return '' +
                     '<tr>' +
-                      '<td><span class="type-badge ' + (isLarge ? 'tone-coral' : 'tone-mint') + '">' + (isLarge ? '대형' : '소형') + '</span></td>' +
-                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small></td>' +
-                      '<td class="num">' + it.weekday.toLocaleString('ko-KR') + '원</td>' +
-                      '<td class="num">' + it.weekend.toLocaleString('ko-KR') + '원</td>' +
-                      '<td class="num">' + it.daypass.toLocaleString('ko-KR') + '원</td>' +
+                      '<td><span class="type-badge ' + (isLarge ? 'tone-coral' : 'tone-mint') + '">' + (isLarge ? '1만원 초과' : '1만원 이하') + '</span></td>' +
+                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small></td>' +
+                      '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
+                      '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +
+                      '<td>' + esc(it.hours) + '</td>' +
                       '<td>' + esc(it.feature) + '</td>' +
                     '</tr>';
                 }).join('') +

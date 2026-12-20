@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>지역 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 육아온</title>
-  <meta name="description" content="전국 17개 시·도별 무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 대형 vs 소형 키즈카페 가격 비교를 한눈에. 시안용 예시 데이터 페이지입니다.">
+  <meta name="description" content="전국 17개 시·도별 무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·서울 열린데이터광장의 실제 공공데이터(2026.12.20 확인) 기준.">
   <meta name="theme-color" content="#F26B4E">
   <meta property="og:title" content="육아온 — 전국 17개 시·도 육아 생활정보">
   <meta property="og:description" content="무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
@@ -45,11 +45,11 @@
           <div>
             <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
             <h1 id="regionTitle">서울 육아 생활정보</h1>
-            <p class="hero-desc" id="regionDesc">서울에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 키즈카페 가격 비교도 함께 담았어요.</p>
+            <p class="hero-desc" id="regionDesc">서울에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 모든 항목은 공공데이터 출처·기준일을 표시했어요.</p>
           </div>
           <div class="sample-box" role="note">
-            <strong>🧪 시안용 예시 데이터 포함</strong>
-            <p>초록색 ‘실제 공공시설 참고’ 배지가 붙은 항목은 실제 공공시설·의료기관의 기본 정보만 담았고(운영 정보는 방문 전 확인 필요), 나머지는 레이아웃·기능 확인용 가상의 예시 데이터예요.</p>
+            <strong>📊 실제 공공데이터 반영 (2026-12-20 확인)</strong>
+            <p>모든 항목은 공공데이터포털·서울 열린데이터광장·보건복지부/중앙응급의료센터 E-Gen에서 이번 실행에 직접 내려받은 실제 데이터예요. 가상의 예시 데이터는 없으며, 각 카드의 ‘출처’와 기준일을 확인한 뒤 방문 전 공식 안내를 한 번 더 확인하세요.</p>
           </div>
         </div>
 
@@ -59,7 +59,7 @@
           <li><strong id="stat-under10k">0</strong> 1만원 이하</li>
           <li><strong id="stat-over10k">0</strong> 1만원 초과</li>
           <li><strong id="stat-medical">0</strong> 소아과·병원·약국</li>
-          <li><strong id="stat-prices">0</strong> 키즈카페 가격 비교</li>
+          <li><strong id="stat-prices">0</strong> 입장료·이용요금 비교</li>
         </ul>
       </div>
     </section>
@@ -73,7 +73,7 @@
           <button class="tab" type="button" id="tab-under10k" role="tab" aria-selected="false" aria-controls="panel" data-tab="under10k" tabindex="-1">💰 1만원 이하<span class="tab-count" data-count="under10k"></span></button>
           <button class="tab" type="button" id="tab-over10k" role="tab" aria-selected="false" aria-controls="panel" data-tab="over10k" tabindex="-1">💎 1만원 초과<span class="tab-count" data-count="over10k"></span></button>
           <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1">🩺 소아과·병원·약국<span class="tab-count" data-count="medical"></span></button>
-          <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 키즈카페 가격 비교<span class="tab-count" data-count="prices"></span></button>
+          <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 입장료·이용요금 비교<span class="tab-count" data-count="prices"></span></button>
         </div>
       </div>
     </div>
@@ -194,7 +194,7 @@
         <span class="brand-mark" aria-hidden="true">🌱</span>
         <div>
           <strong>육아온</strong>
-          <p>전국 17개 시·도 육아 생활정보 · 시안 v0.2</p>
+          <p>전국 17개 시·도 육아 생활정보 · 실제 공공데이터 반영 v0.3 (2026.12.20 확인)</p>
         </div>
       </div>
       <nav class="footer-links" aria-label="바닥글 메뉴">
@@ -204,10 +204,10 @@
         <a href="#under10k">1만원 이하</a>
         <a href="#over10k">1만원 초과</a>
         <a href="#medical">소아과·병원·약국</a>
-        <a href="#prices">키즈카페 가격 비교</a>
+        <a href="#prices">입장료·이용요금 비교</a>
         <a href="#region-rewards">알뜰쇼핑</a>
       </nav>
-      <p class="footer-note">이 페이지는 정적 HTML/CSS/JS 시안입니다. ‘실제 공공시설 참고’로 표시된 항목은 실제 시설의 기본 정보만 담았고 운영 시간·요금·진료과는 방문 전 공식 안내 확인이 필요합니다. 나머지 시설명·요금은 시안용 예시 데이터이며, 운영 상태 표시는 현재 기기 시각 기준이라 실제 휴진·공휴일 운영과 다를 수 있습니다.</p>
+      <p class="footer-note">이 페이지의 시설·의료기관·요금 정보는 공공데이터포털(지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국)에서 2026년 12월 20일에 직접 내려받은 실제 데이터예요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영 상태 표시는 현재 기기 시각 기준이라 실제 휴진·공휴일 운영과 다를 수 있으니 방문 전 공식 안내를 꼭 확인하세요.</p>
       <p class="footer-copy">© 2026 육아온</p>
     </div>
   </footer>
