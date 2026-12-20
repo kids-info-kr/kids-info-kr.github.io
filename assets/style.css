@@ -2043,8 +2043,28 @@ img {
   flex-shrink: 0;
 }
 
+.district-pinned {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.district-pinned .chip.is-active {
+  box-shadow: 0 2px 8px rgba(23, 20, 17, 0.22);
+}
+
+.chip-check {
+  display: inline-block;
+  margin-right: 3px;
+  font-size: 0.72rem;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
 .district-scroll {
   display: flex;
+  flex: 1 1 auto;
   gap: 7px;
   overflow-x: auto;
   padding: 2px 2px 6px;

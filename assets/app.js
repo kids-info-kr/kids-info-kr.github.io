@@ -263,9 +263,12 @@
   function mapActionsHtml(item) {
     var n = esc(naverMapUrl(item));
     var k = esc(kakaoMapUrl(item));
+    /* 피클 미니앱 WebView는 target="_blank"(새 창) 링크를 열지 못하므로
+       같은 창을 쓰는 평범한 <a href="https://…"> 링크로 둔다.
+       미니앱은 이 링크를 가로채 확인 후 외부 지도 앱/브라우저로 열어 준다. */
     return '<div class="card-actions">' +
-      '<a class="btn btn-outline btn-map" href="' + n + '" target="_blank" rel="noopener">🗺️ 지도·사진/리뷰 보기</a>' +
-      '<a class="btn btn-outline btn-map-kakao" href="' + k + '" target="_blank" rel="noopener">카카오맵</a>' +
+      '<a class="btn btn-outline btn-map" href="' + n + '" rel="noopener">🗺️ 지도·사진/리뷰 보기</a>' +
+      '<a class="btn btn-outline btn-map-kakao" href="' + k + '" rel="noopener">카카오맵</a>' +
       '</div>';
   }
 
@@ -513,23 +516,35 @@
       }
     }
 
-    /* ----- 시·군·구 필터 칩 ----- */
+    /* ----- 시·군·구 필터 칩 -----
+       선택한 시·군·구 칩은 '전체' 바로 옆에 고정해서, 가로 스크롤이 왼쪽으로
+       초기화되어도 방금 누른 지역이 항상 보이게 한다. */
     function renderDistrictChips() {
       if (!districtEl) return;
       if (!data) { districtEl.innerHTML = ''; return; }
       var districts = data.districts || [];
       if (!districts.length) { districtEl.innerHTML = ''; return; }
+      var activeDistrict = state.district && state.district !== 'all' ? state.district : '';
       var html = '<span class="chip-group-label">지역</span>' +
-        '<div class="district-scroll" role="group" aria-label="시·군·구 지역 필터">' +
-        '<button type="button" class="chip district-chip' + (state.district === 'all' ? ' is-active' : '') +
-        '" data-district="all" aria-pressed="' + (state.district === 'all' ? 'true' : 'false') + '">전체</button>';
+        '<div class="district-pinned">' +
+        '<button type="button" class="chip district-chip' + (!activeDistrict ? ' is-active' : '') +
+        '" data-district="all" aria-pressed="' + (!activeDistrict ? 'true' : 'false') + '">전체</button>';
+      if (activeDistrict) {
+        html += '<button type="button" class="chip district-chip is-active" data-district="' + esc(activeDistrict) +
+          '" aria-pressed="true" aria-label="선택한 지역 ' + esc(activeDistrict) + '">' +
+          '<span class="chip-check" aria-hidden="true">✓</span>' + esc(activeDistrict) + '</button>';
+      }
+      html += '</div>' +
+        '<div class="district-scroll" aria-label="그 밖의 시·군·구 지역">';
       districts.forEach(function (d) {
-        var active = state.district === d;
-        html += '<button type="button" class="chip district-chip' + (active ? ' is-active' : '') +
-          '" data-district="' + esc(d) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(d) + '</button>';
+        if (activeDistrict && d === activeDistrict) return;
+        html += '<button type="button" class="chip district-chip" data-district="' + esc(d) +
+          '" aria-pressed="false">' + esc(d) + '</button>';
       });
       html += '</div>';
       districtEl.innerHTML = html;
+      var scroller = districtEl.querySelector('.district-scroll');
+      if (scroller) scroller.scrollLeft = 0;
     }
 
     function syncDistrictUrl() {
@@ -779,7 +794,7 @@
       var tags = (item.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + '</span>'; }).join('');
 
       var placeLink = item.placeUrl
-        ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '" target="_blank" rel="noopener">네이버 플레이스 정보</a>'
+        ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '" rel="noopener">네이버 플레이스 정보</a>'
         : '';
 
       return '<article class="info-card is-food">' +
@@ -967,7 +982,7 @@
                     '<tr>' +
                       '<td><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span></td>' +
                       '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small>' +
-                        '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '" target="_blank" rel="noopener">🗺️ 지도·사진/리뷰</a></td>' +
+                        '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '" rel="noopener">🗺️ 지도·사진/리뷰</a></td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
                       '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +
                       '<td>' + esc(it.hours) + '</td>' +
