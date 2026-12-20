@@ -3,208 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>서울 육아 생활정보 — 공공 놀이터·키즈카페·소아과·약국 | 육아온</title>
-  <meta name="description" content="서울 공공·가성비 놀이터, 아이와 가기 좋은 놀이터, 소아과·야간/주말 병원·약국, 대형 vs 소형 키즈카페 가격 비교를 한눈에. 시안용 예시 데이터 페이지입니다.">
+  <title>서울 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 육아온</title>
+  <meta name="description" content="서울 공공·가성비 놀이터, 일반 놀이터, 소아과·야간/주말 병원·약국, 대형 vs 소형 키즈카페 가격 비교를 한눈에. 육아온 서울 상세 페이지로 이동합니다.">
   <meta name="theme-color" content="#F26B4E">
+  <meta http-equiv="refresh" content="0; url=../region/index.html?id=seoul">
+  <link rel="canonical" href="../region/index.html?id=seoul">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../assets/style.css">
+  <script>
+    /* 예전 서울 페이지 주소(seoul/)를 새 지역 상세 페이지(region/index.html?id=seoul)로 연결 */
+    (function () {
+      var target = '../region/index.html?id=seoul' + (window.location.hash || '');
+      window.location.replace(target);
+    })();
+  </script>
 </head>
-<body data-page="region">
-  <a class="skip-link" href="#main">본문 바로가기</a>
-
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="../index.html" aria-label="육아온 홈">
-        <span class="brand-mark" aria-hidden="true">🌱</span>
-        <span class="brand-text">
-          <strong>육아온</strong>
-          <small>전국 육아 생활정보</small>
-        </span>
-      </a>
-      <nav class="site-nav" aria-label="주요 메뉴">
-        <a class="nav-back" href="../index.html">← 전국 허브</a>
-        <a href="#rewards">쇼핑 리워드</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
-    <!-- 지역 히어로 -->
-    <section class="region-hero" aria-labelledby="region-title">
-      <div class="wrap">
-        <nav class="breadcrumb" aria-label="위치 경로">
-          <a href="../index.html">전국 허브</a>
-          <span aria-hidden="true">›</span>
-          <span aria-current="page">서울</span>
-        </nav>
-
-        <div class="region-hero-row">
-          <div>
-            <p class="eyebrow">수도권 · 서울특별시</p>
-            <h1 id="region-title">서울 육아 생활정보</h1>
-            <p class="hero-desc">공공·가성비 놀이터부터 야간 소아과, 키즈카페 가격 비교까지. 아이와 나들이 가기 전에 확인해 보세요.</p>
-          </div>
-          <div class="sample-box" role="note">
-            <strong>🧪 시안용 예시 데이터</strong>
-            <p>레이아웃·기능 확인용 페이지입니다. 시설명·요금·운영시간은 예시이니 방문 전 공식 정보를 꼭 확인하세요.</p>
-          </div>
-        </div>
-
-        <ul class="stat-chips" aria-label="서울 페이지 구성">
-          <li><strong id="stat-public">5</strong> 공공·가성비 놀이터</li>
-          <li><strong id="stat-playground">5</strong> 일반 놀이터</li>
-          <li><strong id="stat-medical">6</strong> 소아과·병원·약국</li>
-          <li><strong id="stat-prices">6</strong> 키즈카페 가격 비교</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 탭 바 (스크롤해도 상단 고정) -->
-    <div class="tabbar-wrap" id="tabbar">
-      <div class="wrap">
-        <div class="tabbar" role="tablist" aria-label="서울 육아 정보 카테고리">
-          <button class="tab is-active" type="button" id="tab-public" role="tab" aria-selected="true" aria-controls="panel" data-tab="public">🏛️ 공공·가성비 놀이터</button>
-          <button class="tab" type="button" id="tab-playground" role="tab" aria-selected="false" aria-controls="panel" data-tab="playground" tabindex="-1">🌳 일반 놀이터</button>
-          <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1">🩺 소아과·병원·약국</button>
-          <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 키즈카페 가격 비교</button>
-        </div>
+<body data-page="redirect">
+  <main id="main" class="section">
+    <div class="wrap">
+      <div class="empty-state">
+        <span aria-hidden="true">🧭</span>
+        <strong>서울 상세 페이지로 이동하고 있어요</strong>
+        <p>자동으로 이동하지 않으면 아래 링크를 눌러 주세요.</p>
+        <a class="btn btn-outline" href="../region/index.html?id=seoul">서울 육아 정보 열기 →</a>
+        <a class="btn btn-outline" href="../index.html">전국 허브로 가기</a>
       </div>
     </div>
-
-    <!-- 상세 콘텐츠 -->
-    <section class="section region-content" aria-label="서울 상세 정보">
-      <div class="wrap">
-        <div class="toolbar" id="toolbar">
-          <div class="input-icon toolbar-search">
-            <span aria-hidden="true">🔍</span>
-            <label class="sr-only" for="itemSearch">시설 검색</label>
-            <input id="itemSearch" type="search" placeholder="시설 검색 (예: 무료, 광진구)" autocomplete="off">
-          </div>
-          <div class="filter-chips" id="filterChips" role="group" aria-label="조건 필터"></div>
-          <p class="result-count" id="resultCount" aria-live="polite"></p>
-        </div>
-
-        <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-public" tabindex="0">
-          <div id="resultArea">
-            <noscript>
-              <div class="empty-state">
-                <strong>JavaScript를 켜 주세요</strong>
-                <p>목록과 가격 비교표는 JavaScript로 표시됩니다. 브라우저 설정에서 JavaScript를 허용한 뒤 새로고침해 주세요.</p>
-              </div>
-            </noscript>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 쇼핑 리워드 링크 카드 섹션 -->
-    <section class="section section-tint" id="rewards" aria-labelledby="rewards-title">
-      <div class="wrap">
-        <header class="section-head">
-          <p class="eyebrow">쇼핑 리워드</p>
-          <h2 id="rewards-title">서울 나들이 준비물 추천</h2>
-          <p class="section-desc">카드의 <code>href</code>에 제휴 링크(쿠팡 파트너스·네이버 쇼핑 커넥트)를 넣고 <code>slot-tag</code> 배지를 지우면 바로 운영할 수 있어요.</p>
-        </header>
-
-        <div class="reward-grid">
-          <article class="reward-card">
-            <div class="reward-thumb tone-honey" aria-hidden="true">🧻</div>
-            <div class="reward-body">
-              <div class="reward-store">
-                <span class="store-badge">쿠팡 파트너스</span>
-                <span class="slot-tag">링크 자리</span>
-              </div>
-              <h3>휴대용 물티슈</h3>
-              <p>놀이터 다녀오면 꼭 필요한 10매 미니 물티슈.</p>
-              <div class="reward-foot">
-                <span class="reward-price">가격 표시 자리</span>
-                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="reward-card">
-            <div class="reward-thumb tone-sky" aria-hidden="true">🧴</div>
-            <div class="reward-body">
-              <div class="reward-store">
-                <span class="store-badge">쿠팡 파트너스</span>
-                <span class="slot-tag">링크 자리</span>
-              </div>
-              <h3>유아용 선크림</h3>
-              <p>야외 놀이터 나들이 전에 챙기는 순한 선크림.</p>
-              <div class="reward-foot">
-                <span class="reward-price">가격 표시 자리</span>
-                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="reward-card">
-            <div class="reward-thumb tone-mint" aria-hidden="true">🛒</div>
-            <div class="reward-body">
-              <div class="reward-store">
-                <span class="store-badge is-naver">네이버 쇼핑 커넥트</span>
-                <span class="slot-tag">링크 자리</span>
-              </div>
-              <h3>접이식 유모차</h3>
-              <p>지하철·버스 타고 다니기 좋은 휴대용 유모차.</p>
-              <div class="reward-foot">
-                <span class="reward-price">가격 표시 자리</span>
-                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 네이버 쇼핑 커넥트 링크로 교체해 주세요.">최저가 보기 →</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="reward-card">
-            <div class="reward-thumb tone-rose" aria-hidden="true">🍱</div>
-            <div class="reward-body">
-              <div class="reward-store">
-                <span class="store-badge">쿠팡 파트너스</span>
-                <span class="slot-tag">링크 자리</span>
-              </div>
-              <h3>실리콘 간식통</h3>
-              <p>공원 피크닉 갈 때 좋은 누수 방지 간식통.</p>
-              <div class="reward-foot">
-                <span class="reward-price">가격 표시 자리</span>
-                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <aside class="disclosure" aria-label="제휴 마케팅 고지">
-          <strong>공정위 대가성 문구 자리</strong>
-          <p>이 포스팅은 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-          <small>쿠팡 파트너스는 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.” 문구를 사용합니다. 네이버 쇼핑 커넥트를 쓰는 경우에도 같은 자리에 해당 문구를 넣어 주세요.</small>
-        </aside>
-      </div>
-    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <span class="brand-mark" aria-hidden="true">🌱</span>
-        <div>
-          <strong>육아온</strong>
-          <p>전국 육아 생활정보 · 서울 샘플 · 시안 v0.1</p>
-        </div>
-      </div>
-      <nav class="footer-links" aria-label="바닥글 메뉴">
-        <a href="../index.html">전국 허브</a>
-        <a href="#public">공공·가성비 놀이터</a>
-        <a href="#playground">일반 놀이터</a>
-        <a href="#medical">소아과·병원·약국</a>
-        <a href="#prices">키즈카페 가격 비교</a>
-        <a href="#rewards">쇼핑 리워드</a>
-      </nav>
-      <p class="footer-note">이 페이지는 정적 HTML/CSS/JS 시안입니다. ‘실제 공공시설 참고’로 표시된 항목은 실제 시설의 기본 정보만 담았고 운영 시간·요금은 방문 전 공식 안내 확인이 필요합니다. 나머지 시설명·요금은 시안용 예시 데이터입니다.</p>
-      <p class="footer-copy">© 2026 육아온</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/seoul-data.js"></script>
-  <script src="../assets/app.js"></script>
 </body>
 </html>

@@ -1,20 +1,22 @@
-# 육아온 — 전국 육아 생활정보 (시안 v0.1)
+# 육아온 — 전국 17개 시·도 육아 생활정보 (시안 v0.2)
 
-전국 시·도별 **공공·가성비 놀이터 / 일반 놀이터 / 소아과·야간병원·약국 / 키즈카페 가격 비교** 정보를 담는 정적 웹사이트 시안입니다.
+전국 17개 시·도별 **놀이터·키즈카페(무료 / 1만원 이하 / 1만원 초과) / 소아과·야간병원·약국(지금 운영 중 여부·운영시간) / 키즈카페 가격 비교** 정보를 담는 정적 웹사이트 시안입니다.
 빌드 도구 없이 순수 HTML · CSS · JS 파일만으로 동작해서 GitHub Pages에 폴더째 올리면 바로 열립니다.
 
 ## 파일 구성
 
 ```
 parenting-info-site/
-├── index.html              # 전국 권역·시·도 허브 (메인)
+├── index.html              # 전국 17개 시·도 허브 (메인) + 가격 3단 분류 안내 + 알뜰쇼핑
+├── region/
+│   └── index.html          # 17개 시·도 공통 상세 페이지 (?id=seoul 등)
 ├── seoul/
-│   └── index.html          # 서울 상세 샘플 페이지 (탭·검색·필터·가격 비교표)
+│   └── index.html          # 예전 서울 주소 → region/index.html?id=seoul 로 자동 이동
 ├── assets/
 │   ├── style.css           # 공통 스타일 (모바일 우선 반응형, 밝고 따뜻한 톤)
-│   ├── app.js              # 공통 스크립트 (허브 검색 / 탭·검색·필터·렌더링)
-│   └── seoul-data.js       # 서울 상세 페이지 예시 데이터 (시설·가격)
-├── screenshots/            # 렌더링 확인 스크린샷
+│   ├── app.js              # 공통 스크립트 (허브 검색 / 탭·검색·필터·렌더링·운영 상태 계산)
+│   └── regions-data.js     # 전국 17개 시·도 공통 데이터 (시설·가격·운영시간)
+├── screenshots/            # 렌더링 확인 스크린샷 (GitHub Pages 동기화에서는 제외)
 └── README.md
 ```
 
@@ -24,46 +26,85 @@ parenting-info-site/
 cd parenting-info-site
 python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000 접속
-# 서울 상세 페이지: http://localhost:8000/seoul/
+# 지역 상세 페이지: http://localhost:8000/region/index.html?id=seoul
+#                   http://localhost:8000/region/index.html?id=busan  (17개 시·도 모두 열림)
+# 예전 주소:        http://localhost:8000/seoul/  → region/index.html?id=seoul 로 이동
 ```
 
 `index.html` 파일을 더블클릭해도 대부분 동작하지만, 상대 경로·해시 이동까지 정확히 확인하려면 위처럼 로컬 서버로 여는 것을 권장합니다.
 
 ## GitHub Pages에 올리기
 
-1. 이 폴더(`parenting-info-site`)를 GitHub 저장소에 그대로 올립니다. (저장소 루트에 `index.html`이 오도록)
+1. 이 폴더(`parenting-info-site`)의 내용을 저장소 루트에 그대로 올립니다. (저장소 루트에 `index.html`이 오도록, `screenshots/`는 제외)
 2. 저장소 **Settings → Pages**에서 Branch를 `main` / `/ (root)`로 지정합니다.
-3. `https://<아이디>.github.io/<저장소이름>/` 로 메인 허브가 열리고, 서울 샘플은 `.../seoul/` 로 열립니다.
-4. 나중에 다른 지역을 추가할 때는 `seoul/` 폴더를 복사해 `busan/`, `gyeonggi/` 처럼 만들고, `assets/<지역>-data.js`만 교체하면 됩니다.
+3. `https://<아이디>.github.io/<저장소이름>/` 로 메인 허브가 열리고, 지역 상세는 `.../region/index.html?id=seoul` 처럼 열립니다.
+4. 지역을 추가·수정할 때는 `assets/regions-data.js`의 `REGIONS`, `REAL_REFS`, `CITIES`만 손보면 됩니다. 17개 시·도가 모두 같은 템플릿(`region/index.html`)을 사용합니다.
+
+## 구현 메모
+
+### 1) 놀이터·키즈카페 가격 3단 분류
+- 지역 상세 페이지의 탭 구성: `🎡 놀이터 전체` · `🆓 무료` · `💰 1만원 이하` · `💎 1만원 초과` · `🩺 소아과·병원·약국` · `🎠 키즈카페 가격 비교`
+- 놀이터·키즈카페 항목은 `tier`와 `kind`를 가집니다.
+  - `tier`: `free`(무료) / `under10k`(1만원 이하) / `over10k`(1만원 초과)
+  - `kind`: `공공 놀이터` / `일반 놀이터` / `실내 키즈카페` / `체험형 놀이공간`
+- `놀이터 전체` 탭에는 **가격** 필터 칩과 **종류** 필터 칩이 함께 나오고, 가격 탭(무료/1만원 이하/1만원 초과)에서는 **종류** 필터 칩으로 좁힐 수 있습니다.
+- 종류 필터는 탭과 무관하게 함께 동작합니다(예: `무료` 탭 + `일반 놀이터` 칩 → 무료 공원·야외 놀이터만).
+
+### 2) 전국 17개 시·도
+- 서울 · 경기 · 인천 · 강원 · 충남 · 충북 · 대전 · 세종 · 전북 · 전남 · 광주 · 경북 · 경남 · 부산 · 대구 · 울산 · 제주 — 17개 모두 `index.html`에서 클릭하면 `region/index.html?id=<지역id>` 로 이동합니다.
+- 상세 페이지 URL 해시로 탭을 바로 열 수 있습니다: `#play-all`, `#free`, `#under10k`, `#over10k`, `#medical`, `#prices` (예전 `#public`/`#playground`도 `놀이터 전체`의 종류 필터로 연결).
+
+### 3) 소아과·병원·약국 운영시간·현재 운영 상태
+- 각 병원·약국 항목은 `hours`(요약 문구)와 구조화된 `schedule`을 가집니다.
+  ```js
+  schedule: {
+    is24h: false,
+    weekday: [540, 1140],   // 월~금 09:00~19:00 (분 단위, 00:00 기준)
+    sat: [540, 780],        // 토요일 09:00~13:00
+    sun: null,              // 일요일 휴진
+    holiday: null           // 공휴일 휴진
+  }
+  // 응급실 24시간 운영: { is24h: true }
+  ```
+- 카드에는 `🟢 지금 운영 중` / `🟡 곧 마감 (N분 전)`(30분 이내 마감) / `⚪ 운영 종료`(+ 다음 오픈 시각) / `🟢 24시간 운영` 배지와 평일·토요일·일요일·공휴일 운영시간 표가 표시됩니다. 기준 시각은 보는 사람의 기기 현재 시각(`new Date()`)입니다.
+- `소아과·병원·약국` 탭의 **`지금 운영 중` 필터 칩**으로 지금 운영 중인 병원·약국만 볼 수 있습니다.
+- 운영 상태는 기기 시각 기준 계산값이라 실제 휴진·점심시간·공휴일 운영과 다를 수 있습니다. 각 카드의 안내 문구(시안 예시 데이터 / 실제 의료기관은 공식 안내·E-Gen 확인)를 꼭 함께 보여 주세요.
+
+### 4) 알뜰쇼핑(제휴 링크 자리)
+- 사용자에게 "쇼핑 리워드" 대신 **알뜰쇼핑**이라는 이름으로 표시합니다. (내비게이션·섹션 제목·카드 섹션 제목 모두 동일)
+- 제휴 링크 자리와 공정위 대가성 고지 문구(`.disclosure`)는 그대로 유지합니다.
 
 ## 꼭 바꿔야 할 곳 (운영 전 체크리스트)
 
-### 1) 쇼핑 리워드(제휴) 링크
+### 1) 알뜰쇼핑(제휴) 링크
 | 위치 | 파일 | 바꿀 내용 |
 |---|---|---|
-| 상단 리워드 스트립 | `index.html` → `.reward-strip` 안의 `<a class="mini-reward" href="#">` | `href="#"` 를 실제 제휴 링크로 교체, `data-placeholder-link` 속성 삭제 |
-| 하단 리워드 카드 | `index.html` → `#rewards` 안의 `.reward-card` 링크 4개 | `href="#"` → 쿠팡 파트너스 / 네이버 쇼핑 커넥트 링크, `slot-tag` 배지 삭제, 상품명·설명·가격 문구 수정 |
-| 서울 페이지 리워드 카드 | `seoul/index.html` → `#rewards` 안의 `.reward-card` 링크 4개 | 위와 동일 |
-| 공정위 대가성 문구 | 두 페이지의 `.disclosure` | 문구는 그대로 두고, 실제 제휴 프로그램에 맞게 유지 (쿠팡 파트너스는 전용 문구 사용) |
+| 상단 알뜰쇼핑 스트립 | `index.html` → `.reward-strip` 안의 `<a class="mini-reward" href="#">` | `href="#"` 를 실제 제휴 링크로 교체, `data-placeholder-link` 속성 삭제 |
+| 하단 알뜰쇼핑 카드 | `index.html` → `#rewards` 안의 `.reward-card` 링크 4개 | `href="#"` → 쿠팡 파트너스 / 네이버 쇼핑 커넥트 링크, `slot-tag` 배지 삭제, 상품명·설명·가격 문구 수정 |
+| 지역 페이지 알뜰쇼핑 카드 | `region/index.html` → `#region-rewards` 안의 `.reward-card` 링크 4개 | 위와 동일 |
+| 공정위 대가성 문구 | 각 페이지의 `.disclosure` | 문구는 그대로 두고, 실제 제휴 프로그램에 맞게 유지 (쿠팡 파트너스는 전용 문구 사용) |
 
 - 링크 연결 전까지는 `href="#"`을 누르면 "제휴 링크 자리입니다" 안내 토스트가 뜹니다. (`data-placeholder-link` 속성이 있는 링크만 해당)
 - 쿠팡 파트너스 링크에는 `rel="nofollow sponsored noopener"`를 붙여 두는 것을 권장합니다.
 - 대가성 문구(필수 고지)는 글/페이지 상단 또는 하단에 눈에 띄게 유지해야 합니다.
 
-### 2) 시설·가격 데이터
-- **서울 상세 데이터**: `assets/seoul-data.js` 한 파일에서 관리합니다.
-  - `tabs.public.items` — 공공·가성비 놀이터 / 공공 키즈카페
-  - `tabs.playground.items` — 일반 놀이터
-  - `tabs.medical.items` — 소아과·야간/주말 병원·약국
+### 2) 시설·가격·운영시간 데이터
+- **전국 공통 데이터**: `assets/regions-data.js` 한 파일에서 관리합니다.
+  - `REAL_REFS` — 지역별 실제 공공시설·의료기관 참고 항목 (`real: true`)
+  - `samplePlay` / `sampleMedical` / `buildPrices` — 시안 예시 데이터 생성 (가상의 시설명·요금)
+  - `tabs.play.items` — 놀이터·키즈카페 (`tier`, `kind`, 가격·운영 정보)
+  - `tabs.medical.items` — 소아과·야간/주말 병원·약국 (`hours`, `schedule`, `statusNote`, `tags`)
   - `tabs.prices.groups` — 대형/소형 키즈카페 가격 비교표 (`weekday`, `weekend`, `daypass`는 원 단위 숫자)
-- 각 항목의 `real: true` 는 "실제 공공시설 참고" 배지가 붙고, 없으면 "시안 예시 데이터" 배지가 붙습니다. 실제 정보로 교체한 항목은 `real: true`로 바꾸거나 배지 문구를 수정하세요.
-- 필터 칩은 각 탭의 `filters` 배열로 정해지고, 항목의 `tags` 배열 값과 정확히 일치하면 걸러집니다. 새 필터를 추가하려면 `filters`와 `tags`를 함께 맞춰 주세요.
+- 각 항목의 `real: true` 는 "실제 공공시설 참고" 배지가 붙고, 없으면 "시안 예시 데이터" 배지가 붙습니다.
+- 의료기관 `schedule`의 `weekday`/`sat`/`sun`/`holiday`는 `[여는 시각(분), 닫는 시각(분)]` 또는 `null`(휴진)이고, 24시간 운영은 `{ is24h: true }`입니다.
+- 필터 칩은 `tabs.medical.filters` / `tabs.prices.filters`와 항목의 `tags`가 정확히 일치하면 걸러집니다. (`open` 칩만 운영 상태로 필터)
 - 시설명·주소·운영시간·요금을 실제 정보로 바꿀 때는 **보건복지부 달빛어린이병원·응급의료포털(E-Gen)**, **건강보험심사평가원 병원·약국 정보**, **각 지자체 공공데이터/어린이놀이시설 안전관리 정보(행정안전부)**, **국토교통부 TAGO** 등을 원천으로 사용하고, 페이지의 안내 문구("시안용 예시 데이터")를 실제 운영 문구로 바꿔 주세요.
+- `REAL_REFS`에 넣은 실제 시설 참고 항목은 널리 알려진 기본 정보만 담았고, 주소는 도시·구 단위(또는 기존 서울 명소의 도로명 주소)만 표기했습니다. 운영 시간·요금·진료과는 반드시 방문 전 공식 안내로 확인하세요.
 
 ### 3) 안내 문구·브랜드
-- 사이트 이름 "육아온"과 설명 문구는 두 `index.html`의 `<title>`, 헤더 `.brand`, 푸터에서 교체할 수 있습니다.
-- 실제 서비스 전에는 `seoul/index.html`의 `.sample-box`(시안 안내 박스)와 푸터의 "시안" 문구를 실제 운영 문구로 바꾸거나 삭제하세요.
+- 사이트 이름 "육아온"과 설명 문구는 `index.html`과 `region/index.html`의 `<title>`, 헤더 `.brand`, 푸터에서 교체할 수 있습니다.
+- 실제 서비스 전에는 `region/index.html`의 `.sample-box`(시안 안내 박스)와 푸터의 "시안" 문구를 실제 운영 문구로 바꾸거나 삭제하세요.
 
 ## 기타 메모
 - 외부 폰트·라이브러리 의존성이 없어 오프라인에서도 동일하게 보입니다. Pretendard 등 웹폰트를 쓰고 싶다면 `assets/style.css`의 `--font` 맨 앞에 이미 `"Pretendard"`가 들어 있으니 `<head>`에 폰트 링크만 추가하면 됩니다.
-- 서울 페이지는 URL 해시로 탭을 바로 열 수 있습니다: `seoul/#public`, `seoul/#playground`, `seoul/#medical`, `seoul/#prices`
+- 모바일 앱용 단일 페이지(`../preview-mini-app/index.html`)는 같은 `assets/`를 사용하면서, 허브와 지역 상세를 한 페이지 안에서 전환합니다.

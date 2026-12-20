@@ -189,13 +189,13 @@ img {
 }
 
 .btn-primary {
-  background: var(--brand);
+  background: #C2472D;
   color: #fff;
   box-shadow: 0 6px 16px rgba(242, 107, 78, 0.32);
 }
 
 .btn-primary:hover {
-  background: var(--brand-dark);
+  background: #A93A22;
 }
 
 .btn-outline {
@@ -453,7 +453,7 @@ img {
   background: radial-gradient(circle at 60% 40%, rgba(166, 226, 208, 0.5), rgba(166, 226, 208, 0) 70%);
 }
 
-/* ---------- 6. 상단 쇼핑 리워드 스트립 ---------- */
+/* ---------- 6. 상단 알뜰쇼핑 스트립 ---------- */
 .reward-strip {
   padding: 16px 0 6px;
 }
@@ -885,7 +885,7 @@ img {
   text-underline-offset: 3px;
 }
 
-/* ---------- 10. 쇼핑 리워드 카드 ---------- */
+/* ---------- 10. 알뜰쇼핑 카드 ---------- */
 .reward-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -947,12 +947,13 @@ img {
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 999px;
-  background: var(--brand);
+  background: #B8432A;
   color: #fff;
 }
 
 .store-badge.is-naver {
   background: #03C75A;
+  color: #06381C;
 }
 
 .slot-tag {
@@ -1249,10 +1250,10 @@ img {
 }
 
 .tab.is-active {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: #B8432A;
+  border-color: #B8432A;
   color: #fff;
-  box-shadow: 0 6px 14px rgba(242, 107, 78, 0.28);
+  box-shadow: 0 6px 14px rgba(184, 67, 42, 0.28);
 }
 
 /* 툴바 (검색 + 필터) */
@@ -1729,4 +1730,324 @@ img {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ---------- 14. 전국 17개 시·도 · 가격 3단 분류 · 운영 상태 (v0.2) ---------- */
+
+/* 열린 지역 카드 */
+.region-card.is-open {
+  border-color: #FFC9B8;
+  background: linear-gradient(160deg, #FFFFFF 40%, #FFF0EA 100%);
+}
+
+.region-card.is-open:hover {
+  border-color: var(--brand);
+}
+
+.region-card.is-open .region-pill {
+  background: #B8432A;
+  color: #fff;
+}
+
+/* 가격 3단 분류 안내 카드 */
+.tier-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .tier-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tier-card--free {
+  border-color: #BFE6DC;
+  background: linear-gradient(160deg, #FFFFFF 40%, #EFFAF7 100%);
+}
+
+.tier-card--under {
+  border-color: #F3D9A8;
+  background: linear-gradient(160deg, #FFFFFF 40%, #FFF8EA 100%);
+}
+
+.tier-card--over {
+  border-color: #FFC9B8;
+  background: linear-gradient(160deg, #FFFFFF 40%, #FFF0EA 100%);
+}
+
+.tier-card .tier-emoji {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.tier-card h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tier-card .tier-range {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.tier-card p {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.tier-card ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.tier-card ul li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.tier-card ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.7;
+}
+
+.tier-card-link {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.tier-card-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 가격 3단 배지 · 카드 헤더 */
+.tier-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.tier-badge.tier-free {
+  background: #DFF4EE;
+  color: #176A59;
+}
+
+.tier-badge.tier-under {
+  background: #FFF1D8;
+  color: #7A4B09;
+}
+
+.tier-badge.tier-over {
+  background: #FFE4DC;
+  color: #A5381F;
+}
+
+.badge-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.info-card-title {
+  min-width: 0;
+}
+
+.info-sub {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* 탭 개수 */
+.tab-count {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  opacity: 0.78;
+}
+
+/* 필터 칩 그룹 (가격 / 종류 / 조건 / 구분) */
+.chip-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip-group-label {
+  flex-shrink: 0;
+  width: 32px;
+  padding-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* 가격 3단 안내 · 기준 시각 안내 */
+.tier-guide,
+.status-time {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: #FFF6EA;
+  border: 1px solid #F3E2CC;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.tier-guide strong,
+.status-time strong {
+  color: var(--ink);
+}
+
+/* 병원 · 약국 운영 시간 박스 & 현재 운영 상태 */
+.hours-box {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #FAF6F1;
+}
+
+.hours-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+}
+
+.open-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.open-status.status-open {
+  background: #DFF4EE;
+  color: #176A59;
+}
+
+.open-status.status-closing {
+  background: #FFF1D8;
+  color: #7A4B09;
+}
+
+.open-status.status-closed {
+  background: #EDE7E1;
+  color: #5E5148;
+}
+
+.hours-detail {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+
+@media (min-width: 400px) {
+  .hours-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hours-grid > div {
+  min-width: 0;
+}
+
+.hours-grid dt {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.hours-grid dd {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-grid.is-24h dd {
+  color: var(--mint-deep);
+}
+
+.hours-note {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 상세 페이지 하단 여백 (안전 영역) */
+.site-footer {
+  padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
 }
