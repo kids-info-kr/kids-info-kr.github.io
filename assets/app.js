@@ -459,7 +459,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221g') : (DATA_BASE + regionId + '_extra.js?v=20261221g');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221h') : (DATA_BASE + regionId + '_extra.js?v=20261221h');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -483,7 +483,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221g') : (DATA_BASE + regionId + '.js?v=20261221g');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221h') : (DATA_BASE + regionId + '.js?v=20261221h');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -703,7 +703,7 @@
       CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·유료로 나눴고, 실제 입장료·이용요금은 카드와 입장료·이용요금 비교 탭에서 확인할 수 있어요. 아이랑 가기 좋은 맛집·카페(블로그 리뷰 1,000건 이상, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 공영·민간 주차장과 주변 1km 주차장 안내, 공원·도서관·관광지·동물병원, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
+      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·유료로 나눴고, 실제 입장료·이용요금은 카드와 입장료·이용요금 비교 탭에서 확인할 수 있어요. 아이 동반 가능한 맛집·카페(노키즈존 제외 · 블로그 리뷰 1,000+ 우선 수록 및 방문자 리뷰 1,000+ 인기 매장(블로그 500+) 포함, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 공영·민간 주차장과 주변 1km 주차장 안내, 공원·도서관·관광지·동물병원, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -724,6 +724,7 @@
         var el = $('#' + id, root);
         if (el) el.textContent = statMap[id] == null ? '' : statMap[id];
       });
+      updateOpenNowStat();
 
       if (tabsEl) {
         $$('[data-count]', tabsEl).forEach(function (el) {
@@ -737,6 +738,26 @@
       if (hashEnabled) {
         document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·동물병원 | 육아온';
       }
+    }
+
+    /* ----- 맨 위 '지금 연 병원·약국' 칩 -----
+       지금 시각 기준으로 운영 중인 병원·약국 수를 선택한 시·군·구 기준으로 센다. */
+    function openNowCount() {
+      if (!data || !data.tabs || !data.tabs.medical) return 0;
+      var now = new Date();
+      var items = data.tabs.medical.items || [];
+      var count = 0;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (state.district !== 'all' && (it.district || '') !== state.district) continue;
+        var st = getOpenStatus(it, now);
+        if (st && st.isOpen) count++;
+      }
+      return count;
+    }
+    function updateOpenNowStat() {
+      var el = $('#stat-opennow', root);
+      if (el) el.textContent = String(openNowCount());
     }
 
     /* ----- 시·군·구 필터 칩 -----
@@ -785,7 +806,7 @@
       state.tab = tabId;
       state.tier = 'all';
       state.kind = opts.kind || 'all';
-      state.medical = 'all';
+      state.medical = opts.medical || 'all';
       state.price = 'all';
       state.foodKind = 'all';
       state.foodBlog = 'all';
@@ -889,6 +910,7 @@
         var foodItems = foodTab.items || [];
         var blog3000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 3000; }).length;
         var blog1000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 1000; }).length;
+        var visitor1000 = foodItems.filter(function (it) { return districtMatch(it) && (it.visitorReviews || 0) >= 1000; }).length;
         var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
           { id: 'all', label: '전체' }, { id: 'restaurant', label: '🍽️ 맛집' }, { id: 'cafe', label: '☕ 카페' }
         ];
@@ -897,6 +919,7 @@
         ]).map(function (f) {
           if (f.id === '3000') return { id: f.id, label: f.label + ' ' + blog3000 };
           if (f.id === '1000') return { id: f.id, label: f.label + ' ' + blog1000 };
+          if (f.id === 'visitor1000') return { id: f.id, label: f.label + ' ' + visitor1000 };
           return f;
         });
         html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind);
@@ -950,9 +973,11 @@
       var badges = '';
       if (isPlay) badges += tierBadgeHtml(item.tier);
       if (item.real) {
-        badges += item.private
-          ? '<span class="data-badge is-real">공식 홈페이지 확인</span>'
-          : '<span class="data-badge is-real">실제 공공데이터</span>';
+        badges += item.naverPlace
+          ? '<span class="data-badge is-real">네이버 플레이스 확인</span>'
+          : (item.private
+            ? '<span class="data-badge is-real">공식 홈페이지 확인</span>'
+            : '<span class="data-badge is-real">실제 공공데이터</span>');
       } else {
         badges += '<span class="data-badge">시안 예시 데이터</span>';
       }
@@ -1085,7 +1110,7 @@
             '<small>영수증·방문 인증</small>' +
           '</div>' +
         '</div>' +
-        '<p class="review-sep-note">두 리뷰는 <strong>서로 다른 지표</strong>예요. 방문자 리뷰는 음료·서비스 제공 등으로 늘 수 있어, 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳만 담았어요.</p>' +
+        '<p class="review-sep-note">두 리뷰는 <strong>서로 다른 지표</strong>예요. 방문자 리뷰는 음료·서비스 제공 등으로 늘 수 있어, 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳을 우선 수록하고 <strong>방문자 리뷰 1,000건 이상·블로그 리뷰 500건 이상</strong>인 인기 매장도 함께 담았어요. 아이 동반 가능한 곳만(노키즈존 제외) 실었어요.</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '') +
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
@@ -1096,7 +1121,7 @@
     }
 
     function foodGuideHtml() {
-      return '<p class="tier-guide food-guide">🍽️ 아이와 함께 가기 좋은 <strong>맛집·카페</strong>만 모았어요. <strong>📝 블로그 리뷰 수</strong>와 <strong>🧾 방문자(영수증) 리뷰 수</strong>를 카드마다 따로 표시했어요. 방문자 리뷰는 음료·서비스 제공으로 늘어날 수 있어, 이 사이트는 <strong>네이버 블로그 리뷰 1,000건 이상</strong>인 곳만 담았고 <strong>블로그 리뷰 3,000+</strong> 필터로 더 좁혀 볼 수 있어요. 리뷰 수는 <strong>네이버 플레이스 공개 정보(2026-12-21 확인)</strong> 기준이며 시간이 지나면 달라질 수 있으니 방문 전 최신 정보를 다시 확인하세요.</p>';
+      return '<p class="tier-guide food-guide">🍽️ <strong>아이 동반 가능한(노키즈존 제외) 맛집·카페</strong>를 모았어요. 유아의자(아기의자)가 없는 곳도 아이와 함께 가기 좋은 곳이라면 담았고, 유아의자·주차 여부는 각 카드의 <strong>👶 아이 동반 편의</strong>에 표시했어요(확인되지 않은 곳은 방문 전 확인). <strong>📝 블로그 리뷰 수</strong>와 <strong>🧾 방문자(영수증) 리뷰 수</strong>는 카드마다 따로 표시했어요. 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳을 우선 수록하고 <strong>방문자 리뷰 1,000건 이상·블로그 리뷰 500건 이상</strong>인 인기 매장도 함께 담았어요. <strong>블로그 리뷰 3,000+</strong> / <strong>방문자 리뷰 1,000+</strong> 필터로 더 좁혀 볼 수 있어요. 리뷰 수는 <strong>네이버 플레이스 공개 정보(2026-12-21 확인)</strong> 기준이며 시간이 지나면 달라질 수 있으니 방문 전 최신 정보를 다시 확인하세요.</p>';
     }
 
     function renderFood(tabDef, q) {
@@ -1107,6 +1132,7 @@
         var blog = item.blogReviews || 0;
         if (state.foodBlog === '3000' && blog < 3000) return false;
         if (state.foodBlog === '1000' && blog < 1000) return false;
+        if (state.foodBlog === 'visitor1000' && (item.visitorReviews || 0) < 1000) return false;
         return matchHay(foodHay(item), q);
       });
       items.sort(function (a, b) { return (b.blogReviews || 0) - (a.blogReviews || 0); });
@@ -1579,6 +1605,7 @@
         var val = chip.getAttribute('data-district') || 'all';
         state.district = val;
         renderDistrictChips();
+        updateOpenNowStat();
         renderChips();
         renderResults();
         syncDistrictUrl();
@@ -1590,9 +1617,17 @@
         var btn = event.target.closest ? event.target.closest('[data-stat-tab]') : null;
         if (!btn) return;
         var tab = btn.getAttribute('data-stat-tab');
-        activateTab(tab);
+        var openOnly = btn.getAttribute('data-stat-open') === '1';
+        activateTab(tab, openOnly ? { medical: 'open' } : null);
         scrollToToolbar();
       });
+    }
+
+    /* 1분마다 '지금 연 병원·약국' 개수 갱신 (운영 시작/종료 반영) */
+    if (window.setInterval) {
+      window.setInterval(function () {
+        if (data) updateOpenNowStat();
+      }, 60000);
     }
 
     var searchTimer = null;
@@ -1646,6 +1681,7 @@
         state.query = '';
         if (searchInput) searchInput.value = '';
         renderDistrictChips();
+        updateOpenNowStat();
         renderChips();
         renderResults();
         syncDistrictUrl();

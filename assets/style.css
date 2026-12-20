@@ -1207,6 +1207,21 @@ img {
   font-weight: 800;
 }
 
+/* 맨 위 '지금 연 병원·약국' 칩 강조 */
+.stat-chip.stat-chip-opennow {
+  background: #DFF4EE;
+  border-color: #8FD6C6;
+  color: #176A59;
+}
+.stat-chip.stat-chip-opennow strong {
+  color: #176A59;
+}
+.stat-chip.stat-chip-opennow:hover,
+.stat-chip.stat-chip-opennow:focus-visible {
+  border-color: var(--mint);
+  color: var(--mint-deep);
+}
+
 /* 탭 바 */
 .tabbar-wrap {
   position: sticky;
