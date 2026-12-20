@@ -278,8 +278,26 @@
   function mapQueryText(item) {
     return String(item && item.name != null ? item.name : '').trim();
   }
+  /* 네이버 플레이스 ID가 확인된 곳(맛집·카페, 키즈카페, 확인된 놀이터 등)은
+     검색 결과 목록이 아니라 장소 상세 페이지(m.place.naver.com/place/<id>/home)로 바로 연다. */
+  function naverPlaceIdOf(item) {
+    if (!item) return '';
+    var raw = item.naverPlaceId || item.placeId || '';
+    if (!raw && item.placeUrl) {
+      var m = String(item.placeUrl).match(/place\/(\d+)/);
+      if (m) raw = m[1];
+    }
+    return String(raw || '').replace(/[^0-9]/g, '');
+  }
+  function naverPlaceUrl(item) {
+    var pid = naverPlaceIdOf(item);
+    return pid ? ('https://m.place.naver.com/place/' + pid + '/home') : '';
+  }
   function naverMapUrl(item) {
-    /* 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…) */
+    /* 플레이스 ID가 있으면 장소 상세 페이지로 직링크 */
+    var direct = naverPlaceUrl(item);
+    if (direct) return direct;
+    /* 없으면 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…) */
     return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(mapQueryText(item));
   }
   function kakaoMapUrl(item) {
@@ -423,8 +441,6 @@
      ====================================================================== */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
-    { id: 'free', kind: 'play', tier: 'free' },
-    { id: 'paid', kind: 'play', tier: 'paid' },
     { id: 'food', kind: 'food' },
     { id: 'medical', kind: 'medical' },
     { id: 'parking', kind: 'parking' },
@@ -459,7 +475,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221h') : (DATA_BASE + regionId + '_extra.js?v=20261221h');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221i') : (DATA_BASE + regionId + '_extra.js?v=20261221i');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -483,7 +499,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221h') : (DATA_BASE + regionId + '.js?v=20261221h');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221i') : (DATA_BASE + regionId + '.js?v=20261221i');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -760,35 +776,111 @@
       if (el) el.textContent = String(openNowCount());
     }
 
-    /* ----- 시·군·구 필터 칩 -----
-       선택한 시·군·구 칩은 '전체' 바로 옆에 고정해서, 가로 스크롤이 왼쪽으로
-       초기화되어도 방금 누른 지역이 항상 보이게 한다. */
+    /* ----- 시·군·구 선택 드롭다운 -----
+       가로 스크롤 칩 줄 대신 한 줄짜리 <select> 드롭다운으로 표시한다.
+       옵션마다 현재 탭·필터·검색어 기준의 항목 수를 같이 보여 준다. */
+    function districtCountsForCurrentTab() {
+      var tabDef = TAB_MAP[state.tab];
+      var empty = { total: 0, counts: {} };
+      if (!tabDef || !data) return empty;
+      var q = normalize(state.query);
+      var list = [];
+      function collect(items, hayFn, extraOk) {
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (q && !matchHay(hayFn(it), q)) continue;
+          if (extraOk && !extraOk(it)) continue;
+          list.push(it);
+        }
+      }
+      var kind = tabDef.kind;
+      if (kind === 'play') {
+        var activeTier = tabDef.tier || state.tier;
+        collect(data.tabs.play && data.tabs.play.items, playHay, function (it) {
+          if (activeTier !== 'all' && it.tier !== activeTier) return false;
+          return state.kind === 'all' || it.kind === state.kind;
+        });
+      } else if (kind === 'food') {
+        collect(data.tabs.food && data.tabs.food.items, foodHay, function (it) {
+          if (state.foodKind !== 'all' && it.kind !== state.foodKind) return false;
+          var blog = it.blogReviews || 0;
+          if (state.foodBlog === '3000' && blog < 3000) return false;
+          if (state.foodBlog === '1000' && blog < 1000) return false;
+          if (state.foodBlog === 'visitor1000' && (it.visitorReviews || 0) < 1000) return false;
+          return true;
+        });
+      } else if (kind === 'medical') {
+        var now = new Date();
+        collect(data.tabs.medical && data.tabs.medical.items, medHay, function (it) {
+          if (state.medical === 'all') return true;
+          if (state.medical === 'open') {
+            var st = getOpenStatus(it, now);
+            return !!(st && st.isOpen);
+          }
+          return (it.tags || []).indexOf(state.medical) !== -1;
+        });
+      } else if (kind === 'parking') {
+        collect(data.tabs.parking && data.tabs.parking.items, parkingHay, function (it) {
+          if (state.parkingKind !== 'all' && it.kind !== state.parkingKind) return false;
+          return state.parkingFee === 'all' || it.fee === state.parkingFee;
+        });
+      } else if (kind === 'park') {
+        collect(data.tabs.park && data.tabs.park.items, parkHay, function (it) {
+          return state.parkType === 'all' || it.parkType === state.parkType;
+        });
+      } else if (kind === 'library') {
+        collect(data.tabs.library && data.tabs.library.items, libraryHay, function (it) {
+          return state.libraryKind === 'all' || it.ltype === state.libraryKind;
+        });
+      } else if (kind === 'tour') {
+        collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
+          return state.tourKind === 'all' || it.ttype === state.tourKind;
+        });
+      } else if (kind === 'vet') {
+        collect(data.tabs.vet && data.tabs.vet.items, vetHay, function (it) {
+          if (state.vetKind === 'all') return true;
+          if (state.vetKind === '24시') return !!it.h24;
+          return it.vkind === state.vetKind;
+        });
+      } else {
+        var priceTab = data.tabs.prices || {};
+        (priceTab.groups || []).forEach(function (g) {
+          (g.items || []).forEach(function (it) {
+            if (state.price !== 'all' && g.id !== state.price) return;
+            var row = { name: it.name, district: it.district, target: it.target, feature: it.feature, hours: it.hours, source: it.source, group: g.id };
+            if (q && !matchHay(priceHay(row, g.label), q)) return;
+            list.push(row);
+          });
+        });
+      }
+      var counts = {};
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i].district || '';
+        counts[d] = (counts[d] || 0) + 1;
+      }
+      return { total: list.length, counts: counts };
+    }
+
     function renderDistrictChips() {
       if (!districtEl) return;
       if (!data) { districtEl.innerHTML = ''; return; }
       var districts = data.districts || [];
       if (!districts.length) { districtEl.innerHTML = ''; return; }
-      var activeDistrict = state.district && state.district !== 'all' ? state.district : '';
-      var html = '<span class="chip-group-label">지역</span>' +
-        '<div class="district-pinned">' +
-        '<button type="button" class="chip district-chip' + (!activeDistrict ? ' is-active' : '') +
-        '" data-district="all" aria-pressed="' + (!activeDistrict ? 'true' : 'false') + '">전체</button>';
-      if (activeDistrict) {
-        html += '<button type="button" class="chip district-chip is-active" data-district="' + esc(activeDistrict) +
-          '" aria-pressed="true" aria-label="선택한 지역 ' + esc(activeDistrict) + '">' +
-          '<span class="chip-check" aria-hidden="true">✓</span>' + esc(activeDistrict) + '</button>';
-      }
-      html += '</div>' +
-        '<div class="district-scroll" aria-label="그 밖의 시·군·구 지역">';
+      var activeDistrict = state.district && state.district !== 'all' ? state.district : 'all';
+      if (activeDistrict !== 'all' && districts.indexOf(activeDistrict) === -1) activeDistrict = 'all';
+      var dc = districtCountsForCurrentTab();
+      var fmtN = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+      var html = '<label class="district-select-label" for="districtSelect">📍 지역</label>' +
+        '<div class="district-select-box">' +
+        '<select id="districtSelect" class="district-select" aria-label="시·군·구 지역 선택">' +
+        '<option value="all"' + (activeDistrict === 'all' ? ' selected' : '') + '>전체 (' + fmtN(dc.total) + ')</option>';
       districts.forEach(function (d) {
-        if (activeDistrict && d === activeDistrict) return;
-        html += '<button type="button" class="chip district-chip" data-district="' + esc(d) +
-          '" aria-pressed="false">' + esc(d) + '</button>';
+        html += '<option value="' + esc(d) + '"' + (d === activeDistrict ? ' selected' : '') + '>' +
+          esc(d) + ' (' + fmtN(dc.counts[d] || 0) + ')</option>';
       });
-      html += '</div>';
+      html += '</select><span class="district-select-arrow" aria-hidden="true">▾</span></div>';
       districtEl.innerHTML = html;
-      var scroller = districtEl.querySelector('.district-scroll');
-      if (scroller) scroller.scrollLeft = 0;
     }
 
     function syncDistrictUrl() {
@@ -802,9 +894,14 @@
     /* ----- 탭 전환 ----- */
     function activateTab(tabId, opts) {
       opts = opts || {};
+      /* 예전 #free / #paid 링크(또는 남은 참조)는 놀이터 탭의 무료/유료 필터로 연결한다. */
+      if (tabId === 'free' || tabId === 'paid') {
+        opts = { silent: opts.silent, tier: tabId, kind: opts.kind };
+        tabId = 'play-all';
+      }
       if (!TAB_MAP[tabId]) tabId = 'play-all';
       state.tab = tabId;
-      state.tier = 'all';
+      state.tier = opts.tier || 'all';
       state.kind = opts.kind || 'all';
       state.medical = opts.medical || 'all';
       state.price = 'all';
@@ -862,10 +959,12 @@
             return;
           }
           fillHeader();
+          renderDistrictChips();
           renderChips();
           renderResults();
         });
       } else {
+        renderDistrictChips();
         renderChips();
         renderResults();
       }
@@ -876,17 +975,46 @@
     }
 
     /* ----- 필터 칩 ----- */
-    function chipGroupHtml(groupLabel, filters, groupKey, current) {
+    function chipGroupHtml(groupLabel, filters, groupKey, current, counts) {
       return '<div class="chip-group">' +
         '<span class="chip-group-label">' + esc(groupLabel) + '</span>' +
         '<div class="chip-row" role="group" aria-label="' + esc(groupLabel) + ' 필터">' +
         filters.map(function (f) {
           var active = f.id === current;
+          var n = counts && counts[f.id] != null ? counts[f.id] : null;
+          var label = f.label + (n != null ? ' ' + Number(n).toLocaleString('ko-KR') : '');
           return '<button type="button" class="chip' + (active ? ' is-active' : '') +
             '" data-filter-group="' + esc(groupKey) + '" data-filter="' + esc(f.id) +
-            '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(f.label) + '</button>';
+            '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(label) + '</button>';
         }).join('') +
         '</div></div>';
+    }
+
+    /* 필터 칩 옵션별 현재 개수 계산:
+       선택한 시·군·구와 검색어 기준으로, 다른 필터 그룹의 현재 선택은 반영하고(교차 필터)
+       자기 그룹의 선택은 반영하지 않는다. */
+    function countChipOptions(baseItems, options, matchOption, matchOther) {
+      var counts = {};
+      options.forEach(function (o) { counts[o.id] = 0; });
+      for (var i = 0; i < baseItems.length; i++) {
+        var it = baseItems[i];
+        if (matchOther && !matchOther(it)) continue;
+        for (var j = 0; j < options.length; j++) {
+          if (matchOption(options[j].id, it)) counts[options[j].id]++;
+        }
+      }
+      return counts;
+    }
+    function districtQueryItems(tabKey, hayFn) {
+      var q = normalize(state.query);
+      var src = (data && data.tabs && data.tabs[tabKey] && data.tabs[tabKey].items) || [];
+      var out = [];
+      for (var i = 0; i < src.length; i++) {
+        if (!districtMatch(src[i])) continue;
+        if (q && !matchHay(hayFn(src[i]), q)) continue;
+        out.push(src[i]);
+      }
+      return out;
     }
 
     function renderChips() {
@@ -895,61 +1023,113 @@
       var html = '';
 
       if (tabDef.kind === 'play') {
+        var playBase = districtQueryItems('play', playHay);
         if (!tabDef.tier) {
           var tierFilters = [{ id: 'all', label: '전체' }].concat(TIER_LIST.map(function (t) {
             return { id: t.id, label: t.label };
           }));
-          html += chipGroupHtml('가격', tierFilters, 'tier', state.tier);
+          var tierCounts = countChipOptions(playBase, tierFilters,
+            function (id, it) { return id === 'all' || it.tier === id; },
+            function (it) { return state.kind === 'all' || it.kind === state.kind; });
+          html += chipGroupHtml('가격', tierFilters, 'tier', state.tier, tierCounts);
         }
         var kindFilters = [{ id: 'all', label: '전체' }].concat(KIND_LIST.map(function (k) {
           return { id: k, label: k };
         }));
-        html += chipGroupHtml('종류', kindFilters, 'kind', state.kind);
+        var activeTier = tabDef.tier || state.tier;
+        var kindCounts = countChipOptions(playBase, kindFilters,
+          function (id, it) { return id === 'all' || it.kind === id; },
+          function (it) { return activeTier === 'all' || it.tier === activeTier; });
+        html += chipGroupHtml('종류', kindFilters, 'kind', state.kind, kindCounts);
       } else if (tabDef.kind === 'food') {
         var foodTab = data.tabs.food || {};
-        var foodItems = foodTab.items || [];
-        var blog3000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 3000; }).length;
-        var blog1000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 1000; }).length;
-        var visitor1000 = foodItems.filter(function (it) { return districtMatch(it) && (it.visitorReviews || 0) >= 1000; }).length;
+        var foodBase = districtQueryItems('food', foodHay);
         var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
           { id: 'all', label: '전체' }, { id: 'restaurant', label: '🍽️ 맛집' }, { id: 'cafe', label: '☕ 카페' }
         ];
-        var foodBlogFilters = ((foodTab.filters && foodTab.filters.blog) || [
+        var foodBlogFilters = (foodTab.filters && foodTab.filters.blog) || [
           { id: 'all', label: '전체' }, { id: '3000', label: '블로그 리뷰 3,000+' }, { id: '1000', label: '블로그 리뷰 1,000+' }
-        ]).map(function (f) {
-          if (f.id === '3000') return { id: f.id, label: f.label + ' ' + blog3000 };
-          if (f.id === '1000') return { id: f.id, label: f.label + ' ' + blog1000 };
-          if (f.id === 'visitor1000') return { id: f.id, label: f.label + ' ' + visitor1000 };
-          return f;
-        });
-        html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind);
-        html += chipGroupHtml('블로그', foodBlogFilters, 'foodBlog', state.foodBlog);
+        ];
+        var foodBlogMatch = function (id, it) {
+          if (id === 'all') return true;
+          var blog = it.blogReviews || 0;
+          if (id === '3000') return blog >= 3000;
+          if (id === '1000') return blog >= 1000;
+          if (id === 'visitor1000') return (it.visitorReviews || 0) >= 1000;
+          return true;
+        };
+        var foodKindCounts = countChipOptions(foodBase, foodKindFilters,
+          function (id, it) { return id === 'all' || it.kind === id; },
+          function (it) { return foodBlogMatch(state.foodBlog, it); });
+        var foodBlogCounts = countChipOptions(foodBase, foodBlogFilters, foodBlogMatch,
+          function (it) { return state.foodKind === 'all' || it.kind === state.foodKind; });
+        html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind, foodKindCounts);
+        html += chipGroupHtml('블로그', foodBlogFilters, 'foodBlog', state.foodBlog, foodBlogCounts);
       } else if (tabDef.kind === 'medical') {
         var now = new Date();
-        var openCount = (data.tabs.medical.items || []).filter(function (it) {
-          if (!districtMatch(it)) return false;
-          var st = getOpenStatus(it, now);
-          return !!(st && st.isOpen);
-        }).length;
-        var medFilters = (data.tabs.medical.filters || []).map(function (f) {
-          if (f.id === 'open') return { id: f.id, label: f.label + ' ' + openCount };
-          return f;
+        var medBase = districtQueryItems('medical', medHay);
+        var medFilters = (data.tabs.medical.filters || []).map(function (f) { return { id: f.id, label: f.label }; });
+        var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
+          if (id === 'all') return true;
+          if (id === 'open') {
+            var st = getOpenStatus(it, now);
+            return !!(st && st.isOpen);
+          }
+          return (it.tags || []).indexOf(id) !== -1;
         });
-        html += chipGroupHtml('조건', medFilters, 'medical', state.medical);
+        html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts);
       } else if (tabDef.kind === 'parking') {
+        var parkingBase = districtQueryItems('parking', parkingHay);
         var pt = data.tabs.parking || {};
-        html += chipGroupHtml('구분', pt.filters || [{ id: 'all', label: '전체' }, { id: '공영', label: '공영주차장' }, { id: '민간', label: '민간주차장' }], 'parkingKind', state.parkingKind);
-        html += chipGroupHtml('요금', pt.feeFilters || [{ id: 'all', label: '전체' }, { id: '무료', label: '무료' }, { id: '유료', label: '유료' }], 'parkingFee', state.parkingFee);
+        var parkingKindFilters = pt.filters || [{ id: 'all', label: '전체' }, { id: '공영', label: '공영주차장' }, { id: '민간', label: '민간주차장' }];
+        var parkingFeeFilters = pt.feeFilters || [{ id: 'all', label: '전체' }, { id: '무료', label: '무료' }, { id: '유료', label: '유료' }];
+        var parkingKindCounts = countChipOptions(parkingBase, parkingKindFilters,
+          function (id, it) { return id === 'all' || it.kind === id; },
+          function (it) { return state.parkingFee === 'all' || it.fee === state.parkingFee; });
+        var parkingFeeCounts = countChipOptions(parkingBase, parkingFeeFilters,
+          function (id, it) { return id === 'all' || it.fee === id; },
+          function (it) { return state.parkingKind === 'all' || it.kind === state.parkingKind; });
+        html += chipGroupHtml('구분', parkingKindFilters, 'parkingKind', state.parkingKind, parkingKindCounts);
+        html += chipGroupHtml('요금', parkingFeeFilters, 'parkingFee', state.parkingFee, parkingFeeCounts);
       } else if (tabDef.kind === 'park') {
-        html += chipGroupHtml('공원', (data.tabs.park && data.tabs.park.filters) || [{ id: 'all', label: '전체' }], 'parkType', state.parkType);
+        var parkBase = districtQueryItems('park', parkHay);
+        var parkFilters = (data.tabs.park && data.tabs.park.filters) || [{ id: 'all', label: '전체' }];
+        html += chipGroupHtml('공원', parkFilters, 'parkType', state.parkType,
+          countChipOptions(parkBase, parkFilters, function (id, it) { return id === 'all' || it.parkType === id; }));
       } else if (tabDef.kind === 'library') {
-        html += chipGroupHtml('유형', (data.tabs.library && data.tabs.library.filters) || [{ id: 'all', label: '전체' }], 'libraryKind', state.libraryKind);
+        var libBase = districtQueryItems('library', libraryHay);
+        var libFilters = (data.tabs.library && data.tabs.library.filters) || [{ id: 'all', label: '전체' }];
+        html += chipGroupHtml('유형', libFilters, 'libraryKind', state.libraryKind,
+          countChipOptions(libBase, libFilters, function (id, it) { return id === 'all' || it.ltype === id; }));
       } else if (tabDef.kind === 'tour') {
-        html += chipGroupHtml('구분', (data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }], 'tourKind', state.tourKind);
+        var tourBase = districtQueryItems('tour', tourHay);
+        var tourFilters = (data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }];
+        html += chipGroupHtml('구분', tourFilters, 'tourKind', state.tourKind,
+          countChipOptions(tourBase, tourFilters, function (id, it) { return id === 'all' || it.ttype === id; }));
       } else if (tabDef.kind === 'vet') {
-        html += chipGroupHtml('구분', (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }], 'vetKind', state.vetKind);
+        var vetBase = districtQueryItems('vet', vetHay);
+        var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
+        html += chipGroupHtml('구분', vetFilters, 'vetKind', state.vetKind,
+          countChipOptions(vetBase, vetFilters, function (id, it) {
+            if (id === 'all') return true;
+            if (id === '24시') return !!it.h24;
+            return it.vkind === id;
+          }));
       } else {
-        html += chipGroupHtml('구분', data.tabs.prices.filters || [{ id: 'all', label: '전체' }], 'price', state.price);
+        var priceTab = data.tabs.prices || {};
+        var priceQ = normalize(state.query);
+        var priceRows = [];
+        (priceTab.groups || []).forEach(function (g) {
+          (g.items || []).forEach(function (it) {
+            var row = { name: it.name, district: it.district, target: it.target, feature: it.feature, hours: it.hours, source: it.source, group: g.id };
+            if (state.district !== 'all' && (row.district || '') !== state.district) return;
+            if (priceQ && !matchHay(priceHay(row, g.label), priceQ)) return;
+            priceRows.push(row);
+          });
+        });
+        var priceFilters = priceTab.filters || [{ id: 'all', label: '전체' }];
+        html += chipGroupHtml('구분', priceFilters, 'price', state.price,
+          countChipOptions(priceRows, priceFilters, function (id, it) { return id === 'all' || it.group === id; }));
       }
 
       chipsEl.innerHTML = '<div class="chip-groups">' + html + '</div>';
@@ -1085,7 +1265,8 @@
       var amenHtml = (item.amenities || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
       var tags = (item.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + '</span>'; }).join('');
 
-      var placeLink = item.placeUrl
+      /* 네이버 지도 버튼이 이미 플레이스 상세 페이지로 직링크되면 중복 버튼은 숨긴다. */
+      var placeLink = (item.placeUrl && item.placeUrl !== naverMapUrl(item))
         ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '">네이버 플레이스 정보</a>'
         : '';
 
@@ -1593,17 +1774,17 @@
         else if (group === 'libraryKind') state.libraryKind = val;
         else if (group === 'tourKind') state.tourKind = val;
         else if (group === 'vetKind') state.vetKind = val;
+        renderDistrictChips();
         renderChips();
         renderResults();
       });
     }
 
     if (districtEl) {
-      districtEl.addEventListener('click', function (event) {
-        var chip = event.target.closest ? event.target.closest('.district-chip') : null;
-        if (!chip) return;
-        var val = chip.getAttribute('data-district') || 'all';
-        state.district = val;
+      districtEl.addEventListener('change', function (event) {
+        var sel = event.target && event.target.id === 'districtSelect' ? event.target : null;
+        if (!sel) return;
+        state.district = sel.value || 'all';
         renderDistrictChips();
         updateOpenNowStat();
         renderChips();
@@ -1618,7 +1799,12 @@
         if (!btn) return;
         var tab = btn.getAttribute('data-stat-tab');
         var openOnly = btn.getAttribute('data-stat-open') === '1';
-        activateTab(tab, openOnly ? { medical: 'open' } : null);
+        var statTier = btn.getAttribute('data-stat-tier') || '';
+        var statKind = btn.getAttribute('data-stat-kind') || '';
+        var opts = null;
+        if (openOnly) opts = { medical: 'open' };
+        else if (statTier || statKind) opts = { tier: statTier || undefined, kind: statKind || undefined };
+        activateTab(tab, opts);
         scrollToToolbar();
       });
     }
@@ -1636,6 +1822,8 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.query = searchInput.value.trim();
+          renderDistrictChips();
+          renderChips();
           renderResults();
         }, 120);
       });
@@ -1732,7 +1920,8 @@
       if (h.indexOf('region-') === 0) return null;
       if (!h) return null;
       if (h === 'public') return { tab: 'play-all', kind: '공공 놀이터' };
-      if (h === 'under10k' || h === 'over10k') return { tab: 'paid' };
+      if (h === 'free') return { tab: 'play-all', tier: 'free' };
+      if (h === 'paid' || h === 'under10k' || h === 'over10k') return { tab: 'play-all', tier: 'paid' };
       if (h === 'playground') return { tab: 'play-all', kind: '일반 놀이터' };
       if (h === 'play') return { tab: 'play-all' };
       if (h === 'matjip' || h === 'cafe' || h === 'restaurant' || h === 'foods') return { tab: 'food' };
@@ -1744,8 +1933,8 @@
       if (!data) return;
       var resolved = resolveHash(window.location.hash);
       if (!resolved) return;
-      if (resolved.tab === state.tab && (resolved.kind || 'all') === state.kind) return;
-      activateTab(resolved.tab, { silent: true, kind: resolved.kind });
+      if (resolved.tab === state.tab && (resolved.kind || 'all') === state.kind && (resolved.tier || 'all') === state.tier) return;
+      activateTab(resolved.tab, { silent: true, kind: resolved.kind, tier: resolved.tier });
     });
 
     /* ----- 지역 데이터 불러오기 (동적 로딩 + 시·군·구 파라미터) ----- */
@@ -1801,7 +1990,7 @@
           updateOpenNowStat();
           renderDistrictChips();
           var initial = hashEnabled ? resolveHash(window.location.hash) : null;
-          if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind });
+          if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind, tier: initial.tier });
           else activateTab('play-all', { silent: true });
           resolve(true);
         });

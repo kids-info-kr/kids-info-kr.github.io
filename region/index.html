@@ -10,7 +10,7 @@
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261221h">
+  <link rel="stylesheet" href="../assets/style.css?v=20261221i">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -56,8 +56,8 @@
         <ul class="stat-chips" id="statChips" aria-label="페이지 구성 (누르면 해당 탭으로 이동)">
           <li><button type="button" class="stat-chip stat-chip-opennow" data-stat-tab="medical" data-stat-open="1"><strong id="stat-opennow">0</strong> 🟢 지금 연 병원·약국</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="play-all"><strong id="stat-play">0</strong> 놀이터·키즈카페</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="free"><strong id="stat-free">0</strong> 무료</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="paid"><strong id="stat-paid">0</strong> 유료</button></li>
+          <li><button type="button" class="stat-chip" data-stat-tab="play-all" data-stat-tier="free"><strong id="stat-free">0</strong> 무료</button></li>
+          <li><button type="button" class="stat-chip" data-stat-tab="play-all" data-stat-tier="paid"><strong id="stat-paid">0</strong> 유료</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="food"><strong id="stat-food">0</strong> 🍽️ 맛집·카페</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="medical"><strong id="stat-medical">0</strong> 소아과·병원·약국</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="prices"><strong id="stat-prices">0</strong> 입장료·이용요금 비교</button></li>
@@ -65,21 +65,19 @@
       </div>
     </section>
 
-    <!-- 탭 바 (스크롤해도 상단 고정) -->
+    <!-- 탭 바 (3열 컴팩트 그리드 — 가로 스크롤 없음) -->
     <div class="tabbar-wrap" id="tabbar">
       <div class="wrap">
         <div class="tabbar" role="tablist" aria-label="육아 정보 카테고리">
-          <button class="tab is-active" type="button" id="tab-play-all" role="tab" aria-selected="true" aria-controls="panel" data-tab="play-all">🎡 놀이터 전체<span class="tab-count" data-count="play-all"></span></button>
-          <button class="tab" type="button" id="tab-free" role="tab" aria-selected="false" aria-controls="panel" data-tab="free" tabindex="-1">🆓 무료<span class="tab-count" data-count="free"></span></button>
-          <button class="tab" type="button" id="tab-paid" role="tab" aria-selected="false" aria-controls="panel" data-tab="paid" tabindex="-1">💳 유료<span class="tab-count" data-count="paid"></span></button>
-          <button class="tab" type="button" id="tab-food" role="tab" aria-selected="false" aria-controls="panel" data-tab="food" tabindex="-1">🍽️ 아이랑 맛집·카페<span class="tab-count" data-count="food"></span></button>
-          <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1">🩺 소아과·병원·약국<span class="tab-count" data-count="medical"></span></button>
-          <button class="tab" type="button" id="tab-parking" role="tab" aria-selected="false" aria-controls="panel" data-tab="parking" tabindex="-1">🅿️ 주차장<span class="tab-count" data-count="parking"></span></button>
-          <button class="tab" type="button" id="tab-park" role="tab" aria-selected="false" aria-controls="panel" data-tab="park" tabindex="-1">🌳 공원<span class="tab-count" data-count="park"></span></button>
-          <button class="tab" type="button" id="tab-library" role="tab" aria-selected="false" aria-controls="panel" data-tab="library" tabindex="-1">📚 도서관<span class="tab-count" data-count="library"></span></button>
-          <button class="tab" type="button" id="tab-tour" role="tab" aria-selected="false" aria-controls="panel" data-tab="tour" tabindex="-1">🎡 관광지<span class="tab-count" data-count="tour"></span></button>
-          <button class="tab" type="button" id="tab-vet" role="tab" aria-selected="false" aria-controls="panel" data-tab="vet" tabindex="-1">🐾 동물병원<span class="tab-count" data-count="vet"></span></button>
-          <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 입장료·이용요금 비교<span class="tab-count" data-count="prices"></span></button>
+          <button class="tab is-active" type="button" id="tab-play-all" role="tab" aria-selected="true" aria-controls="panel" data-tab="play-all"><span class="tab-label">놀이터·키즈카페</span><span class="tab-count" data-count="play-all"></span></button>
+          <button class="tab" type="button" id="tab-food" role="tab" aria-selected="false" aria-controls="panel" data-tab="food" tabindex="-1"><span class="tab-label">맛집·카페</span><span class="tab-count" data-count="food"></span></button>
+          <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1"><span class="tab-label">병원·약국</span><span class="tab-count" data-count="medical"></span></button>
+          <button class="tab" type="button" id="tab-parking" role="tab" aria-selected="false" aria-controls="panel" data-tab="parking" tabindex="-1"><span class="tab-label">주차장</span><span class="tab-count" data-count="parking"></span></button>
+          <button class="tab" type="button" id="tab-park" role="tab" aria-selected="false" aria-controls="panel" data-tab="park" tabindex="-1"><span class="tab-label">공원</span><span class="tab-count" data-count="park"></span></button>
+          <button class="tab" type="button" id="tab-library" role="tab" aria-selected="false" aria-controls="panel" data-tab="library" tabindex="-1"><span class="tab-label">도서관</span><span class="tab-count" data-count="library"></span></button>
+          <button class="tab" type="button" id="tab-tour" role="tab" aria-selected="false" aria-controls="panel" data-tab="tour" tabindex="-1"><span class="tab-label">관광지</span><span class="tab-count" data-count="tour"></span></button>
+          <button class="tab" type="button" id="tab-vet" role="tab" aria-selected="false" aria-controls="panel" data-tab="vet" tabindex="-1"><span class="tab-label">동물병원</span><span class="tab-count" data-count="vet"></span></button>
+          <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1"><span class="tab-label">요금비교</span><span class="tab-count" data-count="prices"></span></button>
         </div>
       </div>
     </div>
@@ -93,7 +91,7 @@
             <label class="sr-only" for="itemSearch">시설 검색</label>
             <input id="itemSearch" type="search" placeholder="시설 검색 (예: 무료, 실내)" autocomplete="off">
           </div>
-          <div class="district-chips" id="districtChips" role="group" aria-label="시·군·구 지역 필터"></div>
+          <div class="district-chips district-select-wrap" id="districtChips" role="group" aria-label="시·군·구 지역 선택"></div>
           <div class="filter-chips" id="filterChips" role="group" aria-label="조건 필터"></div>
           <p class="result-count" id="resultCount" aria-live="polite"></p>
           <p class="map-help-note">💡 지도 버튼이 안 열리면 카드의 <strong>📋 지도 링크 복사</strong>를 누른 뒤 나오는 주소를 길게 눌러 복사해 브라우저(Chrome·삼성 인터넷) 주소창에 붙여넣어 주세요.</p>
@@ -292,7 +290,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261221h"></script>
-  <script src="../assets/app.js?v=20261221h"></script>
+  <script src="../assets/data/common.js?v=20261221i"></script>
+  <script src="../assets/app.js?v=20261221i"></script>
 </body>
 </html>

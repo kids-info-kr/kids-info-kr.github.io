@@ -1222,42 +1222,62 @@ img {
   color: var(--mint-deep);
 }
 
-/* 탭 바 */
+/* 탭 바 — 3열 컴팩트 그리드 (가로 스크롤 없음) */
 .tabbar-wrap {
-  position: sticky;
-  top: 62px;
+  position: static;
   z-index: 40;
   background: rgba(255, 249, 243, 0.93);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
-}
-
-.tabbar {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 10px 0;
-  scrollbar-width: none;
   min-width: 0;
   max-width: 100%;
 }
 
-.tabbar::-webkit-scrollbar {
-  display: none;
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
 }
 
 .tab {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 9px 14px;
-  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  font-size: 0.84rem;
+  font-size: 0.73rem;
   font-weight: 800;
+  line-height: 1.2;
   color: var(--ink-soft);
   transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.tab-label {
+  display: block;
+  max-width: 100%;
+  word-break: keep-all;
+}
+
+.tab-count {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.tab-count:empty {
+  display: none;
 }
 
 .tab:hover {
@@ -1269,7 +1289,16 @@ img {
   background: #B8432A;
   border-color: #B8432A;
   color: #fff;
-  box-shadow: 0 6px 14px rgba(184, 67, 42, 0.28);
+  box-shadow: 0 4px 10px rgba(184, 67, 42, 0.26);
+}
+
+@media (min-width: 800px) {
+  .tabbar-wrap {
+    position: sticky;
+    top: 62px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 /* 툴바 (검색 + 필터) */
@@ -1947,15 +1976,6 @@ img {
   line-height: 1.45;
 }
 
-/* 탭 개수 */
-.tab-count {
-  display: inline-block;
-  margin-left: 4px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  opacity: 0.78;
-}
-
 /* 필터 칩 그룹 (가격 / 종류 / 조건 / 구분) */
 .chip-groups {
   display: flex;
@@ -2104,7 +2124,8 @@ img {
 }
 
 /* ---------- v0.4: 시·군·구 필터 / 카드 설명 / 지도 버튼 / 장소 추가 요청 ---------- */
-.district-chips {
+.district-chips,
+.district-select-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2112,46 +2133,59 @@ img {
   max-width: 100%;
 }
 
-.district-chips .chip-group-label {
-  width: auto;
-  padding-top: 0;
+.district-select-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.district-select-label {
   flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
-.district-pinned {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
-}
-
-.district-pinned .chip.is-active {
-  box-shadow: 0 2px 8px rgba(23, 20, 17, 0.22);
-}
-
-.chip-check {
-  display: inline-block;
-  margin-right: 3px;
-  font-size: 0.72rem;
-  line-height: 1;
-  vertical-align: 1px;
-}
-
-.district-scroll {
-  display: flex;
+.district-select-box {
+  position: relative;
   flex: 1 1 auto;
-  gap: 7px;
-  overflow-x: auto;
-  padding: 2px 2px 6px;
   min-width: 0;
   max-width: 100%;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
 }
 
-.district-scroll .chip {
-  flex-shrink: 0;
-  white-space: nowrap;
+.district-select {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 9px 32px 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.district-select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(242, 107, 78, 0.16);
+}
+
+.district-select-arrow {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.78rem;
+  color: var(--brand-dark);
 }
 
 @media (min-width: 800px) {
