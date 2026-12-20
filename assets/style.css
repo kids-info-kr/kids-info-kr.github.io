@@ -651,118 +651,80 @@ img {
 
 .region-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 @media (min-width: 640px) {
   .region-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
   }
 }
 
 @media (min-width: 960px) {
   .region-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
   }
 }
 
 .region-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 9px 11px;
   text-align: left;
-  min-height: 152px;
-  padding: 16px 16px 14px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .region-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: var(--line-strong);
-}
-
-.region-card.is-sample {
-  border-color: #FFC9B8;
-  background: linear-gradient(160deg, #FFFFFF 30%, #FFF0EA 100%);
-}
-
-.region-card.is-sample:hover {
   border-color: var(--brand);
 }
 
-.region-card.is-upcoming {
-  cursor: pointer;
-  background: linear-gradient(160deg, #FFFFFF, #FDF7F1);
-}
-
-@media (min-width: 640px) {
-  .region-card.is-sample {
-    grid-column: span 2;
-  }
+.region-card:active {
+  transform: scale(0.97);
 }
 
 .region-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 1.05rem;
-  margin-bottom: 8px;
+  font-size: 0.92rem;
 }
 
-.region-pill {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: #F4EBE2;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.is-sample .region-pill {
-  background: var(--brand);
-  color: #fff;
+.region-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .region-name {
-  font-size: 1.14rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .region-meta {
-  font-size: 0.76rem;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.region-cta {
-  margin-top: auto;
-  padding-top: 10px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--brand-dark);
-}
-
-.is-upcoming .region-cta {
-  color: #B4A59A;
+  font-size: 0.72rem;
   font-weight: 700;
+  color: #6F6055;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .region-empty {
@@ -1765,11 +1727,6 @@ img {
 
 .region-card.is-open:hover {
   border-color: var(--brand);
-}
-
-.region-card.is-open .region-pill {
-  background: #B8432A;
-  color: #fff;
 }
 
 /* 가격 3단 분류 안내 카드 */
