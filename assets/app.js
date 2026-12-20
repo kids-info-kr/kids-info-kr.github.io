@@ -373,6 +373,7 @@
     { id: 'free', kind: 'play', tier: 'free' },
     { id: 'under10k', kind: 'play', tier: 'under10k' },
     { id: 'over10k', kind: 'play', tier: 'over10k' },
+    { id: 'food', kind: 'food' },
     { id: 'medical', kind: 'medical' },
     { id: 'prices', kind: 'prices' }
   ];
@@ -418,7 +419,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodBlog: 'all', district: 'all', query: '' };
 
     function setText(sel, text) {
       var el = $(sel, root);
@@ -452,6 +453,19 @@
       return normalize([item.name, item.district, item.target, item.feature, item.hours, sval(item.source), groupLabel].join(' '));
     }
 
+    function foodHay(item) {
+      return normalize([
+        item.name, item.type, item.kind, item.kindLabel, item.district, item.address, item.hours, item.phone,
+        item.desc, (item.amenities || []).join(' '), (item.conveniences || []).join(' '),
+        (item.tags || []).join(' '), sval(item.source), item.reviewBasis, item.id
+      ].join(' '));
+    }
+
+    function fmtCount(n) {
+      if (n == null || n === '' || isNaN(Number(n))) return '-';
+      return Number(n).toLocaleString('ko-KR');
+    }
+
     function districtMatch(item) {
       return state.district === 'all' || (item.district || '') === state.district;
     }
@@ -462,7 +476,7 @@
       CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아청소년과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
+      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 아이랑 가기 좋은 맛집·카페(블로그 리뷰 1,000건 이상, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -477,7 +491,7 @@
       var c = data.counts || {};
       var statMap = {
         'stat-play': c.play, 'stat-free': c.free, 'stat-under10k': c.under10k,
-        'stat-over10k': c.over10k, 'stat-medical': c.medical, 'stat-prices': c.prices
+        'stat-over10k': c.over10k, 'stat-food': c.food, 'stat-medical': c.medical, 'stat-prices': c.prices
       };
       Object.keys(statMap).forEach(function (id) {
         var el = $('#' + id, root);
@@ -494,7 +508,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 육아온';
+        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·아이랑 맛집·카페·소아과·약국 | 육아온';
       }
     }
 
@@ -534,6 +548,8 @@
       state.kind = opts.kind || 'all';
       state.medical = 'all';
       state.price = 'all';
+      state.foodKind = 'all';
+      state.foodBlog = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
 
@@ -551,6 +567,7 @@
       var label = '';
       if (data) {
         if (tabDef.kind === 'play') { ph = data.tabs.play.placeholder; label = '놀이터·키즈카페'; }
+        else if (tabDef.kind === 'food') { ph = (data.tabs.food && data.tabs.food.placeholder) || '맛집·카페 검색 (예: 카페, 브런치, 아기의자, 주차)'; label = '아이랑 맛집·카페'; }
         else if (tabDef.kind === 'medical') { ph = data.tabs.medical.placeholder; label = '소아과·병원·약국'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
@@ -597,6 +614,23 @@
           return { id: k, label: k };
         }));
         html += chipGroupHtml('종류', kindFilters, 'kind', state.kind);
+      } else if (tabDef.kind === 'food') {
+        var foodTab = data.tabs.food || {};
+        var foodItems = foodTab.items || [];
+        var blog3000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 3000; }).length;
+        var blog1000 = foodItems.filter(function (it) { return districtMatch(it) && (it.blogReviews || 0) >= 1000; }).length;
+        var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
+          { id: 'all', label: '전체' }, { id: 'restaurant', label: '🍽️ 맛집' }, { id: 'cafe', label: '☕ 카페' }
+        ];
+        var foodBlogFilters = ((foodTab.filters && foodTab.filters.blog) || [
+          { id: 'all', label: '전체' }, { id: '3000', label: '블로그 리뷰 3,000+' }, { id: '1000', label: '블로그 리뷰 1,000+' }
+        ]).map(function (f) {
+          if (f.id === '3000') return { id: f.id, label: f.label + ' ' + blog3000 };
+          if (f.id === '1000') return { id: f.id, label: f.label + ' ' + blog1000 };
+          return f;
+        });
+        html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind);
+        html += chipGroupHtml('블로그', foodBlogFilters, 'foodBlog', state.foodBlog);
       } else if (tabDef.kind === 'medical') {
         var now = new Date();
         var openCount = (data.tabs.medical.items || []).filter(function (it) {
@@ -715,6 +749,94 @@
       resultArea.innerHTML = tierGuideHtml() +
         '<div class="card-grid">' +
         items.map(function (it) { return itemCardHtml(it, {}); }).join('') +
+        '</div>';
+    }
+
+    /* ----- 🍽️ 아이랑 맛집·카페 탭 (블로그 리뷰 / 방문자 리뷰 분리) ----- */
+    function foodCardHtml(item) {
+      var isCafe = item.kind === 'cafe';
+      var kindLabel = isCafe ? '☕ 카페' : '🍽️ 맛집';
+      var kindClass = isCafe ? 'food-badge is-cafe' : 'food-badge is-restaurant';
+      var blog = item.blogReviews;
+      var visitor = item.visitorReviews;
+      var blogBadge = (blog != null && blog >= 3000)
+        ? '<span class="data-badge is-blog3000">블로그 리뷰 3,000+</span>'
+        : ((blog != null && blog >= 1000) ? '<span class="data-badge is-blog1000">블로그 리뷰 1,000+</span>' : '');
+      var badges = '<span class="' + kindClass + '">' + kindLabel + '</span>' + blogBadge;
+
+      var facts = [
+        item.address ? ['위치', item.address] : null,
+        item.hours ? ['운영', item.hours] : null,
+        item.phone ? ['문의', item.phone] : null,
+        (item.source != null && item.source !== '') ? ['출처', sval(item.source)] : null
+      ].filter(Boolean);
+      var factsHtml = facts.map(function (pair) {
+        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+      }).join('');
+
+      var amenHtml = (item.amenities || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
+      var tags = (item.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + '</span>'; }).join('');
+
+      var placeLink = item.placeUrl
+        ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '" target="_blank" rel="noopener">네이버 플레이스 정보</a>'
+        : '';
+
+      return '<article class="info-card is-food">' +
+        '<div class="info-card-head">' +
+          '<div class="info-card-title">' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.type || '맛집·카페') + '</p>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+          '</div>' +
+          '<div class="badge-stack">' + badges + '</div>' +
+        '</div>' +
+        '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
+        '<div class="review-metrics" role="group" aria-label="블로그 리뷰와 방문자 리뷰 분리 표시">' +
+          '<div class="review-box is-blog">' +
+            '<span class="review-label">📝 블로그 리뷰</span>' +
+            '<strong class="review-num">' + fmtCount(blog) + '</strong>' +
+            '<small>네이버 블로그 후기</small>' +
+          '</div>' +
+          '<div class="review-box is-visitor">' +
+            '<span class="review-label">🧾 방문자 리뷰</span>' +
+            '<strong class="review-num">' + fmtCount(visitor) + '</strong>' +
+            '<small>영수증·방문 인증</small>' +
+          '</div>' +
+        '</div>' +
+        '<p class="review-sep-note">두 리뷰는 <strong>서로 다른 지표</strong>예요. 방문자 리뷰는 음료·서비스 제공 등으로 늘 수 있어, 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳만 담았어요.</p>' +
+        '<dl class="info-list">' + factsHtml + '</dl>' +
+        (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '') +
+        (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
+        mapActionsHtml(item) +
+        (placeLink ? '<div class="card-actions card-actions-sub">' + placeLink + '</div>' : '') +
+        '</article>';
+    }
+
+    function foodGuideHtml() {
+      return '<p class="tier-guide food-guide">🍽️ 아이와 함께 가기 좋은 <strong>맛집·카페</strong>만 모았어요. <strong>📝 블로그 리뷰 수</strong>와 <strong>🧾 방문자(영수증) 리뷰 수</strong>를 카드마다 따로 표시했어요. 방문자 리뷰는 음료·서비스 제공으로 늘어날 수 있어, 이 사이트는 <strong>네이버 블로그 리뷰 1,000건 이상</strong>인 곳만 담았고 <strong>블로그 리뷰 3,000+</strong> 필터로 더 좁혀 볼 수 있어요. 리뷰 수는 <strong>네이버 플레이스 공개 정보(2026-12-21 확인)</strong> 기준이며 시간이 지나면 달라질 수 있으니 방문 전 최신 정보를 다시 확인하세요.</p>';
+    }
+
+    function renderFood(tabDef, q) {
+      var food = data.tabs.food || {};
+      var items = (food.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
+        if (state.foodKind !== 'all' && item.kind !== state.foodKind) return false;
+        var blog = item.blogReviews || 0;
+        if (state.foodBlog === '3000' && blog < 3000) return false;
+        if (state.foodBlog === '1000' && blog < 1000) return false;
+        return matchHay(foodHay(item), q);
+      });
+      items.sort(function (a, b) { return (b.blogReviews || 0) - (a.blogReviews || 0); });
+
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
+
+      if (!items.length) {
+        resultArea.innerHTML = foodGuideHtml() + emptyStateHtml(food.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요. 블로그 리뷰 3,000+ 필터를 전체로 바꾸면 더 많은 곳이 보여요.');
+        return;
+      }
+
+      resultArea.innerHTML = foodGuideHtml() +
+        '<div class="card-grid">' +
+        items.map(function (it) { return foodCardHtml(it); }).join('') +
         '</div>';
     }
 
@@ -865,6 +987,7 @@
       var tabDef = TAB_MAP[state.tab];
       var q = normalize(state.query);
       if (tabDef.kind === 'play') renderPlay(tabDef, q);
+      else if (tabDef.kind === 'food') renderFood(tabDef, q);
       else if (tabDef.kind === 'medical') renderMedical(tabDef, q);
       else renderPrices(data.tabs.prices, q);
     }
@@ -880,6 +1003,8 @@
         else if (group === 'kind') state.kind = val;
         else if (group === 'medical') state.medical = val;
         else if (group === 'price') state.price = val;
+        else if (group === 'foodKind') state.foodKind = val;
+        else if (group === 'foodBlog') state.foodBlog = val;
         renderChips();
         renderResults();
       });
@@ -926,6 +1051,8 @@
         state.kind = 'all';
         state.medical = 'all';
         state.price = 'all';
+        state.foodKind = 'all';
+        state.foodBlog = 'all';
         state.district = 'all';
         state.query = '';
         if (searchInput) searchInput.value = '';
@@ -974,6 +1101,7 @@
       if (h === 'public') return { tab: 'play-all', kind: '공공 놀이터' };
       if (h === 'playground') return { tab: 'play-all', kind: '일반 놀이터' };
       if (h === 'play') return { tab: 'play-all' };
+      if (h === 'matjip' || h === 'cafe' || h === 'restaurant' || h === 'foods') return { tab: 'food' };
       if (TAB_MAP[h]) return { tab: h };
       return null;
     }
