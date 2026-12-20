@@ -53,36 +53,27 @@
     }, 3000);
   }
 
-  /* ---------- 복사 도우미 (지도 링크 복사 등) ---------- */
-  function copyPlainText(text, onDone, onFail) {
-    var fallback = function () {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        ta.style.top = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok && onDone) onDone();
-        else if (onFail) onFail();
-      } catch (e) {
-        if (onFail) onFail();
-      }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        navigator.clipboard.writeText(text).then(function () {
-          if (onDone) onDone();
-        }).catch(fallback);
-        return;
-      } catch (e) { /* fallback */ }
+  /* ---------- 복사 도우미 (지도 링크 복사 등) ----------
+     피클 미니앱 화면에서는 navigator.clipboard 가 동작하지 않으므로 쓰지 않는다.
+     textarea + execCommand('copy') 를 시도하고, 안 되면 카드 안에 보여 주는
+     선택 가능한 주소 글(길게 눌러 복사)을 쓰게 한다. */
+  function copyViaTextarea(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
     }
-    fallback();
   }
 
   /* ---------- 링크 자리 클릭 안내 ---------- */
@@ -305,8 +296,15 @@
       '<a class="btn btn-outline btn-map" href="' + n + '">🗺️ 네이버 지도(사진·리뷰)</a>' +
       '<a class="btn btn-outline btn-map-kakao" href="' + k + '">카카오맵</a>' +
       '</div>' +
+      '<div class="map-copy-wrap">' +
       '<div class="map-copy-row">' +
-      '<button type="button" class="map-copy-btn" data-copy-naver="' + n + '" data-copy-kakao="' + k + '">📋 지도 링크 복사</button>' +
+      '<button type="button" class="map-copy-btn" data-copy-naver="' + n + '" data-copy-kakao="' + k + '" aria-expanded="false">📋 지도 링크 복사</button>' +
+      '</div>' +
+      '<div class="map-copy-box" hidden>' +
+      '<p class="map-copy-line"><span class="map-copy-label">네이버 지도</span> <span class="map-copy-url" data-copy-show="naver"></span></p>' +
+      '<p class="map-copy-line"><span class="map-copy-label">카카오맵</span> <span class="map-copy-url" data-copy-show="kakao"></span></p>' +
+      '<small>주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.</small>' +
+      '</div>' +
       '</div>';
   }
 
@@ -1107,11 +1105,21 @@
         if (copyMapBtn) {
           var naverU = copyMapBtn.getAttribute('data-copy-naver') || '';
           var kakaoU = copyMapBtn.getAttribute('data-copy-kakao') || '';
-          copyPlainText(
-            naverU + '\n' + kakaoU,
-            function () { showToast('📋 지도 링크를 복사했어요. 브라우저 주소창에 붙여넣으면 열려요.'); },
-            function () { showToast('자동 복사가 안 돼요. 지도 버튼을 길게 눌러 주소를 복사하거나 브라우저에서 kids-info-kr.github.io 를 열어 주세요.'); }
-          );
+          var copyWrap = copyMapBtn.closest ? copyMapBtn.closest('.map-copy-wrap') : null;
+          var copyBox = copyWrap ? copyWrap.querySelector('.map-copy-box') : null;
+          if (copyBox) {
+            var showN = copyBox.querySelector('[data-copy-show="naver"]');
+            var showK = copyBox.querySelector('[data-copy-show="kakao"]');
+            if (showN) showN.textContent = naverU;
+            if (showK) showK.textContent = kakaoU;
+            var opening = copyBox.hidden;
+            copyBox.hidden = !opening;
+            copyMapBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+          }
+          var copied = copyViaTextarea(naverU + '\n' + kakaoU);
+          showToast(copied
+            ? '📋 지도 링크를 복사했어요. 브라우저 주소창에 붙여넣으면 열려요.'
+            : '아래 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.');
           return;
         }
         if (!event.target.closest || !event.target.closest('#resetFilter')) return;

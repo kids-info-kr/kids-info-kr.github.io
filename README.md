@@ -70,7 +70,7 @@ python3 -m http.server 8000
 > - **수정**: `.card-grid` 모바일 1열을 `minmax(0, 1fr)` 로, `.info-card` 에 `min-width: 0; max-width: 100%` 와 `contain-intrinsic-size: auto 0px auto 380px`(가로 0·세로 380px) 적용. `html, body, main, #view-hub, #view-region` 에 `overflow-x: clip; max-width: 100%` 를 둬서 어떤 경우에도 가로 스크롤·오른쪽 공백이 생기지 않습니다(`clip`은 스크롤 컨테이너를 만들지 않아 상단 고정 헤더·탭 바에 영향 없음).
 > - **버튼 이름**: 카드의 `🗺️ 지도·사진/리뷰 보기` → **`🗺️ 네이버 지도(사진·리뷰)`**, `카카오맵` 과 나란히 표시. 입장료·이용요금 비교표에도 `🗺️ 네이버 지도` + `카카오맵` 링크를 둘 다 넣었습니다.
 > - **지도 URL**: 네이버 `https://m.map.naver.com/search2/search.naver?query=…`(모바일 지도 검색), 카카오 `https://map.kakao.com/link/search/…`(카카오맵 공식 검색 링크). 모두 `target`·`rel` 없는 평범한 `<a href="https://…">` 입니다.
-> - **지도 링크 복사**: 미니앱 WebView가 스크립트로 만든 링크를 열지 못하는 경우를 대비해 카드에 `📋 지도 링크 복사` 버튼(네이버·카카오 주소를 두 줄로 복사)과 안내 문구를 추가했습니다. 브라우저에서 `https://kids-info-kr.github.io/` 를 열면 지도 버튼이 바로 열립니다.
+> - **지도 링크 복사**: 미니앱 WebView가 스크립트로 만든 링크를 열지 못하는 경우를 대비해 카드에 `📋 지도 링크 복사` 버튼을 추가했습니다. 누르면 자동 복사(`textarea` + `execCommand`)를 시도하고, 카드 안에 네이버·카카오 주소를 선택 가능한 글(길게 눌러 복사)로 보여 줍니다. (`navigator.clipboard` 는 피클 미니앱 화면에서 동작하지 않아 쓰지 않습니다.) 브라우저에서 `https://kids-info-kr.github.io/` 를 열면 지도 버튼이 바로 열립니다.
 
 ## 구현 메모
 

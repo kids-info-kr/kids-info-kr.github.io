@@ -2186,6 +2186,51 @@ img {
   margin-top: 6px;
 }
 
+.map-copy-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.map-copy-box {
+  margin: 2px 0 4px;
+  padding: 8px 10px;
+  border: 1.5px dashed var(--line-strong, #E7D5C4);
+  border-radius: 10px;
+  background: #FFF9F1;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.map-copy-line {
+  margin: 0 0 4px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.map-copy-label {
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.map-copy-url {
+  color: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.map-copy-box small {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .map-copy-btn {
   display: inline-flex;
   align-items: center;
