@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>육아온 — 전국 육아 생활정보 | 공공 놀이터·키즈카페·소아과·약국</title>
+  <meta name="description" content="전국 시·도별 공공 놀이터, 가성비 키즈카페, 소아과·야간병원·약국, 키즈카페 가격 비교 정보를 한 곳에서. 아이와 나들이 나서기 전 꼭 필요한 육아 생활정보 허브.">
+  <meta name="theme-color" content="#F26B4E">
+  <meta property="og:title" content="육아온 — 전국 육아 생활정보">
+  <meta property="og:description" content="공공 놀이터·가성비 키즈카페·소아과·야간병원·약국을 지역별로 한눈에.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="hub">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="육아온 홈">
+        <span class="brand-mark" aria-hidden="true">🌱</span>
+        <span class="brand-text">
+          <strong>육아온</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#regions">지역별</a>
+        <a href="#categories">카테고리</a>
+        <a href="#rewards">쇼핑 리워드</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 히어로 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="eyebrow">전국 14개 시·도 · 아이랑 나들이 생활정보</p>
+        <h1 id="hero-title">우리 동네 <em>육아 정보</em>,<br>한 곳에서 찾아보세요</h1>
+        <p class="hero-desc">공공 놀이터와 가성비 키즈카페, 소아과·야간병원·약국, 키즈카페 가격 비교까지. 지역을 고르면 한눈에 정리해 드려요.</p>
+
+        <form class="hero-search" id="heroSearchForm" role="search">
+          <span class="hero-search-icon" aria-hidden="true">🔍</span>
+          <label class="sr-only" for="heroSearch">지역 이름으로 찾기</label>
+          <input id="heroSearch" type="search" placeholder="지역명 검색 (예: 서울)" autocomplete="off">
+          <button type="submit" class="btn btn-primary">지역 찾기</button>
+        </form>
+        <p class="hero-hint">지금은 <strong>서울</strong> 샘플 페이지만 열려 있어요. 나머지 지역은 같은 템플릿으로 이어서 만듭니다.</p>
+
+        <ul class="hero-chips" aria-label="주요 카테고리">
+          <li><a href="#categories">🏛️ 공공 놀이터</a></li>
+          <li><a href="#categories">🎠 가성비 키즈카페</a></li>
+          <li><a href="#categories">🩺 야간·주말 병원</a></li>
+          <li><a href="#categories">💊 약국</a></li>
+          <li><a href="#categories">📊 키즈카페 가격 비교</a></li>
+        </ul>
+      </div>
+      <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
+      <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
+    </section>
+
+    <!-- 상단: 쇼핑 리워드 자리 (짧은 스트립) -->
+    <section class="reward-strip" aria-labelledby="reward-strip-title">
+      <div class="wrap reward-strip-inner">
+        <div class="reward-strip-head">
+          <span class="reward-strip-icon" aria-hidden="true">🛍️</span>
+          <div>
+            <h2 id="reward-strip-title">나들이 준비물 쇼핑 리워드</h2>
+            <p>제휴 링크 자리 · 쿠팡 파트너스 / 네이버 쇼핑 커넥트</p>
+          </div>
+        </div>
+        <div class="reward-strip-list">
+          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
+            <span aria-hidden="true">🧻</span> 휴대용 물티슈 <em>링크 자리 →</em>
+          </a>
+          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
+            <span aria-hidden="true">🧴</span> 유아용 선크림 <em>링크 자리 →</em>
+          </a>
+          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 네이버 쇼핑 커넥트 링크로 교체해 주세요.">
+            <span aria-hidden="true">🛒</span> 접이식 유모차 <em>링크 자리 →</em>
+          </a>
+          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
+            <span aria-hidden="true">🍱</span> 실리콘 간식통 <em>링크 자리 →</em>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 전국 권역/시·도 허브 -->
+    <section class="section" id="regions" aria-labelledby="regions-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">지역 선택</p>
+          <h2 id="regions-title">전국 권역·시·도 허브</h2>
+          <p class="section-desc">원하는 지역을 누르면 지역별 상세 페이지로 이동해요. 14개 시·도가 모두 같은 구조로 만들어집니다.</p>
+        </header>
+
+        <div class="region-tools">
+          <div class="input-icon">
+            <span aria-hidden="true">🔍</span>
+            <label class="sr-only" for="regionFilter">지역 검색</label>
+            <input id="regionFilter" type="search" placeholder="지역명 검색 (예: 강원)" autocomplete="off">
+          </div>
+          <p class="region-count" id="regionCount" aria-live="polite">14개 시·도</p>
+        </div>
+
+        <div class="region-grid" id="regionGrid">
+          <!-- 수도권 -->
+          <a class="region-card is-sample" href="seoul/index.html" data-region="서울 seoul 수도권">
+            <span class="region-badge tone-coral" aria-hidden="true">서</span>
+            <span class="region-pill">샘플 페이지</span>
+            <strong class="region-name">서울</strong>
+            <span class="region-meta">수도권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">샘플 페이지 열기 →</span>
+          </a>
+          <button class="region-card is-upcoming" type="button" data-region="경기 gyeonggi 수도권" data-name="경기">
+            <span class="region-badge tone-coral" aria-hidden="true">경</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">경기</strong>
+            <span class="region-meta">수도권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="인천 incheon 수도권" data-name="인천">
+            <span class="region-badge tone-coral" aria-hidden="true">인</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">인천</strong>
+            <span class="region-meta">수도권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+
+          <!-- 강원권 -->
+          <button class="region-card is-upcoming" type="button" data-region="강원 gangwon 강원권" data-name="강원">
+            <span class="region-badge tone-mint" aria-hidden="true">강</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">강원</strong>
+            <span class="region-meta">강원권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+
+          <!-- 충청권 -->
+          <button class="region-card is-upcoming" type="button" data-region="충남 chungnam 충청권" data-name="충남">
+            <span class="region-badge tone-honey" aria-hidden="true">충</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">충남</strong>
+            <span class="region-meta">충청권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="충북 chungbuk 충청권" data-name="충북">
+            <span class="region-badge tone-honey" aria-hidden="true">충</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">충북</strong>
+            <span class="region-meta">충청권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+
+          <!-- 전라권 -->
+          <button class="region-card is-upcoming" type="button" data-region="전북 jeonbuk 전라권" data-name="전북">
+            <span class="region-badge tone-rose" aria-hidden="true">전</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">전북</strong>
+            <span class="region-meta">전라권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="전남 jeonnam 전라권" data-name="전남">
+            <span class="region-badge tone-rose" aria-hidden="true">전</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">전남</strong>
+            <span class="region-meta">전라권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+
+          <!-- 경상권 -->
+          <button class="region-card is-upcoming" type="button" data-region="경북 gyeongbuk 경상권" data-name="경북">
+            <span class="region-badge tone-sky" aria-hidden="true">경</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">경북</strong>
+            <span class="region-meta">경상권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="경남 gyeongnam 경상권" data-name="경남">
+            <span class="region-badge tone-sky" aria-hidden="true">경</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">경남</strong>
+            <span class="region-meta">경상권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="부산 busan 경상권" data-name="부산">
+            <span class="region-badge tone-sky" aria-hidden="true">부</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">부산</strong>
+            <span class="region-meta">경상권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="대구 daegu 경상권" data-name="대구">
+            <span class="region-badge tone-sky" aria-hidden="true">대</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">대구</strong>
+            <span class="region-meta">경상권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+          <button class="region-card is-upcoming" type="button" data-region="울산 ulsan 경상권" data-name="울산">
+            <span class="region-badge tone-sky" aria-hidden="true">울</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">울산</strong>
+            <span class="region-meta">경상권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+
+          <!-- 제주권 -->
+          <button class="region-card is-upcoming" type="button" data-region="제주 jeju 제주권" data-name="제주">
+            <span class="region-badge tone-mint" aria-hidden="true">제</span>
+            <span class="region-pill">준비 중</span>
+            <strong class="region-name">제주</strong>
+            <span class="region-meta">제주권 · 공공 놀이터 · 키즈카페 · 소아과 · 약국</span>
+            <span class="region-cta">페이지 준비 중</span>
+          </button>
+        </div>
+
+        <p class="region-empty" id="regionEmpty" hidden>검색한 지역이 없어요. 다른 이름으로 찾아보세요.</p>
+      </div>
+    </section>
+
+    <!-- 카테고리 안내 -->
+    <section class="section section-tint" id="categories" aria-labelledby="categories-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">이런 정보를 담아요</p>
+          <h2 id="categories-title">지역 페이지에서 볼 수 있는 4가지</h2>
+          <p class="section-desc">부모가 아이 데리고 나서기 전에 꼭 확인하는 정보만 모았어요.</p>
+        </header>
+
+        <div class="category-grid">
+          <article class="category-card">
+            <div class="category-top">
+              <span class="category-icon tone-mint" aria-hidden="true">🏛️</span>
+              <span class="category-no">01</span>
+            </div>
+            <h3>공공·가성비 놀이터<br>공공 키즈카페</h3>
+            <p>구청·주민센터가 운영하는 무료·저가 실내놀이터와 공공 키즈카페.</p>
+            <ul>
+              <li>무료 · 1천원 이하 요금</li>
+              <li>예약제·현장 접수 여부</li>
+              <li>대상 연령과 운영 시간</li>
+            </ul>
+            <a class="category-link" href="seoul/index.html#public">서울 샘플에서 보기 →</a>
+          </article>
+
+          <article class="category-card">
+            <div class="category-top">
+              <span class="category-icon tone-honey" aria-hidden="true">🌳</span>
+              <span class="category-no">02</span>
+            </div>
+            <h3>아이와 가기 좋은<br>일반 놀이터</h3>
+            <p>그늘막·화장실·주차 등 부모가 꼭 확인할 정보와 함께 소개해요.</p>
+            <ul>
+              <li>무료 개방 여부</li>
+              <li>그늘막·유아 구역</li>
+              <li>주차·유모차 편의</li>
+            </ul>
+            <a class="category-link" href="seoul/index.html#playground">서울 샘플에서 보기 →</a>
+          </article>
+
+          <article class="category-card">
+            <div class="category-top">
+              <span class="category-icon tone-rose" aria-hidden="true">🩺</span>
+              <span class="category-no">03</span>
+            </div>
+            <h3>소아과 · 야간/주말<br>병원 · 약국</h3>
+            <p>소아응급실, 달빛어린이병원, 늦은 밤까지 여는 약국을 한눈에.</p>
+            <ul>
+              <li>24시간 응급실</li>
+              <li>야간·주말 진료</li>
+              <li>야간 약국</li>
+            </ul>
+            <a class="category-link" href="seoul/index.html#medical">서울 샘플에서 보기 →</a>
+          </article>
+
+          <article class="category-card">
+            <div class="category-top">
+              <span class="category-icon tone-sky" aria-hidden="true">🎠</span>
+              <span class="category-no">04</span>
+            </div>
+            <h3>대형 vs 소형<br>키즈카페 가격 비교</h3>
+            <p>평일·주말 시간권과 종일권 가격을 나란히 비교해요.</p>
+            <ul>
+              <li>평균 가격 한눈에 보기</li>
+              <li>평일 2시간 vs 주말 2시간</li>
+              <li>종일권·대상 연령</li>
+            </ul>
+            <a class="category-link" href="seoul/index.html#prices">서울 샘플에서 보기 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단: 쇼핑 리워드 추천 섹션 자리 -->
+    <section class="section" id="rewards" aria-labelledby="rewards-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">쇼핑 리워드</p>
+          <h2 id="rewards-title">아이와 나들이 준비물 추천</h2>
+          <p class="section-desc">카드의 <code>href</code>에 제휴 링크를 넣으면 바로 연결돼요. 지금은 링크 자리만 잡아 둔 상태입니다.</p>
+        </header>
+
+        <div class="reward-grid">
+          <article class="reward-card">
+            <div class="reward-thumb tone-honey" aria-hidden="true">🧻</div>
+            <div class="reward-body">
+              <div class="reward-store">
+                <span class="store-badge">쿠팡 파트너스</span>
+                <span class="slot-tag">링크 자리</span>
+              </div>
+              <h3>휴대용 물티슈</h3>
+              <p>외출 가방에 한 팩씩 챙기는 10매 미니 물티슈.</p>
+              <div class="reward-foot">
+                <span class="reward-price">가격 표시 자리</span>
+                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="reward-card">
+            <div class="reward-thumb tone-sky" aria-hidden="true">🧴</div>
+            <div class="reward-body">
+              <div class="reward-store">
+                <span class="store-badge">쿠팡 파트너스</span>
+                <span class="slot-tag">링크 자리</span>
+              </div>
+              <h3>유아용 선크림</h3>
+              <p>주말 야외 나들이 필수템, 순한 성분 위주로 고르세요.</p>
+              <div class="reward-foot">
+                <span class="reward-price">가격 표시 자리</span>
+                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="reward-card">
+            <div class="reward-thumb tone-mint" aria-hidden="true">🛒</div>
+            <div class="reward-body">
+              <div class="reward-store">
+                <span class="store-badge is-naver">네이버 쇼핑 커넥트</span>
+                <span class="slot-tag">링크 자리</span>
+              </div>
+              <h3>접이식 유모차</h3>
+              <p>차 트렁크에 쏙 들어가는 휴대용 유모차.</p>
+              <div class="reward-foot">
+                <span class="reward-price">가격 표시 자리</span>
+                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 네이버 쇼핑 커넥트 링크로 교체해 주세요.">최저가 보기 →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="reward-card">
+            <div class="reward-thumb tone-rose" aria-hidden="true">🍱</div>
+            <div class="reward-body">
+              <div class="reward-store">
+                <span class="store-badge">쿠팡 파트너스</span>
+                <span class="slot-tag">링크 자리</span>
+              </div>
+              <h3>실리콘 간식통</h3>
+              <p>나들이 간식 담아 가기 좋은 누수 방지 실리콘 통.</p>
+              <div class="reward-foot">
+                <span class="reward-price">가격 표시 자리</span>
+                <a class="btn btn-outline" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">최저가 보기 →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="disclosure" aria-label="제휴 마케팅 고지">
+          <strong>공정위 대가성 문구 자리</strong>
+          <p>이 포스팅은 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <small>쿠팡 파트너스는 “이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.” 문구를 사용합니다. 네이버 쇼핑 커넥트를 쓰는 경우에도 같은 자리에 해당 문구를 넣어 주세요.</small>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">🌱</span>
+        <div>
+          <strong>육아온</strong>
+          <p>전국 육아 생활정보 · 시안 v0.1</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="#regions">지역별</a>
+        <a href="#categories">카테고리</a>
+        <a href="#rewards">쇼핑 리워드</a>
+        <a href="seoul/index.html">서울 샘플</a>
+      </nav>
+      <p class="footer-note">이 사이트는 정적 HTML/CSS/JS 시안입니다. 시설·가격 정보는 예시이며, 실제 운영 시에는 공공데이터(건강보험심사평가원·국토교통부 TAGO·지자체 공공데이터)와 제휴 링크로 교체해 주세요.</p>
+      <p class="footer-copy">© 2026 육아온</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
