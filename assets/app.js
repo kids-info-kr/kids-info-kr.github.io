@@ -1798,6 +1798,7 @@
           wanted = String(wanted).trim();
           if (wanted && wanted !== 'all' && (data.districts || []).indexOf(wanted) !== -1) state.district = wanted;
           else state.district = 'all';
+          updateOpenNowStat();
           renderDistrictChips();
           var initial = hashEnabled ? resolveHash(window.location.hash) : null;
           if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind });
@@ -1812,6 +1813,7 @@
       activateTab: activateTab,
       setDistrict: function (d) {
         state.district = d || 'all';
+        updateOpenNowStat();
         renderDistrictChips();
         renderChips();
         renderResults();
