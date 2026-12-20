@@ -56,6 +56,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   -webkit-text-size-adjust: 100%;
+  /* 가로 넘침으로 화면이 옆으로 밀리거나 오른쪽에 공백이 생기지 않게 막는다.
+     overflow-x: clip 은 스크롤 컨테이너를 만들지 않아 position: sticky 와 함께 써도 안전하다. */
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -68,6 +72,16 @@ body {
   word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+main,
+#view-hub,
+#view-region {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
@@ -1210,6 +1224,8 @@ img {
   overflow-x: auto;
   padding: 10px 0;
   scrollbar-width: none;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tabbar::-webkit-scrollbar {
@@ -1245,6 +1261,8 @@ img {
 .region-content {
   padding-top: 26px;
   min-height: 60vh;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolbar {
@@ -1252,6 +1270,28 @@ img {
   flex-direction: column;
   gap: 10px;
   margin-bottom: 18px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.toolbar > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.map-help-note {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.map-help-note strong {
+  color: var(--ink-soft);
 }
 
 .toolbar-search {
@@ -1263,6 +1303,8 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chip {
@@ -1313,8 +1355,16 @@ img {
 /* 시설 카드 */
 .card-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  /* 모바일 1열도 minmax(0, 1fr) 로 두어야 카드 내용이 트랙을 밀어내지 않는다 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 720px) {
@@ -1339,7 +1389,11 @@ img {
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s, box-shadow 0.18s;
   content-visibility: auto;
-  contain-intrinsic-size: auto 380px;
+  /* 가로는 0, 세로만 380px 자리 표시 — 예전 auto 380px 은 가로 자리도 380px 로 잡혀
+     화면 밖 카드가 레이아웃 너비를 418px까지 밀어냈다 */
+  contain-intrinsic-size: auto 0px auto 380px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .info-card:hover {
@@ -1538,7 +1592,9 @@ img {
 
 .bar-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
+  min-width: 0;
 }
 
 .bar-label {
@@ -1549,11 +1605,12 @@ img {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 34px 1fr auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
   color: var(--muted);
+  min-width: 0;
 }
 
 .bar-key {
@@ -1621,6 +1678,8 @@ img {
 /* 가격 비교표 */
 .table-scroll {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -2035,6 +2094,7 @@ img {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .district-chips .chip-group-label {
@@ -2069,6 +2129,7 @@ img {
   overflow-x: auto;
   padding: 2px 2px 6px;
   min-width: 0;
+  max-width: 100%;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
@@ -2115,6 +2176,43 @@ img {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.map-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.map-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.map-copy-btn:hover,
+.map-copy-btn:focus-visible {
+  color: var(--brand-dark);
+}
+
+.price-map-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-top: 3px;
+}
+
+.price-map-links .price-map-link {
+  margin-top: 0;
 }
 
 .btn-map,

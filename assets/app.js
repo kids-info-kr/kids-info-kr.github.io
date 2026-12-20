@@ -53,6 +53,38 @@
     }, 3000);
   }
 
+  /* ---------- 복사 도우미 (지도 링크 복사 등) ---------- */
+  function copyPlainText(text, onDone, onFail) {
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok && onDone) onDone();
+        else if (onFail) onFail();
+      } catch (e) {
+        if (onFail) onFail();
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          if (onDone) onDone();
+        }).catch(fallback);
+        return;
+      } catch (e) { /* fallback */ }
+    }
+    fallback();
+  }
+
   /* ---------- 링크 자리 클릭 안내 ---------- */
   function initPlaceholderLinks() {
     document.addEventListener('click', function (event) {
@@ -255,20 +287,26 @@
     return [item.name || '', dist, area].filter(Boolean).join(' ');
   }
   function naverMapUrl(item, districtHint) {
-    return 'https://map.naver.com/p/search/' + encodeURIComponent(mapQueryText(item, districtHint));
+    /* 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…) */
+    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(mapQueryText(item, districtHint));
   }
   function kakaoMapUrl(item, districtHint) {
-    return 'https://map.kakao.com/?q=' + encodeURIComponent(mapQueryText(item, districtHint));
+    /* 카카오맵 공식 검색 링크 (map.kakao.com/link/search/<검색어>) */
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQueryText(item, districtHint));
   }
   function mapActionsHtml(item) {
     var n = esc(naverMapUrl(item));
     var k = esc(kakaoMapUrl(item));
-    /* 피클 미니앱 WebView는 target="_blank"(새 창) 링크를 열지 못하므로
-       같은 창을 쓰는 평범한 <a href="https://…"> 링크로 둔다.
-       미니앱은 이 링크를 가로채 확인 후 외부 지도 앱/브라우저로 열어 준다. */
+    /* 피클 미니앱에서는 외부로 나가는 평범한 <a href="https://…"> 링크만 동작하므로
+       target(새 창)이나 rel, JS preventDefault 없이 같은 창을 쓰는 링크로 둔다.
+       혹시 미니앱 WebView가 스크립트로 만든 링크를 열지 못하는 경우를 대비해
+       주소를 복사할 수 있는 버튼도 함께 둔다. */
     return '<div class="card-actions">' +
-      '<a class="btn btn-outline btn-map" href="' + n + '" rel="noopener">🗺️ 지도·사진/리뷰 보기</a>' +
-      '<a class="btn btn-outline btn-map-kakao" href="' + k + '" rel="noopener">카카오맵</a>' +
+      '<a class="btn btn-outline btn-map" href="' + n + '">🗺️ 네이버 지도(사진·리뷰)</a>' +
+      '<a class="btn btn-outline btn-map-kakao" href="' + k + '">카카오맵</a>' +
+      '</div>' +
+      '<div class="map-copy-row">' +
+      '<button type="button" class="map-copy-btn" data-copy-naver="' + n + '" data-copy-kakao="' + k + '">📋 지도 링크 복사</button>' +
       '</div>';
   }
 
@@ -794,7 +832,7 @@
       var tags = (item.tags || []).map(function (t) { return '<span class="tag">#' + esc(t) + '</span>'; }).join('');
 
       var placeLink = item.placeUrl
-        ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '" rel="noopener">네이버 플레이스 정보</a>'
+        ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '">네이버 플레이스 정보</a>'
         : '';
 
       return '<article class="info-card is-food">' +
@@ -982,7 +1020,10 @@
                     '<tr>' +
                       '<td><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span></td>' +
                       '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small>' +
-                        '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '" rel="noopener">🗺️ 지도·사진/리뷰</a></td>' +
+                        '<div class="price-map-links">' +
+                          '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '">🗺️ 네이버 지도</a>' +
+                          '<a class="price-map-link" href="' + esc(kakaoMapUrl(it)) + '">카카오맵</a>' +
+                        '</div></td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
                       '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +
                       '<td>' + esc(it.hours) + '</td>' +
@@ -1062,6 +1103,17 @@
 
     if (resultArea) {
       resultArea.addEventListener('click', function (event) {
+        var copyMapBtn = event.target.closest ? event.target.closest('[data-copy-naver]') : null;
+        if (copyMapBtn) {
+          var naverU = copyMapBtn.getAttribute('data-copy-naver') || '';
+          var kakaoU = copyMapBtn.getAttribute('data-copy-kakao') || '';
+          copyPlainText(
+            naverU + '\n' + kakaoU,
+            function () { showToast('📋 지도 링크를 복사했어요. 브라우저 주소창에 붙여넣으면 열려요.'); },
+            function () { showToast('자동 복사가 안 돼요. 지도 버튼을 길게 눌러 주소를 복사하거나 브라우저에서 kids-info-kr.github.io 를 열어 주세요.'); }
+          );
+          return;
+        }
         if (!event.target.closest || !event.target.closest('#resetFilter')) return;
         state.tier = 'all';
         state.kind = 'all';
