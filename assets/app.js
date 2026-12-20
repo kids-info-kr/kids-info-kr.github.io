@@ -2,7 +2,7 @@
    육아온 — 전국 육아 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
    공통 스크립트:
    - 지역별 데이터(assets/data/<region_id>.js) 동적 로딩
-   - 지역 상세 페이지: 탭·시·군·구 필터·검색·가격 3단·현재 운영 상태·입장료 비교표
+   - 지역 상세 페이지: 탭·시·군·구 필터·검색·가격 2단(무료·유료)·현재 운영 상태·입장료 비교표
    - 카드 한 줄 공간 설명 + 지도/사진/리뷰 검색 버튼 + 이미지 필드 지원
    - 상단 통계 칩 클릭 → 해당 탭 이동
    - 허브: 시·도 + 시·군·구 검색 바로가기
@@ -70,7 +70,7 @@
     return v == null ? '' : v;
   }
 
-  /* ---------- 가격 3단 분류 · 운영 상태 도우미 ---------- */
+  /* ---------- 가격 2단(무료·유료) 분류 · 운영 상태 도우미 ---------- */
   var TIER_LIST = window.YOOKAON_TIERS || [];
   var TIER_MAP = {};
   TIER_LIST.forEach(function (t) { TIER_MAP[t.id] = t; });
@@ -215,7 +215,9 @@
       }
       if (kind === '실내 키즈카페') {
         var h = feats.slice(0, 3).join('·');
-        if (item.private) return '실내에서 ' + (h || '다양한 놀이시설') + '을(를) 즐기는 유료 실내 키즈카페예요.';
+        if (item.private || typ.indexOf('민간') !== -1 || (item.tier === 'paid' && typ.indexOf('공공') === -1)) {
+          return '실내에서 ' + (h || '다양한 놀이시설') + '을(를) 즐기는 유료 실내 키즈카페예요.';
+        }
         return '비 오는 날에도 아이가 실내에서 놀 수 있는 공공·실내 키즈카페예요' + (h ? ' (' + h + ')' : '') + '.';
       }
       if (typ.indexOf('수목원') !== -1 || typ === '정원' || typ.indexOf('정원') !== -1) {
@@ -371,8 +373,7 @@
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
     { id: 'free', kind: 'play', tier: 'free' },
-    { id: 'under10k', kind: 'play', tier: 'under10k' },
-    { id: 'over10k', kind: 'play', tier: 'over10k' },
+    { id: 'paid', kind: 'play', tier: 'paid' },
     { id: 'food', kind: 'food' },
     { id: 'medical', kind: 'medical' },
     { id: 'prices', kind: 'prices' }
@@ -395,7 +396,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261220') : (DATA_BASE + regionId + '.js?v=20261220');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221c') : (DATA_BASE + regionId + '.js?v=20261221c');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -476,7 +477,7 @@
       CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 아이랑 가기 좋은 맛집·카페(블로그 리뷰 1,000건 이상, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
+      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·유료로 나눴고, 실제 입장료·이용요금은 카드와 입장료·이용요금 비교 탭에서 확인할 수 있어요. 아이랑 가기 좋은 맛집·카페(블로그 리뷰 1,000건 이상, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -490,8 +491,8 @@
 
       var c = data.counts || {};
       var statMap = {
-        'stat-play': c.play, 'stat-free': c.free, 'stat-under10k': c.under10k,
-        'stat-over10k': c.over10k, 'stat-food': c.food, 'stat-medical': c.medical, 'stat-prices': c.prices
+        'stat-play': c.play, 'stat-free': c.free, 'stat-paid': c.paid,
+        'stat-food': c.food, 'stat-medical': c.medical, 'stat-prices': c.prices
       };
       Object.keys(statMap).forEach(function (id) {
         var el = $('#' + id, root);
@@ -725,9 +726,9 @@
         '</article>';
     }
 
-    /* ----- 놀이터·키즈카페 탭 (가격 3단 분류) ----- */
+    /* ----- 놀이터·키즈카페 탭 (무료·유료 2단 분류) ----- */
     function tierGuideHtml() {
-      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 1만원 이하 · 1만원 초과</strong> 3단계와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. 공공데이터와 민간 시설 공식 홈페이지에서 확인한 <strong>출처·기준일(2026-12-20 확인)</strong>을 표시했고, 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
+      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 유료</strong> 2가지와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. <strong>정확한 입장료·이용요금은 카드와 입장료·이용요금 비교 탭</strong>에서 확인할 수 있어요. 공공데이터와 민간 시설 공식 홈페이지에서 확인한 <strong>출처·기준일(2026-12-20 확인)</strong>을 표시했고, 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
     }
 
     function renderPlay(tabDef, q) {
@@ -914,7 +915,7 @@
           '<h3>한눈에 보는 이용요금 <small>' + esc(tab.summaryNote || '공공데이터 공개 공식 요금') + '</small></h3>' +
           '<div class="bar-chart">' +
             stats.map(function (s) {
-              var tone = s.id === 'large' ? 'tone-coral' : 'tone-mint';
+              var tone = s.id === 'paid' ? 'tone-coral' : 'tone-mint';
               var pct = Math.max(8, Math.round((s.count / maxCount) * 100));
               return '' +
                 '<div class="bar-group">' +
@@ -961,10 +962,10 @@
               '</thead>' +
               '<tbody>' +
                 rows.map(function (it) {
-                  var isLarge = it.group === 'large';
+                  var isPaid = it.group === 'paid';
                   return '' +
                     '<tr>' +
-                      '<td><span class="type-badge ' + (isLarge ? 'tone-coral' : 'tone-mint') + '">' + (isLarge ? '1만원 초과' : '1만원 이하') + '</span></td>' +
+                      '<td><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span></td>' +
                       '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small>' +
                         '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '" target="_blank" rel="noopener">🗺️ 지도·사진/리뷰</a></td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
@@ -1099,6 +1100,7 @@
       if (h.indexOf('region-') === 0) return null;
       if (!h) return null;
       if (h === 'public') return { tab: 'play-all', kind: '공공 놀이터' };
+      if (h === 'under10k' || h === 'over10k') return { tab: 'paid' };
       if (h === 'playground') return { tab: 'play-all', kind: '일반 놀이터' };
       if (h === 'play') return { tab: 'play-all' };
       if (h === 'matjip' || h === 'cafe' || h === 'restaurant' || h === 'foods') return { tab: 'food' };

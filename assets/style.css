@@ -1338,6 +1338,8 @@ img {
   padding: 18px;
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s, box-shadow 0.18s;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
 }
 
 .info-card:hover {
@@ -1717,7 +1719,7 @@ img {
   }
 }
 
-/* ---------- 14. 전국 17개 시·도 · 가격 3단 분류 · 운영 상태 (v0.2) ---------- */
+/* ---------- 14. 전국 17개 시·도 · 무료·유료 2단 분류 · 운영 상태 (v0.2) ---------- */
 
 /* 열린 지역 카드 */
 .region-card.is-open {
@@ -1729,7 +1731,7 @@ img {
   border-color: var(--brand);
 }
 
-/* 가격 3단 분류 안내 카드 */
+/* 가격 분류 안내 카드 */
 .tier-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1828,7 +1830,7 @@ img {
   text-underline-offset: 3px;
 }
 
-/* 가격 3단 배지 · 카드 헤더 */
+/* 무료·유료 2단 배지 · 카드 헤더 */
 .tier-badge {
   flex-shrink: 0;
   display: inline-flex;
@@ -1847,12 +1849,7 @@ img {
   color: #176A59;
 }
 
-.tier-badge.tier-under {
-  background: #FFF1D8;
-  color: #7A4B09;
-}
-
-.tier-badge.tier-over {
+.tier-badge.tier-paid {
   background: #FFE4DC;
   color: #A5381F;
 }
@@ -1917,7 +1914,7 @@ img {
   min-width: 0;
 }
 
-/* 가격 3단 안내 · 기준 시각 안내 */
+/* 가격 안내 · 기준 시각 안내 */
 .tier-guide,
 .status-time {
   margin-bottom: 14px;

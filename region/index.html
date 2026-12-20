@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>지역 육아 생활정보 — 놀이터·키즈카페·아이랑 맛집·카페·소아과·약국 | 육아온</title>
-  <meta name="description" content="전국 17개 시·도별 무료·1만원 이하·1만원 초과 놀이터·키즈카페, 아이랑 가기 좋은 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.21 확인) 기준.">
+  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 아이랑 가기 좋은 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(지금 운영 중 여부·운영시간), 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.21 확인) 기준.">
   <meta name="theme-color" content="#F26B4E">
   <meta property="og:title" content="육아온 — 전국 17개 시·도 육아 생활정보">
-  <meta property="og:description" content="무료·1만원 이하·1만원 초과 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
+  <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261221b">
+  <link rel="stylesheet" href="../assets/style.css?v=20261221c">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -45,7 +45,7 @@
           <div>
             <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
             <h1 id="regionTitle">서울 육아 생활정보</h1>
-            <p class="hero-desc" id="regionDesc">서울에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·1만원 이하·1만원 초과 3단계로 나눴고, 소아과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 모든 항목은 공공데이터 출처·기준일을 표시했어요.</p>
+            <p class="hero-desc" id="regionDesc">서울에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·유료로 나눴고, 정확한 입장료·이용요금은 카드와 입장료·이용요금 비교 탭에서 확인할 수 있어요. 소아과·야간/주말 병원·약국과 입장료·이용요금 비교도 함께 담았어요. 모든 항목은 공공데이터 출처·기준일을 표시했어요.</p>
           </div>
           <div class="sample-box" role="note">
             <strong>📊 실제 공공데이터·네이버 플레이스 반영 (2026-12-21 확인)</strong>
@@ -56,8 +56,7 @@
         <ul class="stat-chips" id="statChips" aria-label="페이지 구성 (누르면 해당 탭으로 이동)">
           <li><button type="button" class="stat-chip" data-stat-tab="play-all"><strong id="stat-play">0</strong> 놀이터·키즈카페</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="free"><strong id="stat-free">0</strong> 무료</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="under10k"><strong id="stat-under10k">0</strong> 1만원 이하</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="over10k"><strong id="stat-over10k">0</strong> 1만원 초과</button></li>
+          <li><button type="button" class="stat-chip" data-stat-tab="paid"><strong id="stat-paid">0</strong> 유료</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="food"><strong id="stat-food">0</strong> 🍽️ 맛집·카페</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="medical"><strong id="stat-medical">0</strong> 소아과·병원·약국</button></li>
           <li><button type="button" class="stat-chip" data-stat-tab="prices"><strong id="stat-prices">0</strong> 입장료·이용요금 비교</button></li>
@@ -71,8 +70,7 @@
         <div class="tabbar" role="tablist" aria-label="육아 정보 카테고리">
           <button class="tab is-active" type="button" id="tab-play-all" role="tab" aria-selected="true" aria-controls="panel" data-tab="play-all">🎡 놀이터 전체<span class="tab-count" data-count="play-all"></span></button>
           <button class="tab" type="button" id="tab-free" role="tab" aria-selected="false" aria-controls="panel" data-tab="free" tabindex="-1">🆓 무료<span class="tab-count" data-count="free"></span></button>
-          <button class="tab" type="button" id="tab-under10k" role="tab" aria-selected="false" aria-controls="panel" data-tab="under10k" tabindex="-1">💰 1만원 이하<span class="tab-count" data-count="under10k"></span></button>
-          <button class="tab" type="button" id="tab-over10k" role="tab" aria-selected="false" aria-controls="panel" data-tab="over10k" tabindex="-1">💎 1만원 초과<span class="tab-count" data-count="over10k"></span></button>
+          <button class="tab" type="button" id="tab-paid" role="tab" aria-selected="false" aria-controls="panel" data-tab="paid" tabindex="-1">💳 유료<span class="tab-count" data-count="paid"></span></button>
           <button class="tab" type="button" id="tab-food" role="tab" aria-selected="false" aria-controls="panel" data-tab="food" tabindex="-1">🍽️ 아이랑 맛집·카페<span class="tab-count" data-count="food"></span></button>
           <button class="tab" type="button" id="tab-medical" role="tab" aria-selected="false" aria-controls="panel" data-tab="medical" tabindex="-1">🩺 소아과·병원·약국<span class="tab-count" data-count="medical"></span></button>
           <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1">🎠 입장료·이용요금 비교<span class="tab-count" data-count="prices"></span></button>
@@ -204,8 +202,7 @@
         <a href="../index.html">전국 허브</a>
         <a href="#play-all">놀이터 전체</a>
         <a href="#free">무료</a>
-        <a href="#under10k">1만원 이하</a>
-        <a href="#over10k">1만원 초과</a>
+        <a href="#paid">유료</a>
         <a href="#medical">소아과·병원·약국</a>
         <a href="#prices">입장료·이용요금 비교</a>
         <a href="#region-rewards">알뜰쇼핑</a>
@@ -264,8 +261,7 @@
           <select id="reqTier" name="tier">
             <option value="">선택 안 함</option>
             <option value="무료">무료</option>
-            <option value="1만원 이하">1만원 이하</option>
-            <option value="1만원 초과">1만원 초과</option>
+            <option value="유료">유료</option>
           </select>
         </label>
         <label>주소·위치
@@ -289,7 +285,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261221a"></script>
-  <script src="../assets/app.js?v=20261221a"></script>
+  <script src="../assets/data/common.js?v=20261221c"></script>
+  <script src="../assets/app.js?v=20261221c"></script>
 </body>
 </html>
