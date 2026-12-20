@@ -1076,6 +1076,7 @@
     var issueLink = document.getElementById('requestIssueLink');
     var promptLink = document.getElementById('requestPromptLink');
     var copyBtn = document.getElementById('copyRequestBtn');
+    var previewEl = document.getElementById('requestPreview');
     var lastFocused = null;
 
     function selectedRegionLabel() {
@@ -1119,6 +1120,7 @@
 
     function updateRequestLinks() {
       var text = buildRequestText();
+      if (previewEl) previewEl.textContent = text;
       var region = selectedRegionLabel();
       var name = nameEl ? nameEl.value.trim() : '';
       var title = '[장소 추가 요청] ' + [region, name].filter(Boolean).join(' ');
@@ -1175,10 +1177,25 @@
       el.addEventListener('change', updateRequestLinks);
     });
 
+    function selectPreviewText() {
+      if (!previewEl) return;
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(previewEl);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) { /* noop */ }
+    }
+
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         var text = buildRequestText();
         var done = function () { showToast('제보 내용을 복사했어요. GitHub 이슈나 Pickle 채팅에 붙여넣어 주세요.'); };
+        var manual = function () {
+          selectPreviewText();
+          showToast('이 기기에서는 자동 복사가 안 돼요. 미리보기 내용을 길게 눌러 복사해 주세요.');
+        };
         var fallback = function () {
           try {
             var ta = document.createElement('textarea');
@@ -1191,13 +1208,15 @@
             var ok = document.execCommand('copy');
             document.body.removeChild(ta);
             if (ok) done();
-            else showToast('복사가 막혀 있어요. 내용을 길게 눌러 직접 복사해 주세요.');
+            else manual();
           } catch (e) {
-            showToast('복사가 막혀 있어요. 내용을 길게 눌러 직접 복사해 주세요.');
+            manual();
           }
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(fallback);
+          try {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+          } catch (e) { fallback(); }
         } else {
           fallback();
         }

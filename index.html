@@ -476,12 +476,16 @@
           <textarea id="reqMemo" name="memo" rows="3" placeholder="홈페이지 주소, 요금, 운영시간 등"></textarea>
         </label>
       </form>
+      <div class="request-preview-wrap">
+      <p class="request-preview-label">제보 내용 미리보기 <small>(길게 눌러 복사할 수 있어요)</small></p>
+      <pre class="request-preview" id="requestPreview" aria-live="polite"></pre>
+      </div>
       <div class="request-actions">
         <a class="btn btn-primary" id="requestIssueLink" href="https://github.com/kids-info-kr/kids-info-kr.github.io/issues/new" target="_blank" rel="noopener">GitHub 이슈로 제보하기</a>
         <button type="button" class="btn btn-outline" id="copyRequestBtn">📋 제보 내용 복사하기</button>
         <a class="btn btn-outline" id="requestPromptLink" href="prompt:육아온 장소 추가 요청">Pickle에게 요청 보내기</a>
       </div>
-      <p class="modal-hint">GitHub 계정이 없어도 <strong>제보 내용 복사하기</strong>로 내용을 복사해 전달하거나, Pickle 앱에서는 <strong>Pickle에게 요청 보내기</strong>로 바로 보낼 수 있어요.</p>
+      <p class="modal-hint">GitHub 계정이 없어도 <strong>제보 내용 복사하기</strong>로 내용을 복사해 전달하거나, 기기에 따라 복사 버튼이 동작하지 않으면 아래 <strong>제보 내용 미리보기</strong>를 길게 눌러 복사해 주세요. Pickle 앱에서는 <strong>Pickle에게 요청 보내기</strong>로 바로 보낼 수 있어요.</p>
     </div>
   </div>
 
