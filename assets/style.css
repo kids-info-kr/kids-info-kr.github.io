@@ -2945,3 +2945,70 @@ body.modal-open { overflow: hidden; }
   border-color: #F3D8C0;
   background: #FFF7EE;
 }
+
+/* 🎡 관광지 — TourAPI 사진 · 영유아 편의 · 무장애 정보 */
+.tour-photo {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin: 0 0 10px;
+  background: var(--bg-soft);
+}
+
+.data-badge.is-infant {
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+
+.data-badge.is-access {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+}
+
+.tour-inf {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #F0FAF7;
+  border: 1px solid #CFEDE4;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tour-inf-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--mint-deep);
+  margin-bottom: 4px;
+}
+
+.tour-inf .info-row dt {
+  width: 92px;
+  line-height: 1.35;
+  color: var(--mint-deep);
+}
+
+.tour-inf .info-row dd {
+  overflow-wrap: anywhere;
+}
+
+.tour-access {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.btn-tour-guide {
+  width: 100%;
+  justify-content: center;
+}

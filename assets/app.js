@@ -459,7 +459,7 @@
   var EXTRA_PLACEHOLDERS = {
     park: '공원 검색 (예: 어린이공원, 근린공원, 그네, 화장실)',
     library: '도서관 검색 (예: 공공도서관, 어린이도서관, 작은도서관)',
-    tour: '관광지 검색 (예: 수변공원, 전망대, 체험)',
+    tour: '관광지 검색 (예: 수유실, 유모차, 박물관, 해수욕장, 전망대)',
     vet: '동물병원 검색 (예: 24시, 반려동물, 가축)'
   };
   var extraScriptWaiters = {};
@@ -475,7 +475,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221i') : (DATA_BASE + regionId + '_extra.js?v=20261221i');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221j') : (DATA_BASE + regionId + '_extra.js?v=20261221j');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -499,7 +499,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221i') : (DATA_BASE + regionId + '.js?v=20261221i');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221j') : (DATA_BASE + regionId + '.js?v=20261221j');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -523,7 +523,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodBlog: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodBlog: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
 
     function setText(sel, text) {
@@ -835,7 +835,8 @@
         });
       } else if (kind === 'tour') {
         collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
-          return state.tourKind === 'all' || it.ttype === state.tourKind;
+          if (state.tourKind !== 'all' && it.ttype !== state.tourKind) return false;
+          return state.tourInfant !== 'inf' || tourHasInfant(it);
         });
       } else if (kind === 'vet') {
         collect(data.tabs.vet && data.tabs.vet.items, vetHay, function (it) {
@@ -912,6 +913,7 @@
       state.parkType = 'all';
       state.libraryKind = 'all';
       state.tourKind = 'all';
+      state.tourInfant = 'all';
       state.vetKind = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
@@ -1104,8 +1106,13 @@
       } else if (tabDef.kind === 'tour') {
         var tourBase = districtQueryItems('tour', tourHay);
         var tourFilters = (data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }];
+        var tourInfFilters = [{ id: 'all', label: '전체' }, { id: 'inf', label: '👶 영유아 편의' }];
         html += chipGroupHtml('구분', tourFilters, 'tourKind', state.tourKind,
-          countChipOptions(tourBase, tourFilters, function (id, it) { return id === 'all' || it.ttype === id; }));
+          countChipOptions(tourBase, tourFilters, function (id, it) { return id === 'all' || it.ttype === id; },
+            function (it) { return state.tourInfant !== 'inf' || tourHasInfant(it); }));
+        html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
+          countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
+            function (it) { return state.tourKind === 'all' || it.ttype === state.tourKind; }));
       } else if (tabDef.kind === 'vet') {
         var vetBase = districtQueryItems('vet', vetHay);
         var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
@@ -1535,28 +1542,71 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
+    function tourHasInfant(item) {
+      var inf = item && item.inf;
+      return !!(inf && (inf.stroller || inf.lactationroom || inf.babysparechair || inf.infantsfamilyetc));
+    }
+    function tourInfText(item) {
+      var inf = (item && item.inf) || {};
+      var parts = [];
+      if (inf.stroller) parts.push('유모차 대여 ' + inf.stroller);
+      if (inf.lactationroom) parts.push('수유실 ' + inf.lactationroom);
+      if (inf.babysparechair) parts.push('유아용 보조의자 ' + inf.babysparechair);
+      if (inf.infantsfamilyetc) parts.push('영유아 편의 ' + inf.infantsfamilyetc);
+      return parts.join(' ');
+    }
     function tourHay(item) {
-      return normalize([item.name, item.ttype, item.district, item.address, item.intro, item.fac, item.phone].join(' '));
+      return normalize([item.name, item.ttype, item.sub, item.district, item.address, item.intro, item.fac, item.phone,
+        item.cid ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
+      var inf = (item && item.inf) || {};
+      var acc = item.acc || [];
+      var isApi = item.src === 'tourapi';
+      var infRows = [
+        inf.stroller ? ['유모차', inf.stroller] : null,
+        inf.lactationroom ? ['수유실', inf.lactationroom] : null,
+        inf.babysparechair ? ['유아용 보조의자', inf.babysparechair] : null,
+        inf.infantsfamilyetc ? ['영유아 편의', inf.infantsfamilyetc] : null
+      ];
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
-        ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
-        item.fac ? ['편의·문화시설', item.fac] : null,
+        isApi ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
+        (!isApi && item.fac) ? ['편의·문화시설', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
+      var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
+      var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' +
+        (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
+        (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');
+      var photo = item.img ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '';
+      var infHtml = infRows.filter(Boolean).length
+        ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
+        : '';
+      var accHtml = acc.length ? '<p class="tour-access">♿ 무장애 편의: ' + esc(acc.join(' · ')) + '</p>' : '';
+      var hasDetail = infRows.filter(Boolean).length > 0 || acc.length > 0;
+      var note = isApi
+        ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '')
+        : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)';
+      var guideLink = item.cid
+        ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + esc(item.cid) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
+        : '';
       return '<article class="info-card is-tour">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ttype) + '</p>' +
+            '<p class="info-meta">' + esc(meta) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
-          '<div class="badge-stack"><span class="data-badge is-real">' + esc(item.ttype) + '</span></div>' +
+          '<div class="badge-stack">' + badges + '</div>' +
         '</div>' +
+        photo +
         (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
         '<p class="price-line">운영시간·입장료는 관광지 안내 확인</p>' +
+        infHtml +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)</p>' +
+        accHtml +
+        '<p class="card-note">' + note + '</p>' +
+        guideLink +
         nearbyParkingHtml(item) +
         mapActionsHtml(item) +
         '</article>';
@@ -1566,10 +1616,11 @@
       var items = (tab.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         if (state.tourKind !== 'all' && item.ttype !== state.tourKind) return false;
+        if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터(2026-12 조회)</strong>에 등록된 관광지·관광단지예요. 주차 가능 대수와 편의·문화시설을 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요. 입장료와 운영시간은 관광지 공식 안내를 확인하세요.</p>';
+      var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터</strong>와 한국관광공사 <strong>TourAPI(KorService2)</strong>의 관광지·문화시설(박물관·미술관·과학관)·체험·레포츠·관광단지 정보를 합쳐 담았어요(2026-12 조회). <strong>👶 영유아 편의</strong> 필터를 켜면 한국관광공사 <strong>무장애 여행 정보(KorWithService2)</strong>에서 유모차 대여·수유실·영유아 편의가 확인된 곳만 볼 수 있어요. 입장료와 운영시간은 관광지 공식 안내를 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요.</p>';
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
@@ -1773,6 +1824,7 @@
         else if (group === 'parkType') state.parkType = val;
         else if (group === 'libraryKind') state.libraryKind = val;
         else if (group === 'tourKind') state.tourKind = val;
+        else if (group === 'tourInfant') state.tourInfant = val;
         else if (group === 'vetKind') state.vetKind = val;
         renderDistrictChips();
         renderChips();
@@ -1864,6 +1916,7 @@
         state.parkType = 'all';
         state.libraryKind = 'all';
         state.tourKind = 'all';
+        state.tourInfant = 'all';
         state.vetKind = 'all';
         state.district = 'all';
         state.query = '';
