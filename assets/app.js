@@ -1587,7 +1587,7 @@
       var hasDetail = infRows.filter(Boolean).length > 0 || acc.length > 0;
       var note = isApi
         ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '')
-        : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)';
+        : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '');
       var guideLink = item.cid
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + esc(item.cid) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
         : '';
