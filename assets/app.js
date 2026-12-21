@@ -475,7 +475,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221j') : (DATA_BASE + regionId + '_extra.js?v=20261221j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221k') : (DATA_BASE + regionId + '_extra.js?v=20261221k');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -499,7 +499,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221j') : (DATA_BASE + regionId + '.js?v=20261221j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221k') : (DATA_BASE + regionId + '.js?v=20261221k');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -719,7 +719,6 @@
       CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
-      setText('#regionDesc', meta.name + '에서 아이와 나들이 나서기 전에 확인해 보세요. 놀이터·키즈카페를 무료·유료로 나눴고, 실제 입장료·이용요금은 카드와 입장료·이용요금 비교 탭에서 확인할 수 있어요. 아이 동반 가능한 맛집·카페(노키즈존 제외 · 블로그 리뷰 1,000+ 우선 수록 및 방문자 리뷰 1,000+ 인기 매장(블로그 500+) 포함, 블로그 리뷰와 방문자 리뷰 분리 표시), 소아청소년과·야간/주말 병원·약국, 공영·민간 주차장과 주변 1km 주차장 안내, 공원·도서관·관광지·동물병원, 입장료·이용요금 비교도 함께 담았어요. 시·군·구를 골라 더 좁혀 볼 수 있고, 모든 항목은 출처·기준일을 표시했어요.');
       setText('#breadcrumbCurrent', meta.name);
       setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
       setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
@@ -1285,7 +1284,6 @@
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>' +
-        '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
         '<div class="review-metrics" role="group" aria-label="블로그 리뷰와 방문자 리뷰 분리 표시">' +
           '<div class="review-box is-blog">' +
             '<span class="review-label">📝 블로그 리뷰</span>' +
@@ -1298,7 +1296,6 @@
             '<small>영수증·방문 인증</small>' +
           '</div>' +
         '</div>' +
-        '<p class="review-sep-note">두 리뷰는 <strong>서로 다른 지표</strong>예요. 방문자 리뷰는 음료·서비스 제공 등으로 늘 수 있어, 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳을 우선 수록하고 <strong>방문자 리뷰 1,000건 이상·블로그 리뷰 500건 이상</strong>인 인기 매장도 함께 담았어요. 아이 동반 가능한 곳만(노키즈존 제외) 실었어요.</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '') +
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
