@@ -227,35 +227,59 @@
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
-  function hoursCellHtml(label, range, brk) {
-    var txt = range ? fmtRange(range) : '휴진';
-    if (range && brk) txt += ' (휴게 ' + minutesToHHMM(brk[0]) + '~' + minutesToHHMM(brk[1]) + ')';
-    return '<div><dt>' + esc(label) + '</dt><dd>' + esc(txt) + '</dd></div>';
+  /* ---------- 운영시간 요약: 같은 요일·같은 시간끼리 묶어서 간결하게 ----------
+     예) 월~금 08:00~20:00 / 토·일 08:00~19:00
+         월~토·공휴일 08:00~21:00 / 일 08:00~13:00
+         월~금 08:00~18:00 (휴게 13:00~14:00) / 토 08:00~13:00 / 일 휴진
+     · 연속된 같은 시간대는 3일 이상이면 '월~금', 2일은 '토·일', 하루는 '일' 로 표시
+     · 공휴일 시간이 있으면 같은 시간대 묶음에 '·공휴일' 로 붙이거나 따로 한 줄 추가 */
+  var WEEK_ORDER = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
+  function scheduleSignature(range, brk) {
+    if (!range) return 'off';
+    return range[0] + '-' + range[1] + ((brk && brk.length) ? '/' + brk[0] + '-' + brk[1] : '');
   }
-
-  function hoursGridHtml(sch) {
+  function scheduleRangeText(range, brk) {
+    if (!range) return '휴진';
+    var txt = fmtRange(range);
+    if (brk && brk.length) txt += ' (휴게 ' + minutesToHHMM(brk[0]) + '~' + minutesToHHMM(brk[1]) + ')';
+    return txt;
+  }
+  function groupedScheduleRows(sch) {
+    if (!sch) return [];
     if (sch.is24h) {
-      return '<div class="hours-grid is-24h">' +
-        '<div><dt>평일</dt><dd>24시간</dd></div>' +
-        '<div><dt>토요일</dt><dd>24시간</dd></div>' +
-        '<div><dt>일요일</dt><dd>24시간</dd></div>' +
-        '<div><dt>공휴일</dt><dd>24시간</dd></div>' +
-        '</div>';
+      return [{ days: '월~일' + (sch.holiday ? '·공휴일' : ''), text: '24시간 영업' }];
     }
-    if (sch.daily && sch.daily.length === 7) {
-      var order = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
-      var cells = order.map(function (p) {
-        return hoursCellHtml(p[1], sch.daily[p[0]], scheduleBreakForDay(sch, p[0]));
-      }).join('');
-      if (sch.holiday) cells += hoursCellHtml('공휴일', sch.holiday, null);
-      return '<div class="hours-grid">' + cells + '</div>';
+    var groups = [];
+    WEEK_ORDER.forEach(function (p) {
+      var range = scheduleIntervalForDay(sch, p[0]);
+      var brk = scheduleBreakForDay(sch, p[0]);
+      var sig = scheduleSignature(range, brk);
+      var last = groups[groups.length - 1];
+      if (last && last.sig === sig) last.labels.push(p[1]);
+      else groups.push({ sig: sig, labels: [p[1]], text: scheduleRangeText(range, brk), holiday: false });
+    });
+    if (sch.holiday) {
+      var hSig = scheduleSignature(sch.holiday, null);
+      var matched = null;
+      groups.forEach(function (g) { if (!matched && g.sig === hSig) matched = g; });
+      if (matched) matched.holiday = true;
+      else groups.push({ sig: hSig, labels: [], text: scheduleRangeText(sch.holiday, null), holiday: true });
     }
-    return '<div class="hours-grid">' +
-      '<div><dt>평일</dt><dd>' + esc(fmtRange(sch.weekday)) + '</dd></div>' +
-      '<div><dt>토요일</dt><dd>' + esc(fmtRange(sch.sat)) + '</dd></div>' +
-      '<div><dt>일요일</dt><dd>' + esc(fmtRange(sch.sun)) + '</dd></div>' +
-      '<div><dt>공휴일</dt><dd>' + esc(fmtRange(sch.holiday)) + '</dd></div>' +
-      '</div>';
+    return groups.map(function (g) {
+      var days = g.labels.length >= 3
+        ? (g.labels[0] + '~' + g.labels[g.labels.length - 1])
+        : g.labels.join('·');
+      if (g.holiday) days = days ? days + '·공휴일' : '공휴일';
+      return { days: days, text: g.text };
+    });
+  }
+  function formatGroupedSchedule(schedule) {
+    var rows = groupedScheduleRows(schedule);
+    if (!rows.length) return '';
+    return '<div class="hours-grouped">' + rows.map(function (r) {
+      return '<div class="hours-line"><span class="hours-days">' + esc(r.days) + '</span>' +
+        '<span class="hours-time">' + esc(r.text) + '</span></div>';
+    }).join('') + '</div>';
   }
 
   function hoursBoxHtml(item, now) {
@@ -266,8 +290,7 @@
         '<span class="open-status ' + esc(st.cls) + '">' + esc(st.label) + '</span>' +
         (st.detail ? '<span class="hours-detail">' + esc(st.detail) + '</span>' : '') +
       '</div>' +
-      (item.schedule ? hoursGridHtml(item.schedule) : '') +
-      '<p class="hours-note">' + esc(sval(item.statusNote) || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
+      (item.schedule ? formatGroupedSchedule(item.schedule) : '') +
       '</div>';
   }
 
@@ -599,7 +622,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222c') : (DATA_BASE + regionId + '_extra.js?v=20261222c');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222d') : (DATA_BASE + regionId + '_extra.js?v=20261222d');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -623,7 +646,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222c') : (DATA_BASE + regionId + '.js?v=20261222c');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222d') : (DATA_BASE + regionId + '.js?v=20261222d');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -1274,13 +1297,22 @@
       var statusHtml = '';
       if (opts.showStatus && (item.schedule || item.hoursUnknown)) statusHtml = hoursBoxHtml(item, opts.now);
 
-      var facts = [
-        item.address ? ['위치', item.address] : null,
-        item.hours ? ['운영', item.hours] : null,
-        item.target ? ['대상', item.target] : null,
-        item.phone ? ['문의', item.phone] : null,
-        item.source != null && item.source !== '' ? ['출처', sval(item.source)] : null
-      ].filter(Boolean);
+      /* 병원·약국 카드(is-medical)는 꼭 필요한 정보만 남긴 슬림 구성:
+         제목·배지, 현재 운영 상태 + 묶은 운영시간, 비급여 진료비(있을 때), 위치·문의, 주변 주차장, 지도 링크.
+         반복 설명(card-desc), 가격 박스, 운영·대상·출처 행, 특징 필, 안내 박스, 해시태그는 넣지 않는다. */
+      var isMedical = !isPlay;
+      var facts = isMedical
+        ? [
+            item.address ? ['위치', item.address] : null,
+            item.phone ? ['문의', item.phone] : null
+          ].filter(Boolean)
+        : [
+            item.address ? ['위치', item.address] : null,
+            item.hours ? ['운영', item.hours] : null,
+            item.target ? ['대상', item.target] : null,
+            item.phone ? ['문의', item.phone] : null,
+            item.source != null && item.source !== '' ? ['출처', sval(item.source)] : null
+          ].filter(Boolean);
 
       var factsHtml = facts.map(function (pair) {
         return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
@@ -1298,8 +1330,7 @@
         ? '<img class="card-photo" src="' + esc(item.image) + '" alt="' + esc(item.name) + ' 사진" loading="lazy">'
         : '';
 
-      return '<article class="info-card' + (isPlay ? ' is-play' : ' is-medical') + '">' +
-        photoHtml +
+      var headHtml =
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + metaText + '</p>' +
@@ -1307,7 +1338,23 @@
             (isPlay && item.type ? '<p class="info-sub">' + esc(item.type) + '</p>' : '') +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
-        '</div>' +
+        '</div>';
+
+      if (isMedical) {
+        return '<article class="info-card is-medical">' +
+          photoHtml +
+          headHtml +
+          statusHtml +
+          npayBoxHtml(item) +
+          (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
+          nearbyParkingHtml(item) +
+          mapActionsHtml(item) +
+          '</article>';
+      }
+
+      return '<article class="info-card is-play">' +
+        photoHtml +
+        headHtml +
         '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
         statusHtml +
         npayBoxHtml(item) +
@@ -2384,6 +2431,7 @@
     window.YookaonApp = {
       loadRegion: function (id, opts) { return controller ? controller.load(id, opts) : Promise.resolve(false); },
       getOpenStatus: getOpenStatus,
+      formatGroupedSchedule: formatGroupedSchedule,
       getController: function () { return controller; },
       showToast: showToast
     };
