@@ -668,7 +668,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222q') : (DATA_BASE + regionId + '_extra.js?v=20261222q');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222r') : (DATA_BASE + regionId + '_extra.js?v=20261222r');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -692,7 +692,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222q') : (DATA_BASE + regionId + '.js?v=20261222q');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222r') : (DATA_BASE + regionId + '.js?v=20261222r');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -712,7 +712,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222q') : (DATA_BASE + regionId + '_clinics.js?v=20261222q');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222r') : (DATA_BASE + regionId + '_clinics.js?v=20261222r');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -3175,6 +3175,92 @@
     initSavedFabReveal();
   }
 
+  /* ======================================================================
+     📲 앱 설치 (PWA) — beforeinstallprompt 프롬프트 + 설치 안내 모달
+     ====================================================================== */
+  function initInstallApp() {
+    var deferredPrompt = null;
+    var installBtns = $$('[data-install-app]');
+    var modal = document.getElementById('installModal');
+    var lastFocused = null;
+
+    function isStandalone() {
+      try {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function hideInstallButtons() {
+      installBtns.forEach(function (btn) { btn.hidden = true; });
+    }
+
+    function openGuide(trigger) {
+      if (!modal) return;
+      lastFocused = trigger || document.activeElement;
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      var closeBtn = modal.querySelector('[data-close-install]');
+      setTimeout(function () { if (closeBtn) closeBtn.focus(); }, 30);
+    }
+
+    function closeGuide() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      if (!document.querySelector('.modal-backdrop:not([hidden])')) {
+        document.body.classList.remove('modal-open');
+      }
+      if (lastFocused && lastFocused.focus) { try { lastFocused.focus(); } catch (e) { /* noop */ } }
+    }
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      deferredPrompt = event;
+      if (isStandalone()) hideInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      hideInstallButtons();
+      showToast('📲 홈 화면에 육아온 앱을 설치했어요!');
+    });
+
+    installBtns.forEach(function (btn) {
+      btn.hidden = isStandalone();
+      btn.addEventListener('click', function () {
+        if (deferredPrompt) {
+          var promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          try {
+            promptEvent.prompt();
+            if (promptEvent.userChoice && promptEvent.userChoice.then) {
+              promptEvent.userChoice.then(function (choice) {
+                if (choice && choice.outcome === 'accepted') hideInstallButtons();
+              }).catch(function () {});
+            }
+          } catch (e) {
+            openGuide(btn);
+          }
+          return;
+        }
+        openGuide(btn);
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      var t = event.target;
+      if (!t || !t.closest) return;
+      if (t.closest('[data-close-install]')) { closeGuide(); return; }
+      if (modal && event.target === modal) closeGuide();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal && !modal.hidden) closeGuide();
+    });
+  }
+
   /* ---------- 🟡 골드박스 배너 카운트다운 (매일 07:00 한국 시간 기준) ---------- */
   function initGoldboxCountdown() {
     var nodes = document.querySelectorAll('[data-gb]');
@@ -3201,6 +3287,7 @@
     initPlaceholderLinks();
     initRequestModal();
     initSaved();
+    initInstallApp();
     initGoldboxCountdown();
 
     var page = document.body.getAttribute('data-page');
