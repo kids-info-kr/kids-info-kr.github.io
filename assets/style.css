@@ -869,7 +869,7 @@ img {
 
 @media (min-width: 1024px) {
   .reward-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1420,6 +1420,11 @@ img {
 .info-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+}
+
+/* 알뜰쇼핑 바로가기 순간에만 모든 카드를 펼쳐 실제 높이로 앵커 위치를 계산한다 */
+body.jump-reveal-cards .info-card {
+  content-visibility: visible;
 }
 
 .info-card-head {
@@ -3166,8 +3171,8 @@ body.modal-open { overflow: hidden; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 12px;
-  padding: 13px 14px;
+  gap: 8px 12px;
+  padding: 12px 14px;
   border: 1px solid #EBCB00;
   border-radius: var(--radius-lg);
   background: linear-gradient(100deg, #FFE600 0%, #FFD400 100%);
@@ -3187,7 +3192,7 @@ body.modal-open { overflow: hidden; }
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  flex: 1 1 140px;
+  flex: 1 1 230px;
   min-width: 0;
 }
 
@@ -3211,14 +3216,17 @@ body.modal-open { overflow: hidden; }
   color: #4A3517;
   line-height: 1.35;
   overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .goldbox-side {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  flex: 0 0 auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 6px;
+  flex: 0 1 auto;
   margin-left: auto;
 }
 
@@ -3276,12 +3284,13 @@ body.modal-open { overflow: hidden; }
 }
 
 .goldbox-disclosure {
-  margin: 6px 2px 0;
-  font-size: 0.67rem;
+  margin: 6px 0 0;
+  font-size: clamp(8.05px, 2.42vw, 10.35px);
   line-height: 1.45;
+  letter-spacing: -0.04em;
   color: var(--muted);
   text-align: center;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 /* ---------- 알뜰쇼핑: 운영 중인 쿠팡 골드박스 링크 카드 ---------- */

@@ -622,7 +622,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222k') : (DATA_BASE + regionId + '_extra.js?v=20261222k');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222l') : (DATA_BASE + regionId + '_extra.js?v=20261222l');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -646,7 +646,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222k') : (DATA_BASE + regionId + '.js?v=20261222k');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222l') : (DATA_BASE + regionId + '.js?v=20261222l');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -868,8 +868,8 @@
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
       setText('#breadcrumbCurrent', meta.name);
-      setText('#rewardsTitle', meta.name + ' 골드박스 · 알뜰쇼핑');
-      setText('#rewardsDesc', meta.name + '에서도 매일 아침 7시에 새로 열리는 쿠팡 골드박스 하루 특가와, 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요.');
+      setText('#rewardsTitle', meta.name + ' 골드박스 · 로켓프레시 · 알뜰쇼핑');
+      setText('#rewardsDesc', meta.name + '에서도 매일 아침 7시에 새로 열리는 쿠팡 골드박스 하루 특가와, 신선식품·간식을 새벽배송으로 받아보는 쿠팡 로켓프레시를 알뜰쇼핑 카드로 모았어요.');
 
       var tabbar = $('#tabbar', root);
       if (tabbar) tabbar.setAttribute('aria-label', meta.name + ' 육아 정보 카테고리');
@@ -2239,6 +2239,7 @@
           var initial = hashEnabled ? resolveHash(window.location.hash) : null;
           if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind, tier: initial.tier });
           else activateTab('play-all', { silent: true });
+          if (hashEnabled && window.location.hash === '#region-rewards') jumpToRegionRewards();
           resolve(true);
         });
       });
@@ -2792,12 +2793,59 @@
     setInterval(tick, 1000);
   }
 
+  /* ---------- 지역 페이지 알뜰쇼핑(#region-rewards) 바로가기 ----------
+     .info-card 에 content-visibility:auto 가 걸려 있어 화면 밖 카드는 380px 자리표시로만
+     계산된다(실제 카드는 700~800px). 그래서 브라우저 기본 앵커 이동은 목표 위치를 실제보다
+     훨씬 위로 잡아 목록 한가운데에 멈춘다. 누른 순간에만 content-visibility를 풀어 실제 높이로
+     다시 계산해 즉시 이동하고, 두 프레임 뒤 원래대로 되돌린다(contain-intrinsic-size:auto 가
+     마지막 높이를 기억하므로 되돌려도 위치가 흔들리지 않는다). */
+  function jumpToRegionRewards() {
+    var target = document.getElementById('region-rewards');
+    if (!target) return false;
+    var html = document.documentElement;
+    var prevBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    document.body.classList.add('jump-reveal-cards');
+    var top = target.getBoundingClientRect().top + window.pageYOffset;
+    var pad = 88;
+    window.scrollTo(0, Math.max(0, top - pad));
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.body.classList.remove('jump-reveal-cards');
+        html.style.scrollBehavior = prevBehavior;
+      });
+    });
+    return true;
+  }
+
+  function initRegionRewardsJump() {
+    if (document.body.getAttribute('data-page') !== 'region') return;
+
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link) return;
+      if (link.getAttribute('href') !== '#region-rewards') return;
+      event.preventDefault();
+      try {
+        if (window.history && window.history.pushState) window.history.pushState(null, '', '#region-rewards');
+        else window.location.hash = 'region-rewards';
+      } catch (e) { /* noop */ }
+      jumpToRegionRewards();
+    });
+
+    window.addEventListener('hashchange', function () {
+      if (window.location.hash === '#region-rewards') jumpToRegionRewards();
+    });
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     initPlaceholderLinks();
     initRequestModal();
     initSaved();
     initGoldboxCountdown();
+    initRegionRewardsJump();
 
     var page = document.body.getAttribute('data-page');
     var regionRoot = document.getElementById('view-region');
