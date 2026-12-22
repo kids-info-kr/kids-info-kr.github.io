@@ -1,0 +1,749 @@
+/* ==========================================================================
+   육아온 — 헤더 날씨 칩 (현재 · 내일)
+   --------------------------------------------------------------------------
+   · Open-Meteo 무료 API 사용 (API 키 없음 · CORS 허용 · 한국시간 Asia/Seoul)
+   · 허브(index.html)      : 서울 기본 (최근 30분 내 '내 위치'를 봤다면 그 위치)
+   · 지역(region/index.html): 주소의 id·district 로 지역/시군구 중심 좌표를 자동 선택
+   · 날씨 응답은 반올림한 좌표별 sessionStorage 에 15분 캐시
+   · 위치는 localStorage 에 30분 캐시 (GPS 권한 팝업은 버튼을 눌렀을 때만)
+   · 네트워크 실패 시 조용히 짧은 안내만 표시하고 콘솔 오류를 내지 않는다
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var API = 'https://api.open-meteo.com/v1/forecast';
+  var API_TTL = 15 * 60 * 1000;   /* 날씨 응답 캐시 15분 */
+  var GEO_TTL = 30 * 60 * 1000;   /* 내 위치 캐시 30분 */
+  var API_KEY = 'yookaon_weather_v1_';
+  var GEO_KEY = 'yookaon_weather_geo_v1';
+
+  /* ---------- 17개 시·도 중심 좌표 ---------- */
+  var REGIONS = {
+    seoul:     { name: '서울', lat: 37.5665, lng: 126.9780 },
+    busan:     { name: '부산', lat: 35.1796, lng: 129.0756 },
+    daegu:     { name: '대구', lat: 35.8714, lng: 128.6014 },
+    incheon:   { name: '인천', lat: 37.4563, lng: 126.7052 },
+    gwangju:   { name: '광주', lat: 35.1595, lng: 126.8526 },
+    daejeon:   { name: '대전', lat: 36.3504, lng: 127.3845 },
+    ulsan:     { name: '울산', lat: 35.5384, lng: 129.3114 },
+    sejong:    { name: '세종', lat: 36.4800, lng: 127.2890 },
+    gyeonggi:  { name: '경기', lat: 37.4138, lng: 127.5183 },
+    gangwon:   { name: '강원', lat: 37.8813, lng: 127.7298 },
+    chungbuk:  { name: '충북', lat: 36.6424, lng: 127.4890 },
+    chungnam:  { name: '충남', lat: 36.6010, lng: 126.6608 },
+    jeonbuk:   { name: '전북', lat: 35.8242, lng: 127.1480 },
+    jeonnam:   { name: '전남', lat: 34.8679, lng: 126.9910 },
+    gyeongbuk: { name: '경북', lat: 36.5684, lng: 128.7294 },
+    gyeongnam: { name: '경남', lat: 35.2280, lng: 128.6811 },
+    jeju:      { name: '제주', lat: 33.4996, lng: 126.5312 }
+  };
+
+  /* ---------- 시·군·구 중심 좌표 (지역 페이지 ?district= 자동 매칭용) ---------- */
+  var DISTRICTS = {
+    seoul: {
+      '종로구': [37.5735, 126.9790], '중구': [37.5641, 126.9979], '용산구': [37.5324, 126.9905],
+      '성동구': [37.5509, 127.0411], '광진구': [37.5384, 127.0823], '동대문구': [37.5744, 127.0403],
+      '중랑구': [37.6063, 127.0927], '성북구': [37.6067, 127.0233], '강북구': [37.6396, 127.0257],
+      '도봉구': [37.6688, 127.0471], '노원구': [37.6542, 127.0568], '은평구': [37.6027, 126.9291],
+      '서대문구': [37.5791, 126.9368], '마포구': [37.5663, 126.9019], '양천구': [37.5169, 126.8664],
+      '강서구': [37.5509, 126.8495], '구로구': [37.4954, 126.8874], '금천구': [37.4519, 126.9020],
+      '영등포구': [37.5264, 126.8962], '동작구': [37.5124, 126.9393], '관악구': [37.4784, 126.9516],
+      '서초구': [37.4837, 127.0324], '강남구': [37.5172, 127.0473], '송파구': [37.5145, 127.1059],
+      '강동구': [37.5301, 127.1238]
+    },
+    busan: {
+      '기장군': [35.2446, 129.2223], '북구': [35.1972, 128.9903], '강서구': [35.2122, 128.9805],
+      '부산진구': [35.1629, 129.0532], '해운대구': [35.1631, 129.1636], '사하구': [35.1045, 128.9748],
+      '사상구': [35.1527, 128.9910], '동래구': [35.2049, 129.0837], '연제구': [35.1762, 129.0798],
+      '남구': [35.1365, 129.0842], '금정구': [35.2431, 129.0896], '영도구': [35.0909, 129.0667],
+      '수영구': [35.1455, 129.1131], '서구': [35.0979, 129.0240], '동구': [35.1294, 129.0454],
+      '중구': [35.1062, 129.0323]
+    },
+    daegu: {
+      '북구': [35.8858, 128.5829], '달서구': [35.8299, 128.5326], '달성군': [35.7747, 128.4314],
+      '동구': [35.8868, 128.6356], '수성구': [35.8583, 128.6306], '남구': [35.8461, 128.5977],
+      '서구': [35.8717, 128.5596], '중구': [35.8693, 128.6062], '군위군': [36.2429, 128.5729]
+    },
+    incheon: {
+      '서구': [37.5454, 126.6760], '남동구': [37.4472, 126.7313], '연수구': [37.4101, 126.6785],
+      '미추홀구': [37.4636, 126.6500], '부평구': [37.5071, 126.7219], '계양구': [37.5374, 126.7370],
+      '중구': [37.4738, 126.6214], '동구': [37.4740, 126.6420], '강화군': [37.7465, 126.4877],
+      '옹진군': [37.4467, 126.6364], '영종구': [37.4900, 126.5200], '검단구': [37.5900, 126.6800],
+      '서해구': [37.4500, 126.6000], '제물포구': [37.4650, 126.6400]
+    },
+    gwangju: {
+      '북구': [35.1740, 126.9120], '광산구': [35.1395, 126.7936], '서구': [35.1520, 126.8895],
+      '남구': [35.1330, 126.9020], '동구': [35.1460, 126.9230]
+    },
+    daejeon: {
+      '유성구': [36.3623, 127.3566], '서구': [36.3554, 127.3837], '대덕구': [36.3466, 127.4157],
+      '동구': [36.3120, 127.4549], '중구': [36.3254, 127.4213]
+    },
+    ulsan: {
+      '울주군': [35.5223, 129.2425], '남구': [35.5438, 129.3298], '북구': [35.5827, 129.3609],
+      '중구': [35.5691, 129.3322], '동구': [35.5048, 129.4165]
+    },
+    sejong: {
+      '세종시': [36.4800, 127.2890], '조치원읍': [36.6000, 127.2950], '한솔동': [36.4800, 127.2500],
+      '고운동': [36.5100, 127.2800], '아름동': [36.5150, 127.2450], '도담동': [36.5050, 127.2650],
+      '나성동': [36.4800, 127.2890]
+    },
+    gyeonggi: {
+      '수원시': [37.2636, 127.0286], '성남시': [37.4199, 127.1265], '고양시': [37.6584, 126.8320],
+      '용인시': [37.2411, 127.1776], '부천시': [37.5034, 126.7660], '안산시': [37.3219, 126.8309],
+      '안양시': [37.3925, 126.9568], '남양주시': [37.6360, 127.2165], '화성시': [37.1995, 126.8312],
+      '평택시': [36.9921, 127.1129], '파주시': [37.7600, 126.7800], '의정부시': [37.7381, 127.0337],
+      '시흥시': [37.3800, 126.8029], '김포시': [37.6153, 126.7156], '광주시': [37.4294, 127.2550],
+      '하남시': [37.5393, 127.2148], '오산시': [37.1499, 127.0770], '이천시': [37.2723, 127.4350],
+      '양주시': [37.7853, 127.0456], '안성시': [37.0079, 127.2797], '구리시': [37.5943, 127.1296],
+      '군포시': [37.3617, 126.9352], '의왕시': [37.3447, 126.9684], '포천시': [37.8949, 127.2003],
+      '양평군': [37.4917, 127.4877], '여주시': [37.2982, 127.6367], '동두천시': [37.9035, 127.0605],
+      '과천시': [37.4292, 126.9876], '가평군': [37.8315, 127.5095], '연천군': [38.0967, 127.0747],
+      '광명시': [37.4785, 126.8646]
+    },
+    gangwon: {
+      '춘천시': [37.8813, 127.7298], '원주시': [37.3422, 127.9202], '강릉시': [37.7519, 128.8761],
+      '홍천군': [37.6969, 127.8887], '동해시': [37.5247, 129.1143], '속초시': [38.2070, 128.5918],
+      '삼척시': [37.4499, 129.1653], '인제군': [38.0697, 128.1707], '철원군': [38.1468, 127.3134],
+      '양구군': [38.1101, 127.9897], '영월군': [37.1836, 128.4618], '횡성군': [37.4915, 127.9847],
+      '평창군': [37.3705, 128.3902], '정선군': [37.3806, 128.6609], '태백시': [37.1641, 128.9856],
+      '고성군': [38.3806, 128.4677], '화천군': [38.1064, 127.7084], '양양군': [38.0754, 128.6191]
+    },
+    chungnam: {
+      '아산시': [36.7898, 127.0018], '천안시': [36.8151, 127.1139], '당진시': [36.8931, 126.6281],
+      '서산시': [36.7849, 126.4503], '보령시': [36.3334, 126.6128], '예산군': [36.6826, 126.8453],
+      '홍성군': [36.6010, 126.6608], '논산시': [36.1871, 127.0987], '태안군': [36.7456, 126.2991],
+      '공주시': [36.4465, 127.1190], '금산군': [36.1089, 127.4881], '부여군': [36.2757, 126.9098],
+      '서천군': [36.0803, 126.6917], '계룡시': [36.2745, 127.2486], '청양군': [36.4591, 126.8020]
+    },
+    chungbuk: {
+      '충주시': [36.9910, 127.9259], '청주시': [36.6424, 127.4890], '제천시': [37.1326, 128.1910],
+      '진천군': [36.8553, 127.4355], '음성군': [36.9402, 127.6901], '증평군': [36.7850, 127.5810],
+      '단양군': [36.9847, 128.3655], '괴산군': [36.8150, 127.7860], '옥천군': [36.3065, 127.5713],
+      '영동군': [36.1750, 127.7760], '보은군': [36.4894, 127.7299]
+    },
+    jeonbuk: {
+      '전주시': [35.8242, 127.1480], '익산시': [35.9483, 126.9577], '군산시': [35.9676, 126.7368],
+      '남원시': [35.4164, 127.3905], '완주군': [35.9047, 127.1620], '김제시': [35.8035, 126.8808],
+      '정읍시': [35.5699, 126.8558], '진안군': [35.7917, 127.4249], '고창군': [35.4356, 126.7019],
+      '임실군': [35.6178, 127.2890], '부안군': [35.7317, 126.7335], '무주군': [36.0070, 127.6606],
+      '순창군': [35.3744, 127.1373], '장수군': [35.6473, 127.5212]
+    },
+    jeonnam: {
+      '여수시': [34.7604, 127.6622], '순천시': [34.9506, 127.4872], '목포시': [34.8118, 126.3922],
+      '광양시': [34.9407, 127.6959], '나주시': [35.0158, 126.7108], '완도군': [34.3110, 126.7550],
+      '해남군': [34.5739, 126.5987], '무안군': [34.9903, 126.4815], '고흥군': [34.6112, 127.2849],
+      '구례군': [35.2024, 127.4630], '담양군': [35.3212, 126.9881], '영광군': [35.2772, 126.5119],
+      '화순군': [35.0645, 126.9867], '보성군': [34.7715, 127.0803], '장흥군': [34.6815, 126.9069],
+      '함평군': [35.0659, 126.5160], '곡성군': [35.2820, 127.2920], '영암군': [34.8002, 126.6965],
+      '장성군': [35.3019, 126.7849], '진도군': [34.4868, 126.2635], '강진군': [34.6422, 126.7673],
+      '신안군': [34.8335, 126.3510]
+    },
+    gyeongbuk: {
+      '구미시': [36.1195, 128.3440], '포항시': [36.0190, 129.3435], '경산시': [35.8250, 128.7410],
+      '경주시': [35.8562, 129.2247], '안동시': [36.5684, 128.7294], '문경시': [36.5866, 128.1867],
+      '영주시': [36.8057, 128.6240], '영천시': [35.9733, 128.9386], '김천시': [36.1398, 128.1136],
+      '상주시': [36.4109, 128.1591], '예천군': [36.6577, 128.4522], '칠곡군': [35.9953, 128.4016],
+      '의성군': [36.3527, 128.6972], '울진군': [36.9931, 129.4004], '성주군': [35.9189, 128.2829],
+      '영덕군': [36.4150, 129.3657], '청도군': [35.6471, 128.7340], '청송군': [36.4360, 129.0570],
+      '봉화군': [36.8931, 128.7324], '고령군': [35.7263, 128.2626], '영양군': [36.6664, 129.1125],
+      '울릉군': [37.4844, 130.9057]
+    },
+    gyeongnam: {
+      '양산시': [35.3350, 129.0370], '김해시': [35.2342, 128.8894], '진주시': [35.1800, 128.1076],
+      '창원시': [35.2280, 128.6811], '거제시': [34.8804, 128.6211], '밀양시': [35.5037, 128.7468],
+      '통영시': [34.8544, 128.4331], '사천시': [35.0038, 128.0642], '거창군': [35.6866, 127.9096],
+      '함안군': [35.2726, 128.4062], '남해군': [34.8376, 127.8927], '의령군': [35.3222, 128.2617],
+      '창녕군': [35.5446, 128.4922], '합천군': [35.5666, 128.1660], '함양군': [35.5204, 127.7253],
+      '고성군': [34.9732, 128.3223], '산청군': [35.4156, 127.8735], '하동군': [35.0670, 127.7514]
+    },
+    jeju: {
+      '제주시': [33.4996, 126.5312], '서귀포시': [33.2541, 126.5601],
+      '노형동': [33.4840, 126.4770], '도련일동': [33.5120, 126.5800]
+    }
+  };
+
+  /* ---------- 팝오버 빠른 지역 칩 ---------- */
+  var QUICK = [
+    { id: 'seoul',   label: '서울',        regionId: 'seoul',    district: '',       lat: 37.5665, lng: 126.9780 },
+    { id: 'busan',   label: '부산',        regionId: 'busan',    district: '',       lat: 35.1796, lng: 129.0756 },
+    { id: 'daejeon', label: '대전',        regionId: 'daejeon',  district: '',       lat: 36.3504, lng: 127.3845 },
+    { id: 'daegu',   label: '대구',        regionId: 'daegu',    district: '',       lat: 35.8714, lng: 128.6014 },
+    { id: 'gwangju', label: '광주',        regionId: 'gwangju',  district: '',       lat: 35.1595, lng: 126.8526 },
+    { id: 'jeju',    label: '제주',        regionId: 'jeju',     district: '',       lat: 33.4996, lng: 126.5312 },
+    { id: 'seosan',  label: '충남 · 서산시', regionId: 'chungnam', district: '서산시', lat: 36.7849, lng: 126.4503 }
+  ];
+
+  /* ---------- WMO 날씨 코드 → [아이콘, 설명] ---------- */
+  var WMO = {
+    0: ['☀️', '맑음'],
+    1: ['🌤️', '대체로 맑음'],
+    2: ['⛅', '구름 조금'],
+    3: ['☁️', '흐림'],
+    45: ['🌫️', '안개'],
+    48: ['🌫️', '안개'],
+    51: ['🌦️', '약한 이슬비'],
+    53: ['🌦️', '이슬비'],
+    55: ['🌦️', '짙은 이슬비'],
+    56: ['🌧️', '어는 이슬비'],
+    57: ['🌧️', '어는 이슬비'],
+    61: ['🌧️', '약한 비'],
+    63: ['🌧️', '비'],
+    65: ['🌧️', '강한 비'],
+    66: ['🌧️', '어는 비'],
+    67: ['🌧️', '어는 비'],
+    71: ['❄️', '약한 눈'],
+    73: ['❄️', '눈'],
+    75: ['❄️', '강한 눈'],
+    77: ['🌨️', '눈 입자'],
+    80: ['🌦️', '약한 소나기'],
+    81: ['🌦️', '소나기'],
+    82: ['🌦️', '강한 소나기'],
+    85: ['🌨️', '눈 소나기'],
+    86: ['🌨️', '강한 눈 소나기'],
+    95: ['⛈️', '천둥번개'],
+    96: ['⛈️', '천둥번개 · 우박'],
+    99: ['⛈️', '천둥번개 · 우박']
+  };
+  function wmo(code) {
+    var found = WMO[code];
+    return found || ['⛅', '구름 조금'];
+  }
+
+  /* ---------- 작은 도우미 ---------- */
+  function getParam(name) {
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return m[1]; }
+  }
+  function numInt(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? Math.round(n) : null;
+  }
+  function numCode(v, fallback) {
+    if (v === null || v === undefined || v === '') return fallback == null ? 0 : fallback;
+    var n = Number(v);
+    return isFinite(n) ? n : (fallback == null ? 0 : fallback);
+  }
+  function readSession(key) {
+    try {
+      var raw = window.sessionStorage.getItem(key);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      return obj && typeof obj === 'object' ? obj : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(key, value) {
+    try { window.sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* noop */ }
+  }
+  function readGeo() {
+    try {
+      var raw = window.localStorage.getItem(GEO_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !isFinite(obj.lat) || !isFinite(obj.lng)) return null;
+      if (!obj.t || Date.now() - obj.t > GEO_TTL) return null;
+      return { lat: Number(obj.lat), lng: Number(obj.lng) };
+    } catch (e) { return null; }
+  }
+  function writeGeo(lat, lng) {
+    try { window.localStorage.setItem(GEO_KEY, JSON.stringify({ lat: lat, lng: lng, t: Date.now() })); } catch (e) { /* noop */ }
+  }
+
+  /* ---------- 현재 페이지의 지역·시군구 → 위치 ---------- */
+  function locateInRegion(id, district) {
+    var reg = REGIONS[id] || REGIONS.seoul;
+    if (!REGIONS[id]) id = 'seoul';
+    var coords = null;
+    var map = DISTRICTS[id];
+    if (district && map) {
+      if (map[district]) {
+        coords = map[district];
+      } else {
+        var head = String(district).split(' ')[0];
+        if (map[head]) {
+          coords = map[head];
+        } else {
+          for (var k in map) {
+            if (Object.prototype.hasOwnProperty.call(map, k) && district.indexOf(k) === 0) {
+              coords = map[k];
+              break;
+            }
+          }
+        }
+      }
+    }
+    return {
+      key: 'page',
+      regionId: id,
+      district: district || '',
+      label: reg.name + (district ? ' · ' + district : ''),
+      lat: coords ? coords[0] : reg.lat,
+      lng: coords ? coords[1] : reg.lng
+    };
+  }
+
+  function pageRegionInfo() {
+    var id = getParam('id') || document.body.getAttribute('data-region') || 'seoul';
+    if (!REGIONS[id]) id = 'seoul';
+    var district = getParam('district') || '';
+    if (district === 'all') district = '';
+    return { id: id, district: district };
+  }
+
+  function initialLocation() {
+    var page = document.body.getAttribute('data-page');
+    if (page === 'region') {
+      var info = pageRegionInfo();
+      return locateInRegion(info.id, info.district);
+    }
+    var geo = readGeo();
+    if (geo) return { key: 'geo', label: '내 위치', lat: geo.lat, lng: geo.lng };
+    return { key: 'chip:seoul', regionId: 'seoul', district: '', label: '서울', lat: REGIONS.seoul.lat, lng: REGIONS.seoul.lng };
+  }
+
+  /* ---------- Open-Meteo 응답 → 필요한 값만 ---------- */
+  function normalize(json) {
+    if (!json || !json.current) return null;
+    var cur = json.current;
+    var day = json.daily || {};
+    var times = day.time || [];
+    if (!times.length) return null;
+    var max = day.temperature_2m_max || [];
+    var min = day.temperature_2m_min || [];
+    var pops = day.precipitation_probability_max || [];
+    var codes = day.weather_code || [];
+    var todayCode = numCode(cur.weather_code, numCode(codes[0], 0));
+    var out = {
+      temp: numInt(cur.temperature_2m),
+      code: todayCode,
+      today: {
+        min: numInt(min[0]),
+        max: numInt(max[0]),
+        pop: numInt(pops[0])
+      },
+      tmrw: times.length > 1 ? {
+        code: numCode(codes[1], 0),
+        min: numInt(min[1]),
+        max: numInt(max[1]),
+        pop: numInt(pops[1])
+      } : null
+    };
+    if (out.temp == null) out.temp = out.today.max;
+    return out;
+  }
+
+  /* ---------- 날씨 요청 (반올림 좌표별 sessionStorage 15분 캐시) ---------- */
+  function fetchWeather(lat, lng, done) {
+    var rlat = Math.round(Number(lat) * 100) / 100;
+    var rlng = Math.round(Number(lng) * 100) / 100;
+    if (!isFinite(rlat) || !isFinite(rlng)) { done('bad-coord'); return; }
+    var key = API_KEY + rlat.toFixed(2) + ',' + rlng.toFixed(2);
+    var cached = readSession(key);
+    if (cached && cached.d && cached.t && (Date.now() - cached.t) < API_TTL) {
+      done(null, cached.d);
+      return;
+    }
+    if (typeof window.fetch !== 'function') { done('no-fetch'); return; }
+    var url = API + '?latitude=' + rlat + '&longitude=' + rlng +
+      '&current=temperature_2m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Asia%2FSeoul&forecast_days=2';
+
+    var finished = false;
+    var timer = setTimeout(function () { finish('timeout'); }, 8000);
+    function finish(err, data) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (!err && data) writeSession(key, { t: Date.now(), d: data });
+      done(err, data);
+    }
+    try {
+      window.fetch(url, { mode: 'cors' }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '?'));
+        return res.json();
+      }).then(function (json) {
+        var data = null;
+        try { data = normalize(json); } catch (e) { data = null; }
+        if (!data) finish('bad-data'); else finish(null, data);
+      }).catch(function (err) { finish(err || 'error'); });
+    } catch (e) {
+      finish(e || 'error');
+    }
+  }
+
+  /* ---------- 상태 ---------- */
+  var pill = document.querySelector('[data-weather-pill]');
+  if (!pill) return;
+
+  var state = {
+    loc: null,
+    status: 'loading',   /* loading | ready | error */
+    data: null,
+    note: '',
+    seq: 0,
+    open: false,
+    geoBusy: false
+  };
+
+  var backdrop = null;
+  var ui = {};
+
+  /* ---------- 팝오버 DOM (두 페이지 공통 · 버튼 하나만 HTML에 둔다) ---------- */
+  function buildPopover() {
+    if (backdrop) return;
+    backdrop = document.createElement('div');
+    backdrop.className = 'wp-backdrop';
+    backdrop.id = 'weatherPopover';
+    backdrop.hidden = true;
+
+    var chips = '';
+    for (var i = 0; i < QUICK.length; i++) {
+      chips += '<button type="button" class="wp-chip" data-wp-chip="' + QUICK[i].id + '">' + QUICK[i].label + '</button>';
+    }
+
+    backdrop.innerHTML =
+      '<div class="wp-pop" role="dialog" aria-modal="true" aria-labelledby="wpLoc" aria-describedby="wpSrc">' +
+        '<div class="wp-head">' +
+          '<div class="wp-head-copy">' +
+            '<p class="wp-kicker">⛅ 오늘의 날씨</p>' +
+            '<h2 class="wp-loc" id="wpLoc" data-wp-loc>서울</h2>' +
+          '</div>' +
+          '<button type="button" class="wp-close" data-wp-close aria-label="날씨 닫기">✕</button>' +
+        '</div>' +
+        '<div class="wp-today" aria-label="오늘 현재 날씨">' +
+          '<div class="wp-today-head">' +
+            '<span class="wp-tag">오늘 · 현재</span>' +
+            '<span class="wp-rain">💧 강수확률 <b data-wp-today-pop>--%</b></span>' +
+          '</div>' +
+          '<div class="wp-today-main">' +
+            '<span class="wp-big-ic" data-wp-today-ico aria-hidden="true">⛅</span>' +
+            '<div class="wp-today-copy">' +
+              '<p class="wp-temp"><strong data-wp-cur>--°</strong><span class="wp-desc" data-wp-today-desc>불러오는 중</span></p>' +
+              '<p class="wp-range">최저 <b data-wp-today-min>--°</b> · 최고 <b data-wp-today-max>--°</b></p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wp-tmrw" aria-label="내일 날씨">' +
+          '<span class="wp-tmrw-tag">내일</span>' +
+          '<span class="wp-tmrw-ic" data-wp-tmrw-ico aria-hidden="true">⛅</span>' +
+          '<span class="wp-tmrw-desc" data-wp-tmrw-desc>--</span>' +
+          '<span class="wp-tmrw-range"><b data-wp-tmrw-min>--°</b> / <b data-wp-tmrw-max>--°</b></span>' +
+          '<span class="wp-tmrw-pop">💧 <b data-wp-tmrw-pop>--%</b></span>' +
+        '</div>' +
+        '<p class="wp-msg" data-wp-msg role="status" hidden></p>' +
+        '<div class="wp-acts">' +
+          '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치로 보기</button>' +
+          '<div class="wp-chips" role="group" aria-label="빠른 지역 선택">' + chips + '</div>' +
+        '</div>' +
+        '<p class="wp-src" id="wpSrc">날씨: Open-Meteo (실시간 · 한국시간)</p>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+
+    var q = function (sel) { return backdrop.querySelector(sel); };
+    ui.loc = q('[data-wp-loc]');
+    ui.close = q('[data-wp-close]');
+    ui.todayIco = q('[data-wp-today-ico]');
+    ui.cur = q('[data-wp-cur]');
+    ui.todayDesc = q('[data-wp-today-desc]');
+    ui.todayMin = q('[data-wp-today-min]');
+    ui.todayMax = q('[data-wp-today-max]');
+    ui.todayPop = q('[data-wp-today-pop]');
+    ui.tmrwIco = q('[data-wp-tmrw-ico]');
+    ui.tmrwDesc = q('[data-wp-tmrw-desc]');
+    ui.tmrwMin = q('[data-wp-tmrw-min]');
+    ui.tmrwMax = q('[data-wp-tmrw-max]');
+    ui.tmrwPop = q('[data-wp-tmrw-pop]');
+    ui.msg = q('[data-wp-msg]');
+    ui.geo = q('[data-wp-geo]');
+    ui.chips = backdrop.querySelectorAll('[data-wp-chip]');
+
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) { closePop(true); return; }
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('[data-wp-close]')) { closePop(true); return; }
+      if (t.closest('[data-wp-geo]')) { locateMe(); return; }
+      var chip = t.closest('[data-wp-chip]');
+      if (chip) {
+        var id = chip.getAttribute('data-wp-chip');
+        for (var j = 0; j < QUICK.length; j++) {
+          if (QUICK[j].id === id) {
+            loadLocation({
+              key: 'chip:' + QUICK[j].id,
+              regionId: QUICK[j].regionId,
+              district: QUICK[j].district,
+              label: QUICK[j].label,
+              lat: QUICK[j].lat,
+              lng: QUICK[j].lng
+            });
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  /* ---------- 표시 도우미 ---------- */
+  function txt(el, value) { if (el) el.textContent = value; }
+  function tStr(v) { return v == null ? '--°' : v + '°'; }
+  function popStr(v) { return v == null ? '-' : v + '%'; }
+
+  function renderPill() {
+    var icEl = pill.querySelector('.wp-ic');
+    var nowEl = pill.querySelector('[data-wp-now]');
+    var moreEl = pill.querySelector('[data-wp-more]');
+    pill.classList.toggle('is-error', state.status === 'error');
+    if (state.status === 'ready' && state.data) {
+      var d = state.data;
+      var w = wmo(d.code);
+      txt(icEl, w[0]);
+      txt(nowEl, d.temp == null ? '--°' : d.temp + '°');
+      txt(moreEl, d.tmrw && d.tmrw.min != null && d.tmrw.max != null ? '· 내일 ' + d.tmrw.min + '/' + d.tmrw.max + '°' : '');
+      var label = (state.loc ? state.loc.label : '');
+      var desc = label + ' ' + (d.temp == null ? '' : d.temp + '도');
+      if (d.tmrw && d.tmrw.min != null && d.tmrw.max != null) desc += ', 내일 ' + d.tmrw.min + '~' + d.tmrw.max + '도';
+      pill.setAttribute('aria-label', '날씨: ' + desc.replace(/\s+/g, ' ').replace(/ ,/g, ',') + '. 자세히 보기');
+    } else if (state.status === 'error') {
+      txt(icEl, '⛅');
+      txt(nowEl, '날씨 --');
+      txt(moreEl, '');
+      pill.setAttribute('aria-label', '날씨를 불러오지 못했어요. 잠시 후 다시 확인해 주세요');
+    } else {
+      txt(icEl, '⛅');
+      txt(nowEl, '날씨…');
+      txt(moreEl, '');
+      pill.setAttribute('aria-label', '날씨 불러오는 중');
+    }
+  }
+
+  function isQuickActive(q) {
+    var loc = state.loc;
+    if (!loc) return false;
+    if (loc.key === 'chip:' + q.id) return true;
+    if (loc.key === 'page' && loc.regionId === q.regionId) {
+      if (q.id === 'seosan') return loc.district === '서산시';
+      return !loc.district;
+    }
+    return false;
+  }
+
+  function updatePopover() {
+    if (!backdrop) return;
+    txt(ui.loc, state.loc ? state.loc.label : '서울');
+
+    if (ui.chips && ui.chips.length) {
+      for (var i = 0; i < ui.chips.length; i++) {
+        var id = ui.chips[i].getAttribute('data-wp-chip');
+        var active = false;
+        for (var j = 0; j < QUICK.length; j++) {
+          if (QUICK[j].id === id) { active = isQuickActive(QUICK[j]); break; }
+        }
+        ui.chips[i].classList.toggle('is-active', active);
+        ui.chips[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    if (state.status === 'ready' && state.data) {
+      var d = state.data;
+      var w = wmo(d.code);
+      txt(ui.todayIco, w[0]);
+      txt(ui.cur, d.temp == null ? '--°' : d.temp + '°');
+      txt(ui.todayDesc, w[1]);
+      txt(ui.todayMin, tStr(d.today.min));
+      txt(ui.todayMax, tStr(d.today.max));
+      txt(ui.todayPop, popStr(d.today.pop));
+      if (d.tmrw) {
+        var tw = wmo(d.tmrw.code);
+        txt(ui.tmrwIco, tw[0]);
+        txt(ui.tmrwDesc, tw[1]);
+        txt(ui.tmrwMin, tStr(d.tmrw.min));
+        txt(ui.tmrwMax, tStr(d.tmrw.max));
+        txt(ui.tmrwPop, popStr(d.tmrw.pop));
+      } else {
+        txt(ui.tmrwIco, '⛅');
+        txt(ui.tmrwDesc, '정보 없음');
+        txt(ui.tmrwMin, '--°');
+        txt(ui.tmrwMax, '--°');
+        txt(ui.tmrwPop, '-');
+      }
+    } else if (state.status === 'error') {
+      txt(ui.todayIco, '⛅');
+      txt(ui.cur, '--°');
+      txt(ui.todayDesc, '정보 없음');
+      txt(ui.todayMin, '--°');
+      txt(ui.todayMax, '--°');
+      txt(ui.todayPop, '-');
+      txt(ui.tmrwIco, '⛅');
+      txt(ui.tmrwDesc, '정보 없음');
+      txt(ui.tmrwMin, '--°');
+      txt(ui.tmrwMax, '--°');
+      txt(ui.tmrwPop, '-');
+    } else {
+      txt(ui.todayIco, '⛅');
+      txt(ui.cur, '--°');
+      txt(ui.todayDesc, '불러오는 중…');
+      txt(ui.todayMin, '--°');
+      txt(ui.todayMax, '--°');
+      txt(ui.todayPop, '-');
+      txt(ui.tmrwIco, '⛅');
+      txt(ui.tmrwDesc, '불러오는 중…');
+      txt(ui.tmrwMin, '--°');
+      txt(ui.tmrwMax, '--°');
+      txt(ui.tmrwPop, '-');
+    }
+
+    var msg = state.note;
+    if (!msg && state.status === 'error') msg = '날씨를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';
+    if (msg) {
+      ui.msg.textContent = msg;
+      ui.msg.hidden = false;
+    } else {
+      ui.msg.textContent = '';
+      ui.msg.hidden = true;
+    }
+
+    if (ui.geo) {
+      ui.geo.disabled = !!state.geoBusy;
+      ui.geo.textContent = state.geoBusy ? '📍 위치 확인 중…' : '📍 내 위치로 보기';
+    }
+  }
+
+  function render() {
+    renderPill();
+    updatePopover();
+  }
+
+  /* ---------- 위치 불러오기 ---------- */
+  function loadLocation(loc) {
+    state.loc = loc;
+    state.status = 'loading';
+    state.data = null;
+    state.note = '';
+    var seq = ++state.seq;
+    render();
+    fetchWeather(loc.lat, loc.lng, function (err, data) {
+      if (seq !== state.seq) return;
+      if (err || !data) {
+        state.status = 'error';
+        state.data = null;
+      } else {
+        state.status = 'ready';
+        state.data = data;
+      }
+      render();
+    });
+  }
+
+  function retry() {
+    if (state.loc) loadLocation(state.loc);
+  }
+
+  /* ---------- 내 위치 (버튼을 눌렀을 때만 GPS 권한 요청) ---------- */
+  function locateMe() {
+    if (state.geoBusy) return;
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      state.note = '이 기기에서는 위치 기능을 쓸 수 없어요. 빠른 지역에서 골라 주세요.';
+      updatePopover();
+      return;
+    }
+    state.geoBusy = true;
+    state.note = '';
+    updatePopover();
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        state.geoBusy = false;
+        var lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+        var lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+        if (!isFinite(lat) || !isFinite(lng)) {
+          state.note = '위치를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.';
+          updatePopover();
+          return;
+        }
+        writeGeo(lat, lng);
+        loadLocation({ key: 'geo', label: '내 위치', lat: lat, lng: lng });
+      }, function (err) {
+        state.geoBusy = false;
+        var msg = '위치를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.';
+        if (err && err.code === 1) msg = '위치 권한이 꺼져 있어요. 허용하면 내 위치 날씨를 보여 드려요.';
+        else if (err && err.code === 3) msg = '위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.';
+        state.note = msg;
+        updatePopover();
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+    } catch (e) {
+      state.geoBusy = false;
+      state.note = '위치를 가져오지 못했어요. 빠른 지역에서 골라 주세요.';
+      updatePopover();
+    }
+  }
+
+  /* ---------- 팝오버 열기/닫기 ---------- */
+  function onKey(e) {
+    if (e && (e.key === 'Escape' || e.key === 'Esc')) closePop(true);
+  }
+
+  function openPop() {
+    buildPopover();
+    if (state.open) return;
+    state.open = true;
+    backdrop.hidden = false;
+    pill.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('wp-open');
+    updatePopover();
+    if (state.status === 'error') retry();
+    if (ui.close && ui.close.focus) {
+      try { ui.close.focus({ preventScroll: true }); } catch (e) {
+        try { ui.close.focus(); } catch (e2) { /* noop */ }
+      }
+    }
+    document.addEventListener('keydown', onKey);
+  }
+
+  function closePop(restoreFocus) {
+    if (!state.open) return;
+    state.open = false;
+    if (backdrop) backdrop.hidden = true;
+    pill.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('wp-open');
+    document.removeEventListener('keydown', onKey);
+    if (restoreFocus) {
+      try { pill.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+    }
+  }
+
+  pill.addEventListener('click', function () {
+    if (state.open) closePop(true);
+    else openPop();
+  });
+
+  /* 지역 페이지에서 시·군·구 선택을 바꾸면 날씨 위치도 따라간다 (직접 고른 위치는 유지). */
+  document.addEventListener('change', function (e) {
+    var sel = e && e.target;
+    if (!sel || sel.id !== 'districtSelect') return;
+    if (document.body.getAttribute('data-page') !== 'region') return;
+    if (!state.loc || state.loc.key !== 'page') return;
+    var info = pageRegionInfo();
+    var d = sel.value || '';
+    if (d === 'all') d = '';
+    loadLocation(locateInRegion(info.id, d));
+  });
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    if (!pill.querySelector('[data-wp-now]')) {
+      /* 버튼 안에 기본 자식이 없는 경우에도 동작하도록 보정 */
+      pill.innerHTML = '<span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span>';
+    }
+    buildPopover();
+    loadLocation(initialLocation());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

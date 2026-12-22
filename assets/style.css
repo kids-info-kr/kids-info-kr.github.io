@@ -3800,3 +3800,301 @@ body.modal-open { overflow: hidden; }
   .toolbar-status-row,
   .nearby-note { grid-column: 1 / -1; }
 }
+
+/* ==========================================================================
+   ⛅ 헤더 날씨 칩 · 날씨 팝오버 (Open-Meteo · assets/weather.js)
+   — 브랜드 '육아온' 바로 옆에 붙고, 오른쪽 메뉴는 자동으로 오른끝 정렬
+   ========================================================================== */
+.header-inner { justify-content: flex-start; }
+.header-inner .site-nav { margin-left: auto; min-width: 0; }
+
+.weather-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.weather-pill:hover,
+.weather-pill:focus-visible {
+  border-color: var(--brand);
+  background: #FFFDF9;
+}
+.weather-pill:active { transform: scale(0.97); }
+.weather-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.weather-pill .wp-ic { font-size: 0.9rem; line-height: 1; }
+.weather-pill .wp-now { font-size: 0.78rem; font-weight: 800; }
+.weather-pill .wp-more {
+  display: none;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.weather-pill.is-error .wp-now {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+@media (min-width: 480px) {
+  .weather-pill { height: 32px; padding: 0 10px; gap: 4px; }
+  .weather-pill .wp-more { display: inline; }
+}
+
+/* 팝오버 */
+body.wp-open { overflow: hidden; }
+.wp-backdrop[hidden] { display: none; }
+.wp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(24, 18, 12, 0.38);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.wp-pop {
+  width: 100%;
+  max-width: 360px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 16px 16px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  animation: wpPopIn 0.16s ease-out;
+}
+@keyframes wpPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-pop { animation: none; }
+}
+.wp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.wp-kicker {
+  margin-bottom: 2px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--brand-dark);
+}
+.wp-loc {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.wp-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.wp-close:hover { background: var(--brand-soft); color: var(--brand-dark); }
+
+.wp-today {
+  padding: 11px 13px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(140deg, #FFF7EE 0%, #F2FAF6 100%);
+}
+.wp-today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.wp-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.wp-rain {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sky-deep);
+  white-space: nowrap;
+}
+.wp-rain b { font-weight: 800; }
+.wp-today-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wp-big-ic { flex-shrink: 0; font-size: 2.1rem; line-height: 1; }
+.wp-today-copy { min-width: 0; }
+.wp-temp {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+}
+.wp-temp strong {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.wp-desc {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.wp-range {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.wp-range b { font-weight: 800; color: var(--ink); }
+
+.wp-tmrw {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #FFFDF9;
+  font-size: 0.8rem;
+}
+.wp-tmrw-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--honey-soft);
+  color: var(--honey-deep);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.wp-tmrw-ic { font-size: 1.12rem; line-height: 1; }
+.wp-tmrw-desc { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.wp-tmrw-range {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.wp-tmrw-range b { color: var(--ink); font-weight: 800; }
+.wp-tmrw-pop {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sky-deep);
+  white-space: nowrap;
+}
+.wp-tmrw-pop b { font-weight: 800; }
+
+.wp-msg {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--honey-soft);
+  color: var(--honey-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.wp-msg[hidden] { display: none; }
+
+.wp-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wp-geo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.wp-geo:hover { border-color: var(--mint); background: var(--mint-soft); color: var(--mint-deep); }
+.wp-geo:disabled { opacity: 0.6; cursor: default; }
+.wp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wp-chip {
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.wp-chip:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+.wp-chip.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 800;
+}
+.wp-src {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.4;
+}
