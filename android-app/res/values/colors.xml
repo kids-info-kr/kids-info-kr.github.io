@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream_top">#FFF9F0</color>
+    <color name="cream">#FFF4E6</color>
+    <color name="ink">#2B2620</color>
+    <color name="ink_soft">#7A7064</color>
+    <color name="coral">#F26B4E</color>
+    <color name="coral_pressed">#D9563A</color>
+    <color name="leaf">#4FAF57</color>
+    <color name="ic_launcher_background">#FFF4E6</color>
+</resources>

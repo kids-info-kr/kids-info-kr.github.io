@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">육아온</string>
+    <string name="offline_title">인터넷에 연결되어 있지 않아요</string>
+    <string name="offline_desc">와이파이나 모바일 데이터를 확인한 뒤\n다시 시도해 주세요.</string>
+    <string name="offline_retry">다시 시도</string>
+    <string name="offline_toast">인터넷 연결을 확인해 주세요</string>
+    <string name="external_no_app">이 링크를 열 수 있는 앱이 없어요</string>
+    <string name="pull_hint">놓으면 새로고침</string>
+</resources>
