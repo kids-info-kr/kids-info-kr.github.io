@@ -117,6 +117,17 @@
     if (dayIndex === 6) return schedule.sat || null;
     return schedule.weekday || null;
   }
+  function scheduleBreakForDay(schedule, dayIndex) {
+    if (!schedule || !schedule.breaks || schedule.breaks.length !== 7) return null;
+    return schedule.breaks[dayIndex] || null;
+  }
+
+  /* 기기 시간대와 관계없이 한국(Asia/Seoul) 벽시계 기준으로 계산한 Date.
+     → getDay()/getHours()/getMinutes() 가 한국 시각을 돌려준다. */
+  function nowSeoul() {
+    var d = new Date();
+    return new Date(d.getTime() + 9 * 3600000 + d.getTimezoneOffset() * 60000);
+  }
 
   /*
     지금 시각(now) 기준 운영 상태를 계산합니다.
@@ -137,7 +148,7 @@
       }
       return null;
     }
-    now = now || new Date();
+    now = now || nowSeoul();
     var cur = now.getHours() * 60 + now.getMinutes();
 
     if (sch.is24h) {
@@ -150,6 +161,13 @@
     if (today && cur >= today[0] && cur < today[1]) active = today;
     else if (prev && prev[1] > 1440 && cur < prev[1] - 1440) active = [0, prev[1] - 1440];
     if (active) {
+      var brk = scheduleBreakForDay(sch, now.getDay());
+      if (brk && cur >= brk[0] && cur < brk[1]) {
+        return {
+          state: 'break', isOpen: false, label: '🍽️ 점심시간 (' + minutesToHHMM(brk[1]) + ' 재개)',
+          cls: 'status-closing', detail: '오늘 ' + minutesToHHMM(brk[1]) + '부터 다시 진료'
+        };
+      }
       var remain = active[1] - cur;
       var closeTxt = active[1] > 1440 ? '내일 ' + minutesToHHMM(active[1]) : '오늘 ' + minutesToHHMM(active[1]);
       if (remain <= 30) {
@@ -184,6 +202,12 @@
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
+  function hoursCellHtml(label, range, brk) {
+    var txt = range ? fmtRange(range) : '휴진';
+    if (range && brk) txt += ' (휴게 ' + minutesToHHMM(brk[0]) + '~' + minutesToHHMM(brk[1]) + ')';
+    return '<div><dt>' + esc(label) + '</dt><dd>' + esc(txt) + '</dd></div>';
+  }
+
   function hoursGridHtml(sch) {
     if (sch.is24h) {
       return '<div class="hours-grid is-24h">' +
@@ -192,6 +216,14 @@
         '<div><dt>일요일</dt><dd>24시간</dd></div>' +
         '<div><dt>공휴일</dt><dd>24시간</dd></div>' +
         '</div>';
+    }
+    if (sch.daily && sch.daily.length === 7) {
+      var order = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
+      var cells = order.map(function (p) {
+        return hoursCellHtml(p[1], sch.daily[p[0]], scheduleBreakForDay(sch, p[0]));
+      }).join('');
+      if (sch.holiday) cells += hoursCellHtml('공휴일', sch.holiday, null);
+      return '<div class="hours-grid">' + cells + '</div>';
     }
     return '<div class="hours-grid">' +
       '<div><dt>평일</dt><dd>' + esc(fmtRange(sch.weekday)) + '</dd></div>' +
@@ -202,7 +234,7 @@
   }
 
   function hoursBoxHtml(item, now) {
-    var st = getOpenStatus(item, now || new Date());
+    var st = getOpenStatus(item, now || nowSeoul());
     if (!st) return '';
     return '<div class="hours-box" role="group" aria-label="운영 시간 및 현재 운영 상태">' +
       '<div class="hours-head">' +
@@ -212,6 +244,40 @@
       (item.schedule ? hoursGridHtml(item.schedule) : '') +
       '<p class="hours-note">' + esc(sval(item.statusNote) || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
       '</div>';
+  }
+
+  /* 맛집·카페 후기 필터: '총 후기(블로그+방문자) 2,000+' / '블로그 후기 3,000+' */
+  function foodReviewMatch(id, it) {
+    if (!id || id === 'all') return true;
+    var blog = (it && it.blogReviews) || 0;
+    var vis = (it && it.visitorReviews) || 0;
+    if (id === 'total2000' || id === '2000') return blog + vis >= 2000;
+    if (id === 'blog3000' || id === '3000') return blog >= 3000;
+    if (id === 'total3000') return blog + vis >= 3000;
+    if (id === '1000') return blog >= 1000;
+    if (id === 'visitor1000') return vis >= 1000;
+    return true;
+  }
+
+  /* 병원·약국 구분: 약국인지 여부 */
+  function isPharmacyItem(it) {
+    if (!it) return false;
+    if ((it.tags || []).indexOf('약국') !== -1) return true;
+    if (it.clCdNm === '약국') return true;
+    return String(it.type || '').indexOf('약국') !== -1;
+  }
+
+  /* 병원·약국 필터: 전체 / 지금 운영 중 / 운영 중인 병원 / 운영 중인 약국 / 태그 */
+  function medFilterMatch(id, it, now) {
+    if (!id || id === 'all') return true;
+    if (id === 'open' || id === 'openHospital' || id === 'openPharmacy') {
+      var st = getOpenStatus(it, now || nowSeoul());
+      if (!(st && st.isOpen)) return false;
+      if (id === 'openHospital') return !isPharmacyItem(it);
+      if (id === 'openPharmacy') return isPharmacyItem(it);
+      return true;
+    }
+    return (it.tags || []).indexOf(id) !== -1;
   }
 
   function tierBadgeHtml(tierId) {
@@ -475,7 +541,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261221k') : (DATA_BASE + regionId + '_extra.js?v=20261221k');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222a') : (DATA_BASE + regionId + '_extra.js?v=20261222a');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -499,7 +565,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261221k') : (DATA_BASE + regionId + '.js?v=20261221k');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222a') : (DATA_BASE + regionId + '.js?v=20261222a');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -523,7 +589,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodBlog: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
 
     function setText(sel, text) {
@@ -759,7 +825,7 @@
        지금 시각 기준으로 운영 중인 병원·약국 수를 선택한 시·군·구 기준으로 센다. */
     function openNowCount() {
       if (!data || !data.tabs || !data.tabs.medical) return 0;
-      var now = new Date();
+      var now = nowSeoul();
       var items = data.tabs.medical.items || [];
       var count = 0;
       for (var i = 0; i < items.length; i++) {
@@ -803,21 +869,12 @@
       } else if (kind === 'food') {
         collect(data.tabs.food && data.tabs.food.items, foodHay, function (it) {
           if (state.foodKind !== 'all' && it.kind !== state.foodKind) return false;
-          var blog = it.blogReviews || 0;
-          if (state.foodBlog === '3000' && blog < 3000) return false;
-          if (state.foodBlog === '1000' && blog < 1000) return false;
-          if (state.foodBlog === 'visitor1000' && (it.visitorReviews || 0) < 1000) return false;
-          return true;
+          return foodReviewMatch(state.foodReview, it);
         });
       } else if (kind === 'medical') {
-        var now = new Date();
+        var now = nowSeoul();
         collect(data.tabs.medical && data.tabs.medical.items, medHay, function (it) {
-          if (state.medical === 'all') return true;
-          if (state.medical === 'open') {
-            var st = getOpenStatus(it, now);
-            return !!(st && st.isOpen);
-          }
-          return (it.tags || []).indexOf(state.medical) !== -1;
+          return medFilterMatch(state.medical, it, now);
         });
       } else if (kind === 'parking') {
         collect(data.tabs.parking && data.tabs.parking.items, parkingHay, function (it) {
@@ -906,7 +963,7 @@
       state.medical = opts.medical || 'all';
       state.price = 'all';
       state.foodKind = 'all';
-      state.foodBlog = 'all';
+      state.foodReview = 'all';
       state.parkingKind = 'all';
       state.parkingFee = 'all';
       state.parkType = 'all';
@@ -1048,35 +1105,22 @@
         var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
           { id: 'all', label: '전체' }, { id: 'restaurant', label: '🍽️ 맛집' }, { id: 'cafe', label: '☕ 카페' }
         ];
-        var foodBlogFilters = (foodTab.filters && foodTab.filters.blog) || [
-          { id: 'all', label: '전체' }, { id: '3000', label: '블로그 리뷰 3,000+' }, { id: '1000', label: '블로그 리뷰 1,000+' }
+        var foodReviewFilters = (foodTab.filters && (foodTab.filters.review || foodTab.filters.blog)) || [
+          { id: 'all', label: '전체' }, { id: 'total2000', label: '총 후기 2,000+' }, { id: 'blog3000', label: '블로그 후기 3,000+' }
         ];
-        var foodBlogMatch = function (id, it) {
-          if (id === 'all') return true;
-          var blog = it.blogReviews || 0;
-          if (id === '3000') return blog >= 3000;
-          if (id === '1000') return blog >= 1000;
-          if (id === 'visitor1000') return (it.visitorReviews || 0) >= 1000;
-          return true;
-        };
         var foodKindCounts = countChipOptions(foodBase, foodKindFilters,
           function (id, it) { return id === 'all' || it.kind === id; },
-          function (it) { return foodBlogMatch(state.foodBlog, it); });
-        var foodBlogCounts = countChipOptions(foodBase, foodBlogFilters, foodBlogMatch,
+          function (it) { return foodReviewMatch(state.foodReview, it); });
+        var foodReviewCounts = countChipOptions(foodBase, foodReviewFilters, foodReviewMatch,
           function (it) { return state.foodKind === 'all' || it.kind === state.foodKind; });
         html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind, foodKindCounts);
-        html += chipGroupHtml('블로그', foodBlogFilters, 'foodBlog', state.foodBlog, foodBlogCounts);
+        html += chipGroupHtml('후기', foodReviewFilters, 'foodReview', state.foodReview, foodReviewCounts);
       } else if (tabDef.kind === 'medical') {
-        var now = new Date();
+        var now = nowSeoul();
         var medBase = districtQueryItems('medical', medHay);
         var medFilters = (data.tabs.medical.filters || []).map(function (f) { return { id: f.id, label: f.label }; });
         var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
-          if (id === 'all') return true;
-          if (id === 'open') {
-            var st = getOpenStatus(it, now);
-            return !!(st && st.isOpen);
-          }
-          return (it.tags || []).indexOf(id) !== -1;
+          return medFilterMatch(id, it, now);
         });
         html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts);
       } else if (tabDef.kind === 'parking') {
@@ -1253,10 +1297,11 @@
       var kindClass = isCafe ? 'food-badge is-cafe' : 'food-badge is-restaurant';
       var blog = item.blogReviews;
       var visitor = item.visitorReviews;
-      var blogBadge = (blog != null && blog >= 3000)
-        ? '<span class="data-badge is-blog3000">블로그 리뷰 3,000+</span>'
-        : ((blog != null && blog >= 1000) ? '<span class="data-badge is-blog1000">블로그 리뷰 1,000+</span>' : '');
-      var badges = '<span class="' + kindClass + '">' + kindLabel + '</span>' + blogBadge;
+      var total = (blog || 0) + (visitor || 0);
+      var reviewBadge = (blog != null && blog >= 3000)
+        ? '<span class="data-badge is-blog3000">블로그 후기 3,000+</span>'
+        : ((total >= 2000) ? '<span class="data-badge is-blog1000">총 후기 2,000+</span>' : '');
+      var badges = '<span class="' + kindClass + '">' + kindLabel + '</span>' + reviewBadge;
 
       var facts = [
         item.address ? ['위치', item.address] : null,
@@ -1296,6 +1341,7 @@
             '<small>영수증·방문 인증</small>' +
           '</div>' +
         '</div>' +
+        '<div class="review-total"><span>총 후기 <small>(블로그 + 영수증)</small></span><strong>' + fmtCount(total) + '</strong></div>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '') +
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
@@ -1306,7 +1352,7 @@
     }
 
     function foodGuideHtml() {
-      return '<p class="tier-guide food-guide">🍽️ <strong>아이 동반 가능한(노키즈존 제외) 맛집·카페</strong>를 모았어요. 유아의자(아기의자)가 없는 곳도 아이와 함께 가기 좋은 곳이라면 담았고, 유아의자·주차 여부는 각 카드의 <strong>👶 아이 동반 편의</strong>에 표시했어요(확인되지 않은 곳은 방문 전 확인). <strong>📝 블로그 리뷰 수</strong>와 <strong>🧾 방문자(영수증) 리뷰 수</strong>는 카드마다 따로 표시했어요. 이 사이트는 <strong>블로그 리뷰 1,000건 이상</strong>인 곳을 우선 수록하고 <strong>방문자 리뷰 1,000건 이상·블로그 리뷰 500건 이상</strong>인 인기 매장도 함께 담았어요. <strong>블로그 리뷰 3,000+</strong> / <strong>방문자 리뷰 1,000+</strong> 필터로 더 좁혀 볼 수 있어요. 리뷰 수는 <strong>네이버 플레이스 공개 정보(2026-12-21 확인)</strong> 기준이며 시간이 지나면 달라질 수 있으니 방문 전 최신 정보를 다시 확인하세요.</p>';
+      return '<p class="tier-guide food-guide">🍽️ <strong>아이 동반 가능한(노키즈존 제외) 맛집·카페</strong>를 모았어요. 유아의자(아기의자)가 없는 곳도 아이와 함께 가기 좋은 곳이라면 담았고, 유아의자·주차 여부는 각 카드의 <strong>👶 아이 동반 편의</strong>에 표시했어요(확인되지 않은 곳은 방문 전 확인). <strong>📝 블로그 후기 수</strong>와 <strong>🧾 방문자(영수증) 후기 수</strong>는 카드마다 따로 표시하고, 두 후기를 합한 <strong>총 후기</strong>도 함께 보여드려요. 이 사이트는 <strong>블로그+방문자(영수증) 총 후기 1,000건 이상</strong>인 곳을 담았어요. <strong>총 후기 2,000+</strong> / <strong>블로그 후기 3,000+</strong> 필터로 더 좁혀 볼 수 있어요. 후기 수는 카드의 <strong>출처에 적은 확인일 기준 네이버 플레이스 공개 정보</strong>이며 시간이 지나면 달라질 수 있으니 방문 전 최신 정보를 다시 확인하세요.</p>';
     }
 
     function renderFood(tabDef, q) {
@@ -1314,18 +1360,20 @@
       var items = (food.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         if (state.foodKind !== 'all' && item.kind !== state.foodKind) return false;
-        var blog = item.blogReviews || 0;
-        if (state.foodBlog === '3000' && blog < 3000) return false;
-        if (state.foodBlog === '1000' && blog < 1000) return false;
-        if (state.foodBlog === 'visitor1000' && (item.visitorReviews || 0) < 1000) return false;
+        if (!foodReviewMatch(state.foodReview, item)) return false;
         return matchHay(foodHay(item), q);
       });
-      items.sort(function (a, b) { return (b.blogReviews || 0) - (a.blogReviews || 0); });
+      items.sort(function (a, b) {
+        var ta = (a.blogReviews || 0) + (a.visitorReviews || 0);
+        var tb = (b.blogReviews || 0) + (b.visitorReviews || 0);
+        if (tb !== ta) return tb - ta;
+        return (b.blogReviews || 0) - (a.blogReviews || 0);
+      });
 
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       if (!items.length) {
-        resultArea.innerHTML = foodGuideHtml() + emptyStateHtml(food.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요. 블로그 리뷰 3,000+ 필터를 전체로 바꾸면 더 많은 곳이 보여요.');
+        resultArea.innerHTML = foodGuideHtml() + emptyStateHtml(food.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요. 필터를 전체로 바꾸면 더 많은 곳이 보여요.');
         return;
       }
 
@@ -1337,26 +1385,17 @@
 
     /* ----- 소아과·병원·약국 탭 ----- */
     function renderMedical(tabDef, q) {
-      var now = new Date();
+      var now = nowSeoul();
       var items = (data.tabs.medical.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
-        var filterOk;
-        if (state.medical === 'all') {
-          filterOk = true;
-        } else if (state.medical === 'open') {
-          var st = getOpenStatus(item, now);
-          filterOk = !!(st && st.isOpen);
-        } else {
-          filterOk = (item.tags || []).indexOf(state.medical) !== -1;
-        }
-        return filterOk && matchHay(medHay(item), q);
+        return medFilterMatch(state.medical, item, now) && matchHay(medHay(item), q);
       });
 
       var nowText = statusNow(now);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> 기준 운영 상태예요. <strong>건강보험심사평가원 병원·약국 정보</strong>는 진료·영업시간이 API에 없어 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
+        '</strong> (한국 시간) 기준 운영 상태예요. 운영시간이 확인된 곳은 <strong>지금 운영 중</strong>, <strong>운영 중인 병원</strong>, <strong>운영 중인 약국</strong> 필터로 나눠 볼 수 있고, 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
 
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(
@@ -1815,7 +1854,7 @@
         else if (group === 'medical') state.medical = val;
         else if (group === 'price') state.price = val;
         else if (group === 'foodKind') state.foodKind = val;
-        else if (group === 'foodBlog') state.foodBlog = val;
+        else if (group === 'foodReview') state.foodReview = val;
         else if (group === 'parkingKind') state.parkingKind = val;
         else if (group === 'parkingFee') state.parkingFee = val;
         else if (group === 'parkType') state.parkType = val;
@@ -1907,7 +1946,7 @@
         state.medical = 'all';
         state.price = 'all';
         state.foodKind = 'all';
-        state.foodBlog = 'all';
+        state.foodReview = 'all';
         state.parkingKind = 'all';
         state.parkingFee = 'all';
         state.parkType = 'all';
