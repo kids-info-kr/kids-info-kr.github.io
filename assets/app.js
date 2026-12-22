@@ -346,7 +346,7 @@
     return String(it.type || '').indexOf('약국') !== -1;
   }
 
-  /* 병원·약국 필터: 전체 / 영업 중인 병원 / 영업 중인 약국 / 태그
+  /* 병원·약국 필터: 전체 / 🟢 영업중 병원 / 🟢 영업중 약국 / 태그
      · 점심시간(곧 재개)·곧 마감·24시간 영업도 '영업 중'에 포함한다.
      · 'open'은 상단 '영업 중인 병원·약국' 통계 칩으로 들어올 때 쓰는 내부 상태(병원+약국 전체). */
   function medFilterMatch(id, it, now) {
@@ -622,7 +622,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222f') : (DATA_BASE + regionId + '_extra.js?v=20261222f');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222g') : (DATA_BASE + regionId + '_extra.js?v=20261222g');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -646,7 +646,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222f') : (DATA_BASE + regionId + '.js?v=20261222f');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222g') : (DATA_BASE + regionId + '.js?v=20261222g');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -1115,19 +1115,28 @@
     }
 
     /* ----- 필터 칩 ----- */
-    function chipGroupHtml(groupLabel, filters, groupKey, current, counts) {
-      return '<div class="chip-group">' +
-        '<span class="chip-group-label">' + esc(groupLabel) + '</span>' +
-        '<div class="chip-row" role="group" aria-label="' + esc(groupLabel) + ' 필터">' +
-        filters.map(function (f) {
-          var active = f.id === current;
-          var n = counts && counts[f.id] != null ? counts[f.id] : null;
-          var countHtml = n != null ? '<span class="chip-count">' + esc(Number(n).toLocaleString('ko-KR')) + '</span>' : '';
-          return '<button type="button" class="chip' + (active ? ' is-active' : '') +
-            '" data-filter-group="' + esc(groupKey) + '" data-filter="' + esc(f.id) +
-            '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(f.label) + countHtml + '</button>';
-        }).join('') +
-        '</div></div>';
+    function chipGroupHtml(groupLabel, filters, groupKey, current, counts, splitAfter) {
+      var buttons = filters.map(function (f) {
+        var active = f.id === current;
+        var n = counts && counts[f.id] != null ? counts[f.id] : null;
+        var countHtml = n != null ? '<span class="chip-count">' + esc(Number(n).toLocaleString('ko-KR')) + '</span>' : '';
+        return '<button type="button" class="chip' + (active ? ' is-active' : '') +
+          '" data-filter-group="' + esc(groupKey) + '" data-filter="' + esc(f.id) +
+          '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(f.label) + countHtml + '</button>';
+      });
+      var inner;
+      if (splitAfter > 0 && splitAfter < buttons.length) {
+        /* 지정한 칸 수 뒤에서 줄을 나눈다(예: 병원·약국 첫 줄 3칸 고정). */
+        inner = '<div class="chip-rows" role="group" aria-label="' + esc(groupLabel) + ' 필터">' +
+          '<div class="chip-row" data-chip-group="' + esc(groupKey) + '">' + buttons.slice(0, splitAfter).join('') + '</div>' +
+          '<div class="chip-row" data-chip-group="' + esc(groupKey) + '">' + buttons.slice(splitAfter).join('') + '</div>' +
+          '</div>';
+      } else {
+        inner = '<div class="chip-row" role="group" aria-label="' + esc(groupLabel) + ' 필터" data-chip-group="' + esc(groupKey) + '">' +
+          buttons.join('') + '</div>';
+      }
+      return '<div class="chip-group" data-chip-group="' + esc(groupKey) + '">' +
+        '<span class="chip-group-label">' + esc(groupLabel) + '</span>' + inner + '</div>';
     }
 
     /* 필터 칩 옵션별 현재 개수 계산:
@@ -1204,7 +1213,8 @@
         var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
           return medFilterMatch(id, it, now);
         });
-        html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts);
+        /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
+        html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
       } else if (tabDef.kind === 'parking') {
         var parkingBase = districtQueryItems('parking', parkingHay);
         var pt = data.tabs.parking || {};
@@ -1506,7 +1516,7 @@
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업 중인 병원</strong>, <strong>영업 중인 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
+        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업중 병원</strong>, <strong>영업중 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
 
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(

@@ -1987,6 +1987,33 @@ img {
   min-width: 0;
 }
 
+/* 줄을 나눠 보여 주는 필터 그룹(병원·약국: 첫 줄 3칸 고정) */
+.chip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 병원·약국 탭 칩: 360px 모바일에서 첫 줄 3칸(전체 · 🟢 영업중 병원 · 🟢 영업중 약국)이
+   줄바꿈 없이 한 줄에 들어가도록 이 탭만 살짝 조이한다. */
+.chip-group[data-chip-group="medical"] .chip-rows { gap: 4px; }
+.chip-group[data-chip-group="medical"] .chip-row { gap: 4px; }
+.chip-group[data-chip-group="medical"] .chip {
+  padding: 5px 6px;
+  font-size: 0.7rem;
+  letter-spacing: -0.01em;
+}
+.chip-group[data-chip-group="medical"] .chip-count {
+  margin-left: 3px;
+  padding: 1px 4px 2px;
+  font-size: 0.64rem;
+}
+.chip-group[data-chip-group="medical"] .chip-group-label {
+  min-width: 22px;
+}
+
 /* 가격 안내 · 기준 시각 안내 */
 .tier-guide,
 .status-time {
