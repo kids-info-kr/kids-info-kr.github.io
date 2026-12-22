@@ -3213,6 +3213,7 @@ body.modal-open { overflow: hidden; }
    ========================================================================== */
 .region-hero-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -3234,9 +3235,11 @@ body.modal-open { overflow: hidden; }
 
 .region-hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .saved-open-btn {
@@ -3299,6 +3302,54 @@ body.modal-open { overflow: hidden; }
 }
 
 .install-app-btn:active { transform: translateY(0); }
+
+/* 📤 친구에게 추천 버튼 — ⭐ 내 저장 · 📲 앱 설치 옆의 컴팩트 코랄 필 */
+.share-app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1.5px solid #F4A58F;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.share-app-btn[hidden] { display: none; }
+
+.share-app-btn:hover,
+.share-app-btn:focus-visible {
+  background: #FFD9CB;
+  transform: translateY(-1px);
+}
+
+.share-app-btn:active { transform: translateY(0); }
+
+/* 430px 이하: 허브·지역 상단의 3개 필 버튼(⭐ 내 저장 · 📲 앱 설치 · 📤 친구에게 추천)이
+   저장 개수 배지가 떠도 한 줄에 나란히 들어가도록 여백을 살짝 줄여요. */
+@media (max-width: 430px) {
+  .hero-saved-row { gap: 6px; }
+  .region-hero-actions { gap: 5px; }
+  .hero-saved-row .saved-open-btn,
+  .hero-saved-row .install-app-btn,
+  .hero-saved-row .share-app-btn,
+  .region-hero-actions .saved-open-btn,
+  .region-hero-actions .install-app-btn,
+  .region-hero-actions .share-app-btn {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
 
 .saved-count {
   display: inline-flex;

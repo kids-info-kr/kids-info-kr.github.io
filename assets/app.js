@@ -670,7 +670,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222s') : (DATA_BASE + regionId + '_extra.js?v=20261222s');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222t') : (DATA_BASE + regionId + '_extra.js?v=20261222t');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -694,7 +694,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222s') : (DATA_BASE + regionId + '.js?v=20261222s');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222t') : (DATA_BASE + regionId + '.js?v=20261222t');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -714,7 +714,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222s') : (DATA_BASE + regionId + '_clinics.js?v=20261222s');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222t') : (DATA_BASE + regionId + '_clinics.js?v=20261222t');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -2136,9 +2136,16 @@
       if (inf.infantsfamilyetc) parts.push('영유아 편의 ' + inf.infantsfamilyetc);
       return parts.join(' ');
     }
+    /* korean.visitkorea.or.kr 이 2026-12 UUID cotid로 이전해서, 숫자 contentid(?cotid=12345)
+       상세 주소는 404가 떠요. 숫자 cotid에는 버튼을 만들지 않고, 새 형식(비숫자) cotid만 링크를 남겨요. */
+    function tourGuideUrl(item) {
+      var cid = String((item && item.cid) || '').trim();
+      if (!cid || /^\d+$/.test(cid)) return '';
+      return 'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + encodeURIComponent(cid);
+    }
     function tourHay(item) {
       return normalize([item.name, item.ttype, item.sub, item.district, item.address, item.intro, item.fac, item.phone,
-        item.cid ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
+        tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
       var inf = (item && item.inf) || {};
@@ -2169,8 +2176,9 @@
       var note = isApi
         ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '')
         : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '');
-      var guideLink = item.cid
-        ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + esc(item.cid) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
+      var guideUrl = tourGuideUrl(item);
+      var guideLink = guideUrl
+        ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="' + esc(guideUrl) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
         : '';
       var saveRow = cardSaveRow('tour', item, item.ttype || '관광지');
       return '<article class="info-card is-tour' + visitedClass('tour', item) + '">' +
@@ -3438,6 +3446,62 @@
     });
   }
 
+  /* ======================================================================
+     📤 친구에게 추천 — Web Share API(모바일) · 안 되면 링크 복사 + 토스트
+     ====================================================================== */
+  function initShareApp() {
+    var shareBtns = $$('[data-share-app]');
+    if (!shareBtns.length) return;
+
+    var SHARE_TITLE = '육아온 — 우리 동네 생활정보';
+    var SHARE_TEXT = '육아온 — 전국 놀이터·키즈카페·맛집·병원·약국·주차장·관광지·축제 정보';
+    var HUB_URL = 'https://kids-info-kr.github.io/';
+    var COPY_TOAST = '🔗 링크를 복사했어요! 친구에게 붙여넣어 공유해 보세요.';
+
+    function currentShareUrl() {
+      if (document.body.getAttribute('data-page') === 'region') return window.location.href;
+      return HUB_URL;
+    }
+
+    function copyAndToast(url) {
+      function finish(ok) {
+        showToast(ok ? COPY_TOAST : '링크 복사가 안 됐어요. 주소창의 주소를 복사해 친구에게 보내 주세요.');
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { finish(true); }).catch(function () {
+            finish(copyViaTextarea(url));
+          });
+          return;
+        }
+      } catch (e) { /* 아래 textarea 방식으로 이어서 시도 */ }
+      finish(copyViaTextarea(url));
+    }
+
+    function share(url) {
+      var payload = { title: SHARE_TITLE, text: SHARE_TEXT, url: url };
+      if (typeof navigator.share === 'function') {
+        try {
+          var result = navigator.share(payload);
+          if (result && typeof result.catch === 'function') {
+            result.catch(function (err) {
+              if (err && err.name === 'AbortError') return; /* 사용자가 공유를 취소해도 조용히 무시 */
+              copyAndToast(url);
+            });
+          }
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyAndToast(url);
+    }
+
+    shareBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () { share(currentShareUrl()); });
+    });
+  }
+
   /* ---------- 🟡 골드박스 배너 카운트다운 (매일 07:00 한국 시간 기준) ---------- */
   function initGoldboxCountdown() {
     var nodes = document.querySelectorAll('[data-gb]');
@@ -3465,6 +3529,7 @@
     initRequestModal();
     initSaved();
     initInstallApp();
+    initShareApp();
     initGoldboxCountdown();
 
     var page = document.body.getAttribute('data-page');
