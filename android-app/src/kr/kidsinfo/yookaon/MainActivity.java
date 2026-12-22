@@ -1,8 +1,10 @@
 package kr.kidsinfo.yookaon;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -15,6 +17,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -37,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String HOME_HOST = "kids-info-kr.github.io";
     private static final String HOME_URL = "https://kids-info-kr.github.io/";
     private static final int CREAM_TOP = 0xFFFFF9F0;
+    private static final int REQ_LOCATION_PERM = 1001;
 
     private WebView webView;
     private ProgressBar topProgress;
@@ -45,6 +49,8 @@ public class MainActivity extends Activity {
 
     private boolean showingOffline = false;
     private String lastUrl = HOME_URL;
+    private GeolocationPermissions.Callback pendingGeoCallback = null;
+    private String pendingGeoOrigin = null;
 
     private float pullStartY = 0f;
     private boolean pulling = false;
@@ -125,7 +131,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setGeolocationEnabled(false);
+        s.setGeolocationEnabled(true);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -145,6 +151,33 @@ public class MainActivity extends Activity {
                     topProgress.setVisibility(View.VISIBLE);
                     topProgress.setProgress(newProgress);
                 }
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (origin == null) {
+                    callback.invoke(null, false, false);
+                    return;
+                }
+                Uri uri = Uri.parse(origin);
+                String host = uri.getHost();
+                if (host == null || !host.equalsIgnoreCase(HOME_HOST)) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                if (pendingGeoCallback != null) {
+                    pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+                }
+                pendingGeoOrigin = origin;
+                pendingGeoCallback = callback;
+                requestPermissions(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                }, REQ_LOCATION_PERM);
             }
         });
 
@@ -336,6 +369,32 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
+    }
+
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION_PERM && pendingGeoCallback != null) {
+            boolean granted = false;
+            if (grantResults != null) {
+                for (int r : grantResults) {
+                    if (r == PackageManager.PERMISSION_GRANTED) {
+                        granted = true;
+                        break;
+                    }
+                }
+            }
+            GeolocationPermissions.Callback cb = pendingGeoCallback;
+            String origin = pendingGeoOrigin;
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+            cb.invoke(origin, granted, false);
+        }
     }
 
     @Override
