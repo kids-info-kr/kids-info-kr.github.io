@@ -2084,13 +2084,6 @@ img {
   overflow-wrap: anywhere;
 }
 
-.hours-note {
-  margin-top: 8px;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
 /* 상세 페이지 하단 여백 (안전 영역) */
 .site-footer {
   padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
