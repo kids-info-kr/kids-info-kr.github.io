@@ -670,7 +670,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222u') : (DATA_BASE + regionId + '_extra.js?v=20261222u');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223a') : (DATA_BASE + regionId + '_extra.js?v=20261223a');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -694,7 +694,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222u') : (DATA_BASE + regionId + '.js?v=20261222u');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223a') : (DATA_BASE + regionId + '.js?v=20261223a');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -714,7 +714,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222u') : (DATA_BASE + regionId + '_clinics.js?v=20261222u');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223a') : (DATA_BASE + regionId + '_clinics.js?v=20261223a');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
