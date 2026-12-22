@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -54,8 +53,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configureBars();
         setContentView(R.layout.activity_main);
+        configureBars();
 
         webView = findViewById(R.id.webview);
         topProgress = findViewById(R.id.top_progress);
@@ -91,14 +90,12 @@ public class MainActivity extends Activity {
             window.setNavigationBarContrastEnforced(false);
         }
         if (Build.VERSION.SDK_INT >= 30) {
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
+            window.setStatusBarColor(CREAM_TOP);
+            window.setNavigationBarColor(CREAM_TOP);
             if (window.getInsetsController() != null) {
-                window.getInsetsController().setSystemBarsAppearance(
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                window.getInsetsController().setSystemBarsAppearance(mask, mask);
             }
         } else {
             window.setStatusBarColor(CREAM_TOP);
