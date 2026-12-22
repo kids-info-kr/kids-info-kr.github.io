@@ -10,7 +10,7 @@
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261222j">
+  <link rel="stylesheet" href="../assets/style.css?v=20261222k">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -32,14 +32,40 @@
   </header>
 
   <main id="main">
+    <!-- 🟡 골드박스 데일리 특가 배너 (쿠팡 파트너스 · 매일 07:00 KST 기준 카운트다운) -->
+    <div class="goldbox-wrap">
+      <div class="wrap">
+        <a class="goldbox-banner" href="https://link.coupang.com/a/jGaSpOOB6O" aria-label="쿠팡 골드박스 오늘의 특가 보러 가기">
+          <span class="goldbox-copy">
+            <span class="goldbox-badge">골드박스 · 하루 특가</span>
+            <span class="goldbox-sub">매일 아침 7시에 시작하는 와우 회원 특가</span>
+          </span>
+          <span class="goldbox-side">
+            <span class="goldbox-timer" role="timer" aria-label="다음 7시 특가까지 남은 시간">
+              <span class="goldbox-time"><b data-gb="h">00</b><small>시간</small></span>
+              <span class="goldbox-colon" aria-hidden="true">:</span>
+              <span class="goldbox-time"><b data-gb="m">00</b><small>분</small></span>
+              <span class="goldbox-colon" aria-hidden="true">:</span>
+              <span class="goldbox-time"><b data-gb="s">00</b><small>초</small></span>
+            </span>
+            <span class="goldbox-cta">오늘의 특가 보기 →</span>
+          </span>
+        </a>
+        <p class="goldbox-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </div>
+
     <!-- 지역 히어로 -->
     <section class="region-hero" aria-labelledby="regionTitle">
       <div class="wrap">
-        <nav class="breadcrumb" aria-label="위치 경로">
-          <a href="../index.html">전국 허브</a>
-          <span aria-hidden="true">›</span>
-          <span id="breadcrumbCurrent" aria-current="page">서울</span>
-        </nav>
+        <div class="region-hero-top">
+          <nav class="breadcrumb" aria-label="위치 경로">
+            <a href="../index.html">전국 허브</a>
+            <span aria-hidden="true">›</span>
+            <span id="breadcrumbCurrent" aria-current="page">서울</span>
+          </nav>
+          <button type="button" class="saved-open-btn" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
+        </div>
 
         <div class="region-hero-head">
           <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
@@ -72,29 +98,6 @@
           <button class="tab" type="button" id="tab-vet" role="tab" aria-selected="false" aria-controls="panel" data-tab="vet" tabindex="-1"><span class="tab-label">동물병원</span><span class="tab-count" data-count="vet"></span></button>
           <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1"><span class="tab-label">요금비교</span><span class="tab-count" data-count="prices"></span></button>
         </div>
-      </div>
-    </div>
-
-    <!-- 🟡 골드박스 데일리 특가 배너 (쿠팡 파트너스 · 매일 07:00 KST 기준 카운트다운) -->
-    <div class="goldbox-wrap">
-      <div class="wrap">
-        <a class="goldbox-banner" href="https://link.coupang.com/a/jGaSpOOB6O" aria-label="쿠팡 골드박스 오늘의 특가 보러 가기">
-          <span class="goldbox-copy">
-            <span class="goldbox-badge">골드박스 · 하루 특가</span>
-            <span class="goldbox-sub">매일 아침 7시에 시작하는 와우 회원 특가</span>
-          </span>
-          <span class="goldbox-side">
-            <span class="goldbox-timer" role="timer" aria-label="다음 7시 특가까지 남은 시간">
-              <span class="goldbox-time"><b data-gb="h">00</b><small>시간</small></span>
-              <span class="goldbox-colon" aria-hidden="true">:</span>
-              <span class="goldbox-time"><b data-gb="m">00</b><small>분</small></span>
-              <span class="goldbox-colon" aria-hidden="true">:</span>
-              <span class="goldbox-time"><b data-gb="s">00</b><small>초</small></span>
-            </span>
-            <span class="goldbox-cta">오늘의 특가 보기 →</span>
-          </span>
-        </a>
-        <p class="goldbox-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
     </div>
 
@@ -249,8 +252,27 @@
     </div>
   </footer>
 
+  <!-- ⭐ 내 저장 플로팅 버튼 (위쪽 버튼이 스크롤로 가려지면 나타남) -->
+  <button type="button" class="fab-saved" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
+
   <!-- 📍 장소 추가 요청 (플로팅 버튼 + 모달) -->
   <button type="button" class="fab-request" data-open-request aria-haspopup="dialog" aria-controls="requestModal">📍 장소 추가 요청</button>
+  <!-- ⭐ 내 저장 (찜 · 가봤어요) 모달 -->
+  <div class="modal-backdrop" id="savedModal" hidden>
+    <div class="modal-dialog saved-dialog" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+      <button type="button" class="modal-close" data-close-saved aria-label="닫기">✕</button>
+      <h2 id="savedModalTitle">⭐ 내 저장</h2>
+      <p class="modal-desc">마음에 드는 곳에 ☆ 찜이나 가봤어요를 눌러 두면 여기에 모아 보여요.</p>
+      <div class="saved-filters" role="tablist" aria-label="저장 목록 필터">
+        <button type="button" class="saved-filter is-active" role="tab" aria-selected="true" data-saved-filter="all">전체 <b data-saved-filter-count>0</b></button>
+        <button type="button" class="saved-filter" role="tab" aria-selected="false" data-saved-filter="wish">★ 찜 <b data-saved-filter-count>0</b></button>
+        <button type="button" class="saved-filter" role="tab" aria-selected="false" data-saved-filter="visited">✓ 가봤어요 <b data-saved-filter-count>0</b></button>
+      </div>
+      <div class="saved-list" id="savedList" aria-live="polite"></div>
+      <p class="saved-note">이 기기(앱/브라우저)에만 저장돼요. 로그인 없이 바로 쓸 수 있어요.</p>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="requestModal" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
       <button type="button" class="modal-close" data-close-request aria-label="닫기">✕</button>
@@ -322,7 +344,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261222j"></script>
-  <script src="../assets/app.js?v=20261222j"></script>
+  <script src="../assets/data/common.js?v=20261222k"></script>
+  <script src="../assets/app.js?v=20261222k"></script>
 </body>
 </html>

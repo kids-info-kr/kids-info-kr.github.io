@@ -622,7 +622,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222j') : (DATA_BASE + regionId + '_extra.js?v=20261222j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222k') : (DATA_BASE + regionId + '_extra.js?v=20261222k');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -646,7 +646,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222j') : (DATA_BASE + regionId + '.js?v=20261222j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222k') : (DATA_BASE + regionId + '.js?v=20261222k');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -1287,6 +1287,25 @@
         '</div>';
     }
 
+    /* 카드 안 '☆ 찜 / 가봤어요' 버튼 한 줄 — 지도 버튼 바로 위에 붙는다. */
+    function cardSaveRow(tabId, item, categoryLabel) {
+      var regionId = (data && data.id) || (meta && meta.id) || document.body.getAttribute('data-region') || 'seoul';
+      var c = {
+        key: savedPlaceKey(regionId, tabId, item),
+        regionId: regionId,
+        regionName: (meta && meta.name) || '',
+        district: item.district || '',
+        tab: tabId,
+        tabLabel: SAVED_TAB_LABELS[tabId] || tabId,
+        name: item.name || '',
+        categoryLabel: categoryLabel == null ? '' : String(categoryLabel),
+        address: item.address || '',
+        naver: naverMapUrl(item),
+        kakao: kakaoMapUrl(item)
+      };
+      return savedCardRowHtml(c);
+    }
+
     function itemCardHtml(item, opts) {
       opts = opts || {};
       var isPlay = !!item.tier;
@@ -1350,6 +1369,9 @@
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>';
 
+      var saveRow = cardSaveRow(opts.tabId || (isPlay ? 'play-all' : 'medical'), item,
+        isPlay ? (item.kind || item.type || '') : String(item.type || '').split(' · ')[0]);
+
       if (isMedical) {
         return '<article class="info-card is-medical">' +
           photoHtml +
@@ -1358,6 +1380,7 @@
           npayBoxHtml(item) +
           (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
           nearbyParkingHtml(item) +
+          saveRow +
           mapActionsHtml(item) +
           '</article>';
       }
@@ -1376,6 +1399,7 @@
         ((item.note != null && item.note !== '') ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
         '<div class="tag-row">' + tags + '</div>' +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1403,7 +1427,7 @@
 
       resultArea.innerHTML = tierGuideHtml() +
         '<div class="card-grid">' +
-        items.map(function (it) { return itemCardHtml(it, {}); }).join('') +
+        items.map(function (it) { return itemCardHtml(it, { tabId: 'play-all' }); }).join('') +
         '</div>';
     }
 
@@ -1439,6 +1463,8 @@
         ? '<a class="btn btn-outline btn-map-place" href="' + esc(item.placeUrl) + '">네이버 플레이스 정보</a>'
         : '';
 
+      var saveRow = cardSaveRow('food', item, item.type || (isCafe ? '카페' : '맛집'));
+
       return '<article class="info-card is-food">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1466,6 +1492,7 @@
           : (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '')) +
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         (placeLink ? '<div class="card-actions card-actions-sub">' + placeLink + '</div>' : '') +
         '</article>';
@@ -1527,7 +1554,7 @@
 
       resultArea.innerHTML = guide +
         '<div class="card-grid">' +
-        items.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now }); }).join('') +
+        items.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }).join('') +
         '</div>';
     }
 
@@ -1554,6 +1581,7 @@
         item.spaces ? ['주차면', '주차구획 ' + Number(item.spaces).toLocaleString('ko-KR') + '면'] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
+      var saveRow = cardSaveRow('parking', item, item.ptype ? item.ptype + ' 주차장' : '주차장');
       return '<article class="info-card is-parking">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1567,6 +1595,7 @@
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 국토교통부 전국주차장정보표준데이터 (2026-12 조회) · 요금·운영시간은 변경될 수 있어 방문 전 현장 안내를 확인하세요.</p>' +
+        saveRow +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1606,6 +1635,7 @@
       var desc = item.play || item.conv
         ? '지방자치단체가 조성한 ' + item.parkType + '이에요.'
         : '지방자치단체가 조성한 ' + item.parkType + '이에요. 산책과 아이 놀이에 활용해 보세요.';
+      var saveRow = cardSaveRow('park', item, item.parkType || '공원');
       return '<article class="info-card is-park">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1619,6 +1649,7 @@
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 국토교통부 전국도시공원정보표준데이터 (2026-12 조회) · 시설 정비로 일시 통제될 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1662,6 +1693,7 @@
       var homeLink = item.home
         ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(item.home) + '">도서관 홈페이지</a></div>'
         : '';
+      var saveRow = cardSaveRow('library', item, item.ltype || '도서관');
       return '<article class="info-card is-library">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1675,6 +1707,7 @@
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 전국도서관표준데이터 (2026-12 조회) · 운영시간·휴관일은 기관 사정에 따라 달라질 수 있어요.</p>' +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         homeLink +
         '</article>';
@@ -1748,6 +1781,7 @@
       var guideLink = item.cid
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + esc(item.cid) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
         : '';
+      var saveRow = cardSaveRow('tour', item, item.ttype || '관광지');
       return '<article class="info-card is-tour">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1765,6 +1799,7 @@
         '<p class="card-note">' + note + '</p>' +
         guideLink +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1803,6 +1838,7 @@
       var desc = item.vkind === '가축'
         ? '산업동물·가축 진료 중심 동물병원이에요. 진료 대상과 시간을 방문 전 전화로 확인하세요.'
         : '반려동물 진료를 보는 동물병원이에요. 진료시간·야간 응급 진료 여부는 방문 전 전화로 확인하세요.';
+      var saveRow = cardSaveRow('vet', item, '동물병원');
       return '<article class="info-card is-vet">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -1815,6 +1851,7 @@
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 행정안전부 동물_동물병원(지방행정인허가) 영업/정상 등록 정보 (2026-12 조회) · 진료시간·진료 대상은 제공되지 않아요.</p>' +
         nearbyParkingHtml(item) +
+        saveRow +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -2393,6 +2430,347 @@
     }
   }
 
+  /* ======================================================================
+     ⭐ 내 저장 (찜 · 가봤어요) — 이 기기의 localStorage 에만 저장
+     키: yookaon_saved_v1
+     항목: { id, regionId, regionName, district, tab, tabLabel, name,
+             categoryLabel, address, naverPlaceUrl, kakaoMapUrl,
+             wish, visited, updatedAt }
+     ====================================================================== */
+  var SAVED_STORAGE_KEY = 'yookaon_saved_v1';
+  var SAVED_TAB_LABELS = {
+    'play-all': '놀이터·키즈카페',
+    food: '맛집·카페',
+    medical: '병원·약국',
+    parking: '주차장',
+    park: '공원',
+    library: '도서관',
+    tour: '관광지',
+    vet: '동물병원'
+  };
+  var savedStore = null;
+  var savedFilter = 'all';
+
+  function savedLoad() {
+    if (savedStore) return savedStore;
+    savedStore = {};
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(SAVED_STORAGE_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        var items = parsed && parsed.items ? parsed.items : parsed;
+        if (items && typeof items === 'object') {
+          Object.keys(items).forEach(function (k) {
+            var e = items[k];
+            if (e && typeof e === 'object' && e.id && (e.wish || e.visited)) savedStore[e.id] = e;
+          });
+        }
+      }
+    } catch (e) { savedStore = {}; }
+    return savedStore;
+  }
+
+  function savedPersist() {
+    try {
+      if (!window.localStorage) return false;
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify({ version: 1, items: savedLoad() }));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function savedEntries() {
+    var store = savedLoad();
+    return Object.keys(store).map(function (k) { return store[k]; })
+      .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  }
+
+  function savedCounts() {
+    var list = savedEntries();
+    var wish = 0, visited = 0;
+    list.forEach(function (e) { if (e.wish) wish++; if (e.visited) visited++; });
+    return { total: list.length, wish: wish, visited: visited };
+  }
+
+  /* 저장 항목 고유 키: ${regionId}:${tab}:${item.naverPlaceId || item.id || item.name} */
+  function savedPlaceKey(regionId, tab, item) {
+    var pid = naverPlaceIdOf(item) ||
+      (item && item.id != null && item.id !== '' ? String(item.id) : '') ||
+      (item && item.name != null ? String(item.name) : '');
+    return String(regionId || '') + ':' + String(tab || '') + ':' + pid;
+  }
+
+  function savedDataAttrs(c) {
+    return ' data-save-key="' + esc(c.key) + '"' +
+      ' data-save-region="' + esc(c.regionId) + '"' +
+      ' data-save-region-name="' + esc(c.regionName) + '"' +
+      ' data-save-district="' + esc(c.district) + '"' +
+      ' data-save-tab="' + esc(c.tab) + '"' +
+      ' data-save-tab-label="' + esc(c.tabLabel) + '"' +
+      ' data-save-name="' + esc(c.name) + '"' +
+      ' data-save-category="' + esc(c.categoryLabel) + '"' +
+      ' data-save-address="' + esc(c.address) + '"' +
+      ' data-save-naver="' + esc(c.naver) + '"' +
+      ' data-save-kakao="' + esc(c.kakao) + '"';
+  }
+
+  function savedPillHtml(field, on) {
+    var cls = field === 'wish' ? 'save-pill save-wish' : 'save-pill save-visited';
+    var label = field === 'wish' ? (on ? '★ 찜' : '☆ 찜') : (on ? '✓ 가봤어요' : '가봤어요');
+    return '<button type="button" class="' + cls + (on ? ' is-active' : '') + '" data-save-toggle="' + field + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+  }
+
+  /* 카드용 저장 버튼 한 줄 (지도 버튼 바로 위) */
+  function savedCardRowHtml(c) {
+    var cur = savedLoad()[c.key];
+    return '<div class="save-row"' + savedDataAttrs(c) + ' role="group" aria-label="내 저장">' +
+      savedPillHtml('wish', !!(cur && cur.wish)) +
+      savedPillHtml('visited', !!(cur && cur.visited)) +
+      '</div>';
+  }
+
+  function savedEntryFromEl(el) {
+    return {
+      id: el.getAttribute('data-save-key') || '',
+      regionId: el.getAttribute('data-save-region') || '',
+      regionName: el.getAttribute('data-save-region-name') || '',
+      district: el.getAttribute('data-save-district') || '',
+      tab: el.getAttribute('data-save-tab') || '',
+      tabLabel: el.getAttribute('data-save-tab-label') || '',
+      name: el.getAttribute('data-save-name') || '',
+      categoryLabel: el.getAttribute('data-save-category') || '',
+      address: el.getAttribute('data-save-address') || '',
+      naverPlaceUrl: el.getAttribute('data-save-naver') || '',
+      kakaoMapUrl: el.getAttribute('data-save-kakao') || '',
+      wish: false,
+      visited: false,
+      updatedAt: 0
+    };
+  }
+
+  function savedSetPill(btn, field, on) {
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = field === 'wish' ? (on ? '★ 찜' : '☆ 찜') : (on ? '✓ 가봤어요' : '가봤어요');
+  }
+
+  /* 같은 장소의 카드 버튼 · 모달 버튼 · 개수 배지를 한 번에 맞춘다. */
+  function savedSyncKey(key) {
+    var cur = savedLoad()[key] || null;
+    var nodes = document.querySelectorAll('[data-save-key]');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.getAttribute('data-save-key') !== key) continue;
+      var wb = node.querySelector('[data-save-toggle="wish"]');
+      var vb = node.querySelector('[data-save-toggle="visited"]');
+      if (wb) savedSetPill(wb, 'wish', !!(cur && cur.wish));
+      if (vb) savedSetPill(vb, 'visited', !!(cur && cur.visited));
+      node.classList.toggle('is-saved', !!cur);
+    }
+    savedUpdateBadges();
+  }
+
+  function savedUpdateBadges() {
+    var c = savedCounts();
+    $$('[data-saved-count]').forEach(function (el) {
+      el.textContent = String(c.total);
+      el.hidden = c.total === 0;
+    });
+    $$('[data-open-saved]').forEach(function (btn) {
+      btn.classList.toggle('has-saved', c.total > 0);
+    });
+    $$('[data-saved-filter]').forEach(function (btn) {
+      var f = btn.getAttribute('data-saved-filter');
+      var n = f === 'all' ? c.total : (f === 'wish' ? c.wish : c.visited);
+      var cnt = btn.querySelector('[data-saved-filter-count]');
+      if (cnt) cnt.textContent = String(n);
+      btn.classList.toggle('is-active', f === savedFilter);
+      btn.setAttribute('aria-selected', f === savedFilter ? 'true' : 'false');
+    });
+  }
+
+  function savedToggle(el, field) {
+    var entry = savedEntryFromEl(el);
+    if (!entry.id) return null;
+    var store = savedLoad();
+    var cur = store[entry.id];
+    if (!cur) {
+      cur = entry;
+    } else {
+      ['regionId', 'regionName', 'district', 'tab', 'tabLabel', 'name', 'categoryLabel', 'address', 'naverPlaceUrl', 'kakaoMapUrl']
+        .forEach(function (k) { if (entry[k]) cur[k] = entry[k]; });
+    }
+    cur[field] = !cur[field];
+    cur.updatedAt = Date.now();
+    if (!cur.wish && !cur.visited) delete store[entry.id];
+    else store[entry.id] = cur;
+    savedPersist();
+    savedSyncKey(entry.id);
+    return store[entry.id] || null;
+  }
+
+  function savedRowHtml(e) {
+    var meta = [e.regionName, e.district, e.tabLabel].filter(Boolean).join(' · ');
+    var nameForUrl = e.name || '';
+    var c = {
+      key: e.id,
+      regionId: e.regionId || '',
+      regionName: e.regionName || '',
+      district: e.district || '',
+      tab: e.tab || '',
+      tabLabel: e.tabLabel || '',
+      name: nameForUrl,
+      categoryLabel: e.categoryLabel || '',
+      address: e.address || '',
+      naver: e.naverPlaceUrl || ('https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(nameForUrl)),
+      kakao: e.kakaoMapUrl || ('https://map.kakao.com/link/search/' + encodeURIComponent(nameForUrl))
+    };
+    return '<article class="saved-row"' + savedDataAttrs(c) + '>' +
+      '<div class="saved-row-head">' +
+        '<p class="saved-meta">' + esc(meta) + '</p>' +
+        '<button type="button" class="saved-del" data-save-delete aria-label="' + esc(nameForUrl) + ' 저장에서 삭제">✕</button>' +
+      '</div>' +
+      '<h3 class="saved-name">' + esc(nameForUrl) + (e.categoryLabel ? ' <small>' + esc(e.categoryLabel) + '</small>' : '') + '</h3>' +
+      (e.address ? '<p class="saved-addr">📍 ' + esc(e.address) + '</p>' : '') +
+      '<div class="saved-row-actions">' +
+        savedPillHtml('wish', !!e.wish) +
+        savedPillHtml('visited', !!e.visited) +
+        '<a class="saved-map-link" href="' + esc(c.naver) + '">🗺️ 지도 보기</a>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderSavedModal() {
+    var listEl = document.getElementById('savedList');
+    if (!listEl) return;
+    var all = savedEntries();
+    var list = all.filter(function (e) {
+      if (savedFilter === 'wish') return !!e.wish;
+      if (savedFilter === 'visited') return !!e.visited;
+      return true;
+    });
+    if (!all.length) {
+      listEl.innerHTML = '<div class="saved-empty">' +
+        '<span aria-hidden="true">⭐</span>' +
+        '<strong>아직 저장한 곳이 없어요</strong>' +
+        '<p>마음에 드는 곳의 ☆ 찜이나 가봤어요 버튼을 눌러 보세요!</p>' +
+        '</div>';
+    } else if (!list.length) {
+      listEl.innerHTML = '<div class="saved-empty is-small">' +
+        '<strong>' + (savedFilter === 'wish' ? '찜한 곳이 아직 없어요' : '가봤어요로 표시한 곳이 아직 없어요') + '</strong>' +
+        '<p>다른 필터를 눌러 저장한 곳을 확인해 보세요.</p>' +
+        '</div>';
+    } else {
+      listEl.innerHTML = list.map(savedRowHtml).join('');
+    }
+    savedUpdateBadges();
+  }
+
+  /* 아래로 스크롤해 위쪽 '내 저장' 버튼이 가려지면 플로팅 버튼을 보여 준다. */
+  function initSavedFabReveal() {
+    var fabs = $$('.fab-saved');
+    if (!fabs.length) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var anchors = $$('[data-open-saved]:not(.fab-saved)');
+      var anchor = anchors.length ? anchors[0] : null;
+      var show = false;
+      if (anchor) {
+        var r = anchor.getBoundingClientRect();
+        show = r.bottom < 70;
+      } else {
+        show = window.pageYOffset > 300;
+      }
+      fabs.forEach(function (f) { f.classList.toggle('is-visible', show); });
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(update);
+      else setTimeout(update, 60);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  function initSaved() {
+    var modal = document.getElementById('savedModal');
+    var lastFocused = null;
+
+    function openSaved(trigger) {
+      if (!modal) return;
+      lastFocused = trigger || document.activeElement;
+      savedFilter = 'all';
+      renderSavedModal();
+      modal.hidden = false;
+      document.body.classList.add('modal-open');
+      var closeBtn = modal.querySelector('[data-close-saved]');
+      setTimeout(function () { if (closeBtn) closeBtn.focus(); }, 30);
+    }
+    function closeSaved() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      if (!document.querySelector('.modal-backdrop:not([hidden])')) {
+        document.body.classList.remove('modal-open');
+      }
+      if (lastFocused && lastFocused.focus) { try { lastFocused.focus(); } catch (e) { /* noop */ } }
+    }
+
+    document.addEventListener('click', function (event) {
+      var t = event.target;
+      if (!t || !t.closest) return;
+      var openBtn = t.closest('[data-open-saved]');
+      if (openBtn) { event.preventDefault(); openSaved(openBtn); return; }
+      var closeBtn = t.closest('[data-close-saved]');
+      if (closeBtn) { closeSaved(); return; }
+      if (modal && event.target === modal) { closeSaved(); return; }
+
+      var filterBtn = t.closest('[data-saved-filter]');
+      if (filterBtn) {
+        savedFilter = filterBtn.getAttribute('data-saved-filter') || 'all';
+        renderSavedModal();
+        return;
+      }
+
+      var delBtn = t.closest('[data-save-delete]');
+      if (delBtn) {
+        var rowD = delBtn.closest('[data-save-key]');
+        var keyD = rowD ? rowD.getAttribute('data-save-key') : '';
+        var st = savedLoad();
+        if (keyD && st[keyD]) {
+          delete st[keyD];
+          savedPersist();
+          savedSyncKey(keyD);
+          renderSavedModal();
+          showToast('🗑️ 내 저장에서 지웠어요.');
+        }
+        return;
+      }
+
+      var pill = t.closest('[data-save-toggle]');
+      if (pill) {
+        var scope = pill.closest('[data-save-key]');
+        if (!scope) return;
+        var field = pill.getAttribute('data-save-toggle') === 'visited' ? 'visited' : 'wish';
+        var after = savedToggle(scope, field);
+        if (modal && !modal.hidden) renderSavedModal();
+        if (!after) showToast('🗑️ 저장에서 지웠어요.');
+        else if (field === 'wish') showToast(after.wish ? '★ 찜에 담았어요. ⭐ 내 저장에서 모아 볼 수 있어요.' : '☆ 찜을 해제했어요.');
+        else showToast(after.visited ? '✓ 가봤어요로 표시했어요.' : '가봤어요 표시를 해제했어요.');
+        return;
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal && !modal.hidden) closeSaved();
+    });
+
+    savedUpdateBadges();
+    renderSavedModal();
+    initSavedFabReveal();
+  }
+
   /* ---------- 🟡 골드박스 배너 카운트다운 (매일 07:00 한국 시간 기준) ---------- */
   function initGoldboxCountdown() {
     var nodes = document.querySelectorAll('[data-gb]');
@@ -2418,6 +2796,7 @@
   function init() {
     initPlaceholderLinks();
     initRequestModal();
+    initSaved();
     initGoldboxCountdown();
 
     var page = document.body.getAttribute('data-page');

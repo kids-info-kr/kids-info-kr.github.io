@@ -3157,7 +3157,7 @@ body.modal-open { overflow: hidden; }
 
 /* ---------- 🟡 골드박스 데일리 특가 배너 (쿠팡 파트너스) ---------- */
 .goldbox-wrap {
-  padding: 12px 0 0;
+  padding: 14px 0 4px;
   min-width: 0;
 }
 
@@ -3311,4 +3311,345 @@ body.modal-open { overflow: hidden; }
   line-height: 1.45;
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   ⭐ 내 저장 (찜 · 가봤어요) — 카드 버튼 · 상단/플로팅 버튼 · 저장 모달
+   ========================================================================== */
+.region-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.region-hero-top .breadcrumb {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.hero-saved-row {
+  margin-top: 14px;
+}
+
+.saved-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1.5px solid #EBCB00;
+  border-radius: 999px;
+  background: #FFFBE6;
+  color: #5C4300;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.saved-open-btn:hover,
+.saved-open-btn:focus-visible {
+  background: #FFF3B8;
+  transform: translateY(-1px);
+}
+
+.saved-open-btn:active { transform: translateY(0); }
+
+.saved-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--honey);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-count[hidden] { display: none; }
+
+/* 스크롤로 위쪽 '내 저장' 버튼이 가려지면 나타나는 플로팅 버튼 */
+.fab-saved {
+  position: fixed;
+  right: 16px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1.5px solid #EBCB00;
+  border-radius: 999px;
+  background: #FFFDF2;
+  color: #5C4300;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(120, 88, 0, 0.22);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s, background 0.15s;
+}
+
+.fab-saved.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.fab-saved:hover,
+.fab-saved:focus-visible { background: #FFF3B8; }
+
+/* 카드 안 ☆ 찜 / 가봤어요 한 줄 (지도 버튼 바로 위) */
+.save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.save-row + .card-actions { margin-top: 8px; }
+
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.save-pill:hover { border-color: #D9B24A; }
+.save-pill:active { transform: translateY(1px); }
+
+.save-wish.is-active {
+  background: #FFF1B8;
+  border-color: #E8B923;
+  color: #7A5200;
+  box-shadow: inset 0 0 0 1px rgba(232, 185, 35, 0.35);
+}
+
+.save-visited.is-active {
+  background: var(--mint-soft);
+  border-color: #7CC9B8;
+  color: var(--mint-deep);
+  box-shadow: inset 0 0 0 1px rgba(124, 201, 184, 0.4);
+}
+
+/* ⭐ 내 저장 모달 */
+.saved-dialog { max-width: 560px; }
+
+.saved-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+
+.saved-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.saved-filter b {
+  font-weight: 900;
+  color: var(--honey-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-filter.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.saved-filter.is-active b { color: #fff; }
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.saved-row {
+  padding: 12px 12px 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  min-width: 0;
+}
+
+.saved-row.is-saved {
+  border-color: #F0D9A0;
+  background: #FFFCF0;
+}
+
+.saved-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-meta {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.saved-del {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.saved-del:hover,
+.saved-del:focus-visible {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.saved-name {
+  margin: 3px 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.saved-name small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.saved-addr {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.saved-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.saved-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.saved-map-link:hover,
+.saved-map-link:focus-visible {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.saved-empty {
+  padding: 26px 12px;
+  text-align: center;
+}
+
+.saved-empty span {
+  display: block;
+  font-size: 1.7rem;
+  margin-bottom: 6px;
+}
+
+.saved-empty strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.saved-empty p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.saved-empty.is-small { padding: 18px 10px; }
+
+.saved-note {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+  text-align: center;
 }
