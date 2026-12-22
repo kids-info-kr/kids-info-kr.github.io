@@ -1388,6 +1388,32 @@ img {
   max-width: 100%;
 }
 
+/* 병원·약국 탭 '더 보기' (60곳씩 이어서 표시) */
+.load-more-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 20px auto 6px;
+  max-width: 100%;
+}
+.load-more-btn {
+  width: 100%;
+  max-width: 320px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+}
+.load-more-info {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted, #6b7280);
+  word-break: keep-all;
+}
+
 @media (min-width: 720px) {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

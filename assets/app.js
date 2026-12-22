@@ -622,7 +622,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222l') : (DATA_BASE + regionId + '_extra.js?v=20261222l');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222m') : (DATA_BASE + regionId + '_extra.js?v=20261222m');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -646,7 +646,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222l') : (DATA_BASE + regionId + '.js?v=20261222l');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222m') : (DATA_BASE + regionId + '.js?v=20261222m');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -672,6 +672,11 @@
     var meta = null;
     var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
+    /* 병원·약국 탭은 전국 약국 2만 5천여 곳이 들어가 카드가 너무 많아,
+       처음 60곳만 그리고 '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지). */
+    var MED_PAGE_SIZE = 60;
+    var medLimit = MED_PAGE_SIZE;
+    var medPageSig = '';
 
     function setText(sel, text) {
       var el = $(sel, root);
@@ -1529,6 +1534,8 @@
     /* ----- 소아과·병원·약국 탭 ----- */
     function renderMedical(tabDef, q) {
       var now = nowSeoul();
+      var sig = (data.id || '') + '|' + state.district + '|' + state.medical + '|' + q;
+      if (sig !== medPageSig) { medPageSig = sig; medLimit = MED_PAGE_SIZE; }
       var items = (data.tabs.medical.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         return medFilterMatch(state.medical, item, now) && matchHay(medHay(item), q);
@@ -1552,10 +1559,24 @@
         return;
       }
 
+      var totalCount = items.length;
+      var shown = items.slice(0, medLimit);
+      var moreHtml = '';
+      if (totalCount > shown.length) {
+        var remain = totalCount - shown.length;
+        moreHtml = '<div class="load-more-wrap">' +
+          '<p class="load-more-info">전체 ' + totalCount.toLocaleString('ko-KR') + '곳 중 ' + shown.length.toLocaleString('ko-KR') + '곳 표시 중</p>' +
+          '<button type="button" class="btn btn-outline load-more-btn" data-med-more="1">더 보기 (' +
+            Math.min(MED_PAGE_SIZE, remain).toLocaleString('ko-KR') + '곳 더 · 남은 ' + remain.toLocaleString('ko-KR') + '곳)</button>' +
+          '</div>';
+      } else if (totalCount > MED_PAGE_SIZE) {
+        moreHtml = '<p class="load-more-info load-more-end">전체 ' + totalCount.toLocaleString('ko-KR') + '곳을 모두 표시했어요.</p>';
+      }
+
       resultArea.innerHTML = guide +
         '<div class="card-grid">' +
-        items.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }).join('') +
-        '</div>';
+        shown.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }).join('') +
+        '</div>' + moreHtml;
     }
 
     /* ----- 공통: 사실 목록 HTML 도우미 ----- */
@@ -2096,6 +2117,12 @@
           showToast(copied
             ? '📋 지도 링크를 복사했어요. 브라우저 주소창에 붙여넣으면 열려요.'
             : '아래 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.');
+          return;
+        }
+        var medMoreBtn = event.target.closest ? event.target.closest('[data-med-more]') : null;
+        if (medMoreBtn) {
+          medLimit += MED_PAGE_SIZE;
+          renderResults();
           return;
         }
         if (!event.target.closest || !event.target.closest('#resetFilter')) return;
