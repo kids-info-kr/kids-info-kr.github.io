@@ -496,26 +496,31 @@
     var icEl = pill.querySelector('.wp-ic');
     var nowEl = pill.querySelector('[data-wp-now]');
     var moreEl = pill.querySelector('[data-wp-more]');
+    var ticEl = pill.querySelector('[data-wp-pill-tic]');
     pill.classList.toggle('is-error', state.status === 'error');
     if (state.status === 'ready' && state.data) {
       var d = state.data;
       var w = wmo(d.code);
+      var hasT = !!(d.tmrw && d.tmrw.min != null && d.tmrw.max != null);
       txt(icEl, w[0]);
       txt(nowEl, d.temp == null ? '--°' : d.temp + '°');
-      txt(moreEl, d.tmrw && d.tmrw.min != null && d.tmrw.max != null ? '· 내일 ' + d.tmrw.min + '/' + d.tmrw.max + '°' : '');
+      txt(ticEl, hasT ? wmo(d.tmrw.code)[0] : '');
+      txt(moreEl, hasT ? d.tmrw.min + '/' + d.tmrw.max + '°' : '--/--°');
       var label = (state.loc ? state.loc.label : '');
-      var desc = label + ' ' + (d.temp == null ? '' : d.temp + '도');
-      if (d.tmrw && d.tmrw.min != null && d.tmrw.max != null) desc += ', 내일 ' + d.tmrw.min + '~' + d.tmrw.max + '도';
+      var desc = label + ' 오늘 ' + (d.temp == null ? '--' : d.temp) + '도';
+      if (hasT) desc += ', 내일 ' + d.tmrw.min + '~' + d.tmrw.max + '도';
       pill.setAttribute('aria-label', '날씨: ' + desc.replace(/\s+/g, ' ').replace(/ ,/g, ',') + '. 자세히 보기');
     } else if (state.status === 'error') {
       txt(icEl, '⛅');
       txt(nowEl, '날씨 --');
-      txt(moreEl, '');
+      txt(ticEl, '');
+      txt(moreEl, '--');
       pill.setAttribute('aria-label', '날씨를 불러오지 못했어요. 잠시 후 다시 확인해 주세요');
     } else {
       txt(icEl, '⛅');
       txt(nowEl, '날씨…');
-      txt(moreEl, '');
+      txt(ticEl, '');
+      txt(moreEl, '…');
       pill.setAttribute('aria-label', '날씨 불러오는 중');
     }
   }
@@ -731,12 +736,24 @@
     loadLocation(locateInRegion(info.id, d));
   });
 
+  /* ---------- 헤더 칩: 오늘 한 줄 + 내일 한 줄 (360px 모바일 2줄 캡슐) ---------- */
+  function buildPill() {
+    pill.innerHTML =
+      '<span class="wp-line wp-line-today">' +
+        '<span class="wp-day">오늘</span>' +
+        '<span class="wp-ic" aria-hidden="true">⛅</span>' +
+        '<span class="wp-now" data-wp-now>날씨</span>' +
+      '</span>' +
+      '<span class="wp-line wp-line-tmrw">' +
+        '<span class="wp-day">내일</span>' +
+        '<span class="wp-tic" data-wp-pill-tic aria-hidden="true"></span>' +
+        '<span class="wp-more" data-wp-more></span>' +
+      '</span>';
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
-    if (!pill.querySelector('[data-wp-now]')) {
-      /* 버튼 안에 기본 자식이 없는 경우에도 동작하도록 보정 */
-      pill.innerHTML = '<span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span>';
-    }
+    buildPill();
     buildPopover();
     loadLocation(initialLocation());
   }
