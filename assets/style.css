@@ -1308,6 +1308,8 @@ img {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
   padding: 7px 12px;
   border-radius: 999px;
   border: 1.5px solid var(--line-strong);
@@ -1327,6 +1329,25 @@ img {
   background: var(--ink);
   border-color: var(--ink);
   color: #fff;
+}
+
+.chip-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  background: rgba(60, 40, 25, 0.09);
+  color: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+
+.chip.is-active .chip-count {
+  background: rgba(255, 255, 255, 0.24);
+  opacity: 1;
 }
 
 .result-count {
@@ -2538,7 +2559,7 @@ body.modal-open { overflow: hidden; }
 }
 
 /* ==========================================================================
-   🍽️ 아이랑 맛집·카페 카드 (블로그 리뷰 / 방문자 리뷰 분리 표시)
+   🍽️ 맛집·카페 카드 (블로그 리뷰 / 방문자 리뷰 분리 표시)
    ========================================================================== */
 .info-card.is-food {
   border-top: 3px solid #F2A65A;
@@ -2574,6 +2595,12 @@ body.modal-open { overflow: hidden; }
 .data-badge.is-blog1000 {
   background: #FFF0CF;
   color: #7A4B09;
+}
+
+.data-badge.is-nokids {
+  background: #FDE7E4;
+  color: #A33527;
+  border: 1px solid #F2BDB5;
 }
 
 .review-metrics {
@@ -2693,9 +2720,21 @@ body.modal-open { overflow: hidden; }
   padding: 3px 8px;
 }
 
-.food-guide {
-  border-color: #F3D8C0;
-  background: #FFF7EE;
+.kids-amenities.is-nokids {
+  background: #FDF1EF;
+  border-color: #F2C9C2;
+}
+
+.kids-amenities.is-nokids .kids-amenities-label {
+  color: #A33527;
+}
+
+.kids-amenities.is-nokids p {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #7A4A43;
 }
 
 .card-actions-sub {

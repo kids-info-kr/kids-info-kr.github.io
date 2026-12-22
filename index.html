@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>육아온 — 전국 17개 시·도 육아 생활정보 | 놀이터·키즈카페·아이랑 맛집·카페·소아과·약국</title>
-  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 아이랑 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간병원·약국(영업 중 여부), 입장료·이용요금 비교 정보를 한 곳에서. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보를 2026년 12월 기준으로 반영한 육아 생활정보 허브.">
+  <title>육아온 — 전국 17개 시·도 육아 생활정보 | 놀이터·키즈카페·맛집·카페·소아과·약국</title>
+  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간병원·약국(영업 중 여부), 입장료·이용요금 비교 정보를 한 곳에서. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보를 2026년 12월 기준으로 반영한 육아 생활정보 허브.">
   <meta name="theme-color" content="#F26B4E">
   <meta property="og:title" content="육아온 — 전국 17개 시·도 육아 생활정보">
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·야간병원·약국을 전국 17개 시·도별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261222d">
+  <link rel="stylesheet" href="assets/style.css?v=20261222e">
 </head>
 <body data-page="hub">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -50,7 +50,7 @@
         <ul class="hero-chips" aria-label="주요 카테고리">
           <li><a href="#regions">🆓 무료 놀이터</a></li>
           <li><a href="#regions">💳 유료</a></li>
-          <li><a href="#categories">🍽️ 아이랑 맛집·카페</a></li>
+          <li><a href="#categories">🍽️ 맛집·카페</a></li>
           <li><a href="#categories">🩺 영업 중인 병원·약국</a></li>
           <li><a href="#categories">📊 입장료·이용요금 비교</a></li>
         </ul>
@@ -59,36 +59,28 @@
       <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
     </section>
 
-    <!-- 상단: 알뜰쇼핑 자리 (짧은 스트립) -->
-    <section class="reward-strip" aria-labelledby="reward-strip-title">
-      <div class="wrap reward-strip-inner">
-        <div class="reward-strip-head">
-          <span class="reward-strip-icon" aria-hidden="true">🛍️</span>
-          <div>
-            <h2 id="reward-strip-title">쿠팡 골드박스 · 알뜰쇼핑</h2>
-            <p>매일 아침 7시에 새로 열리는 하루 특가</p>
-          </div>
-        </div>
-        <div class="reward-strip-list">
-          <a class="mini-reward is-live" href="https://link.coupang.com/a/jGaSpOOB6O">
-            <span aria-hidden="true">💛</span> 골드박스 · 오늘의 특가 <em>보기 →</em>
-          </a>
-          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
-            <span aria-hidden="true">🧻</span> 휴대용 물티슈 <em>링크 자리 →</em>
-          </a>
-          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
-            <span aria-hidden="true">🧴</span> 유아용 선크림 <em>링크 자리 →</em>
-          </a>
-          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 네이버 쇼핑 커넥트 링크로 교체해 주세요.">
-            <span aria-hidden="true">🛒</span> 접이식 유모차 <em>링크 자리 →</em>
-          </a>
-          <a class="mini-reward" href="#" data-placeholder-link="제휴 링크 자리입니다. 실제 쿠팡 파트너스 링크로 교체해 주세요.">
-            <span aria-hidden="true">🍱</span> 실리콘 간식통 <em>링크 자리 →</em>
-          </a>
-        </div>
-        <p class="reward-strip-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <!-- 🟡 골드박스 데일리 특가 배너 (쿠팡 파트너스 · 매일 07:00 KST 기준 카운트다운) -->
+    <div class="goldbox-wrap">
+      <div class="wrap">
+        <a class="goldbox-banner" href="https://link.coupang.com/a/jGaSpOOB6O" aria-label="쿠팡 골드박스 오늘의 특가 보러 가기">
+          <span class="goldbox-copy">
+            <span class="goldbox-badge">골드박스 · 하루 특가</span>
+            <span class="goldbox-sub">매일 아침 7시에 시작하는 와우 회원 특가</span>
+          </span>
+          <span class="goldbox-side">
+            <span class="goldbox-timer" role="timer" aria-label="다음 7시 특가까지 남은 시간">
+              <span class="goldbox-time"><b data-gb="h">00</b><small>시간</small></span>
+              <span class="goldbox-colon" aria-hidden="true">:</span>
+              <span class="goldbox-time"><b data-gb="m">00</b><small>분</small></span>
+              <span class="goldbox-colon" aria-hidden="true">:</span>
+              <span class="goldbox-time"><b data-gb="s">00</b><small>초</small></span>
+            </span>
+            <span class="goldbox-cta">오늘의 특가 보기 →</span>
+          </span>
+        </a>
+        <p class="goldbox-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
-    </section>
+    </div>
 
     <!-- 전국 17개 시·도 허브 -->
     <section class="section" id="regions" aria-labelledby="regions-title">
@@ -276,12 +268,12 @@
               <span class="category-icon tone-coral" aria-hidden="true">🍽️</span>
               <span class="category-no">02</span>
             </div>
-            <h3>아이랑 맛집·카페<br>총 후기 2,000+ · 블로그 후기 3,000+</h3>
-            <p>아이 동반 가능한(노키즈존 제외) 맛집·카페를 모아 <strong>블로그 리뷰 수</strong>와 <strong>방문자(영수증) 리뷰 수</strong>를 분리해 보여드려요.</p>
+            <h3>맛집·카페<br>Blog+영수증 2,000↑ · Blog 리뷰 3,000↑</h3>
+            <p>블로그 리뷰와 방문자(영수증) 리뷰를 합친 총 후기 1,000건 이상인 맛집·카페를 모아 <strong>블로그 리뷰 수</strong>와 <strong>방문자(영수증) 리뷰 수</strong>를 분리해 보여드려요. 노키즈존은 카드에 <strong>노키즈존</strong> 배지로 표시했어요.</p>
             <ul>
-              <li>블로그+방문자(영수증) 총 후기 1,000건 이상 수록(노키즈존 제외) · <code>총 후기 2,000+</code> / <code>블로그 후기 3,000+</code> 필터</li>
-              <li>맛집 / 카페 종류 필터 · 아기의자·놀이방·주차 등 아이 동반 편의 표시(유아의자 여부는 카드와 방문 전 확인)</li>
-              <li>네이버 플레이스 공개 정보(2026-12-21 확인) 기준</li>
+              <li>블로그+방문자(영수증) 총 후기 1,000건 이상 수록(노키즈존 포함 · 카드에 <code>노키즈존</code> 표시) · <code>Blog+영수증 2,000↑</code> / <code>Blog 리뷰 3,000↑</code> 필터</li>
+              <li>맛집 / 카페 종류 필터 · 아기의자·놀이방·주차 등 아이 동반 편의 표시(노키즈존은 별도 안내 · 유아의자 여부는 카드와 방문 전 확인)</li>
+              <li>네이버 플레이스 공개 정보(2026-12-21~22 확인) 기준</li>
             </ul>
             <a class="category-link" href="region/index.html?id=seoul#food">서울에서 보기 →</a>
           </article>
@@ -447,7 +439,7 @@
         <a href="#rewards">알뜰쇼핑</a>
         <a href="region/index.html?id=seoul">서울 페이지</a>
       </nav>
-      <p class="footer-note">이 사이트의 시설·의료기관·요금 정보는 공공데이터포털(행정안전부 전국어린이놀이시설정보서비스, 지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국), 건강보험심사평가원 병원·약국정보서비스, 그리고 각 민간 키즈카페·실내 테마파크 공식 홈페이지에서 2026년 12월 20일 확인한 실제 정보예요. 아이랑 맛집·카페는 네이버 플레이스 공개 정보(2026년 12월 21~22일 확인)에서 노키즈존이 아닌 아이 동반 가능 곳 중 블로그 리뷰와 방문자(영수증) 리뷰를 합한 총 후기 1,000건 이상인 곳을 담았으며, 블로그 후기 수와 방문자(영수증) 후기 수를 분리해 표시하고 총 후기도 함께 보여드려요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영시간·요금은 변경될 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 운영 상태 표시는 한국 시간(Asia/Seoul) 기준이라 실제 휴진·공휴일 운영과 다를 수 있고, 운영시간이 확인되지 않은 병원·약국 정보는 ‘운영시간 확인 필요’로 표시했어요. 전국 병원·약국 운영시간은 국립중앙의료원 전국 병·의원 찾기 서비스·전국 약국 정보 조회 서비스(2026-12-22 조회)로 보강했고, 서산시는 네이버 플레이스·심평원 신고 공개 정보를 함께 확인했어요. 병원급 이상 기관의 비급여 진료비는 건강보험심사평가원 비급여진료비정보조회서비스(2026-12-22 조회) 기준 대표 항목만 요약해 표시했어요.</p>
+      <p class="footer-note">이 사이트의 시설·의료기관·요금 정보는 공공데이터포털(행정안전부 전국어린이놀이시설정보서비스, 지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국), 건강보험심사평가원 병원·약국정보서비스, 그리고 각 민간 키즈카페·실내 테마파크 공식 홈페이지에서 2026년 12월 20일 확인한 실제 정보예요. 맛집·카페는 네이버 플레이스 공개 정보(2026년 12월 21~22일 확인)에서 블로그 리뷰와 방문자(영수증) 리뷰를 합한 총 후기 1,000건 이상인 곳을 모두 담았으며(노키즈존은 카드에 '노키즈존' 배지로 표시), 블로그 후기 수와 방문자(영수증) 후기 수를 분리해 표시하고 총 후기도 함께 보여드려요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영시간·요금은 변경될 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 운영 상태 표시는 한국 시간(Asia/Seoul) 기준이라 실제 휴진·공휴일 운영과 다를 수 있고, 운영시간이 확인되지 않은 병원·약국 정보는 ‘운영시간 확인 필요’로 표시했어요. 전국 병원·약국 운영시간은 국립중앙의료원 전국 병·의원 찾기 서비스·전국 약국 정보 조회 서비스(2026-12-22 조회)로 보강했고, 서산시는 네이버 플레이스·심평원 신고 공개 정보를 함께 확인했어요. 병원급 이상 기관의 비급여 진료비는 건강보험심사평가원 비급여진료비정보조회서비스(2026-12-22 조회) 기준 대표 항목만 요약해 표시했어요.</p>
       <p class="footer-copy">© 2026 육아온</p>
     </div>
   </footer>
@@ -523,7 +515,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/data/common.js?v=20261222d"></script>
-  <script src="assets/app.js?v=20261222d"></script>
+  <script src="assets/data/common.js?v=20261222e"></script>
+  <script src="assets/app.js?v=20261222e"></script>
 </body>
 </html>
