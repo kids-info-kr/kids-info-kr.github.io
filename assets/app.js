@@ -641,6 +641,7 @@
     { id: 'library', kind: 'library' },
     { id: 'tour', kind: 'tour' },
     { id: 'festival', kind: 'festival' },
+    { id: 'mart', kind: 'mart' },
     { id: 'vet', kind: 'vet' },
     { id: 'prices', kind: 'prices' }
   ];
@@ -670,7 +671,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223a') : (DATA_BASE + regionId + '_extra.js?v=20261223a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223b') : (DATA_BASE + regionId + '_extra.js?v=20261223b');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -678,6 +679,67 @@
     };
     s.onerror = function () { finish(false); };
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  /* ======================================================================
+     🛒 마트·편의점 — 전국 대형마트 5개 브랜드(이마트·트레이더스·홈플러스·롯데마트·코스트코)
+     · 전국 매장 데이터는 assets/data/marts_all.js 한 파일에 모아 두고,
+       '마트·편의점' 탭을 처음 열 때만 불러온다(첫 로딩 속도 유지).
+     ====================================================================== */
+  var MART_BRAND_ORDER = ['E', 'T', 'H', 'L', 'C'];
+  var MART_BRAND_LABEL = { E: '이마트', T: '트레이더스', H: '홈플러스', L: '롯데마트', C: '코스트코' };
+  var MART_BRAND_SOURCE = {
+    E: '이마트 공식 점포찾기(store.emart.com)', T: '이마트 공식 점포찾기(store.emart.com)',
+    H: '홈플러스 공식 매장찾기(my.homeplus.co.kr)', L: '롯데마트 공식 매장찾기(company.lottemart.com)',
+    C: '코스트코 코리아 공식 매장찾기(costco.co.kr)'
+  };
+  var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
+    MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
+  var MART_DATA_VERSION = '20261223b';
+  var martsScriptWaiters = null;
+  function loadMartsScript(regionId, cb) {
+    if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
+    if (martsScriptWaiters) { martsScriptWaiters.push(cb); return; }
+    martsScriptWaiters = [cb];
+    var finish = function (ok) {
+      var list = martsScriptWaiters || [];
+      martsScriptWaiters = null;
+      list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
+    };
+    var s = document.createElement('script');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + 'marts_all.js?v=' + MART_DATA_VERSION) : (DATA_BASE + 'marts_all.js?v=' + MART_DATA_VERSION);
+    s.async = true;
+    s.onload = function () { finish(!!(window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions)); };
+    s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function martItemFromRaw(raw) {
+    return {
+      name: raw.n, brand: MART_BRAND_LABEL[raw.b] || raw.b, brandCode: raw.b,
+      district: raw.d, address: raw.a, phone: raw.p || '',
+      lat: raw.y, lng: raw.x, hours: raw.h || '',
+      rule: raw.r || [], uncertain: !!raw.u, status: raw.s || '', note: raw.nt || '',
+      real: true
+    };
+  }
+  function attachMartData(regionId) {
+    var store = window.YookaonData;
+    var d = store && store.getRegion(regionId);
+    var all = window.YOOKAON_MARTS;
+    if (!d || !all || !all.regions) return false;
+    var raw = all.regions[regionId] || [];
+    var items = raw.map(martItemFromRaw);
+    d.tabs = d.tabs || {};
+    d.tabs.mart = {
+      tabLabel: '🛒 마트·편의점',
+      placeholder: '마트 검색 (예: 이마트, 트레이더스, 홈플러스, 롯데마트, 코스트코, 서산)',
+      emptyText: '이 지역에는 등록된 대형마트가 없어요. 위의 네이버 지도 바로가기로 근처 편의점·마트를 확인해 보세요.',
+      items: items,
+      updatedAt: all.updatedAt || ''
+    };
+    d.counts = d.counts || {};
+    d.counts.mart = items.length;
+    return true;
   }
 
   var regionScriptWaiters = {};
@@ -694,7 +756,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223a') : (DATA_BASE + regionId + '.js?v=20261223a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223b') : (DATA_BASE + regionId + '.js?v=20261223b');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -714,7 +776,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223a') : (DATA_BASE + regionId + '_clinics.js?v=20261223a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223b') : (DATA_BASE + regionId + '_clinics.js?v=20261223b');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -741,7 +803,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', martFilter: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 병원·약국 탭은 전국 약국 2만 5천여 곳이 들어가 카드가 너무 많아,
        처음 60곳만 그리고 '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지). */
@@ -1165,7 +1227,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·동물병원 | 육아온';
+        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 육아온';
       }
     }
 
@@ -1257,6 +1319,13 @@
           if (state.festMonth !== 'all' && festivalMonths(it, ftoday).indexOf(Number(state.festMonth)) === -1) return false;
           return true;
         });
+      } else if (kind === 'mart') {
+        var mNow = nowSeoul();
+        collect(data.tabs.mart && data.tabs.mart.items, martHay, function (it) {
+          if (state.martFilter === 'all') return true;
+          if (state.martFilter === 'open') return martIsOpenNow(it, mNow);
+          return it.brandCode === state.martFilter;
+        });
       } else {
         var priceTab = data.tabs.prices || {};
         (priceTab.groups || []).forEach(function (g) {
@@ -1330,6 +1399,7 @@
       state.tourInfant = 'all';
       state.festStatus = 'all';
       state.festMonth = 'all';
+      state.martFilter = 'all';
       state.vetKind = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
@@ -1356,6 +1426,7 @@
         else if (tabDef.kind === 'library') { ph = (extraTab && data.tabs.library.placeholder) || EXTRA_PLACEHOLDERS.library; label = '도서관'; }
         else if (tabDef.kind === 'tour') { ph = (extraTab && data.tabs.tour.placeholder) || EXTRA_PLACEHOLDERS.tour; label = '관광지'; }
         else if (tabDef.kind === 'festival') { ph = (extraTab && data.tabs.festival.placeholder) || EXTRA_PLACEHOLDERS.festival; label = '축제·공연'; }
+        else if (tabDef.kind === 'mart') { ph = (extraTab && data.tabs.mart.placeholder) || '마트 검색 (예: 이마트, 트레이더스, 홈플러스, 롯데마트, 코스트코)'; label = '마트·편의점'; }
         else if (tabDef.kind === 'vet') { ph = (extraTab && data.tabs.vet.placeholder) || EXTRA_PLACEHOLDERS.vet; label = '동물병원'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
@@ -1375,6 +1446,23 @@
           if (state.tab !== reqTab || !meta || meta.id !== reqRegion) return;
           if (!ok) {
             if (resultArea) resultArea.innerHTML = emptyStateHtml('추가 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+            return;
+          }
+          fillHeader();
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+        });
+      } else if (data && tabDef.kind === 'mart' && !extraTab && meta) {
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        if (resultArea) resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(label || '') + ' 데이터를 불러오는 중…</div>';
+        var martRegion = meta.id;
+        var martTab = tabId;
+        loadMartsScript(martRegion, function (ok) {
+          if (state.tab !== martTab || !meta || meta.id !== martRegion) return;
+          if (!ok || !attachMartData(martRegion)) {
+            if (resultArea) resultArea.innerHTML = emptyStateHtml('대형마트 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
             return;
           }
           fillHeader();
@@ -1581,6 +1669,15 @@
           function (id, it) { return id === 'all' || festivalMonths(it, ftoday).indexOf(Number(id)) !== -1; },
           function (it) { return state.festStatus === 'all' || festivalStatus(it, ftoday) === state.festStatus; });
         html += chipGroupHtml('월', festMonthFilters, 'festMonth', state.festMonth, festMonthCounts);
+      } else if (tabDef.kind === 'mart') {
+        var martBase = districtQueryItems('mart', martHay);
+        var martNow = nowSeoul();
+        var martCounts = countChipOptions(martBase, MART_FILTERS, function (id, it) {
+          if (id === 'all') return true;
+          if (id === 'open') return martIsOpenNow(it, martNow);
+          return it.brandCode === id;
+        });
+        html += chipGroupHtml('브랜드·영업', MART_FILTERS, 'martFilter', state.martFilter, martCounts);
       } else if (tabDef.kind === 'vet') {
         var vetBase = districtQueryItems('vet', vetHay);
         var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
@@ -2344,6 +2441,7 @@
       items = orderByNear(items);
       items = visitedLast(items, 'festival');
       if (countEl) countEl.textContent = '결과 ' + items.length + '개' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
+      /* (마트 탭 렌더러는 아래 renderMart 참고) */
       var guide = '<p class="tier-guide">🎉 한국관광공사 <strong>TourAPI(축제·공연·행사)</strong>에서 오늘(한국 시간) 기준 <strong>진행 중·예정</strong>인 축제·공연·행사를 담았어요. <strong>진행 중 / 예정</strong>과 <strong>월</strong> 칩으로 골라 볼 수 있고, 이미 끝난 행사는 오늘 날짜 기준으로 자동으로 목록에서 빠져요. 운영시간·입장료·프로그램은 주최 측 사정으로 바뀔 수 있으니 방문 전 <strong>🔗 공식 안내</strong>를 꼭 확인하세요.</p>';
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
@@ -2352,6 +2450,134 @@
       resultArea.innerHTML = guide +
         '<div class="card-grid">' +
         items.map(function (it) { return festivalCardHtml(it, today); }).join('') +
+        '</div>';
+    }
+
+    /* ----- 🛒 마트·편의점 탭 (전국 대형마트 5개 브랜드 + 편의점·동네 마트 네이버 지도 바로가기) ----- */
+    function martParseHours(hours) {
+      var m = String(hours || '').match(/^(\d{1,2}):(\d{2})\s*[~\-]\s*(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      return [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])];
+    }
+    /* 오늘(한국 시간)이 이 매장의 의무휴업일인지: 규칙 [[요일(0=일~6=토), 몇째(1~4)], …] */
+    function martIsHolidayToday(item, now) {
+      if (!item || !item.rule || !item.rule.length) return false;
+      var dow = now.getDay();
+      var nth = Math.floor((now.getDate() - 1) / 7) + 1;
+      for (var i = 0; i < item.rule.length; i++) {
+        if (item.rule[i][0] === dow && item.rule[i][1] === nth) return true;
+      }
+      return false;
+    }
+    function martIsOpenNow(item, now) {
+      now = now || nowSeoul();
+      if (!item || item.status === 'temp' || item.status === 'unk') return false;
+      if (martIsHolidayToday(item, now)) return false;
+      var rng = martParseHours(item.hours);
+      if (!rng) return false;
+      var cur = now.getHours() * 60 + now.getMinutes();
+      if (rng[1] > 1440 && cur < rng[1] - 1440) return true;
+      return cur >= rng[0] && cur < rng[1];
+    }
+    function martStatusInfo(item, now) {
+      if (item.status === 'temp') return { code: 'temp', badge: '⛔ 임시휴업', cls: 'is-mart-closed' };
+      if (item.status === 'unk') return { code: 'unk', badge: '❔ 확인 필요', cls: 'is-mart-unknown' };
+      if (martIsHolidayToday(item, now)) return { code: 'holiday', badge: '⛔ 오늘 의무휴업', cls: 'is-mart-holiday' };
+      if (martIsOpenNow(item, now)) return { code: 'open', badge: '🟢 영업 중', cls: 'is-mart-open' };
+      return { code: 'closed', badge: '🌙 영업 종료', cls: 'is-mart-evening' };
+    }
+    var MART_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+    var MART_NTH = ['', '첫째', '둘째', '셋째', '넷째'];
+    /* [[0,2],[0,4]] → '둘째·넷째 일요일' · [[3,2],[0,4]] → '둘째 수요일 · 넷째 일요일' */
+    function martRuleText(item) {
+      if (item.status === 'temp') return '임시휴업 (운영 중단)';
+      if (item.status === 'unk') return '확인 필요';
+      if (!item.rule || !item.rule.length) return '의무휴업일 확인 필요';
+      var byDow = {};
+      item.rule.forEach(function (p) { (byDow[p[0]] = byDow[p[0]] || []).push(p[1]); });
+      var byNth = {};
+      Object.keys(byDow).forEach(function (d) {
+        var key = byDow[d].sort().join(',');
+        (byNth[key] = byNth[key] || []).push(Number(d));
+      });
+      var text = Object.keys(byNth).sort(function (a, b) { return Number(a.split(',')[0]) - Number(b.split(',')[0]); })
+        .map(function (key) {
+          var nths = key.split(',').map(function (n) { return MART_NTH[Number(n)]; }).join('·');
+          return nths + ' ' + byNth[key].sort().map(function (d) { return MART_DOW[d] + '요일'; }).join('·');
+        }).join(' · ');
+      return text + (item.uncertain ? ' (의무휴업일 확인 필요)' : '');
+    }
+    function martHay(item) {
+      return normalize([
+        item.name, item.brand, item.district, item.address, item.hours, item.phone, item.note,
+        item.status === 'temp' ? '임시휴업' : '', '대형마트 마트 편의점'
+      ].join(' '));
+    }
+    /* 편의점·동네 마트는 전국 실시간 API가 없어 네이버 지도 검색으로 바로 열어 준다 (선택한 시·군·구 기준). */
+    function martShortcutsHtml() {
+      var base = (state.district && state.district !== 'all') ? state.district : ((meta && (meta.fullName || meta.name)) || '');
+      var q1 = (base ? base + ' ' : '') + '편의점';
+      var q2 = (base ? base + ' ' : '') + '마트';
+      var u1 = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q1);
+      var u2 = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q2);
+      return '<div class="mart-shortcuts">' +
+        '<a class="btn btn-primary mart-shortcut-btn" href="' + esc(u1) + '">🏪 근처 편의점 실시간 (네이버 지도)</a>' +
+        '<a class="btn btn-primary mart-shortcut-btn" href="' + esc(u2) + '">🛒 근처 마트 실시간 (네이버 지도)</a>' +
+        '<p class="mart-shortcut-note">편의점·동네 마트는 실시간 영업 여부가 수시로 바뀌어 네이버 지도로 바로 열리게 해 두었어요.</p>' +
+        '</div>';
+    }
+    function martCardHtml(item, now) {
+      var st = martStatusInfo(item, now);
+      var statusBadge = '<span class="data-badge mart-badge ' + st.cls + '">' + esc(st.badge) + '</span>';
+      var hoursText = item.status === 'temp' ? (item.note || '임시휴업') : (item.hours || '영업시간 확인 필요');
+      var factsHtml = factRowsHtml([
+        ['영업시간', hoursText],
+        ['의무휴업일', martRuleText(item)],
+        item.address ? ['주소', item.address] : null,
+        item.phone ? ['전화', item.phone] : null
+      ]);
+      var saveRow = cardSaveRow('mart', item, item.brand);
+      return '<article class="info-card is-mart' + visitedClass('mart', item) + '">' +
+        '<div class="info-card-head">' +
+          '<div class="info-card-title">' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.brand) + nearBadgeHtml(item) + '</p>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+          '</div>' +
+          '<div class="badge-stack">' + statusBadge + '</div>' +
+        '</div>' +
+        '<dl class="info-list">' + factsHtml + '</dl>' +
+        '<p class="card-note">출처: ' + esc(MART_BRAND_SOURCE[item.brandCode] || '공식 매장찾기') + ' (2026-12-23 확인) · 영업시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>' +
+        nearbyParkingHtml(item) +
+        saveRow +
+        cardNearbyRow(item) +
+        mapActionsHtml(item) +
+        '</article>';
+    }
+    function renderMart(tabDef, q) {
+      var tab = data.tabs.mart || {};
+      var now = nowSeoul();
+      var base = (tab.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
+        return matchHay(martHay(item), q);
+      });
+      var openCount = base.filter(function (it) { return martIsOpenNow(it, now); }).length;
+      var items = base.filter(function (item) {
+        if (state.martFilter === 'open') return martIsOpenNow(item, now);
+        if (state.martFilter !== 'all') return item.brandCode === state.martFilter;
+        return true;
+      });
+      items = orderByNear(items);
+      items = visitedLast(items, 'mart');
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
+      var guide = '<p class="tier-guide">🛒 이마트·트레이더스·홈플러스·롯데마트·코스트코 <strong>공식 매장찾기</strong>(2026-12-23 확인)를 모았어요. <strong>🟢 영업 중 / 🌙 영업 종료 / ⛔ 오늘 의무휴업</strong>은 한국 시간(KST) 지금 시각과 매장별 의무휴업일 규칙으로 자동 계산해요' + (state.district !== 'all' ? ' (지금 이 지역 영업 중 <strong>' + openCount + '곳</strong>)' : ' (지금 전체 영업 중 <strong>' + openCount + '곳</strong>)') + '. 운영시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>';
+      var head = martShortcutsHtml() + guide;
+      if (!items.length) {
+        resultArea.innerHTML = head + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        return;
+      }
+      resultArea.innerHTML = head +
+        '<div class="card-grid">' +
+        items.map(function (it) { return martCardHtml(it, now); }).join('') +
         '</div>';
     }
 
@@ -2532,6 +2758,7 @@
       else if (tabDef.kind === 'library') renderLibrary(tabDef, q);
       else if (tabDef.kind === 'tour') renderTour(tabDef, q);
       else if (tabDef.kind === 'festival') renderFestival(tabDef, q);
+      else if (tabDef.kind === 'mart') renderMart(tabDef, q);
       else if (tabDef.kind === 'vet') renderVet(tabDef, q);
       else renderPrices(data.tabs.prices, q);
     }
@@ -2557,6 +2784,7 @@
         else if (group === 'tourInfant') state.tourInfant = val;
         else if (group === 'festStatus') state.festStatus = val;
         else if (group === 'festMonth') state.festMonth = val;
+        else if (group === 'martFilter') state.martFilter = val;
         else if (group === 'vetKind') state.vetKind = val;
         renderDistrictChips();
         renderChips();
@@ -2689,6 +2917,7 @@
         state.tourInfant = 'all';
         state.festStatus = 'all';
         state.festMonth = 'all';
+        state.martFilter = 'all';
         state.vetKind = 'all';
         state.district = 'all';
         state.query = '';
@@ -3027,6 +3256,7 @@
     library: '도서관',
     tour: '관광지',
     festival: '축제·공연',
+    mart: '마트·편의점',
     vet: '동물병원'
   };
   var savedStore = null;

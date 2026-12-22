@@ -931,7 +931,7 @@ img {
   color: var(--mint-deep);
 }
 
-/* 탭 바 — 5열 2줄 컴팩트 그리드 (10개 탭, 가로 스크롤 없음) */
+/* 탭 바 — 6열 2줄 컴팩트 그리드 (11개 탭, 가로 스크롤 없음) */
 .tabbar-wrap {
   position: static;
   z-index: 40;
@@ -943,7 +943,7 @@ img {
 
 .tabbar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 5px;
   padding: 8px 0 10px;
   min-width: 0;
@@ -2916,6 +2916,62 @@ body.modal-open { overflow: hidden; }
   width: 100%;
   justify-content: center;
   text-decoration: none;
+}
+
+/* ---------- 🛒 마트·편의점 탭 ---------- */
+.info-card.is-mart .info-row dt {
+  width: 66px;
+}
+
+.mart-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #FFFDF7;
+}
+
+.mart-shortcut-btn {
+  width: 100%;
+  text-decoration: none;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.mart-shortcut-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mart-badge.is-mart-open {
+  background: #DFF4EE;
+  color: #176A59;
+}
+
+.mart-badge.is-mart-evening {
+  background: #ECE6F7;
+  color: #4B3D7A;
+}
+
+.mart-badge.is-mart-holiday {
+  background: #FBE0DA;
+  color: #B8432A;
+}
+
+.mart-badge.is-mart-closed {
+  background: #F4EBE2;
+  color: var(--muted);
+}
+
+.mart-badge.is-mart-unknown {
+  background: var(--honey-soft);
+  color: var(--honey-deep);
 }
 
 /* ---------- 💰 비급여 진료비 접이식 박스 ---------- */
