@@ -3864,22 +3864,20 @@ body.modal-open { overflow: hidden; }
 .header-inner { justify-content: flex-start; }
 .header-inner .site-nav { margin-left: auto; min-width: 0; }
 
-/* 모바일(360px~): 오늘·내일을 두 줄로 나눈 콤팩트 캡슐 */
 .weather-pill {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 3px;
   flex-shrink: 0;
-  height: 36px;
-  padding: 0 8px;
+  height: 30px;
+  padding: 0 9px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
   font-family: inherit;
-  font-size: 0.6rem;
+  font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -3894,56 +3892,22 @@ body.modal-open { overflow: hidden; }
 }
 .weather-pill:active { transform: scale(0.97); }
 .weather-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.weather-pill .wp-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  line-height: 1;
-  white-space: nowrap;
-}
-.weather-pill .wp-day { font-size: 0.58rem; font-weight: 800; }
-.weather-pill .wp-line-today .wp-day { color: var(--ink-soft); }
-.weather-pill .wp-ic { font-size: 0.8rem; line-height: 1; }
-.weather-pill .wp-now {
-  font-size: 0.7rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.weather-pill .wp-line-tmrw { color: var(--muted); }
-.weather-pill .wp-line-tmrw .wp-day { color: var(--muted); }
-.weather-pill .wp-tic { font-size: 0.64rem; line-height: 1; }
+.weather-pill .wp-ic { font-size: 0.9rem; line-height: 1; }
+.weather-pill .wp-now { font-size: 0.78rem; font-weight: 800; }
 .weather-pill .wp-more {
-  font-size: 0.6rem;
-  font-weight: 800;
+  display: none;
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
 }
 .weather-pill.is-error .wp-now {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--muted);
 }
-.weather-pill.is-error .wp-line-tmrw { opacity: 0.75; }
-/* 넓은 화면(480px~): 한 줄 캡슐 — 오늘 ⛅ 2° · 내일 ☁️ 2/8° */
 @media (min-width: 480px) {
-  .weather-pill {
-    flex-direction: row;
-    gap: 5px;
-    height: 34px;
-    padding: 0 11px;
-  }
-  .weather-pill .wp-line { gap: 3px; }
-  .weather-pill .wp-day { font-size: 0.66rem; }
-  .weather-pill .wp-line-today .wp-ic { font-size: 0.9rem; }
-  .weather-pill .wp-now { font-size: 0.78rem; }
-  .weather-pill .wp-tic { font-size: 0.78rem; }
-  .weather-pill .wp-more { font-size: 0.72rem; }
-  .weather-pill .wp-line-tmrw::before {
-    content: '·';
-    margin-right: 4px;
-    color: var(--muted);
-    font-weight: 800;
-  }
+  .weather-pill { height: 32px; padding: 0 10px; gap: 4px; }
+  .weather-pill .wp-more { display: inline; }
 }
 
 /* 팝오버 */
@@ -4085,12 +4049,11 @@ body.wp-open { overflow: hidden; }
   flex-wrap: wrap;
   gap: 4px 8px;
   margin-top: 8px;
-  padding: 10px 12px;
-  border: 1.5px solid #F0D3A8;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: linear-gradient(135deg, #FFF6E6 0%, #FFFDF9 100%);
-  font-size: 0.84rem;
-  box-shadow: 0 2px 8px rgba(233, 154, 46, 0.10);
+  background: #FFFDF9;
+  font-size: 0.8rem;
 }
 .wp-tmrw-tag {
   flex-shrink: 0;
@@ -4103,14 +4066,14 @@ body.wp-open { overflow: hidden; }
   line-height: 1.35;
 }
 .wp-tmrw-ic { font-size: 1.12rem; line-height: 1; }
-.wp-tmrw-desc { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.wp-tmrw-desc { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .wp-tmrw-range {
   margin-left: auto;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink-soft);
   white-space: nowrap;
 }
-.wp-tmrw-range b { color: var(--ink); font-weight: 800; font-size: 1.04rem; letter-spacing: -0.01em; }
+.wp-tmrw-range b { color: var(--ink); font-weight: 800; }
 .wp-tmrw-pop {
   font-size: 0.72rem;
   font-weight: 700;
