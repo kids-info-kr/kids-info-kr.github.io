@@ -931,7 +931,7 @@ img {
   color: var(--mint-deep);
 }
 
-/* 탭 바 — 3열 컴팩트 그리드 (가로 스크롤 없음) */
+/* 탭 바 — 5열 2줄 컴팩트 그리드 (10개 탭, 가로 스크롤 없음) */
 .tabbar-wrap {
   position: static;
   z-index: 40;
@@ -943,8 +943,8 @@ img {
 
 .tabbar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
   padding: 8px 0 10px;
   min-width: 0;
   max-width: 100%;
@@ -961,11 +961,11 @@ img {
   max-width: 100%;
   white-space: normal;
   text-align: center;
-  padding: 6px 4px;
-  border-radius: 12px;
+  padding: 6px 2px;
+  border-radius: 10px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  font-size: 0.73rem;
+  font-size: 0.69rem;
   font-weight: 800;
   line-height: 1.2;
   color: var(--ink-soft);
@@ -2857,6 +2857,65 @@ body.modal-open { overflow: hidden; }
 .btn-tour-guide {
   width: 100%;
   justify-content: center;
+}
+
+/* 🎉 축제·공연 — TourAPI 공식 사진 · 상태/월 배지 */
+.info-card.is-festival .info-row dd {
+  overflow-wrap: anywhere;
+}
+
+.info-card.is-festival .info-row dt {
+  width: 58px;
+}
+
+.festival-photo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFE9D6 0%, #FFF6EA 55%, #E7F6F1 100%);
+}
+
+.festival-photo-fallback {
+  font-size: 2.1rem;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.festival-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--bg-soft);
+}
+
+.data-badge.is-fest-ongoing {
+  background: #DFF4EE;
+  color: #176A59;
+}
+
+.data-badge.is-fest-upcoming {
+  background: var(--honey-soft);
+  color: var(--honey-deep);
+}
+
+.data-badge.is-fest-month {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.btn-fest-home {
+  width: 100%;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /* ---------- 💰 비급여 진료비 접이식 박스 ---------- */

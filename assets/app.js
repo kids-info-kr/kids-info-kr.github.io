@@ -640,6 +640,7 @@
     { id: 'park', kind: 'park' },
     { id: 'library', kind: 'library' },
     { id: 'tour', kind: 'tour' },
+    { id: 'festival', kind: 'festival' },
     { id: 'vet', kind: 'vet' },
     { id: 'prices', kind: 'prices' }
   ];
@@ -648,11 +649,12 @@
   REGION_TABS.forEach(function (t) { TAB_MAP[t.id] = t; TAB_ORDER.push(t.id); });
 
   /* 공원·도서관·관광지·동물병원은 <region>_extra.js 로 나누어 두고 해당 탭을 열 때 불러온다. */
-  var EXTRA_KINDS = { park: true, library: true, tour: true, vet: true };
+  var EXTRA_KINDS = { park: true, library: true, tour: true, festival: true, vet: true };
   var EXTRA_PLACEHOLDERS = {
     park: '공원 검색 (예: 어린이공원, 근린공원, 그네, 화장실)',
     library: '도서관 검색 (예: 공공도서관, 어린이도서관, 작은도서관)',
     tour: '관광지 검색 (예: 수유실, 유모차, 박물관, 해수욕장, 전망대)',
+    festival: '축제·공연 검색 (예: 불꽃, 빛축제, 크리스마스, 해맞이, 무료)',
     vet: '동물병원 검색 (예: 24시, 반려동물, 가축)'
   };
   var extraScriptWaiters = {};
@@ -668,7 +670,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222r') : (DATA_BASE + regionId + '_extra.js?v=20261222r');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222s') : (DATA_BASE + regionId + '_extra.js?v=20261222s');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -692,7 +694,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222r') : (DATA_BASE + regionId + '.js?v=20261222r');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222s') : (DATA_BASE + regionId + '.js?v=20261222s');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -712,7 +714,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222r') : (DATA_BASE + regionId + '_clinics.js?v=20261222r');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222s') : (DATA_BASE + regionId + '_clinics.js?v=20261222s');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -739,7 +741,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 병원·약국 탭은 전국 약국 2만 5천여 곳이 들어가 카드가 너무 많아,
        처음 60곳만 그리고 '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지). */
@@ -1163,7 +1165,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·동물병원 | 육아온';
+        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·동물병원 | 육아온';
       }
     }
 
@@ -1246,6 +1248,15 @@
           if (state.vetKind === '24시') return !!it.h24;
           return it.vkind === state.vetKind;
         });
+      } else if (kind === 'festival') {
+        var ftoday = festivalToday();
+        collect(data.tabs.festival && data.tabs.festival.items, festivalHay, function (it) {
+          var fst = festivalStatus(it, ftoday);
+          if (fst === 'ended') return false;
+          if (state.festStatus !== 'all' && fst !== state.festStatus) return false;
+          if (state.festMonth !== 'all' && festivalMonths(it, ftoday).indexOf(Number(state.festMonth)) === -1) return false;
+          return true;
+        });
       } else {
         var priceTab = data.tabs.prices || {};
         (priceTab.groups || []).forEach(function (g) {
@@ -1317,6 +1328,8 @@
       state.libraryKind = 'all';
       state.tourKind = 'all';
       state.tourInfant = 'all';
+      state.festStatus = 'all';
+      state.festMonth = 'all';
       state.vetKind = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
@@ -1342,6 +1355,7 @@
         else if (tabDef.kind === 'park') { ph = (extraTab && data.tabs.park.placeholder) || EXTRA_PLACEHOLDERS.park; label = '공원'; }
         else if (tabDef.kind === 'library') { ph = (extraTab && data.tabs.library.placeholder) || EXTRA_PLACEHOLDERS.library; label = '도서관'; }
         else if (tabDef.kind === 'tour') { ph = (extraTab && data.tabs.tour.placeholder) || EXTRA_PLACEHOLDERS.tour; label = '관광지'; }
+        else if (tabDef.kind === 'festival') { ph = (extraTab && data.tabs.festival.placeholder) || EXTRA_PLACEHOLDERS.festival; label = '축제·공연'; }
         else if (tabDef.kind === 'vet') { ph = (extraTab && data.tabs.vet.placeholder) || EXTRA_PLACEHOLDERS.vet; label = '동물병원'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
@@ -1540,6 +1554,33 @@
         html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
           countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
             function (it) { return state.tourKind === 'all' || it.ttype === state.tourKind; }));
+      } else if (tabDef.kind === 'festival') {
+        var festBase = districtQueryItems('festival', festivalHay);
+        var ftoday = festivalToday();
+        var festActive = festBase.filter(function (it) { return festivalStatus(it, ftoday) !== 'ended'; });
+        var festStatusFilters = [
+          { id: 'all', label: '전체' },
+          { id: 'ongoing', label: '🟢 진행 중' },
+          { id: 'upcoming', label: '📅 예정' }
+        ];
+        var festStatusCounts = countChipOptions(festActive, festStatusFilters,
+          function (id, it) { return id === 'all' || festivalStatus(it, ftoday) === id; },
+          function (it) { return state.festMonth === 'all' || festivalMonths(it, ftoday).indexOf(Number(state.festMonth)) !== -1; });
+        html += chipGroupHtml('일정', festStatusFilters, 'festStatus', state.festStatus, festStatusCounts);
+        var festMonthSeen = {};
+        festActive.forEach(function (it) {
+          festivalMonths(it, ftoday).forEach(function (m) { festMonthSeen[m] = true; });
+        });
+        var festMonthIds = Object.keys(festMonthSeen).map(Number).sort(function (a, b) {
+          return festivalMonthOrder(a, ftoday) - festivalMonthOrder(b, ftoday);
+        });
+        var festMonthFilters = [{ id: 'all', label: '전체' }].concat(festMonthIds.map(function (m) {
+          return { id: String(m), label: m + '월' };
+        }));
+        var festMonthCounts = countChipOptions(festActive, festMonthFilters,
+          function (id, it) { return id === 'all' || festivalMonths(it, ftoday).indexOf(Number(id)) !== -1; },
+          function (it) { return state.festStatus === 'all' || festivalStatus(it, ftoday) === state.festStatus; });
+        html += chipGroupHtml('월', festMonthFilters, 'festMonth', state.festMonth, festMonthCounts);
       } else if (tabDef.kind === 'vet') {
         var vetBase = districtQueryItems('vet', vetHay);
         var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
@@ -2176,6 +2217,136 @@
         '</div>';
     }
 
+    /* ----- 🎉 축제·공연 탭 (한국관광공사 TourAPI searchFestival2) ----- */
+    function festivalPad2(n) { return (n < 10 ? '0' : '') + n; }
+    function festivalToday() {
+      var n = nowSeoul();
+      return {
+        ymd: '' + n.getFullYear() + festivalPad2(n.getMonth() + 1) + festivalPad2(n.getDate()),
+        year: n.getFullYear(),
+        month: n.getMonth() + 1
+      };
+    }
+    /* 오늘(한국 시간) 기준 상태: ongoing(진행 중) · upcoming(예정) · ended(종료) */
+    function festivalStatus(item, today) {
+      var s = String(item.start || ''), e = String(item.end || '');
+      if (e && today.ymd > e) return 'ended';
+      if (s && today.ymd < s) return 'upcoming';
+      return 'ongoing';
+    }
+    /* 오늘 이후 그 행사가 열리는 '월' 목록(월 숫자). 예: 12/31~1/1 → [12, 1] */
+    function festivalMonths(item, today) {
+      var s = String(item.start || ''), e = String(item.end || '');
+      if (!/^\d{8}$/.test(s) || !/^\d{8}$/.test(e)) return [];
+      var sy = Number(s.slice(0, 4)), sm = Number(s.slice(4, 6));
+      var ey = Number(e.slice(0, 4)), em = Number(e.slice(4, 6));
+      if (today.ymd > s) { sy = today.year; sm = today.month; }
+      var out = [], y = sy, m = sm;
+      for (var i = 0; i < 24 && (y < ey || (y === ey && m <= em)); i++) {
+        out.push(m);
+        m += 1;
+        if (m > 12) { m = 1; y += 1; }
+      }
+      return out;
+    }
+    /* 월 칩 정렬: 이번 달(12월)을 기준으로 12월 → 1월 → … 순환 */
+    function festivalMonthOrder(m, today) {
+      return (m - today.month + 12) % 12;
+    }
+    function festivalPeriodText(item) {
+      function fmt(v) {
+        v = String(v || '');
+        return v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : v;
+      }
+      return fmt(item.start) + ' ~ ' + fmt(item.end);
+    }
+    function festivalHay(item) {
+      return normalize([
+        item.name, item.district, item.address, item.place, item.time, item.fee, item.age, item.intro,
+        item.phone, '축제 공연 행사', item.start, item.end
+      ].join(' '));
+    }
+    function festivalSortCmp(a, b, today) {
+      var sa = festivalStatus(a, today), sb = festivalStatus(b, today);
+      if (sa !== sb) return sa === 'ongoing' ? -1 : 1;
+      if (sa === 'ongoing') {
+        return String(a.end).localeCompare(String(b.end)) || String(a.name).localeCompare(String(b.name));
+      }
+      return String(a.start).localeCompare(String(b.start)) || String(a.end).localeCompare(String(b.end));
+    }
+    function festivalCardHtml(item, today) {
+      var st = festivalStatus(item, today);
+      var months = festivalMonths(item, today);
+      var monthLabel = months.map(function (m) { return m + '월'; }).join('·');
+      var statusBadge = st === 'ongoing'
+        ? '<span class="data-badge is-fest-ongoing">🟢 진행 중</span>'
+        : (st === 'upcoming' ? '<span class="data-badge is-fest-upcoming">📅 예정</span>' : '<span class="data-badge">종료</span>');
+      var badges = statusBadge +
+        (monthLabel ? '<span class="data-badge is-fest-month">' + esc(monthLabel) + '</span>' : '');
+      var photoHtml = '<div class="festival-photo-wrap">' +
+        '<span class="festival-photo-fallback" aria-hidden="true">🎉</span>' +
+        (item.img
+          ? '<img class="festival-photo" src="' + esc(item.img) + '" alt="' + esc(item.name) + ' 사진" loading="lazy" decoding="async" onerror="this.remove()">'
+          : '') +
+        '</div>';
+      var factsHtml = factRowsHtml([
+        ['일정', festivalPeriodText(item)],
+        item.place ? ['장소', item.place] : null,
+        item.address ? ['주소', item.address] : null,
+        item.time ? ['운영시간', item.time] : null,
+        item.fee ? ['입장료', item.fee] : null,
+        item.age ? ['대상', item.age] : null,
+        item.phone ? ['문의', item.phone] : null
+      ]);
+      var homeLink = item.home
+        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline btn-fest-home" href="' + esc(item.home) + '">🔗 공식 안내</a></div>'
+        : '';
+      var saveRow = cardSaveRow('festival', item, '축제·공연');
+      return '<article class="info-card is-festival' + visitedClass('festival', item) + '">' +
+        photoHtml +
+        '<div class="info-card-head">' +
+          '<div class="info-card-title">' +
+            '<p class="info-meta">' + esc(item.district) + ' · 축제·공연' + nearBadgeHtml(item) + '</p>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+          '</div>' +
+          '<div class="badge-stack">' + badges + '</div>' +
+        '</div>' +
+        (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
+        '<dl class="info-list">' + factsHtml + '</dl>' +
+        '<p class="card-note">출처: 한국관광공사 TourAPI(축제·공연·행사, 2026-12-22 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + ' · 운영시간·입장료·프로그램은 바뀔 수 있어요.</p>' +
+        nearbyParkingHtml(item) +
+        saveRow +
+        cardNearbyRow(item) +
+        mapActionsHtml(item) +
+        homeLink +
+        '</article>';
+    }
+    function renderFestival(tabDef, q) {
+      var tab = data.tabs.festival || {};
+      var today = festivalToday();
+      var items = (tab.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
+        var st = festivalStatus(item, today);
+        if (st === 'ended') return false;
+        if (state.festStatus !== 'all' && st !== state.festStatus) return false;
+        if (state.festMonth !== 'all' && festivalMonths(item, today).indexOf(Number(state.festMonth)) === -1) return false;
+        return matchHay(festivalHay(item), q);
+      });
+      items.sort(function (a, b) { return festivalSortCmp(a, b, today); });
+      items = orderByNear(items);
+      items = visitedLast(items, 'festival');
+      if (countEl) countEl.textContent = '결과 ' + items.length + '개' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
+      var guide = '<p class="tier-guide">🎉 한국관광공사 <strong>TourAPI(축제·공연·행사)</strong>에서 오늘(한국 시간) 기준 <strong>진행 중·예정</strong>인 축제·공연·행사를 담았어요. <strong>진행 중 / 예정</strong>과 <strong>월</strong> 칩으로 골라 볼 수 있고, 이미 끝난 행사는 오늘 날짜 기준으로 자동으로 목록에서 빠져요. 운영시간·입장료·프로그램은 주최 측 사정으로 바뀔 수 있으니 방문 전 <strong>🔗 공식 안내</strong>를 꼭 확인하세요.</p>';
+      if (!items.length) {
+        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        return;
+      }
+      resultArea.innerHTML = guide +
+        '<div class="card-grid">' +
+        items.map(function (it) { return festivalCardHtml(it, today); }).join('') +
+        '</div>';
+    }
+
     /* ----- 🐾 동물병원 탭 ----- */
     function vetHay(item) {
       return normalize([item.name, '동물병원', item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone].join(' '));
@@ -2352,6 +2523,7 @@
       else if (tabDef.kind === 'park') renderPark(tabDef, q);
       else if (tabDef.kind === 'library') renderLibrary(tabDef, q);
       else if (tabDef.kind === 'tour') renderTour(tabDef, q);
+      else if (tabDef.kind === 'festival') renderFestival(tabDef, q);
       else if (tabDef.kind === 'vet') renderVet(tabDef, q);
       else renderPrices(data.tabs.prices, q);
     }
@@ -2375,6 +2547,8 @@
         else if (group === 'libraryKind') state.libraryKind = val;
         else if (group === 'tourKind') state.tourKind = val;
         else if (group === 'tourInfant') state.tourInfant = val;
+        else if (group === 'festStatus') state.festStatus = val;
+        else if (group === 'festMonth') state.festMonth = val;
         else if (group === 'vetKind') state.vetKind = val;
         renderDistrictChips();
         renderChips();
@@ -2505,6 +2679,8 @@
         state.libraryKind = 'all';
         state.tourKind = 'all';
         state.tourInfant = 'all';
+        state.festStatus = 'all';
+        state.festMonth = 'all';
         state.vetKind = 'all';
         state.district = 'all';
         state.query = '';
@@ -2842,6 +3018,7 @@
     park: '공원',
     library: '도서관',
     tour: '관광지',
+    festival: '축제·공연',
     vet: '동물병원'
   };
   var savedStore = null;

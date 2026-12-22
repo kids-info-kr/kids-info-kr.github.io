@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>지역 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·동물병원 | 육아온</title>
-  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(영업 중 여부·운영시간), 공영·민간 주차장과 주변 1km 주차장, 공원·도서관·관광지·동물병원, 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.22 확인) 기준.">
+  <title>지역 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·동물병원 | 육아온</title>
+  <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(영업 중 여부·운영시간), 공영·민간 주차장과 주변 1km 주차장, 공원·도서관·관광지·축제·공연·동물병원, 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.22 확인) 기준.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261222r">
+  <link rel="stylesheet" href="../assets/style.css?v=20261222s">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -110,6 +110,7 @@
           <button class="tab" type="button" id="tab-park" role="tab" aria-selected="false" aria-controls="panel" data-tab="park" tabindex="-1"><span class="tab-label">공원</span><span class="tab-count" data-count="park"></span></button>
           <button class="tab" type="button" id="tab-library" role="tab" aria-selected="false" aria-controls="panel" data-tab="library" tabindex="-1"><span class="tab-label">도서관</span><span class="tab-count" data-count="library"></span></button>
           <button class="tab" type="button" id="tab-tour" role="tab" aria-selected="false" aria-controls="panel" data-tab="tour" tabindex="-1"><span class="tab-label">관광지</span><span class="tab-count" data-count="tour"></span></button>
+          <button class="tab" type="button" id="tab-festival" role="tab" aria-selected="false" aria-controls="panel" data-tab="festival" tabindex="-1"><span class="tab-label">축제·공연</span><span class="tab-count" data-count="festival"></span></button>
           <button class="tab" type="button" id="tab-vet" role="tab" aria-selected="false" aria-controls="panel" data-tab="vet" tabindex="-1"><span class="tab-label">동물병원</span><span class="tab-count" data-count="vet"></span></button>
           <button class="tab" type="button" id="tab-prices" role="tab" aria-selected="false" aria-controls="panel" data-tab="prices" tabindex="-1"><span class="tab-label">요금비교</span><span class="tab-count" data-count="prices"></span></button>
         </div>
@@ -159,7 +160,7 @@
         <span class="brand-mark" aria-hidden="true">🌱</span>
         <div>
           <strong>육아온</strong>
-          <p>전국 17개 시·도 육아 생활정보 · 실제 공공데이터 + 공식 홈페이지 확인 v0.4 (2026.12.20 확인)</p>
+          <p>전국 17개 시·도 육아 생활정보</p>
         </div>
       </div>
       <nav class="footer-links" aria-label="바닥글 메뉴">
@@ -168,9 +169,9 @@
         <a href="#free">무료</a>
         <a href="#paid">유료</a>
         <a href="#medical">소아과·병원·약국</a>
+        <a href="#festival">축제·공연</a>
         <a href="#prices">입장료·이용요금 비교</a>
       </nav>
-      <p class="footer-note">이 사이트의 시설·의료기관·요금 정보는 공공데이터포털(행정안전부 전국어린이놀이시설정보서비스, 지자체 어린이놀이시설·어린이공원, 산림청 유아숲체험원, 한국수목원정원관리원 수목원·정원, 부산시 들락날락 등), 서울 열린데이터광장(서울형 키즈카페), 보건복지부·중앙응급의료센터 E-Gen(달빛어린이병원·응급실·심야운영약국), 건강보험심사평가원 병원·약국정보서비스, 그리고 각 민간 키즈카페·실내 테마파크 공식 홈페이지에서 2026년 12월 20일 확인한 실제 정보예요. 맛집·카페는 네이버 플레이스 공개 정보(2026년 12월 21~22일 확인)에서 블로그 리뷰와 방문자(영수증) 리뷰를 합한 총 후기 1,000건 이상인 곳을 모두 담았으며(노키즈존은 카드에 '노키즈존' 배지로 표시), 블로그 후기 수와 방문자(영수증) 후기 수를 분리해 표시하고 총 후기도 함께 보여드려요. 각 카드에 출처와 데이터 기준일을 표시했으며, 운영시간·요금은 변경될 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 운영 상태 표시는 한국 시간(Asia/Seoul) 기준이라 실제 휴진·공휴일 운영과 다를 수 있고, 운영시간이 확인되지 않은 병원·약국 정보는 ‘운영시간 확인 필요’로 표시했어요. 전국 병원·약국 운영시간은 국립중앙의료원 전국 병·의원 찾기 서비스·전국 약국 정보 조회 서비스(2026-12-22 조회)로 보강했고, 서산시는 네이버 플레이스·심평원 신고 공개 정보를 함께 확인했어요. 병원급 이상 기관의 비급여 진료비는 건강보험심사평가원 비급여진료비정보조회서비스(2026-12-22 조회) 기준 대표 항목만 요약해 표시했어요.</p>
       <p class="footer-copy">© 2026 육아온</p>
     </div>
   </footer>
@@ -287,8 +288,8 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261222r"></script>
-  <script src="../assets/app.js?v=20261222r"></script>
+  <script src="../assets/data/common.js?v=20261222s"></script>
+  <script src="../assets/app.js?v=20261222s"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
