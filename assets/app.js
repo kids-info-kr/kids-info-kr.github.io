@@ -671,7 +671,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223h') : (DATA_BASE + regionId + '_extra.js?v=20261223h');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223i') : (DATA_BASE + regionId + '_extra.js?v=20261223i');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -695,7 +695,7 @@
   };
   var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
     MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
-  var MART_DATA_VERSION = '20261223h';
+  var MART_DATA_VERSION = '20261223i';
   var martsScriptWaiters = null;
   function loadMartsScript(regionId, cb) {
     if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
@@ -718,7 +718,7 @@
       name: raw.n, brand: MART_BRAND_LABEL[raw.b] || raw.b, brandCode: raw.b,
       district: raw.d, address: raw.a, phone: raw.p || '',
       lat: raw.y, lng: raw.x, hours: raw.h || '',
-      rule: raw.r || [], uncertain: !!raw.u, status: raw.s || '', note: raw.nt || '',
+      rule: raw.r || [], monthDays: raw.m || [], uncertain: !!raw.u, status: raw.s || '', note: raw.nt || '',
       real: true
     };
   }
@@ -756,7 +756,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223h') : (DATA_BASE + regionId + '.js?v=20261223h');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223i') : (DATA_BASE + regionId + '.js?v=20261223i');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -776,7 +776,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223h') : (DATA_BASE + regionId + '_clinics.js?v=20261223h');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223i') : (DATA_BASE + regionId + '_clinics.js?v=20261223i');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -2459,9 +2459,12 @@
       if (!m) return null;
       return [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])];
     }
-    /* 오늘(한국 시간)이 이 매장의 의무휴업일인지: 규칙 [[요일(0=일~6=토), 몇째(1~4)], …] */
+    /* 오늘(한국 시간)이 이 매장의 의무휴업일인지
+       · rule: [[요일(0=일~6=토), 몇째(1~4)], …] · monthDays: [10, 25] → 매월 10일·25일(충주시 전통시장 장날 등) */
     function martIsHolidayToday(item, now) {
-      if (!item || !item.rule || !item.rule.length) return false;
+      if (!item) return false;
+      if (item.monthDays && item.monthDays.length && item.monthDays.indexOf(now.getDate()) !== -1) return true;
+      if (!item.rule || !item.rule.length) return false;
       var dow = now.getDay();
       var nth = Math.floor((now.getDate() - 1) / 7) + 1;
       for (var i = 0; i < item.rule.length; i++) {
@@ -2488,24 +2491,28 @@
     }
     var MART_DOW = ['일', '월', '화', '수', '목', '금', '토'];
     var MART_NTH = ['', '첫째', '둘째', '셋째', '넷째'];
-    /* [[0,2],[0,4]] → '둘째·넷째 일요일' · [[3,2],[0,4]] → '둘째 수요일 · 넷째 일요일' */
+    /* [[0,2],[0,4]] → '둘째·넷째 일요일' · [[3,2],[0,4]] → '둘째 수요일 · 넷째 일요일' · m:[10,25] → '매월 10일·25일' */
     function martRuleText(item) {
       if (item.status === 'temp') return '임시휴업 (운영 중단)';
       if (item.status === 'unk') return '확인 필요';
-      if (!item.rule || !item.rule.length) return '의무휴업일 확인 필요';
-      var byDow = {};
-      item.rule.forEach(function (p) { (byDow[p[0]] = byDow[p[0]] || []).push(p[1]); });
-      var byNth = {};
-      Object.keys(byDow).forEach(function (d) {
-        var key = byDow[d].sort().join(',');
-        (byNth[key] = byNth[key] || []).push(Number(d));
-      });
-      var text = Object.keys(byNth).sort(function (a, b) { return Number(a.split(',')[0]) - Number(b.split(',')[0]); })
-        .map(function (key) {
-          var nths = key.split(',').map(function (n) { return MART_NTH[Number(n)]; }).join('·');
-          return nths + ' ' + byNth[key].sort().map(function (d) { return MART_DOW[d] + '요일'; }).join('·');
-        }).join(' · ');
-      return text + (item.uncertain ? ' (의무휴업일 확인 필요)' : '');
+      var parts = [];
+      if (item.rule && item.rule.length) {
+        var byDow = {};
+        item.rule.forEach(function (p) { (byDow[p[0]] = byDow[p[0]] || []).push(p[1]); });
+        var byNth = {};
+        Object.keys(byDow).forEach(function (d) {
+          var key = byDow[d].sort().join(',');
+          (byNth[key] = byNth[key] || []).push(Number(d));
+        });
+        parts.push(Object.keys(byNth).sort(function (a, b) { return Number(a.split(',')[0]) - Number(b.split(',')[0]); })
+          .map(function (key) {
+            var nths = key.split(',').map(function (n) { return MART_NTH[Number(n)]; }).join('·');
+            return nths + ' ' + byNth[key].sort().map(function (d) { return MART_DOW[d] + '요일'; }).join('·');
+          }).join(' · '));
+      }
+      if (item.monthDays && item.monthDays.length) parts.push('매월 ' + item.monthDays.join('일·') + '일');
+      if (!parts.length) return '의무휴업일 확인 필요';
+      return parts.join(' · ') + (item.uncertain ? ' (의무휴업일 확인 필요)' : '');
     }
     function martHay(item) {
       return normalize([
