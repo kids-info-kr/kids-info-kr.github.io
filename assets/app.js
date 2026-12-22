@@ -130,11 +130,20 @@
   }
 
   /*
-    지금 시각(now) 기준 운영 상태를 계산합니다.
-    반환: { state: 'open'|'closing'|'open24'|'closed'|'unknown', isOpen, label, cls, detail }
+    지금 시각(now) 기준 영업 상태를 계산합니다.
+    반환: { state: 'open'|'closing'|'break'|'open24'|'closed'|'unknown', isOpen, label, cls, detail }
     · schedule 이 없고 hoursUnknown 인 항목(심평원 병원·약국)은 운영시간을 지어내지 않고
       '운영시간 확인 필요 (낮 진료/영업)' 로 표시합니다.
+    · detail 에는 오늘의 점심시간(있으면)과 오늘 마감 시각을 함께 표시합니다.
   */
+  function nextOpenText(sch, now) {
+    for (var step = 1; step <= 7; step++) {
+      var idx = (now.getDay() + step) % 7;
+      var next = scheduleIntervalForDay(sch, idx);
+      if (next) return (step === 1 ? '내일 ' : step + '일 후 ') + minutesToHHMM(next[0]) + ' 오픈';
+    }
+    return '';
+  }
   function getOpenStatus(item, now) {
     var sch = item && item.schedule;
     if (!sch) {
@@ -152,50 +161,66 @@
     var cur = now.getHours() * 60 + now.getMinutes();
 
     if (sch.is24h) {
-      return { state: 'open24', isOpen: true, label: '🟢 24시간 운영', cls: 'status-open', detail: '' };
+      return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: '' };
     }
 
     var today = scheduleIntervalForDay(sch, now.getDay());
     var prev = scheduleIntervalForDay(sch, (now.getDay() + 6) % 7);
+    var brk = scheduleBreakForDay(sch, now.getDay());
+    var lunchTxt = brk ? '점심시간 ' + minutesToHHMM(brk[0]) + '~' + minutesToHHMM(brk[1]) : '';
     var active = null;
     if (today && cur >= today[0] && cur < today[1]) active = today;
     else if (prev && prev[1] > 1440 && cur < prev[1] - 1440) active = [0, prev[1] - 1440];
     if (active) {
-      var brk = scheduleBreakForDay(sch, now.getDay());
-      if (brk && cur >= brk[0] && cur < brk[1]) {
-        return {
-          state: 'break', isOpen: false, label: '🍽️ 점심시간 (' + minutesToHHMM(brk[1]) + ' 재개)',
-          cls: 'status-closing', detail: '오늘 ' + minutesToHHMM(brk[1]) + '부터 다시 진료'
-        };
-      }
       var remain = active[1] - cur;
       var closeTxt = active[1] > 1440 ? '내일 ' + minutesToHHMM(active[1]) : '오늘 ' + minutesToHHMM(active[1]);
+      if (brk && cur >= brk[0] && cur < brk[1]) {
+        /* 점심시간 중: 배지를 주황색으로 강조하고, 점심시간대·재개 시각·오늘 마감 시각을 함께 보여 준다. */
+        return {
+          state: 'break', isOpen: false,
+          label: '🍽️ 점심시간 ' + fmtRange(brk) + ' (' + minutesToHHMM(brk[1]) + ' 재개)',
+          cls: 'status-break', detail: closeTxt + '까지'
+        };
+      }
       if (remain <= 30) {
         return {
           state: 'closing', isOpen: true, label: '🟡 곧 마감 (' + remain + '분 전)',
-          cls: 'status-closing', detail: closeTxt + ' 마감'
+          cls: 'status-closing', detail: (lunchTxt ? lunchTxt + ' · ' : '') + closeTxt + '까지'
         };
       }
       return {
-        state: 'open', isOpen: true, label: '🟢 지금 운영 중',
-        cls: 'status-open', detail: closeTxt + '까지'
+        state: 'open', isOpen: true, label: '🟢 영업 중',
+        cls: 'status-open', detail: (lunchTxt ? lunchTxt + ' · ' : '') + closeTxt + '까지'
       };
     }
 
     var detail = '';
     if (today && cur < today[0]) {
-      detail = '오늘 ' + minutesToHHMM(today[0]) + ' 오픈';
+      var todayClose = today[1] > 1440 ? '내일 ' + minutesToHHMM(today[1]) : '오늘 ' + minutesToHHMM(today[1]);
+      detail = '오늘 ' + minutesToHHMM(today[0]) + ' 오픈' + (lunchTxt ? ' · ' + lunchTxt : '') + ' · ' + todayClose + '까지';
+    } else if (today) {
+      var nextAfter = nextOpenText(sch, now);
+      detail = '오늘 ' + minutesToHHMM(today[1]) + ' 마감' + (nextAfter ? ' · ' + nextAfter : '');
     } else {
-      for (var step = 1; step <= 7; step++) {
-        var idx = (now.getDay() + step) % 7;
-        var next = scheduleIntervalForDay(sch, idx);
-        if (next) {
-          detail = (step === 1 ? '내일 ' : step + '일 후 ') + minutesToHHMM(next[0]) + ' 오픈';
-          break;
-        }
-      }
+      var nextOnly = nextOpenText(sch, now);
+      detail = '오늘 휴진' + (nextOnly ? ' · ' + nextOnly : '');
     }
-    return { state: 'closed', isOpen: false, label: '⚪ 운영 종료', cls: 'status-closed', detail: detail };
+    return { state: 'closed', isOpen: false, label: '⚪ 영업 종료', cls: 'status-closed', detail: detail };
+  }
+
+  /* 점심시간(곧 재개)도 '영업 중'으로 묶어 센다 — 영업 중인 병원/약국 필터·상단 개수에 포함. */
+  function isServingStatus(st) {
+    return !!(st && (st.isOpen || st.state === 'break'));
+  }
+
+  /* 병원·약국 정렬 순위: 영업 중(곧 마감·24시간 포함) 0 → 점심시간 1 → 영업 종료 2 → 운영시간 확인 필요 3 */
+  function medStatusRank(item, now) {
+    var st = getOpenStatus(item, now);
+    if (!st) return 3;
+    if (st.isOpen) return 0;
+    if (st.state === 'break') return 1;
+    if (st.state === 'closed') return 2;
+    return 3;
   }
 
   function statusNow(d) {
@@ -298,12 +323,14 @@
     return String(it.type || '').indexOf('약국') !== -1;
   }
 
-  /* 병원·약국 필터: 전체 / 지금 운영 중 / 운영 중인 병원 / 운영 중인 약국 / 태그 */
+  /* 병원·약국 필터: 전체 / 영업 중인 병원 / 영업 중인 약국 / 태그
+     · 점심시간(곧 재개)·곧 마감·24시간 영업도 '영업 중'에 포함한다.
+     · 'open'은 상단 '영업 중인 병원·약국' 통계 칩으로 들어올 때 쓰는 내부 상태(병원+약국 전체). */
   function medFilterMatch(id, it, now) {
     if (!id || id === 'all') return true;
     if (id === 'open' || id === 'openHospital' || id === 'openPharmacy') {
       var st = getOpenStatus(it, now || nowSeoul());
-      if (!(st && st.isOpen)) return false;
+      if (!isServingStatus(st)) return false;
       if (id === 'openHospital') return !isPharmacyItem(it);
       if (id === 'openPharmacy') return isPharmacyItem(it);
       return true;
@@ -572,7 +599,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222b') : (DATA_BASE + regionId + '_extra.js?v=20261222b');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222c') : (DATA_BASE + regionId + '_extra.js?v=20261222c');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -596,7 +623,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222b') : (DATA_BASE + regionId + '.js?v=20261222b');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222c') : (DATA_BASE + regionId + '.js?v=20261222c');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -853,8 +880,8 @@
       }
     }
 
-    /* ----- 맨 위 '지금 연 병원·약국' 칩 -----
-       지금 시각 기준으로 운영 중인 병원·약국 수를 선택한 시·군·구 기준으로 센다. */
+    /* ----- 맨 위 '영업 중인 병원·약국' 칩 -----
+       지금 시각 기준으로 영업 중(점심시간 포함)인 병원·약국 수를 선택한 시·군·구 기준으로 센다. */
     function openNowCount() {
       if (!data || !data.tabs || !data.tabs.medical) return 0;
       var now = nowSeoul();
@@ -864,7 +891,7 @@
         var it = items[i];
         if (state.district !== 'all' && (it.district || '') !== state.district) continue;
         var st = getOpenStatus(it, now);
-        if (st && st.isOpen) count++;
+        if (isServingStatus(st)) count++;
       }
       return count;
     }
@@ -1423,12 +1450,17 @@
         if (!districtMatch(item)) return false;
         return medFilterMatch(state.medical, item, now) && matchHay(medHay(item), q);
       });
+      /* 영업 중(곧 마감·24시간 포함) → 점심시간(곧 재개) → 영업 종료 → 운영시간 확인 필요 순으로 정렬.
+         같은 순위 안에서는 원래 목록 순서를 유지한다. */
+      var ranked = items.map(function (it, i) { return { it: it, rank: medStatusRank(it, now), i: i }; });
+      ranked.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
+      items = ranked.map(function (x) { return x.it; });
 
       var nowText = statusNow(now);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> (한국 시간) 기준 운영 상태예요. 운영시간이 확인된 곳은 <strong>지금 운영 중</strong>, <strong>운영 중인 병원</strong>, <strong>운영 중인 약국</strong> 필터로 나눠 볼 수 있고, 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
+        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업 중인 병원</strong>, <strong>영업 중인 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
 
       if (!items.length) {
         resultArea.innerHTML = guide + emptyStateHtml(
@@ -1930,7 +1962,7 @@
       });
     }
 
-    /* 1분마다 '지금 연 병원·약국' 개수 갱신 (운영 시작/종료 반영) */
+    /* 1분마다 '영업 중인 병원·약국' 개수 갱신 (영업 시작·점심시간·종료 반영) */
     if (window.setInterval) {
       window.setInterval(function () {
         if (data) updateOpenNowStat();

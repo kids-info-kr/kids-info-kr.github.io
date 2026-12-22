@@ -1163,7 +1163,7 @@ img {
   font-weight: 800;
 }
 
-/* 맨 위 '지금 연 병원·약국' 칩 강조 */
+/* 맨 위 '영업 중인 병원·약국' 칩 강조 */
 .stat-chip.stat-chip-opennow {
   background: #DFF4EE;
   border-color: #8FD6C6;
@@ -2023,6 +2023,16 @@ img {
   color: #7A4B09;
 }
 
+/* 점심시간 중 강조 배지 — 따뜻한 주황/앰버 */
+.open-status.status-break {
+  background: #FFD9A0;
+  color: #7A3B00;
+  border: 1px solid #F0A63C;
+  box-shadow: 0 0 0 2px rgba(240, 166, 60, 0.18);
+  white-space: normal;
+  max-width: 100%;
+}
+
 .open-status.status-closed {
   background: #EDE7E1;
   color: #5E5148;
@@ -2032,6 +2042,9 @@ img {
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--ink-soft);
+  min-width: 0;
+  line-height: 1.45;
+  word-break: keep-all;
 }
 
 .hours-grid {
