@@ -1,7 +1,8 @@
 /* ==========================================================================
-   육아온 — 헤더 날씨 칩 (현재 · 내일)
+   육아온 — 헤더 날씨 칩 (현재 · 내일 · 7일 예보 팝오버)
    --------------------------------------------------------------------------
    · Open-Meteo 무료 API 사용 (API 키 없음 · CORS 허용 · 한국시간 Asia/Seoul)
+   · 요청 1번(forecast_days=7)으로 오늘·내일·7일 예보를 함께 받아 팝오버에 표시
    · 허브(index.html)      : 서울 기본 (최근 30분 내 '내 위치'를 봤다면 그 위치)
    · 지역(region/index.html): 주소의 id·district 로 지역/시군구 중심 좌표를 자동 선택
    · 날씨 응답은 반올림한 좌표별 sessionStorage 에 15분 캐시
@@ -14,7 +15,7 @@
   var API = 'https://api.open-meteo.com/v1/forecast';
   var API_TTL = 15 * 60 * 1000;   /* 날씨 응답 캐시 15분 */
   var GEO_TTL = 30 * 60 * 1000;   /* 내 위치 캐시 30분 */
-  var API_KEY = 'yookaon_weather_v1_';
+  var API_KEY = 'yookaon_weather_v2_';   /* v1(2일 치) 캐시와 구분 — 7일 예보 포함 여부 확인용 */
   var GEO_KEY = 'yookaon_weather_geo_v1';
 
   /* ---------- 17개 시·도 중심 좌표 ---------- */
@@ -210,6 +211,22 @@
     return found || ['⛅', '구름 조금'];
   }
 
+  /* ---------- 요일 (daily.time 'YYYY-MM-DD' → 한국 날짜 기준 요일) ---------- */
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function weekdayOf(timeStr) {
+    var parts = String(timeStr || '').split('-');
+    if (parts.length !== 3) return '';
+    var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(dt.getTime())) return '';
+    return WEEKDAYS[dt.getDay()] || '';
+  }
+  function localDateStr(offset) {
+    var t = new Date();
+    t.setDate(t.getDate() + offset);
+    var m = t.getMonth() + 1, d = t.getDate();
+    return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+  }
+
   /* ---------- 작은 도우미 ---------- */
   function getParam(name) {
     var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
@@ -315,6 +332,16 @@
     var pops = day.precipitation_probability_max || [];
     var codes = day.weather_code || [];
     var todayCode = numCode(cur.weather_code, numCode(codes[0], 0));
+    var days = [];
+    for (var i = 0; i < times.length && i < 7; i++) {
+      days.push({
+        time: times[i],
+        code: numCode(codes[i], 0),
+        min: numInt(min[i]),
+        max: numInt(max[i]),
+        pop: numInt(pops[i])
+      });
+    }
     var out = {
       temp: numInt(cur.temperature_2m),
       code: todayCode,
@@ -328,7 +355,8 @@
         min: numInt(min[1]),
         max: numInt(max[1]),
         pop: numInt(pops[1])
-      } : null
+      } : null,
+      days: days
     };
     if (out.temp == null) out.temp = out.today.max;
     return out;
@@ -341,7 +369,8 @@
     if (!isFinite(rlat) || !isFinite(rlng)) { done('bad-coord'); return; }
     var key = API_KEY + rlat.toFixed(2) + ',' + rlng.toFixed(2);
     var cached = readSession(key);
-    if (cached && cached.d && cached.t && (Date.now() - cached.t) < API_TTL) {
+    if (cached && cached.d && cached.t && (Date.now() - cached.t) < API_TTL &&
+        cached.d.days && cached.d.days.length >= 7) {
       done(null, cached.d);
       return;
     }
@@ -349,7 +378,7 @@
     var url = API + '?latitude=' + rlat + '&longitude=' + rlng +
       '&current=temperature_2m,weather_code' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-      '&timezone=Asia%2FSeoul&forecast_days=2';
+      '&timezone=Asia%2FSeoul&forecast_days=7';
 
     var finished = false;
     var timer = setTimeout(function () { finish('timeout'); }, 8000);
@@ -433,6 +462,13 @@
           '<span class="wp-tmrw-range"><b data-wp-tmrw-min>--°</b> / <b data-wp-tmrw-max>--°</b></span>' +
           '<span class="wp-tmrw-pop">💧 <b data-wp-tmrw-pop>--%</b></span>' +
         '</div>' +
+        '<div class="wp-week" aria-label="7일 예보">' +
+          '<div class="wp-week-head">' +
+            '<span class="wp-week-title">📅 7일 예보</span>' +
+            '<span class="wp-week-hint">최저 / 최고 · 💧 강수확률</span>' +
+          '</div>' +
+          '<ul class="wp-week-list" data-wp-week></ul>' +
+        '</div>' +
         '<p class="wp-msg" data-wp-msg role="status" hidden></p>' +
         '<div class="wp-acts">' +
           '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치로 보기</button>' +
@@ -457,6 +493,7 @@
     ui.tmrwMin = q('[data-wp-tmrw-min]');
     ui.tmrwMax = q('[data-wp-tmrw-max]');
     ui.tmrwPop = q('[data-wp-tmrw-pop]');
+    ui.week = q('[data-wp-week]');
     ui.msg = q('[data-wp-msg]');
     ui.geo = q('[data-wp-geo]');
     ui.chips = backdrop.querySelectorAll('[data-wp-chip]');
@@ -491,6 +528,36 @@
   function txt(el, value) { if (el) el.textContent = value; }
   function tStr(v) { return v == null ? '--°' : v + '°'; }
   function popStr(v) { return v == null ? '-' : v + '%'; }
+
+  /* ---------- 7일 예보 미니 표 (오늘(수) · 내일(목) · 금 … / 아이콘 · 최저/최고 · 💧%) ---------- */
+  function weekRowsHTML(days) {
+    var list = [];
+    var i, d;
+    if (days && days.length) {
+      for (i = 0; i < days.length && i < 7; i++) list.push(days[i]);
+    } else {
+      for (i = 0; i < 7; i++) list.push({ time: localDateStr(i), code: null, min: null, max: null, pop: null });
+    }
+    var html = '';
+    for (i = 0; i < list.length; i++) {
+      d = list[i];
+      var wd = weekdayOf(d.time);
+      var name;
+      if (i === 0) name = '오늘' + (wd ? ' <em>(' + wd + ')</em>' : '');
+      else if (i === 1) name = '내일' + (wd ? ' <em>(' + wd + ')</em>' : '');
+      else name = wd || '·';
+      var w = d.code == null ? ['⛅', ''] : wmo(d.code);
+      var cls = 'wp-wday' + (i === 0 ? ' is-today' : '') + (wd === '토' ? ' is-sat' : '') + (wd === '일' ? ' is-sun' : '');
+      html += '<li class="' + cls + '">' +
+        '<span class="wp-wday-name">' + name + '</span>' +
+        '<span class="wp-wday-ic" aria-hidden="true">' + w[0] + '</span>' +
+        '<span class="wp-wday-desc">' + w[1] + '</span>' +
+        '<span class="wp-wday-range"><b>' + tStr(d.min) + '</b> / <b>' + tStr(d.max) + '</b></span>' +
+        '<span class="wp-wday-pop">💧 <b>' + popStr(d.pop) + '</b></span>' +
+      '</li>';
+    }
+    return html;
+  }
 
   function renderPill() {
     var icEl = pill.querySelector('.wp-ic');
@@ -594,6 +661,11 @@
       txt(ui.tmrwMin, '--°');
       txt(ui.tmrwMax, '--°');
       txt(ui.tmrwPop, '-');
+    }
+
+    if (ui.week) {
+      var wdays = (state.status === 'ready' && state.data) ? state.data.days : null;
+      ui.week.innerHTML = weekRowsHTML(wdays);
     }
 
     var msg = state.note;
