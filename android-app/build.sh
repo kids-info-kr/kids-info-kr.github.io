@@ -9,8 +9,8 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 BUILD_TOOLS="${BUILD_TOOLS:-$SDK/build-tools/34.0.0}"
 PLATFORM_JAR="${PLATFORM_JAR:-$SDK/platforms/android-34/android.jar}"
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"
-VERSION_NAME="1.0.0"
-VERSION_CODE="1"
+VERSION_NAME="1.0.1"
+VERSION_CODE="2"
 BUILD="$ROOT/build"
 OUT_APK="${1:-$BUILD/yookaon-v${VERSION_NAME}.apk}"
 
@@ -61,7 +61,10 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED
     for item in zin.infolist():
         data = zin.read(item.filename)
         zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-        zi.compress_type = zipfile.ZIP_DEFLATED
+        if item.filename == "resources.arsc" or item.filename.lower().endswith(".png"):
+            zi.compress_type = zipfile.ZIP_STORED
+        else:
+            zi.compress_type = item.compress_type
         zi.external_attr = item.external_attr
         zout.writestr(zi, data)
     for name in sorted(os.listdir(dex_dir)):
