@@ -10,7 +10,7 @@
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261222m">
+  <link rel="stylesheet" href="../assets/style.css?v=20261222n">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -110,9 +110,16 @@
             <label class="sr-only" for="itemSearch">시설 검색</label>
             <input id="itemSearch" type="search" placeholder="시설 검색 (예: 무료, 실내)" autocomplete="off">
           </div>
-          <div class="district-chips district-select-wrap" id="districtChips" role="group" aria-label="시·군·구 지역 선택"></div>
+          <div class="toolbar-selects" id="toolbarSelects">
+            <div class="district-chips district-select-wrap" id="districtChips" role="group" aria-label="시·군·구 지역 선택"></div>
+            <div class="district-chips district-select-wrap dept-select-wrap" id="deptChips" role="group" aria-label="진료과 선택" hidden></div>
+          </div>
           <div class="filter-chips" id="filterChips" role="group" aria-label="조건 필터"></div>
-          <p class="result-count" id="resultCount" aria-live="polite"></p>
+          <div class="toolbar-status-row">
+            <button type="button" class="btn btn-outline nearby-toggle" id="nearbyToggle" aria-pressed="false" title="내 위치나 이 장소를 기준으로 가까운 순 정렬해요. 위치 정보는 이 브라우저 안에서만 거리 계산에 쓰이고 서버로 보내지 않아요.">📍 내 주변순</button>
+            <p class="result-count" id="resultCount" aria-live="polite"></p>
+          </div>
+          <p class="nearby-note" id="nearbyNote" hidden></p>
           <p class="map-help-note">💡 지도 버튼이 안 열리면 카드의 <strong>📋 지도 링크 복사</strong>를 누른 뒤 나오는 주소를 길게 눌러 복사해 브라우저(Chrome·삼성 인터넷) 주소창에 붙여넣어 주세요.</p>
         </div>
 
@@ -296,7 +303,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="../assets/data/common.js?v=20261222m"></script>
-  <script src="../assets/app.js?v=20261222m"></script>
+  <script src="../assets/data/common.js?v=20261222n"></script>
+  <script src="../assets/app.js?v=20261222n"></script>
 </body>
 </html>

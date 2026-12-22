@@ -99,6 +99,26 @@
   TIER_LIST.forEach(function (t) { TIER_MAP[t.id] = t; });
   var KIND_LIST = window.YOOKAON_KINDS || [];
 
+  /* ---------- 전국 병·의원(국립중앙의료원, lazy-load) · 진료과 분류 ----------
+     clinics 데이터 파일은 진료과를 인덱스로 저장하므로 순서가 add_all_clinics.py 의 DEPTS 와 같아야 한다. */
+  var CLINIC_DEPTS = ['소아청소년과', '내과', '이비인후과', '정형외과', '피부과', '치과', '안과',
+    '산부인과', '한의원', '신경외과·재활', '비뇨기과·외과', '정신건강·가정의학과', '기타 의원'];
+  var CLINIC_NOTE = '국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)에 등록된 병·의원이고, 운영시간은 같은 조회 결과 기준이에요. 실제 진료시간·휴진은 방문 전 병원에 확인하세요.';
+  var CLINIC_SOURCE = '공공데이터포털 · 국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)';
+  /* 병원·약국 탭 조건 칩 (첫 줄 3칸: 전체 · 영업중 병원 · 영업중 약국) */
+  var MED_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'openHospital', label: '🟢 영업중 병원' },
+    { id: 'openPharmacy', label: '🟢 영업중 약국' },
+    { id: '병원', label: '종합·어린이병원' },
+    { id: '소아과', label: '소아청소년과' },
+    { id: '소아치과', label: '소아치과' },
+    { id: '응급', label: '응급(24시간)' },
+    { id: '야간', label: '야간' },
+    { id: '주말', label: '주말' },
+    { id: '약국', label: '약국' }
+  ];
+
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function minutesToHHMM(m) {
     if (m === 1440) return '24:00';
@@ -144,7 +164,18 @@
     }
     return '';
   }
+  /* 카드·칩 개수 계산에서 같은 항목의 운영 상태를 여러 번 다시 계산하지 않도록
+     같은 분(한국 시각 기준 분 단위) 안에서는 결과를 항목에 캐시한다. */
   function getOpenStatus(item, now) {
+    if (!item) return null;
+    now = now || nowSeoul();
+    var ck = now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes();
+    if (item._osk === ck && item._ost) return item._ost;
+    var st = computeOpenStatus(item, now);
+    if (st) { item._osk = ck; item._ost = st; }
+    return st;
+  }
+  function computeOpenStatus(item, now) {
     var sch = item && item.schedule;
     if (!sch) {
       if (item && item.hoursUnknown) {
@@ -359,6 +390,21 @@
       return true;
     }
     return (it.tags || []).indexOf(id) !== -1;
+  }
+
+  /* 병원·약국 진료과 필터 (진료과 드롭다운)
+     · 새로 불러온 전국 병·의원은 item.dept, 기존 심평원·E-Gen 병원(소아청소년과)은 태그로 판별한다.
+     · 약국은 진료과가 없어 진료과 필터에서 제외된다. 치과에는 소아치과도 포함된다. */
+  function medDeptOf(it) {
+    if (!it) return '';
+    if (it.dept) return it.dept;
+    if ((it.tags || []).indexOf('약국') !== -1) return '';
+    if ((it.tags || []).indexOf('소아과') !== -1) return '소아청소년과';
+    return '';
+  }
+  function medDeptMatch(id, it) {
+    if (!id || id === 'all') return true;
+    return medDeptOf(it) === id;
   }
 
   function tierBadgeHtml(tierId) {
@@ -622,7 +668,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222m') : (DATA_BASE + regionId + '_extra.js?v=20261222m');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222n') : (DATA_BASE + regionId + '_extra.js?v=20261222n');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -646,9 +692,29 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222m') : (DATA_BASE + regionId + '.js?v=20261222m');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222n') : (DATA_BASE + regionId + '.js?v=20261222n');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
+    s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  /* 전국 병·의원(~7.6만 곳)은 <region>_clinics.js 로 나누어 두고,
+     병원·약국 탭을 처음 열 때만 불러온다(허브·지역 첫 로딩 속도 유지). */
+  var clinicsScriptWaiters = {};
+  function loadClinicsScript(regionId, cb) {
+    if (window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId]) { cb(true); return; }
+    if (clinicsScriptWaiters[regionId]) { clinicsScriptWaiters[regionId].push(cb); return; }
+    clinicsScriptWaiters[regionId] = [cb];
+    var finish = function (ok) {
+      var list = clinicsScriptWaiters[regionId] || [];
+      delete clinicsScriptWaiters[regionId];
+      list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
+    };
+    var s = document.createElement('script');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222n') : (DATA_BASE + regionId + '_clinics.js?v=20261222n');
+    s.async = true;
+    s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
     (document.head || document.documentElement).appendChild(s);
   }
@@ -663,6 +729,9 @@
     var searchInput = $('#itemSearch', root);
     var chipsEl = $('#filterChips', root);
     var districtEl = $('#districtChips', root);
+    var deptEl = $('#deptChips', root);
+    var nearbyToggle = $('#nearbyToggle', root);
+    var nearbyNote = $('#nearbyNote', root);
     var statEl = $('#statChips', root);
     var countEl = $('#resultCount', root);
     var toolbar = $('#toolbar', root);
@@ -670,13 +739,17 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 병원·약국 탭은 전국 약국 2만 5천여 곳이 들어가 카드가 너무 많아,
        처음 60곳만 그리고 '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지). */
     var MED_PAGE_SIZE = 60;
     var medLimit = MED_PAGE_SIZE;
     var medPageSig = '';
+    /* 📍 내 주변순 / 이 장소 기준 가까운 순
+       · geo.mode: '' (꺼짐) · 'me' (내 위치) · 'place' (카드에서 고른 기준 장소)
+       · 좌표는 이 브라우저 안에서만 거리 계산에 쓰이고 서버로 보내지 않는다. */
+    var geo = { mode: '', name: '', lat: null, lng: null };
 
     function setText(sel, text) {
       var el = $(sel, root);
@@ -699,12 +772,14 @@
     }
 
     function medHay(item) {
+      if (item._hay != null) return item._hay;
       var npayHay = item.npay ? ('비급여 비급여진료비 ' + (item.npay.i || []).map(function (x) { return x[0]; }).join(' ')) : '';
-      return normalize([
+      item._hay = normalize([
         item.name, item.type, item.district, item.address, item.hours,
-        item.price, item.priceNote, item.target, item.category, item.desc,
+        item.price, item.priceNote, item.target, item.category, item.desc, item.dept,
         (item.tags || []).join(' '), (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone, npayHay
       ].join(' '));
+      return item._hay;
     }
 
     function priceHay(item, groupLabel) {
@@ -726,6 +801,170 @@
 
     function districtMatch(item) {
       return state.district === 'all' || (item.district || '') === state.district;
+    }
+
+    /* ----- 📍 거리 순 정렬 도우미 (내 주변순 · 이 장소 기준 가까운 순) -----
+       Haversine 거리(m)로 가까운 순 정렬하고, 좌표가 없는 항목은 맨 뒤로 보낸다. */
+    function nearbyActive() {
+      return !!(geo.mode && typeof geo.lat === 'number' && typeof geo.lng === 'number' && isFinite(geo.lat) && isFinite(geo.lng));
+    }
+    function fmtNearDist(m) {
+      if (m == null || !isFinite(m)) return '';
+      if (m < 1000) {
+        var r10 = Math.max(10, Math.round(m / 10) * 10);
+        if (r10 >= 1000) return '1.0km';
+        return r10 + 'm';
+      }
+      return (m / 1000).toFixed(1) + 'km';
+    }
+    function itemNearDistance(item) {
+      if (!nearbyActive() || !hasCoord(item)) return null;
+      return distanceMeters(geo.lat, geo.lng, item.lat, item.lng);
+    }
+    function orderByNear(items) {
+      if (!nearbyActive()) return items;
+      var idx = 0;
+      return items.map(function (it) { return { it: it, d: itemNearDistance(it), i: idx++ }; })
+        .sort(function (a, b) {
+          var da = a.d == null ? Infinity : a.d;
+          var db = b.d == null ? Infinity : b.d;
+          if (da !== db) return da - db;
+          return a.i - b.i;
+        }).map(function (x) { return x.it; });
+    }
+    function nearBadgeHtml(item) {
+      if (!nearbyActive()) return '';
+      var d = itemNearDistance(item);
+      if (d == null) return '';
+      return ' <span class="near-badge">📍 ' + esc(fmtNearDist(d)) + '</span>';
+    }
+    /* 카드에서 이 장소를 기준점으로 삼는 버튼 (좌표가 있는 카드에만) */
+    function cardNearbyRow(item) {
+      if (!hasCoord(item)) return '';
+      var on = nearbyActive() && geo.mode === 'place' && geo.name === item.name && geo.lat === item.lat && geo.lng === item.lng;
+      return '<div class="near-base-row">' +
+        '<button type="button" class="near-base-btn' + (on ? ' is-active' : '') + '"' +
+        ' data-near-lat="' + item.lat + '" data-near-lng="' + item.lng + '" data-near-name="' + esc(item.name) + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">📍 이 장소 기준 가까운 순</button>' +
+        '</div>';
+    }
+    function updateNearbyUi() {
+      var on = nearbyActive();
+      if (nearbyToggle) {
+        nearbyToggle.classList.toggle('is-active', on);
+        nearbyToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) {
+          var label = geo.mode === 'place' ? (esc(geo.name) + ' 주변순') : '내 위치 가까운 순';
+          nearbyToggle.innerHTML = '📍 ' + label + ' <span class="near-clear">· ✕ 해제</span>';
+        } else {
+          nearbyToggle.innerHTML = '📍 내 주변순';
+        }
+      }
+      if (nearbyNote) {
+        if (on) {
+          nearbyNote.hidden = false;
+          nearbyNote.textContent = (geo.mode === 'place'
+            ? '📍 ' + geo.name + ' 기준 가까운 순으로 정렬했어요.'
+            : '📍 내 위치 기준 가까운 순으로 정렬했어요.') +
+            ' 위치 정보는 이 브라우저 안에서만 거리 계산에 쓰이고 서버로 보내지 않아요.';
+        } else {
+          nearbyNote.hidden = true;
+          nearbyNote.textContent = '';
+        }
+      }
+    }
+    function clearNearby() {
+      geo = { mode: '', name: '', lat: null, lng: null };
+      updateNearbyUi();
+      renderResults();
+    }
+    function requestNearbyMe() {
+      if (!navigator.geolocation) {
+        showToast('이 기기에서는 위치 정보를 사용할 수 없어요.');
+        return;
+      }
+      if (nearbyToggle) nearbyToggle.classList.add('is-loading');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (nearbyToggle) nearbyToggle.classList.remove('is-loading');
+        geo = { mode: 'me', name: '내 위치', lat: pos.coords.latitude, lng: pos.coords.longitude };
+        updateNearbyUi();
+        renderResults();
+        showToast('📍 내 위치 기준 가까운 순으로 정렬했어요.');
+      }, function () {
+        if (nearbyToggle) nearbyToggle.classList.remove('is-loading');
+        var msg = '위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.';
+        showToast(msg);
+        if (nearbyNote) {
+          nearbyNote.hidden = false;
+          nearbyNote.textContent = msg + ' 위치 정보는 이 브라우저 안에서만 거리 계산에 쓰이고 서버로 보내지 않아요.';
+        }
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    }
+
+    /* ----- 전국 병·의원(국립중앙의료원, 7.6만 곳) lazy-load & 병합 ----- */
+    function mergeClinics(payload) {
+      if (!payload || !payload.i || !data) return 0;
+      var types = payload.t || [];
+      var dsts = data.districts || [];
+      var medTab = data.tabs && data.tabs.medical;
+      if (!medTab) return 0;
+      var items = medTab.items || (medTab.items = []);
+      var pile = [];
+      for (var i = 0; i < payload.i.length; i++) {
+        var r = payload.i[i];
+        var sch = r[8] || null;
+        var it = {
+          id: 'h' + (r[0] || ''),
+          name: r[1],
+          type: types[r[2]] || '의료기관',
+          dept: CLINIC_DEPTS[r[3]] || '기타 의원',
+          district: dsts[r[4]] || '',
+          address: r[5] || '',
+          phone: r[6] || '',
+          tags: r[7] ? String(r[7]).split(' ') : [],
+          schedule: sch,
+          real: true,
+          clinic: true,
+          note: CLINIC_NOTE,
+          statusNote: CLINIC_NOTE,
+          source: CLINIC_SOURCE
+        };
+        if (r[9] != null && r[10] != null) { it.lat = r[9]; it.lng = r[10]; }
+        if (!sch) { it.hoursUnknown = true; it.hours = '운영시간 확인 필요 (낮 진료)'; }
+        pile.push(it);
+      }
+      for (var j = 0; j < pile.length; j++) items.push(pile[j]);
+      data.counts = data.counts || {};
+      data.counts.medical = items.length;
+      medTab.clinicsCount = pile.length;
+      data._clinicsLoaded = true;
+      data._clinicsCount = pile.length;
+      return pile.length;
+    }
+    function startClinicsLoad() {
+      if (!data || !meta || data._clinicsLoading) return;
+      var reqRegion = meta.id;
+      var reqData = data;
+      data._clinicsLoading = true;
+      renderResults();
+      loadClinicsScript(reqRegion, function (ok) {
+        if (!data || data !== reqData || meta.id !== reqRegion) return;
+        data._clinicsLoading = false;
+        var payload = window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[reqRegion];
+        if (!ok || !payload) {
+          data._clinicsFailed = true;
+          if (TAB_MAP[state.tab] && TAB_MAP[state.tab].kind === 'medical') renderResults();
+          return;
+        }
+        data._clinicsFailed = false;
+        mergeClinics(payload);
+        fillHeader();
+        if (TAB_MAP[state.tab] && TAB_MAP[state.tab].kind === 'medical') {
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+        }
+      });
     }
 
     /* ----- 🅿️ 주변 1km 주차장 계산 도우미 -----
@@ -1048,6 +1287,7 @@
       state.tier = opts.tier || 'all';
       state.kind = opts.kind || 'all';
       state.medical = opts.medical || 'all';
+      state.dept = 'all';
       state.price = 'all';
       state.foodKind = 'all';
       state.foodReview = 'all';
@@ -1112,6 +1352,11 @@
         renderDistrictChips();
         renderChips();
         renderResults();
+        /* 병원·약국 탭을 처음 열 때만 전국 병·의원(clinics) 파일을 불러온다. */
+        if (data && tabDef.kind === 'medical' && !data._clinicsLoaded) {
+          if (data._clinicsFailed) data._clinicsFailed = false;
+          startClinicsLoad();
+        }
       }
 
       if (!opts.silent && hashEnabled && window.history && window.history.replaceState) {
@@ -1171,9 +1416,29 @@
       return out;
     }
 
+    /* 병원·약국 탭 전용 진료과 드롭다운 (지역 선택 옆에 붙는다) */
+    function renderDeptSelect() {
+      if (!deptEl) return;
+      var tabDef = TAB_MAP[state.tab];
+      if (!data || !tabDef || tabDef.kind !== 'medical') {
+        deptEl.hidden = true;
+        deptEl.innerHTML = '';
+        return;
+      }
+      var opts = '<option value="all"' + (state.dept === 'all' ? ' selected' : '') + '>전체 진료과</option>';
+      CLINIC_DEPTS.forEach(function (d) {
+        opts += '<option value="' + esc(d) + '"' + (state.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>';
+      });
+      deptEl.innerHTML = '<label class="district-select-label" for="deptSelect">🩺 진료과</label>' +
+        '<div class="district-select-box"><select id="deptSelect" class="district-select" aria-label="진료과 선택">' + opts +
+        '</select><span class="district-select-arrow" aria-hidden="true">▾</span></div>';
+      deptEl.hidden = false;
+    }
+
     function renderChips() {
       if (!chipsEl || !data) return;
       var tabDef = TAB_MAP[state.tab];
+      renderDeptSelect();
       var html = '';
 
       if (tabDef.kind === 'play') {
@@ -1214,9 +1479,11 @@
       } else if (tabDef.kind === 'medical') {
         var now = nowSeoul();
         var medBase = districtQueryItems('medical', medHay);
-        var medFilters = (data.tabs.medical.filters || []).map(function (f) { return { id: f.id, label: f.label }; });
+        var medFilters = MED_FILTERS;
         var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
           return medFilterMatch(id, it, now);
+        }, function (it) {
+          return medDeptMatch(state.dept, it);
         });
         /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
         html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
@@ -1314,7 +1581,7 @@
     function itemCardHtml(item, opts) {
       opts = opts || {};
       var isPlay = !!item.tier;
-      var metaText = esc(item.district) + ' · ' + esc(isPlay ? (item.kind || item.type) : item.type);
+      var metaText = esc(item.district) + ' · ' + esc(isPlay ? (item.kind || item.type) : item.type) + nearBadgeHtml(item);
 
       var badges = '';
       if (isPlay) badges += tierBadgeHtml(item.tier);
@@ -1386,6 +1653,7 @@
           (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
           nearbyParkingHtml(item) +
           saveRow +
+          cardNearbyRow(item) +
           mapActionsHtml(item) +
           '</article>';
       }
@@ -1405,6 +1673,7 @@
         '<div class="tag-row">' + tags + '</div>' +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1422,6 +1691,7 @@
         if (state.kind !== 'all' && item.kind !== state.kind) return false;
         return matchHay(playHay(item), q);
       });
+      items = orderByNear(items);
 
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
@@ -1473,7 +1743,7 @@
       return '<article class="info-card is-food">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.type || '맛집·카페') + '</p>' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.type || '맛집·카페') + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
@@ -1498,6 +1768,7 @@
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         (placeLink ? '<div class="card-actions card-actions-sub">' + placeLink + '</div>' : '') +
         '</article>';
@@ -1517,6 +1788,7 @@
         if (tb !== ta) return tb - ta;
         return (b.blogReviews || 0) - (a.blogReviews || 0);
       });
+      items = orderByNear(items);
 
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
@@ -1531,29 +1803,52 @@
         '</div>';
     }
 
-    /* ----- 소아과·병원·약국 탭 ----- */
+    /* ----- 병원·약국 탭 (기존 심평원·E-Gen 병원·약국 + 탭을 열 때 lazy-load 하는 전국 병·의원) ----- */
     function renderMedical(tabDef, q) {
       var now = nowSeoul();
-      var sig = (data.id || '') + '|' + state.district + '|' + state.medical + '|' + q;
+      var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
+      var sig = (data.id || '') + '|' + state.district + '|' + state.medical + '|' + state.dept + '|' + q + '|' + nearKey;
       if (sig !== medPageSig) { medPageSig = sig; medLimit = MED_PAGE_SIZE; }
       var items = (data.tabs.medical.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
-        return medFilterMatch(state.medical, item, now) && matchHay(medHay(item), q);
+        if (!medFilterMatch(state.medical, item, now)) return false;
+        if (!medDeptMatch(state.dept, item)) return false;
+        return q ? matchHay(medHay(item), q) : true;
       });
-      /* 영업 중(곧 마감·24시간 포함) → 점심시간(곧 재개) → 영업 종료 → 운영시간 확인 필요 순으로 정렬.
-         같은 순위 안에서는 원래 목록 순서를 유지한다. */
-      var ranked = items.map(function (it, i) { return { it: it, rank: medStatusRank(it, now), i: i }; });
-      ranked.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
-      items = ranked.map(function (x) { return x.it; });
+      if (nearbyActive()) {
+        /* 📍 가까운 순: 거리 오름차순(좌표 없는 항목은 맨 뒤) → 같은 거리면 영업 중 우선 */
+        items = items.map(function (it, i) { return { it: it, d: itemNearDistance(it), rank: medStatusRank(it, now), i: i }; })
+          .sort(function (a, b) {
+            var da = a.d == null ? Infinity : a.d;
+            var db = b.d == null ? Infinity : b.d;
+            if (da !== db) return da - db;
+            return a.rank - b.rank || a.i - b.i;
+          }).map(function (x) { return x.it; });
+      } else {
+        /* 영업 중(곧 마감·24시간 포함) → 점심시간(곧 재개) → 영업 종료 → 운영시간 확인 필요 순으로 정렬.
+           같은 순위 안에서는 원래 목록 순서를 유지한다. */
+        var ranked = items.map(function (it, i) { return { it: it, rank: medStatusRank(it, now), i: i }; });
+        ranked.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
+        items = ranked.map(function (x) { return x.it; });
+      }
 
       var nowText = statusNow(now);
-      if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '');
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
 
+      var loadingHtml = '';
+      if (!data._clinicsLoaded) {
+        loadingHtml = data._clinicsFailed
+          ? '<p class="clinics-loading is-error" role="status">⚠️ 전국 병·의원 목록을 불러오지 못했어요. 병원·약국 탭을 다시 열면 다시 시도해요.</p>'
+          : '<p class="clinics-loading" role="status">⏳ 전국 병·의원 목록 불러오는 중…</p>';
+      }
+      var clinicCountHtml = data._clinicsLoaded && data._clinicsCount
+        ? ' 국립중앙의료원 <strong>전국 병·의원 정보 ' + Number(data._clinicsCount).toLocaleString('ko-KR') + '곳</strong>(2026-12-22 조회)을 함께 담았어요.'
+        : '';
       var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업중 병원</strong>, <strong>영업중 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요. 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
+        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업중 병원</strong>, <strong>영업중 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요.' + clinicCountHtml + ' 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
 
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(
+        resultArea.innerHTML = guide + loadingHtml + emptyStateHtml(
           state.medical === 'open' ? data.tabs.medical.emptyTextOpen : data.tabs.medical.emptyText
         );
         return;
@@ -1573,7 +1868,7 @@
         moreHtml = '<p class="load-more-info load-more-end">전체 ' + totalCount.toLocaleString('ko-KR') + '곳을 모두 표시했어요.</p>';
       }
 
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML = guide + loadingHtml +
         '<div class="card-grid">' +
         shown.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }).join('') +
         '</div>' + moreHtml;
@@ -1606,7 +1901,7 @@
       return '<article class="info-card is-parking">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ptype) + ' 주차장</p>' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ptype) + ' 주차장' + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack"><span class="' + kindCls + '">' + esc(item.kind) + '</span><span class="' + feeCls + '">' + esc(item.fee) + '</span></div>' +
@@ -1617,6 +1912,7 @@
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 국토교통부 전국주차장정보표준데이터 (2026-12 조회) · 요금·운영시간은 변경될 수 있어 방문 전 현장 안내를 확인하세요.</p>' +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1628,6 +1924,7 @@
         if (state.parkingFee !== 'all' && item.fee !== state.parkingFee) return false;
         return matchHay(parkingHay(item), q);
       });
+      items = orderByNear(items);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🅿️ 국토교통부 <strong>전국주차장정보표준데이터(2026-12 조회)</strong> 기준 공영·민간 주차장이에요. 위 <strong>구분·요금</strong> 칩으로 공영/민간, 무료/유료를 나워 볼 수 있어요. 다른 탭의 장소 카드에는 그 장소에서 <strong>1km 이내 주차장</strong>이 함께 표시됩니다. 표시된 요금·운영시간·주차면수는 지자체가 등록한 정보라 실제와 다를 수 있으니 방문 전 현장 안내를 확인하세요.</p>';
       if (!items.length) {
@@ -1660,7 +1957,7 @@
       return '<article class="info-card is-park">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.parkType) + '</p>' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.parkType) + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack"><span class="data-badge is-real">' + esc(item.parkType) + '</span></div>' +
@@ -1671,6 +1968,7 @@
         '<p class="card-note">출처: 국토교통부 전국도시공원정보표준데이터 (2026-12 조회) · 시설 정비로 일시 통제될 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1681,6 +1979,7 @@
         if (state.parkType !== 'all' && item.parkType !== state.parkType) return false;
         return matchHay(parkHay(item), q);
       });
+      items = orderByNear(items);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🌳 국토교통부 <strong>전국도시공원정보표준데이터(2026-12 조회)</strong>에 등록된 시·군·구가 조성한 도시공원이에요. 어린이공원·근린공원·수변공원 등 <strong>공원 유형</strong>별로 골라 볼 수 있고, 카드마다 놀이·운동·편의시설과 <strong>주변 1km 주차장</strong>을 보여 줘요.</p>';
       if (!items.length) {
@@ -1718,7 +2017,7 @@
       return '<article class="info-card is-library">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ltype) + '</p>' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ltype) + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack"><span class="data-badge is-real">' + esc(item.ltype) + '</span></div>' +
@@ -1729,6 +2028,7 @@
         '<p class="card-note">출처: 전국도서관표준데이터 (2026-12 조회) · 운영시간·휴관일은 기관 사정에 따라 달라질 수 있어요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         homeLink +
         '</article>';
@@ -1740,6 +2040,7 @@
         if (state.libraryKind !== 'all' && item.ltype !== state.libraryKind) return false;
         return matchHay(libraryHay(item), q);
       });
+      items = orderByNear(items);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">📚 <strong>전국도서관표준데이터(2026-12 조회)</strong>에 등록된 공공·작은·어린이 도서관이에요. 카드마다 <strong>평일·토요일·공휴일 운영시간</strong>과 <strong>휴관일</strong>, 열람좌석·장서 수를 담았어요. 비 오는 날 놀이터 대신 방문하기 좋은 곳을 찾아보세요.</p>';
       if (!items.length) {
@@ -1806,7 +2107,7 @@
       return '<article class="info-card is-tour">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(meta) + '</p>' +
+            '<p class="info-meta">' + esc(meta) + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
@@ -1821,6 +2122,7 @@
         guideLink +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1832,6 +2134,7 @@
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
+      items = orderByNear(items);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터</strong>와 한국관광공사 <strong>TourAPI(KorService2)</strong>의 관광지·문화시설(박물관·미술관·과학관)·체험·레포츠·관광단지 정보를 합쳐 담았어요(2026-12 조회). <strong>👶 영유아 편의</strong> 필터를 켜면 한국관광공사 <strong>무장애 여행 정보(KorWithService2)</strong>에서 유모차 대여·수유실·영유아 편의가 확인된 곳만 볼 수 있어요. 입장료와 운영시간은 관광지 공식 안내를 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요.</p>';
       if (!items.length) {
@@ -1863,7 +2166,7 @@
       return '<article class="info-card is-vet">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
-            '<p class="info-meta">' + esc(item.district) + ' · 동물병원</p>' +
+            '<p class="info-meta">' + esc(item.district) + ' · 동물병원' + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
@@ -1873,6 +2176,7 @@
         '<p class="card-note">출처: 행정안전부 동물_동물병원(지방행정인허가) 영업/정상 등록 정보 (2026-12 조회) · 진료시간·진료 대상은 제공되지 않아요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
+        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1884,6 +2188,7 @@
         if (state.vetKind !== 'all' && state.vetKind !== '24시' && item.vkind !== state.vetKind) return false;
         return matchHay(vetHay(item), q);
       });
+      items = orderByNear(items);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🐾 행정안전부 <strong>동물_동물병원(지방행정인허가)</strong>에 <strong>영업/정상</strong>으로 등록된 동물병원이에요. 진료시간·야간 응급 진료 여부·진료 대상은 공개 데이터에 없어 병원 이름으로 추정한 구분(반려동물·가축·24시)만 표시했으니 방문 전 전화로 꼭 확인하세요.</p>';
       if (!items.length) {
@@ -2060,6 +2365,23 @@
       });
     }
 
+    if (deptEl) {
+      deptEl.addEventListener('change', function (event) {
+        var sel = event.target && event.target.id === 'deptSelect' ? event.target : null;
+        if (!sel) return;
+        state.dept = sel.value || 'all';
+        renderChips();
+        renderResults();
+      });
+    }
+
+    if (nearbyToggle) {
+      nearbyToggle.addEventListener('click', function () {
+        if (nearbyActive()) { clearNearby(); return; }
+        requestNearbyMe();
+      });
+    }
+
     if (statEl) {
       statEl.addEventListener('click', function (event) {
         var btn = event.target.closest ? event.target.closest('[data-stat-tab]') : null;
@@ -2098,6 +2420,20 @@
 
     if (resultArea) {
       resultArea.addEventListener('click', function (event) {
+        /* 카드의 '📍 이 장소 기준 가까운 순' — GPS 없이도 그 장소를 기준점으로 거리 정렬 */
+        var nearBaseBtn = event.target.closest ? event.target.closest('[data-near-lat]') : null;
+        if (nearBaseBtn) {
+          var nlat = parseFloat(nearBaseBtn.getAttribute('data-near-lat'));
+          var nlng = parseFloat(nearBaseBtn.getAttribute('data-near-lng'));
+          var nname = nearBaseBtn.getAttribute('data-near-name') || '이 장소';
+          if (isFinite(nlat) && isFinite(nlng)) {
+            geo = { mode: 'place', name: nname, lat: nlat, lng: nlng };
+            updateNearbyUi();
+            renderResults();
+            showToast('📍 ' + nname + ' 주변순으로 정렬했어요.');
+          }
+          return;
+        }
         var copyMapBtn = event.target.closest ? event.target.closest('[data-copy-naver]') : null;
         if (copyMapBtn) {
           var naverU = copyMapBtn.getAttribute('data-copy-naver') || '';
@@ -2129,6 +2465,7 @@
         state.tier = 'all';
         state.kind = 'all';
         state.medical = 'all';
+        state.dept = 'all';
         state.price = 'all';
         state.foodKind = 'all';
         state.foodReview = 'all';
@@ -2263,6 +2600,7 @@
           else state.district = 'all';
           updateOpenNowStat();
           renderDistrictChips();
+          updateNearbyUi();
           var initial = hashEnabled ? resolveHash(window.location.hash) : null;
           if (initial) activateTab(initial.tab, { silent: true, kind: initial.kind, tier: initial.tier });
           else activateTab('play-all', { silent: true });

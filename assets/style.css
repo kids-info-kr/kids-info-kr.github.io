@@ -3688,3 +3688,124 @@ body.modal-open { overflow: hidden; }
   line-height: 1.5;
   text-align: center;
 }
+
+/* ---------- v0.5 (2026-12-22n): 전국 병·의원 진료과 선택 · 📍 내 주변순 / 이 장소 기준 가까운 순 ---------- */
+.toolbar-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.toolbar-selects .district-select-wrap {
+  flex: 1 1 230px;
+  width: auto;
+  max-width: 420px;
+}
+.toolbar-selects .dept-select-wrap {
+  flex: 1 1 190px;
+  max-width: 260px;
+}
+.toolbar-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.nearby-toggle {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  min-height: 36px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.nearby-toggle.is-active {
+  background: var(--ink, #2b241d);
+  border-color: var(--ink, #2b241d);
+  color: #fff;
+}
+.nearby-toggle.is-active:hover {
+  background: var(--ink, #2b241d);
+  color: #fff;
+}
+.nearby-toggle .near-clear {
+  font-weight: 700;
+  opacity: 0.85;
+  font-size: 0.74rem;
+}
+.nearby-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 12px);
+  background: #EAF6F1;
+  border: 1px solid #BFE3D4;
+  color: #1F5C4A;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.near-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 8px 2px;
+  border-radius: 999px;
+  background: #EAF6F1;
+  border: 1px solid #BFE3D4;
+  color: #1F5C4A;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.near-base-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.near-base-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1.5px dashed var(--line-strong, #d8cbbd);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--ink-soft, #5c5147);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.near-base-btn:hover { border-color: var(--brand, #f26b4e); color: var(--brand-dark, #c2472d); }
+.near-base-btn.is-active { background: #EAF6F1; border-style: solid; border-color: #8FCFB7; color: #1F5C4A; }
+.near-base-row + .card-actions { margin-top: 8px; }
+.clinics-loading {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 12px);
+  background: #FFF6EA;
+  border: 1px dashed #E7C9A6;
+  color: #8A5A1F;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.clinics-loading.is-error {
+  background: #FDECEA;
+  border-color: #F0B8B0;
+  color: #9B2C20;
+}
+@media (min-width: 800px) {
+  .toolbar-selects,
+  .toolbar-status-row,
+  .nearby-note { grid-column: 1 / -1; }
+}
