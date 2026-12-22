@@ -1201,6 +1201,26 @@ img {
   box-shadow: var(--shadow-md);
 }
 
+/* ✓ 가봤어요 표시한 카드 — 목록 맨 아래로 내려가고 살짝 차분하게 보인다.
+   글자는 그대로 읽히고 버튼도 모두 동작하며, 초록 '✓ 가봤어요' 배지는 또렷하게 둔다. */
+.info-card.is-visited {
+  opacity: 0.72;
+  background: #FBFDFC;
+  border-color: #CFE7E0;
+}
+
+.info-card.is-visited:hover,
+.info-card.is-visited:focus-within {
+  opacity: 0.94;
+}
+
+.info-card.is-visited .save-visited.is-active {
+  background: #C5EFE3;
+  border-color: #2F9E88;
+  color: #0D5B4C;
+  box-shadow: inset 0 0 0 1px rgba(47, 158, 136, 0.32);
+}
+
 .info-card-head {
   display: flex;
   align-items: flex-start;

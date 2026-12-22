@@ -668,7 +668,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222o') : (DATA_BASE + regionId + '_extra.js?v=20261222o');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222p') : (DATA_BASE + regionId + '_extra.js?v=20261222p');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -692,7 +692,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222o') : (DATA_BASE + regionId + '.js?v=20261222o');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222p') : (DATA_BASE + regionId + '.js?v=20261222p');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -712,7 +712,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222o') : (DATA_BASE + regionId + '_clinics.js?v=20261222o');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261222p') : (DATA_BASE + regionId + '_clinics.js?v=20261222p');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -831,6 +831,28 @@
           if (da !== db) return da - db;
           return a.i - b.i;
         }).map(function (x) { return x.it; });
+    }
+    /* ----- ✓ 가봤어요 표시한 곳은 목록 맨 아래로 -----
+       안정 분할(stable partition): 안 간 곳은 원래 순서 그대로 위에,
+       가봤어요 표시한 곳은 원래 순서 그대로 맨 아래에 둔다.
+       📍 내 주변순 / 이 장소 기준 가까운 순 정렬 뒤에도 이 순서를 지킨다. */
+    function savedRegionId() {
+      return (data && data.id) || (meta && meta.id) || document.body.getAttribute('data-region') || 'seoul';
+    }
+    function itemVisited(tabId, item) {
+      var e = savedLoad()[savedPlaceKey(savedRegionId(), tabId, item)];
+      return !!(e && e.visited);
+    }
+    function visitedLast(items, tabId) {
+      var normal = [], visited = [];
+      for (var i = 0; i < items.length; i++) {
+        if (itemVisited(tabId, items[i])) visited.push(items[i]);
+        else normal.push(items[i]);
+      }
+      return visited.length ? normal.concat(visited) : items;
+    }
+    function visitedClass(tabId, item) {
+      return itemVisited(tabId, item) ? ' is-visited' : '';
     }
     function nearBadgeHtml(item) {
       if (!nearbyActive()) return '';
@@ -1639,11 +1661,13 @@
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>';
 
-      var saveRow = cardSaveRow(opts.tabId || (isPlay ? 'play-all' : 'medical'), item,
+      var cardTabId = opts.tabId || (isPlay ? 'play-all' : 'medical');
+      var saveRow = cardSaveRow(cardTabId, item,
         isPlay ? (item.kind || item.type || '') : String(item.type || '').split(' · ')[0]);
+      var visCls = visitedClass(cardTabId, item);
 
       if (isMedical) {
-        return '<article class="info-card is-medical">' +
+        return '<article class="info-card is-medical' + visCls + '">' +
           photoHtml +
           headHtml +
           statusHtml +
@@ -1656,7 +1680,7 @@
           '</article>';
       }
 
-      return '<article class="info-card is-play">' +
+      return '<article class="info-card is-play' + visCls + '">' +
         photoHtml +
         headHtml +
         '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
@@ -1690,6 +1714,7 @@
         return matchHay(playHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'play-all');
 
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
@@ -1738,7 +1763,7 @@
 
       var saveRow = cardSaveRow('food', item, item.type || (isCafe ? '카페' : '맛집'));
 
-      return '<article class="info-card is-food">' +
+      return '<article class="info-card is-food' + visitedClass('food', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.type || '맛집·카페') + nearBadgeHtml(item) + '</p>' +
@@ -1787,6 +1812,7 @@
         return (b.blogReviews || 0) - (a.blogReviews || 0);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'food');
 
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
@@ -1829,6 +1855,7 @@
         ranked.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; });
         items = ranked.map(function (x) { return x.it; });
       }
+      items = visitedLast(items, 'medical');
 
       var nowText = statusNow(now);
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳 · ' + nowText + ' 기준' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
@@ -1896,7 +1923,7 @@
         item.phone ? ['문의', item.phone] : null
       ]);
       var saveRow = cardSaveRow('parking', item, item.ptype ? item.ptype + ' 주차장' : '주차장');
-      return '<article class="info-card is-parking">' +
+      return '<article class="info-card is-parking' + visitedClass('parking', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ptype) + ' 주차장' + nearBadgeHtml(item) + '</p>' +
@@ -1923,6 +1950,7 @@
         return matchHay(parkingHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'parking');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🅿️ 국토교통부 <strong>전국주차장정보표준데이터(2026-12 조회)</strong> 기준 공영·민간 주차장이에요. 위 <strong>구분·요금</strong> 칩으로 공영/민간, 무료/유료를 나워 볼 수 있어요. 다른 탭의 장소 카드에는 그 장소에서 <strong>1km 이내 주차장</strong>이 함께 표시됩니다. 표시된 요금·운영시간·주차면수는 지자체가 등록한 정보라 실제와 다를 수 있으니 방문 전 현장 안내를 확인하세요.</p>';
       if (!items.length) {
@@ -1952,7 +1980,7 @@
         ? '지방자치단체가 조성한 ' + item.parkType + '이에요.'
         : '지방자치단체가 조성한 ' + item.parkType + '이에요. 산책과 아이 놀이에 활용해 보세요.';
       var saveRow = cardSaveRow('park', item, item.parkType || '공원');
-      return '<article class="info-card is-park">' +
+      return '<article class="info-card is-park' + visitedClass('park', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.parkType) + nearBadgeHtml(item) + '</p>' +
@@ -1978,6 +2006,7 @@
         return matchHay(parkHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'park');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🌳 국토교통부 <strong>전국도시공원정보표준데이터(2026-12 조회)</strong>에 등록된 시·군·구가 조성한 도시공원이에요. 어린이공원·근린공원·수변공원 등 <strong>공원 유형</strong>별로 골라 볼 수 있고, 카드마다 놀이·운동·편의시설과 <strong>주변 1km 주차장</strong>을 보여 줘요.</p>';
       if (!items.length) {
@@ -2012,7 +2041,7 @@
         ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(item.home) + '">도서관 홈페이지</a></div>'
         : '';
       var saveRow = cardSaveRow('library', item, item.ltype || '도서관');
-      return '<article class="info-card is-library">' +
+      return '<article class="info-card is-library' + visitedClass('library', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ltype) + nearBadgeHtml(item) + '</p>' +
@@ -2039,6 +2068,7 @@
         return matchHay(libraryHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'library');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">📚 <strong>전국도서관표준데이터(2026-12 조회)</strong>에 등록된 공공·작은·어린이 도서관이에요. 카드마다 <strong>평일·토요일·공휴일 운영시간</strong>과 <strong>휴관일</strong>, 열람좌석·장서 수를 담았어요. 비 오는 날 놀이터 대신 방문하기 좋은 곳을 찾아보세요.</p>';
       if (!items.length) {
@@ -2102,7 +2132,7 @@
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=' + esc(item.cid) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
         : '';
       var saveRow = cardSaveRow('tour', item, item.ttype || '관광지');
-      return '<article class="info-card is-tour">' +
+      return '<article class="info-card is-tour' + visitedClass('tour', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(meta) + nearBadgeHtml(item) + '</p>' +
@@ -2133,6 +2163,7 @@
         return matchHay(tourHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'tour');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터</strong>와 한국관광공사 <strong>TourAPI(KorService2)</strong>의 관광지·문화시설(박물관·미술관·과학관)·체험·레포츠·관광단지 정보를 합쳐 담았어요(2026-12 조회). <strong>👶 영유아 편의</strong> 필터를 켜면 한국관광공사 <strong>무장애 여행 정보(KorWithService2)</strong>에서 유모차 대여·수유실·영유아 편의가 확인된 곳만 볼 수 있어요. 입장료와 운영시간은 관광지 공식 안내를 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요.</p>';
       if (!items.length) {
@@ -2161,7 +2192,7 @@
         ? '산업동물·가축 진료 중심 동물병원이에요. 진료 대상과 시간을 방문 전 전화로 확인하세요.'
         : '반려동물 진료를 보는 동물병원이에요. 진료시간·야간 응급 진료 여부는 방문 전 전화로 확인하세요.';
       var saveRow = cardSaveRow('vet', item, '동물병원');
-      return '<article class="info-card is-vet">' +
+      return '<article class="info-card is-vet' + visitedClass('vet', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
             '<p class="info-meta">' + esc(item.district) + ' · 동물병원' + nearBadgeHtml(item) + '</p>' +
@@ -2187,6 +2218,7 @@
         return matchHay(vetHay(item), q);
       });
       items = orderByNear(items);
+      items = visitedLast(items, 'vet');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🐾 행정안전부 <strong>동물_동물병원(지방행정인허가)</strong>에 <strong>영업/정상</strong>으로 등록된 동물병원이에요. 진료시간·야간 응급 진료 여부·진료 대상은 공개 데이터에 없어 병원 이름으로 추정한 구분(반려동물·가축·24시)만 표시했으니 방문 전 전화로 꼭 확인하세요.</p>';
       if (!items.length) {
@@ -2619,7 +2651,8 @@
         syncDistrictUrl();
       },
       getState: function () { return state; },
-      getData: function () { return data; }
+      getData: function () { return data; },
+      rerender: function () { renderResults(); }
     };
   }
 
@@ -3115,9 +3148,17 @@
       if (pill) {
         var scope = pill.closest('[data-save-key]');
         if (!scope) return;
+        var inModal = !!(modal && modal.contains(scope));
         var field = pill.getAttribute('data-save-toggle') === 'visited' ? 'visited' : 'wish';
         var after = savedToggle(scope, field);
         if (modal && !modal.hidden) renderSavedModal();
+        if (field === 'visited' && !inModal) {
+          /* 목록 카드에서 '가봤어요'를 누르면 바로 다시 그려 맨 아래(해제 시 제자리)로 옮긴다. */
+          var ctrl = window.YookaonApp && window.YookaonApp.getController && window.YookaonApp.getController();
+          if (ctrl && ctrl.rerender) ctrl.rerender();
+          showToast(after && after.visited ? '가봤어요 표시 — 목록 맨 아래로 내렸어요' : '가봤어요 해제');
+          return;
+        }
         if (!after) showToast('🗑️ 저장에서 지웠어요.');
         else if (field === 'wish') showToast(after.wish ? '★ 찜에 담았어요. ⭐ 내 저장에서 모아 볼 수 있어요.' : '☆ 찜을 해제했어요.');
         else showToast(after.visited ? '✓ 가봤어요로 표시했어요.' : '가봤어요 표시를 해제했어요.');
