@@ -6,7 +6,7 @@
    - 카드 한 줄 공간 설명 + 지도/사진/리뷰 검색 버튼 + 이미지 필드 지원
    - 상단 통계 칩 클릭 → 해당 탭 이동
    - 허브: 시·도 + 시·군·구 검색 바로가기
-   - 📍 장소 추가 요청 모달 (GitHub 이슈 링크 / 복사 / Pickle prompt:)
+   - 📍 장소 추가 요청 모달 (Google 설문 링크 / 복사)
    ========================================================================== */
 (function () {
   'use strict';
@@ -244,6 +244,37 @@
       (item.schedule ? hoursGridHtml(item.schedule) : '') +
       '<p class="hours-note">' + esc(sval(item.statusNote) || '운영시간은 방문 전 공식 안내를 확인하세요.') + '</p>' +
       '</div>';
+  }
+
+  /* ---------- 💰 비급여 진료비 접이식 박스 (병원급 이상 · 심평원 비급여진료비정보) ---------- */
+  function fmtWon(n) {
+    if (n == null || isNaN(Number(n))) return '-';
+    return Number(n).toLocaleString('ko-KR') + '원';
+  }
+  function fmtCnt(n) {
+    if (n == null || n === '' || isNaN(Number(n))) return '-';
+    return Number(n).toLocaleString('ko-KR');
+  }
+  function npayBoxHtml(item) {
+    var np = item && item.npay;
+    if (!np || !np.i || !np.i.length) return '';
+    var rows = np.i.map(function (it) {
+      var label = it[0], lo = it[1], hi = it[2];
+      var amt = (hi != null && hi !== lo) ? fmtWon(lo) + '~' + fmtWon(hi) : fmtWon(lo);
+      return '<li><span class="npay-name">' + esc(label) + '</span><span class="npay-amt">' + esc(amt) + '</span></li>';
+    }).join('');
+    var url = np.u
+      ? '<a class="npay-link" href="' + esc(np.u) + '">병원 공식 비급여 진료비 안내 보기 →</a>'
+      : '';
+    var cnt = fmtCnt(np.n) + '건' + (np.g ? ' · ' + fmtCnt(np.g) + '종' : '');
+    return '<details class="npay-box">' +
+      '<summary><span class="npay-title">💰 비급여 진료비 보기</span><span class="npay-count">' + esc(cnt) + '</span></summary>' +
+      '<div class="npay-body">' +
+        '<ul class="npay-list">' + rows + '</ul>' +
+        '<p class="npay-note">대표 비급여 항목 ' + np.i.length + '개와 금액 범위예요 · 건강보험심사평가원 비급여진료비정보(2026-12-22 조회) 기준. 실제 금액·적용 여부는 진료 전 병원에 확인하세요.</p>' +
+        url +
+      '</div>' +
+    '</details>';
   }
 
   /* 맛집·카페 후기 필터: '총 후기(블로그+방문자) 2,000+' / '블로그 후기 3,000+' */
@@ -541,7 +572,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222a') : (DATA_BASE + regionId + '_extra.js?v=20261222a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261222b') : (DATA_BASE + regionId + '_extra.js?v=20261222b');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -565,7 +596,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222a') : (DATA_BASE + regionId + '.js?v=20261222a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261222b') : (DATA_BASE + regionId + '.js?v=20261222b');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -613,10 +644,11 @@
     }
 
     function medHay(item) {
+      var npayHay = item.npay ? ('비급여 비급여진료비 ' + (item.npay.i || []).map(function (x) { return x[0]; }).join(' ')) : '';
       return normalize([
         item.name, item.type, item.district, item.address, item.hours,
         item.price, item.priceNote, item.target, item.category, item.desc,
-        (item.tags || []).join(' '), (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone
+        (item.tags || []).join(' '), (item.features || []).join(' '), sval(item.note), sval(item.source), item.phone, npayHay
       ].join(' '));
     }
 
@@ -786,8 +818,8 @@
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 육아 생활정보');
       setText('#breadcrumbCurrent', meta.name);
-      setText('#rewardsTitle', meta.name + ' 나들이 준비물 · 알뜰쇼핑');
-      setText('#rewardsDesc', meta.name + ' 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요. 카드의 href에 제휴 링크를 넣으면 바로 연결돼요.');
+      setText('#rewardsTitle', meta.name + ' 골드박스 · 알뜰쇼핑');
+      setText('#rewardsDesc', meta.name + '에서도 매일 아침 7시에 새로 열리는 쿠팡 골드박스 하루 특가와, 나들이 전에 챙기면 좋은 준비물을 알뜰쇼핑 카드로 모았어요.');
 
       var tabbar = $('#tabbar', root);
       if (tabbar) tabbar.setAttribute('aria-label', meta.name + ' 육아 정보 카테고리');
@@ -1251,6 +1283,7 @@
         '</div>' +
         '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
         statusHtml +
+        npayBoxHtml(item) +
         '<p class="price-line">' + esc(item.price) +
           (item.priceNote ? '<small>' + esc(item.priceNote) + '</small>' : '') +
         '</p>' +
@@ -2116,11 +2149,39 @@
     var tierEl = document.getElementById('reqTier');
     var addrEl = document.getElementById('reqAddr');
     var memoEl = document.getElementById('reqMemo');
-    var issueLink = document.getElementById('requestIssueLink');
-    var promptLink = document.getElementById('requestPromptLink');
+    var formLink = document.getElementById('requestFormLink');
     var copyBtn = document.getElementById('copyRequestBtn');
     var previewEl = document.getElementById('requestPreview');
     var lastFocused = null;
+
+    var REQUEST_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSeiPcfv54WjBsWcippuDZDTiexA6uqVQoMLb0fyorAsLFidFA/viewform?usp=pp_url';
+    var FORM_ENTRY = {
+      region: 'entry.522074368',
+      name: 'entry.1306816007',
+      kind: 'entry.1601094930',
+      memo: 'entry.797905350'
+    };
+
+    /* 모달의 종류 선택 → Google 설문의 4개 객관식 값 중 하나로 매핑 (그 외는 기타) */
+    function mapKindToForm(kind) {
+      var k = String(kind || '').trim();
+      if (k === '실내 키즈카페' || k === '체험형 놀이공간' || k === '공공 놀이터' || k === '일반 놀이터' ||
+          k.indexOf('놀이터') !== -1 || k.indexOf('키즈카페') !== -1) return '놀이터, 키즈카페';
+      if (k === '소아과·병원' || k === '약국' || k.indexOf('병원') !== -1 || k.indexOf('약국') !== -1) return '병원, 약국';
+      if (k === '맛집·카페' || k.indexOf('맛집') !== -1) return '맛집, 카페';
+      return '기타';
+    }
+
+    function buildFormMemo() {
+      var tier = tierEl ? tierEl.value : '';
+      var addr = addrEl ? addrEl.value.trim() : '';
+      var memo = memoEl ? memoEl.value.trim() : '';
+      var parts = [];
+      if (addr) parts.push('주소: ' + addr);
+      if (tier) parts.push('가격대: ' + tier);
+      if (memo) parts.push(memo);
+      return parts.join(' / ');
+    }
 
     function selectedRegionLabel() {
       if (!regionSel) return '';
@@ -2147,33 +2208,18 @@
       return lines.join('\n');
     }
 
-    function buildPromptText() {
-      var region = selectedRegionLabel();
-      var name = nameEl ? nameEl.value.trim() : '';
-      var kind = kindEl ? kindEl.value : '';
-      var tier = tierEl ? tierEl.value : '';
-      var addr = addrEl ? addrEl.value.trim() : '';
-      var memo = memoEl ? memoEl.value.trim() : '';
-      var parts = ['지역 ' + (region || '미선택'), '장소명 ' + (name || '미입력'), '종류 ' + (kind || '미선택')];
-      if (tier) parts.push('가격대 ' + tier);
-      if (addr) parts.push('주소 ' + addr);
-      if (memo) parts.push('메모 ' + memo.replace(/\s+/g, ' '));
-      return '육아온에 장소 추가를 요청해요: ' + parts.join(' / ');
-    }
-
     function updateRequestLinks() {
       var text = buildRequestText();
       if (previewEl) previewEl.textContent = text;
       var region = selectedRegionLabel();
       var name = nameEl ? nameEl.value.trim() : '';
-      var title = '[장소 추가 요청] ' + [region, name].filter(Boolean).join(' ');
-      if (issueLink) {
-        issueLink.setAttribute('href',
-          'https://github.com/kids-info-kr/kids-info-kr.github.io/issues/new?title=' +
-          encodeURIComponent(title) + '&body=' + encodeURIComponent(text + '\n\n---\n육아온 장소 추가 요청 양식으로 보냈어요.'));
-      }
-      if (promptLink) {
-        promptLink.setAttribute('href', 'prompt:' + buildPromptText());
+      var kind = kindEl ? kindEl.value : '';
+      if (formLink) {
+        formLink.setAttribute('href', REQUEST_FORM_BASE +
+          '&' + FORM_ENTRY.region + '=' + encodeURIComponent(region || '') +
+          '&' + FORM_ENTRY.name + '=' + encodeURIComponent(name || '') +
+          '&' + FORM_ENTRY.kind + '=' + encodeURIComponent(mapKindToForm(kind)) +
+          '&' + FORM_ENTRY.memo + '=' + encodeURIComponent(buildFormMemo()));
       }
     }
 
@@ -2234,7 +2280,7 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         var text = buildRequestText();
-        var done = function () { showToast('제보 내용을 복사했어요. GitHub 이슈나 Pickle 채팅에 붙여넣어 주세요.'); };
+        var done = function () { showToast('제보 내용을 복사했어요. Google 설문의 참고 링크·메모 칸에 붙여넣어 주세요.'); };
         var manual = function () {
           selectPreviewText();
           showToast('이 기기에서는 자동 복사가 안 돼요. 미리보기 내용을 길게 눌러 복사해 주세요.');
@@ -2259,10 +2305,32 @@
     }
   }
 
+  /* ---------- 🟡 골드박스 배너 카운트다운 (매일 07:00 한국 시간 기준) ---------- */
+  function initGoldboxCountdown() {
+    var nodes = document.querySelectorAll('[data-gb]');
+    if (!nodes.length) return;
+    function tick() {
+      var now = nowSeoul();
+      var target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0, 0);
+      if (now.getTime() >= target.getTime()) {
+        target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 7, 0, 0, 0);
+      }
+      var diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+      var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute('data-gb');
+        nodes[i].textContent = pad2(k === 'h' ? h : (k === 'm' ? m : s));
+      }
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
   /* ---------- 시작 ---------- */
   function init() {
     initPlaceholderLinks();
     initRequestModal();
+    initGoldboxCountdown();
 
     var page = document.body.getAttribute('data-page');
     var regionRoot = document.getElementById('view-region');

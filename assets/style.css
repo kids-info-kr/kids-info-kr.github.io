@@ -2985,3 +2985,256 @@ body.modal-open { overflow: hidden; }
   width: 100%;
   justify-content: center;
 }
+
+/* ---------- 💰 비급여 진료비 접이식 박스 ---------- */
+.npay-box {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #FFFDF7;
+  overflow: hidden;
+}
+
+.npay-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--honey-soft);
+  color: var(--honey-deep);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.npay-box summary::-webkit-details-marker { display: none; }
+
+.npay-box summary::after {
+  content: '▾';
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--honey-deep);
+}
+
+.npay-box[open] summary::after { content: '▴'; }
+
+.npay-title { flex: 1 1 auto; min-width: 0; }
+
+.npay-count {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.npay-body { padding: 9px 12px 10px; }
+
+.npay-list {
+  list-style: none;
+  margin: 0 0 7px;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.npay-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.npay-name {
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.npay-amt {
+  flex: 0 0 auto;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.npay-note {
+  margin: 0 0 6px;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.npay-link {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--sky-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 🟡 골드박스 데일리 특가 배너 (쿠팡 파트너스) ---------- */
+.goldbox-wrap {
+  padding: 12px 0 0;
+  min-width: 0;
+}
+
+.goldbox-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding: 13px 14px;
+  border: 1px solid #EBCB00;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, #FFE600 0%, #FFD400 100%);
+  color: #2A1B06;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(170, 128, 0, 0.18);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.goldbox-banner:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(170, 128, 0, 0.24);
+}
+
+.goldbox-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.goldbox-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 9px;
+  background: #3A2A14;
+  color: #FFE445;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.goldbox-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #4A3517;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.goldbox-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.goldbox-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.goldbox-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 3px 4px 2px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: inset 0 -2px 0 rgba(58, 42, 20, 0.08);
+}
+
+.goldbox-time b {
+  font-size: 1.02rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #2A1B06;
+  font-variant-numeric: tabular-nums;
+}
+
+.goldbox-time small {
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #8A6E1F;
+}
+
+.goldbox-colon {
+  margin-top: -8px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #3A2A14;
+}
+
+.goldbox-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(58, 42, 20, 0.9);
+  color: #FFE445;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.goldbox-disclosure {
+  margin: 6px 2px 0;
+  font-size: 0.67rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 알뜰쇼핑: 운영 중인 쿠팡 골드박스 링크 카드 ---------- */
+.tone-gold { background: linear-gradient(135deg, #FFE600, #FFD400); color: #3A2A14; }
+
+.reward-card.is-live {
+  border-color: #EBCB00;
+  box-shadow: 0 6px 18px rgba(170, 128, 0, 0.16);
+}
+
+.slot-tag.is-live {
+  background: #FFE600;
+  color: #3A2A14;
+}
+
+.mini-reward.is-live {
+  border-color: #EBCB00;
+  background: #FFF7C2;
+  color: #3A2A14;
+}
+
+.mini-reward.is-live em { color: #7A5A00; }
+
+.reward-strip-disclosure {
+  margin: 8px 2px 0;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
