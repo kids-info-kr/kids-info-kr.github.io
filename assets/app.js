@@ -685,20 +685,28 @@
   }
 
   /* ======================================================================
-     🛒 마트·편의점 — 전국 대형마트 5개 브랜드(이마트·트레이더스·홈플러스·롯데마트·코스트코)
+     🛒 마트·편의점 — 전국 대형마트·SSM 9개 브랜드(이마트·트레이더스·홈플러스·롯데마트·코스트코 + 이마트 에브리데이·롯데슈퍼·GS더프레시·홈플러스 익스프레스)
      · 전국 매장 데이터는 assets/data/marts_all.js 한 파일에 모아 두고,
        '마트·편의점' 탭을 처음 열 때만 불러온다(첫 로딩 속도 유지).
      ====================================================================== */
-  var MART_BRAND_ORDER = ['E', 'T', 'H', 'L', 'C'];
-  var MART_BRAND_LABEL = { E: '이마트', T: '트레이더스', H: '홈플러스', L: '롯데마트', C: '코스트코' };
+  var MART_BRAND_ORDER = ['E', 'T', 'H', 'L', 'C', '이마트 에브리데이', '롯데슈퍼', 'GS더프레시', '홈플러스 익스프레스'];
+  var MART_BRAND_LABEL = {
+    E: '이마트', T: '트레이더스', H: '홈플러스', L: '롯데마트', C: '코스트코',
+    '이마트 에브리데이': '이마트 에브리데이', '롯데슈퍼': '롯데슈퍼',
+    'GS더프레시': 'GS더프레시', '홈플러스 익스프레스': '홈플러스 익스프레스'
+  };
   var MART_BRAND_SOURCE = {
     E: '이마트 공식 점포찾기(store.emart.com)', T: '이마트 공식 점포찾기(store.emart.com)',
     H: '홈플러스 공식 매장찾기(my.homeplus.co.kr)', L: '롯데마트 공식 매장찾기(company.lottemart.com)',
-    C: '코스트코 코리아 공식 매장찾기(costco.co.kr)'
+    C: '코스트코 코리아 공식 매장찾기(costco.co.kr)',
+    '이마트 에브리데이': '이마트 공식 점포찾기(store.emart.com)',
+    '롯데슈퍼': '롯데ON 공식 매장 안내(lotteon.com)',
+    'GS더프레시': 'GS리테일 공식 GS THE FRESH 매장찾기(gsretail.com)',
+    '홈플러스 익스프레스': '홈플러스 공식 매장찾기(my.homeplus.co.kr)'
   };
   var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
     MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
-  var MART_DATA_VERSION = '20261223j';
+  var MART_DATA_VERSION = '20261223r';
   var martsScriptWaiters = null;
   function loadMartsScript(regionId, cb) {
     if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
@@ -735,7 +743,7 @@
     d.tabs = d.tabs || {};
     d.tabs.mart = {
       tabLabel: '🛒 마트·편의점',
-      placeholder: '마트 검색 (예: 이마트, 트레이더스, 홈플러스, 롯데마트, 코스트코, 서산)',
+      placeholder: '마트 검색 (예: 이마트, 에브리데이, GS더프레시, 롯데슈퍼, 홈플러스, 코스트코, 서산)',
       emptyText: '이 지역에는 등록된 대형마트가 없어요. 위의 네이버 지도 바로가기로 근처 편의점·마트를 확인해 보세요.',
       items: items,
       updatedAt: all.updatedAt || ''
@@ -1441,7 +1449,7 @@
         else if (tabDef.kind === 'library') { ph = (extraTab && data.tabs.library.placeholder) || EXTRA_PLACEHOLDERS.library; label = '도서관'; }
         else if (tabDef.kind === 'tour') { ph = (extraTab && data.tabs.tour.placeholder) || EXTRA_PLACEHOLDERS.tour; label = '관광지'; }
         else if (tabDef.kind === 'festival') { ph = (extraTab && data.tabs.festival.placeholder) || EXTRA_PLACEHOLDERS.festival; label = '축제·공연'; }
-        else if (tabDef.kind === 'mart') { ph = (extraTab && data.tabs.mart.placeholder) || '마트 검색 (예: 이마트, 트레이더스, 홈플러스, 롯데마트, 코스트코)'; label = '마트·편의점'; }
+        else if (tabDef.kind === 'mart') { ph = (extraTab && data.tabs.mart.placeholder) || '마트 검색 (예: 이마트, 에브리데이, GS더프레시, 롯데슈퍼, 홈플러스, 코스트코)'; label = '마트·편의점'; }
         else if (tabDef.kind === 'vet') { ph = (extraTab && data.tabs.vet.placeholder) || EXTRA_PLACEHOLDERS.vet; label = '동물병원'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
@@ -2729,7 +2737,7 @@
       items = orderByNear(items);
       items = visitedLast(items, 'mart');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
-      var guide = '<p class="tier-guide">🛒 이마트·트레이더스·홈플러스·롯데마트·코스트코 <strong>공식 매장찾기</strong>(2026-12-23 확인)를 모았어요. <strong>🟢 영업 중 / 🌙 영업 종료 / ⛔ 오늘 의무휴업</strong>은 한국 시간(KST) 지금 시각과 매장별 의무휴업일 규칙으로 자동 계산해요' + (state.district !== 'all' ? ' (지금 이 지역 영업 중 <strong>' + openCount + '곳</strong>)' : ' (지금 전체 영업 중 <strong>' + openCount + '곳</strong>)') + '. 운영시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>';
+      var guide = '<p class="tier-guide">🛒 이마트·트레이더스·홈플러스·롯데마트·코스트코 + SSM(이마트 에브리데이·롯데슈퍼·GS더프레시·홈플러스 익스프레스) <strong>공식 매장찾기</strong>(2026-12-23 확인)를 모았어요. <strong>🟢 영업 중 / 🌙 영업 종료 / ⛔ 오늘 의무휴업</strong>은 한국 시간(KST) 지금 시각과 매장별 의무휴업일 규칙으로 자동 계산해요' + (state.district !== 'all' ? ' (지금 이 지역 영업 중 <strong>' + openCount + '곳</strong>)' : ' (지금 전체 영업 중 <strong>' + openCount + '곳</strong>)') + '. 운영시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>';
       var head = martShortcutsHtml() + guide;
       if (!items.length) {
         resultArea.innerHTML = head + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
