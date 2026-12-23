@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""오늘 뭐하고 놀지? — PWA 아이콘: 순백 배경(#FFFFFF) 3D 검은 토끼 (PIL 전용).
+"""오늘 뭐하고 놀지? — PWA 아이콘: 순백 배경(#FFFFFF) 2D 검은 토끼 클로즈업 (PIL 전용).
 
-원본: downloads/icon-bunny-cup-3d-white.png (1024×1024, 토끼가 컵을 들고 나무 책상에 기대어 있는 3D 클레이 그림)
+원본: downloads/icon-bunny-2d-closeup-white.png (1024×1024, 컵 없이 웃는 2D 검은 토끼 —
+      귀 끝부터 패딩 깃까지 꽉 찬 클로즈업, 배경 순백 #FFFFFF)
 
   assets/icons/icon-180.png           180×180  apple-touch-icon
-  assets/icons/icon-192.png           192×192  manifest any / 헤더 로고
+  assets/icons/icon-192.png           192×192  manifest any / 헤더·푸터 로고
   assets/icons/icon-512.png           512×512  manifest any
   assets/icons/icon-512-maskable.png  512×512  manifest maskable
-                                      (안드로이드 원형·스쿼클 마스크가 귀·앞발을 자르지 않도록
-                                       안전원(지름 80%) 안에 토끼가 다 들어오게 ~14% 여백)
+                                      (Samsung One UI 스쿼클·안드로이드 원형 마스크가
+                                       귀 끝을 자르지 않도록 위 10%·좌우 12% 흰 여백,
+                                       몸통은 아래 가장자리까지 이어지게 배치)
   assets/icons/favicon-32.png          32×32   브라우저 탭 파비콘
 
-배경은 테두리에서 연결된 거의 흰 픽셀(>=242, 채도 낮음)만 #FFFFFF로 정리해
-원본의 미세한 회색 노이즈 없이 순백으로 맞춘다. 나무 책상·토끼·그림자는 그대로 둔다.
+any 아이콘은 원본에서 위 24px·옆 60px를 기준으로 900×900 정사각으로 잘라(아래 몸통
+100px 덜어냄 → 얼굴·귀가 더 크고 또렷) LANCZOS로 축소한다. 잘린 아래 몸통은 아이콘
+아래 가장자리에서 자연스럽게 이어진다.
+
+배경은 테두리에서 연결된 거의 흰 픽셀(>=250, 채도 낮음)만 #FFFFFF로 정리한다.
 
 실행:  python3 scripts/make_bunny_icons.py [원본경로]
 """
@@ -26,10 +31,18 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "icons")
-DEFAULT_SRC = "/workspace/downloads/icon-bunny-cup-3d-white.png"
+DEFAULT_SRC = "/workspace/downloads/icon-bunny-2d-closeup-white.png"
 
 WHITE = (255, 255, 255)
-MASKABLE_CONTENT = 372  # 512 캔버스 안에 넣을 그림 크기 (여백 70px = 13.7%)
+
+# any 아이콘 크롭: 900×900 정사각 (x 60..960, y 24..924)
+ANY_CROP_X = 60
+ANY_CROP_Y = 24
+ANY_CROP_SIDE = 900
+
+# maskable: 위 흰 여백 52px(10.2%), 좌우 (512-내용폭)/2 ≈ 60px(11.8%), 아래는 몸통이 가장자리까지
+MASKABLE_TOP_PAD = 52
+MASKABLE_CONTENT_DARK = 240  # 내용(토끼) 판정: 채널 최솟값 < 240
 
 
 def whiten_background(img):
@@ -37,7 +50,7 @@ def whiten_background(img):
     a = np.asarray(img.convert("RGB")).astype(np.uint8).copy()
     mn = a.min(axis=2)
     mx = a.max(axis=2)
-    near_white = (mn >= 242) & ((mx - mn) <= 8)
+    near_white = (mn >= 250) & ((mx - mn) <= 6)
     h, w = near_white.shape
     visited = np.zeros((h, w), dtype=bool)
     dq = deque()
@@ -69,56 +82,68 @@ def whiten_background(img):
     return Image.fromarray(a, "RGB"), float(visited.mean())
 
 
+def content_bbox(img):
+    """토끼(어두운/유색) 픽셀의 경계 상자 (x0, y0, x1, y1) — x1/y1 포함."""
+    a = np.asarray(img.convert("RGB"))
+    dark = a.min(axis=2) < MASKABLE_CONTENT_DARK
+    ys, xs = np.where(dark)
+    return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+
+
+def make_maskable(master):
+    """512×512 maskable: 위 52px·좌우 ~60px 흰 여백, 몸통은 아래 가장자리까지."""
+    x0, y0, x1, y1 = content_bbox(master)
+    cw, ch = x1 - x0 + 1, y1 - y0 + 1
+    scale = (512 - MASKABLE_TOP_PAD) / float(ch)  # 내용 높이를 460px에 맞춤
+    new_w = int(round(cw * scale))
+    new_h = 512 - MASKABLE_TOP_PAD
+    crop = master.crop((x0, y0, x1 + 1, y1 + 1)).resize((new_w, new_h), Image.LANCZOS)
+
+    canvas = Image.new("RGB", (512, 512), WHITE)
+    off_x = (512 - new_w) // 2
+    canvas.paste(crop, (off_x, MASKABLE_TOP_PAD))
+
+    # 내용 아래(몸통 잘린 면)는 없음 — 아래 가장자리까지 내용이 닿아 있음.
+    # 위·좌우는 순백 여백 유지.
+    return canvas, dict(off_x=off_x, top=MASKABLE_TOP_PAD, new_w=new_w, new_h=new_h,
+                        scale=round(scale, 4), src_bbox=(x0, y0, x1, y1))
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SRC
     master, whitened = whiten_background(Image.open(src))
     print("source:", src, master.size, "whitened bg %.1f%%" % (whitened * 100))
+    print("content bbox (x0,y0,x1,y1):", content_bbox(master))
 
     os.makedirs(OUT, exist_ok=True)
 
-    # any 아이콘: 원본 정사각 구도를 그대로 LANCZOS 축소
+    # any 아이콘: 900×900 크롭 → LANCZOS 축소
+    side = ANY_CROP_SIDE
+    crop = master.crop((ANY_CROP_X, ANY_CROP_Y, ANY_CROP_X + side, ANY_CROP_Y + side))
     for name, px in [("icon-512.png", 512), ("icon-192.png", 192),
                      ("icon-180.png", 180), ("favicon-32.png", 32)]:
-        img = master.resize((px, px), Image.LANCZOS)
+        img = crop.resize((px, px), Image.LANCZOS)
         path = os.path.join(OUT, name)
         img.save(path, optimize=True)
         print("saved", path, img.size)
 
-    # maskable: 순백 512 캔버스 가운데에 그림을 372px로 넣어 안전원 안에 토끼가 들어오게.
-    # 아래쪽 나무 책상은 그림 밖으로 이어 붙여(가장자리 픽셀 확장) 원형·스쿼클 마스크에서
-    # 책상 띠가 허공에 뜬 채 잘리지 않고 화면 아래까지 자연스럽게 채워지게 한다.
-    canvas = Image.new("RGB", (512, 512), WHITE)
-    content = master.resize((MASKABLE_CONTENT, MASKABLE_CONTENT), Image.LANCZOS)
-    off = (512 - MASKABLE_CONTENT) // 2
-    canvas.paste(content, (off, off))
-
-    px = content.load()
-
-    def is_bg(c):
-        return min(c) >= 242 and (max(c) - min(c)) <= 8
-
-    # 내용물 아래쪽에서부터 올라가며 좌우 가장자리가 흰 배경이 아닌 마지막 행 = 나무 책상 상단
-    # (책상은 오른쪽이 살짝 높은 원근 구도라 좌우 가장자리를 함께 본다)
-    desk_row = MASKABLE_CONTENT - 1
-    for y in range(MASKABLE_CONTENT - 1, -1, -1):
-        if is_bg(px[0, y]) and is_bg(px[MASKABLE_CONTENT - 1, y]):
-            desk_row = min(MASKABLE_CONTENT - 1, y + 1)
-            break
-
-    cpx = canvas.load()
-    for y in range(off + desk_row, 512):
-        sy = min(y - off, MASKABLE_CONTENT - 1)
-        for x in range(512):
-            sx = x - off
-            if sx < 0:
-                sx = 0
-            elif sx >= MASKABLE_CONTENT:
-                sx = MASKABLE_CONTENT - 1
-            cpx[x, y] = px[sx, sy]
-
+    # maskable
+    canvas, info = make_maskable(master)
     path = os.path.join(OUT, "icon-512-maskable.png")
     canvas.save(path, optimize=True)
-    print("saved", path, canvas.size, "padding", off, "px", "desk row", off + desk_row)
+    print("saved", path, canvas.size, info)
+
+    # maskable 안전 점검: 토끼 픽셀의 중심(255.5,255.5) 기준 최대 반지름
+    a = np.asarray(canvas).astype(int)
+    dark = a.min(axis=2) < MASKABLE_CONTENT_DARK
+    ys, xs = np.where(dark)
+    r = np.sqrt((xs - 255.5) ** 2 + (ys - 255.5) ** 2)
+    i = int(r.argmax())
+    print("maskable: max r %.1f at (%d,%d) — circle 256, safe 204.8" % (r[i], xs[i], ys[i]))
+    # 귀(위쪽 45% 높이 = y < 0.45*512)만 따로
+    up = ys < 255.5
+    print("maskable: upper-half (ears/head) max r %.1f at (%d,%d)"
+          % (r[up].max(), xs[up][int(r[up].argmax())], ys[up][int(r[up].argmax())]))
 
 
 if __name__ == "__main__":
