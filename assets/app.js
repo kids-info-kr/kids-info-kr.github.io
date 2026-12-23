@@ -502,22 +502,13 @@
     });
     return { area: area, extras: extras };
   }
-  /* 놀이터·키즈카페 카드의 '출처' 행이 반복 문구인지 판별.
-     공공 놀이터는 항상 빼고, 그 밖에는 '네이버 플레이스 공개 정보'·'공공데이터포털'만 있는
-     반복 출처를 뺀다. 공식 홈페이지 등 구체적인 출처는 그대로 남긴다. */
-  function isBoilerplatePlaySource(item) {
-    if (!item) return true;
-    if (isPublicPlayItem(item)) return true;
-    var raw = item.source;
-    if (raw == null || raw === '' || typeof raw === 'number') return true;
-    var rest = String(raw)
-      .replace(/네이버 플레이스 공개 정보/g, '')
-      .replace(/네이버 플레이스/g, '')
-      .replace(/기존 공공데이터/g, '')
-      .replace(/공공데이터포털/g, '')
-      .replace(/\(20\d\d-\d\d-\d\d[^)]*\)/g, '')
-      .replace(/[\s·,\-()]/g, '');
-    return rest === '';
+  /* 카드 안내글(note)이 '출처: …' 같은 순수 출처 안내인지 판별.
+     출처만 적힌 안내 박스는 카드에서 빼고, 예약·임시휴무·주의사항·연령 제한 같은
+     실제 방문 안내만 남긴다. */
+  function isSourceOnlyNote(text) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return true;
+    return /^(출처|자료\s*:|source\s*:)/i.test(t);
   }
 
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
@@ -1924,8 +1915,7 @@
               item.address ? ['위치', item.address] : null,
               item.hours ? ['운영', item.hours] : null,
               item.target ? ['대상', item.target] : null,
-              item.phone ? ['문의', item.phone] : null,
-              (!isBoilerplatePlaySource(item) && item.source != null && item.source !== '') ? ['출처', sval(item.source)] : null
+              item.phone ? ['문의', item.phone] : null
             ].filter(Boolean));
 
       var factsHtml = facts.map(function (pair) {
@@ -2002,7 +1992,7 @@
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         (features ? '<ul class="feature-list">' + features + '</ul>' : '') +
-        ((item.note != null && item.note !== '') ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
+        ((item.note != null && item.note !== '' && !isSourceOnlyNote(sval(item.note))) ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
         '<div class="tag-row">' + tags + '</div>' +
         nearbyParkingHtml(item) +
         saveRow +
@@ -2054,8 +2044,7 @@
       var facts = [
         item.address ? ['위치', item.address] : null,
         item.hours ? ['운영', item.hours] : null,
-        item.phone ? ['문의', item.phone] : null,
-        (item.source != null && item.source !== '') ? ['출처', sval(item.source)] : null
+        item.phone ? ['문의', item.phone] : null
       ].filter(Boolean);
       var factsHtml = facts.map(function (pair) {
         return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
@@ -2251,7 +2240,6 @@
           (item.hours ? '<small>' + esc(item.hours) + '</small>' : '') +
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 국토교통부 전국주차장정보표준데이터 (2026-12 조회) · 요금·운영시간은 변경될 수 있어 방문 전 현장 안내를 확인하세요.</p>' +
         saveRow +
         mapActionsHtml(item) +
         '</article>';
@@ -2304,7 +2292,6 @@
         '<p class="card-desc">' + esc(desc) + '</p>' +
         '<p class="price-line">무료<small>입장료 없음 · 상시 개방 (공원 운영 시간에 따름)</small></p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 국토교통부 전국도시공원정보표준데이터 (2026-12 조회) · 시설 정비로 일시 통제될 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -2362,7 +2349,6 @@
         '<p class="card-desc">' + esc(libraryDesc(item)) + '</p>' +
         (item.hours ? '<p class="price-line">' + esc(item.hours) + '<small>' + (item.closed ? '휴관일: ' + esc(item.closed) : '') + '</small></p>' : '') +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 전국도서관표준데이터 (2026-12 조회) · 운영시간·휴관일은 기관 사정에 따라 달라질 수 있어요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -2527,13 +2513,6 @@
         ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
         : '';
       var accHtml = acc.length ? '<p class="tour-access">♿ 무장애 편의: ' + esc(acc.join(' · ')) + '</p>' : '';
-      var hasDetail = infRows.filter(Boolean).length > 0 || acc.length > 0;
-      var naverBoost = item.naverPlaceId ? ' · 네이버 플레이스 정보 보강' : '';
-      var note = isNaver
-        ? '출처: 네이버 플레이스 공개 정보 (2026-12-23 확인)'
-        : (isApi
-          ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + naverBoost
-          : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + naverBoost);
       var guideUrl = tourGuideUrl(item);
       var guideLink = guideUrl
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="' + esc(guideUrl) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
@@ -2553,7 +2532,6 @@
         infHtml +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         accHtml +
-        '<p class="card-note">' + note + '</p>' +
         guideLink +
         nearbyParkingHtml(item) +
         saveRow +
@@ -2675,7 +2653,6 @@
         '</div>' +
         (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 한국관광공사 TourAPI(축제·공연·행사, 2026-12-22 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + ' · 운영시간·입장료·프로그램은 바뀔 수 있어요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -2854,7 +2831,6 @@
           '<div class="badge-stack">' + statusBadge + '</div>' +
         '</div>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: ' + esc(MART_BRAND_SOURCE[item.brandCode] || '공식 매장찾기') + ' (2026-12-23 확인) · 영업시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -2912,7 +2888,6 @@
         '</div>' +
         '<p class="card-desc">' + esc(desc) + '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        '<p class="card-note">출처: 행정안전부 동물_동물병원(지방행정인허가) 영업/정상 등록 정보 (2026-12 조회) · 진료시간·진료 대상은 제공되지 않아요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -3027,7 +3002,7 @@
                   return '' +
                     '<tr>' +
                       '<td><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span></td>' +
-                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small><small>' + esc(sval(it.source)) + '</small>' +
+                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small>' +
                         '<div class="price-map-links">' +
                           '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '">🗺️ 네이버 지도</a>' +
                           '<a class="price-map-link" href="' + esc(kakaoMapUrl(it)) + '">카카오맵</a>' +
