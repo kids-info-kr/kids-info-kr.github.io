@@ -835,7 +835,7 @@ img {
 
 /* ---------- 12. 지역 상세 페이지 ---------- */
 .region-hero {
-  padding: 22px 0 26px;
+  padding: 18px 0 16px;
   background: linear-gradient(180deg, #FFF1E2, var(--bg));
   border-bottom: 1px solid var(--line);
 }
@@ -870,7 +870,7 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 .stat-chips li {

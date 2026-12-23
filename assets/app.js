@@ -1437,7 +1437,7 @@
       if (!meta || !data) return;
       CURRENT_META = meta;
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
-      setText('#regionTitle', meta.name + ' 육아 생활정보');
+      setText('#regionTitle', meta.name + ' 생활정보');
       setText('#breadcrumbCurrent', meta.name);
 
       var tabbar = $('#tabbar', root);
@@ -1445,19 +1445,12 @@
       var content = $('#regionContent', root);
       if (content) content.setAttribute('aria-label', meta.name + ' 상세 정보');
       var stats = $('#statChips', root);
-      if (stats) stats.setAttribute('aria-label', meta.name + ' 페이지 구성 (누르면 해당 탭으로 이동)');
+      if (stats) stats.setAttribute('aria-label', meta.name + ' 영업 중 안내 (누르면 병원·약국 탭으로 이동)');
 
-      var c = data.counts || {};
-      var statMap = {
-        'stat-play': c.play, 'stat-free': c.free, 'stat-paid': c.paid,
-        'stat-food': c.food, 'stat-medical': c.medical, 'stat-prices': c.prices
-      };
-      Object.keys(statMap).forEach(function (id) {
-        var el = $('#' + id, root);
-        if (el) el.textContent = statMap[id] == null ? '' : statMap[id];
-      });
+      /* 상단 알약은 '영업 중인 병원·약국' 하나만 남긴다(나머지는 11칸 탭·필터와 중복). */
       updateOpenNowStat();
 
+      var c = data.counts || {};
       if (tabsEl) {
         $$('[data-count]', tabsEl).forEach(function (el) {
           var key = el.getAttribute('data-count');
@@ -1468,7 +1461,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 오늘 뭐하고 놀지?';
+        document.title = meta.name + ' 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 오늘 뭐하고 놀지?';
       }
     }
 
@@ -3237,12 +3230,7 @@
         var btn = event.target.closest ? event.target.closest('[data-stat-tab]') : null;
         if (!btn) return;
         var tab = btn.getAttribute('data-stat-tab');
-        var openOnly = btn.getAttribute('data-stat-open') === '1';
-        var statTier = btn.getAttribute('data-stat-tier') || '';
-        var statKind = btn.getAttribute('data-stat-kind') || '';
-        var opts = null;
-        if (openOnly) opts = { medical: 'open' };
-        else if (statTier || statKind) opts = { tier: statTier || undefined, kind: statKind || undefined };
+        var opts = btn.getAttribute('data-stat-open') === '1' ? { medical: 'open' } : null;
         activateTab(tab, opts);
         scrollToToolbar();
       });

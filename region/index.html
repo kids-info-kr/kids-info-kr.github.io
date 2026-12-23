@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>지역 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·동물병원 | 오늘 뭐하고 놀지?</title>
+  <title>지역 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·동물병원 | 오늘 뭐하고 놀지?</title>
   <meta name="description" content="전국 17개 시·도별 무료·유료 놀이터·키즈카페, 맛집·카페(블로그 리뷰/방문자 리뷰 분리), 소아과·야간/주말 병원·약국(영업 중 여부·운영시간), 공영·민간 주차장과 주변 1km 주차장, 공원·도서관·관광지·축제·공연·동물병원, 입장료·이용요금 비교를 한눈에. 공공데이터포털·E-Gen·네이버 플레이스 공개 정보(2026.12.22 확인) 기준.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
   <meta property="og:description" content="무료·유료 놀이터·키즈카페, 소아과·병원·약국을 지역별로 한눈에.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=20261224f">
+  <link rel="stylesheet" href="../assets/style.css?v=20261224g">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -86,17 +86,12 @@
 
         <div class="region-hero-head">
           <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
-          <h1 id="regionTitle">서울 육아 생활정보</h1>
+          <h1 id="regionTitle">서울 생활정보</h1>
         </div>
 
-        <ul class="stat-chips" id="statChips" aria-label="페이지 구성 (누르면 해당 탭으로 이동)">
+        <!-- 상단 요약 알약은 아래 11칸 탭·필터와 중복되지 않는 '영업 중인 병원·약국' 한 개만 둔다 -->
+        <ul class="stat-chips" id="statChips" aria-label="영업 중 안내 (누르면 병원·약국 탭으로 이동)">
           <li><button type="button" class="stat-chip stat-chip-opennow" data-stat-tab="medical" data-stat-open="1"><strong id="stat-opennow">0</strong> 🟢 영업 중인 병원·약국</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="play-all"><strong id="stat-play">0</strong> 놀이터·키즈카페</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="play-all" data-stat-tier="free"><strong id="stat-free">0</strong> 무료</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="play-all" data-stat-tier="paid"><strong id="stat-paid">0</strong> 유료</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="food"><strong id="stat-food">0</strong> 🍽️ 맛집·카페</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="medical"><strong id="stat-medical">0</strong> 소아과·병원·약국</button></li>
-          <li><button type="button" class="stat-chip" data-stat-tab="prices"><strong id="stat-prices">0</strong> 입장료·이용요금 비교</button></li>
         </ul>
       </div>
     </section>
@@ -293,7 +288,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../assets/data/common.js?v=20261223z"></script>
-  <script src="../assets/app.js?v=20261224f"></script>
+  <script src="../assets/app.js?v=20261224g"></script>
   <script src="../assets/weather.js?v=20261223k"></script>
   <script src="../assets/home-region.js?v=20261223l" defer></script>
   <script>
