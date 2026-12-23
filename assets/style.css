@@ -1259,6 +1259,11 @@ img {
   color: var(--mint-deep);
 }
 
+.data-badge.is-pedi-dent {
+  background: #E4F0FF;
+  color: #1B57B8;
+}
+
 .price-line {
   display: flex;
   flex-wrap: wrap;

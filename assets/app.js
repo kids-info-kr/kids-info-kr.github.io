@@ -776,7 +776,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223j') : (DATA_BASE + regionId + '_clinics.js?v=20261223j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223m') : (DATA_BASE + regionId + '_clinics.js?v=20261223m');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -1016,6 +1016,7 @@
           source: CLINIC_SOURCE
         };
         if (r[9] != null && r[10] != null) { it.lat = r[9]; it.lng = r[10]; }
+        if (r[11]) { it.pediDent = r[11]; }
         if (!sch) { it.hoursUnknown = true; it.hours = '운영시간 확인 필요 (낮 진료)'; }
         pile.push(it);
       }
@@ -1743,6 +1744,9 @@
 
       var badges = '';
       if (isPlay) badges += tierBadgeHtml(item.tier);
+      if (item.pediDent) {
+        badges += '<span class="data-badge is-pedi-dent">🦷 소아치과 전문의 ' + esc(item.pediDent) + '명</span>';
+      }
       if (item.real) {
         badges += item.naverPlace
           ? '<span class="data-badge is-real">네이버 플레이스 확인</span>'
