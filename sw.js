@@ -10,7 +10,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'yookaon-pwa-v1';
+var CACHE_NAME = 'yookaon-pwa-v2';
 var CACHE_PREFIX = 'yookaon-';
 
 /* install 때 미리 받아 둘 핵심 파일 (실패해도 설치는 계속) */
@@ -25,7 +25,8 @@ var CORE_ASSETS = [
   '/assets/icons/icon-180.png',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
-  '/assets/icons/icon-512-maskable.png'
+  '/assets/icons/icon-512-maskable.png',
+  '/assets/icons/favicon-32.png'
 ];
 
 /* 가로채지 않고 바로 네트워크로 보낼 경로 */
