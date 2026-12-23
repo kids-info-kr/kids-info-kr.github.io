@@ -2634,12 +2634,15 @@
       if (item.blogReviews != null) reviewBits.push('📝 블로그 후기 ' + fmtCount(item.blogReviews));
       if (item.visitorReviews != null) reviewBits.push('🧾 방문자 후기 ' + fmtCount(item.visitorReviews));
       /* 실제 운영시간이나 입장료가 있는 관광지에만 안내 박스를 보여 준다.
+         둘 다 없어도 후기 숫자가 있으면 후기 한 줄만 담은 박스를 보여 주고,
          둘 다 없으면 '운영시간·입장료는 관광지 안내 확인' 같은 빈 안내 박스를 넣지 않는다. */
       var priceText = item.hours || item.fee || item.admission || '';
       var priceLine = priceText
         ? '<p class="price-line">' + esc(priceText) +
         (reviewBits.length ? '<small>' + esc(reviewBits.join(' · ')) + '</small>' : '') + '</p>'
-        : '';
+        : (reviewBits.length
+          ? '<p class="price-line is-review-only"><small>' + esc(reviewBits.join(' · ')) + '</small></p>'
+          : '');
       var photo = item.img ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '';
       var infHtml = infRows.filter(Boolean).length
         ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
