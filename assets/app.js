@@ -2240,29 +2240,61 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
-    /* 체험 테마 칩 — farm(체험농장) · animal(동물원·아쿠아리움·워터파크) · garden(수목원·식물원·체험관).
-       해당 표시가 있는 항목이 한 곳이라도 있는 지역(데이터)에서만 칩이 자동으로 붙는다. 2~4차 배치 지역도 같은 방식. */
+    /* 테마 칩 5종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관.
+       새 데이터는 zoo·water·botanical·expcenter 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
+       이름·분류 글자로 나눠 같은 칩에 넣는다. 해당하는 항목이 한 곳이라도 있는 지역에서만 칩이 붙는다. */
     var TOUR_THEME_FILTERS = [
-      { id: 'farm', label: '🌾 체험농장', flag: 'farm' },
-      { id: 'animal', label: '🐾 동물·아쿠아·워터파크', flag: 'animal' },
-      { id: 'garden', label: '🌿 수목원·식물원·체험관', flag: 'garden' }
+      { id: 'farm', label: '🌾 체험농장·목장' },
+      { id: 'zoo', label: '🐾 동물원·동물카페' },
+      { id: 'water', label: '🐬 아쿠아·워터파크' },
+      { id: 'botanical', label: '🌿 수목원·식물원' },
+      { id: 'expcenter', label: '🏛 체험관' }
     ];
+    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1 };
+    var TOUR_ZOO_RE = /동물원|동물카페|동물 카페|파충류|고양이|반려동물|먹이체험|동물체험/;
+    var TOUR_WATER_RE = /아쿠아|워터파크|물놀이|스파|온천/;
+    var TOUR_BOTANICAL_RE = /수목원|식물원|정원|화수목|숲속|생태원|식물/;
+    function tourThemeText(it) {
+      return String([it && it.name, it && it.ttype, it && it.sub].join(' '));
+    }
+    function tourThemeMatch(id, it) {
+      if (!it) return false;
+      if (id === 'farm') return !!it.farm;
+      var txt = tourThemeText(it);
+      var explicitAnimal = (it.zoo === true || it.water === true);
+      var explicitGarden = (it.botanical === true || it.expcenter === true);
+      if (id === 'zoo') {
+        if (explicitAnimal) return it.zoo === true;
+        return !!it.animal && !TOUR_WATER_RE.test(txt) && TOUR_ZOO_RE.test(txt);
+      }
+      if (id === 'water') {
+        if (explicitAnimal) return it.water === true;
+        return !!it.animal && TOUR_WATER_RE.test(txt);
+      }
+      if (id === 'botanical') {
+        if (explicitGarden) return it.botanical === true;
+        return !!it.garden && TOUR_BOTANICAL_RE.test(txt);
+      }
+      if (id === 'expcenter') {
+        if (explicitGarden) return it.expcenter === true;
+        return !!it.garden && !TOUR_BOTANICAL_RE.test(txt);
+      }
+      return false;
+    }
     function tourThemeFiltersFor(tab) {
       var items = (tab && tab.items) || [];
       var out = [];
       for (var i = 0; i < TOUR_THEME_FILTERS.length; i++) {
         var f = TOUR_THEME_FILTERS[i];
         for (var j = 0; j < items.length; j++) {
-          if (items[j] && items[j][f.flag]) { out.push({ id: f.id, label: f.label }); break; }
+          if (tourThemeMatch(f.id, items[j])) { out.push({ id: f.id, label: f.label }); break; }
         }
       }
       return out;
     }
     function tourKindMatch(id, it) {
       if (!id || id === 'all') return true;
-      if (id === 'farm') return !!(it && it.farm);
-      if (id === 'animal') return !!(it && it.animal);
-      if (id === 'garden') return !!(it && it.garden);
+      if (TOUR_THEME_IDS[id]) return tourThemeMatch(id, it);
       return !!(it && it.ttype === id);
     }
     /* 🎟 마이리얼트립 제휴 바 — 관광지(#tour)·축제·공연(#festival) 탭에만. 링크는 제휴사가 발급한 단축 링크를 그대로 쓴다(임의로 바꾸거나 만들지 않는다). */
@@ -2302,8 +2334,8 @@
       return normalize([item.name, item.ttype, item.sub, item.district, item.address, item.intro, item.fac, item.phone,
         item.hours || '',
         item.farm ? '체험농장 딸기체험 목장 농촌체험 수확체험' : '',
-        item.animal ? '동물원 아쿠아리움 워터파크' : '',
-        item.garden ? '수목원 식물원 체험관' : '',
+        (item.animal || item.zoo || item.water) ? '동물원 아쿠아리움 워터파크' : '',
+        (item.garden || item.botanical || item.expcenter) ? '수목원 식물원 체험관' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
@@ -2324,9 +2356,12 @@
         item.phone ? ['문의', item.phone] : null
       ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
-      var themeBadge = item.farm ? '<span class="data-badge is-farm">🌾 체험농장</span>'
-        : (item.animal ? '<span class="data-badge is-animal">🐾 동물·아쿠아·워터파크</span>'
-          : (item.garden ? '<span class="data-badge is-garden">🌿 수목원·식물원·체험관</span>' : ''));
+      var themeBadge = '';
+      if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
+      else if (tourThemeMatch('zoo', item)) themeBadge = '<span class="data-badge is-zoo">🐾 동물원·동물카페</span>';
+      else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
+      else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
+      else if (tourThemeMatch('expcenter', item)) themeBadge = '<span class="data-badge is-expcenter">🏛 체험관</span>';
       var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' + themeBadge +
         (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
         (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');
@@ -2644,9 +2679,10 @@
       return '<div class="mart-shortcuts">' +
         '<div class="mart-shortcut-grid">' + btns + '</div>' +
         '<div class="mart-parcel-links">' +
-          '<a href="https://www.cupost.co.kr/">CU포스트 (반값·택배)</a>' +
-          '<span class="mart-parcel-sep" aria-hidden="true">·</span>' +
-          '<a href="https://www.cvsnet.co.kr/main/index.do">GS포스트박스 (반값·택배)</a>' +
+          '<a href="https://www.cupost.co.kr/mobile/main.cupost">CU포스트</a>' +
+          '<a href="https://www.cvsnet.co.kr/main/index.do">GS포스트박스</a>' +
+          '<a href="https://www.7-eleven.co.kr/product/service.asp?gbn=3">세븐일레븐 택배</a>' +
+          '<a href="https://m.emart24.co.kr/service/life/parcel">이마트24 택배</a>' +
         '</div>' +
         '</div>';
     }

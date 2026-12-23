@@ -2958,29 +2958,28 @@ body.modal-open { overflow: hidden; }
 }
 
 .mart-parcel-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
   padding-top: 7px;
   border-top: 1px dashed var(--line);
   font-size: 0.78rem;
   line-height: 1.5;
+  text-align: center;
 }
 
 .mart-parcel-links a {
+  min-width: 0;
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mart-parcel-links a:hover {
   color: var(--brand-dark);
-}
-
-.mart-parcel-sep {
-  color: var(--line-strong);
 }
 
 .mart-badge.is-mart-open {
@@ -4293,20 +4292,30 @@ body.wp-open { overflow: hidden; }
 }
 .wp-wday-pop b { font-weight: 800; }
 
-/* ---------- 🌾 관광지 탭 체험 테마 배지 (체험농장 · 동물/아쿠아/워터파크 · 수목원/식물원/체험관) ---------- */
+/* ---------- 🌾 관광지 탭 테마 배지 5종 (체험농장·목장 · 동물원·동물카페 · 아쿠아·워터파크 · 수목원·식물원 · 체험관) ---------- */
 .data-badge.is-farm {
   background: #E7F5E1;
   color: #2F6B2B;
 }
 
-.data-badge.is-animal {
+.data-badge.is-zoo {
+  background: #FFEFD6;
+  color: #8A5300;
+}
+
+.data-badge.is-water {
   background: var(--sky-soft);
   color: var(--sky-deep);
 }
 
-.data-badge.is-garden {
+.data-badge.is-botanical {
   background: var(--mint-soft);
   color: var(--mint-deep);
+}
+
+.data-badge.is-expcenter {
+  background: #EDE8F7;
+  color: #4B3D7A;
 }
 
 /* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 슬림 1줄 + 1줄 고지) ---------- */
