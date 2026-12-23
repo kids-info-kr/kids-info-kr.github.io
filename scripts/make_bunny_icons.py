@@ -1,62 +1,67 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""오늘 뭐하고 놀지? — PWA 아이콘: 순백 배경(#FFFFFF) 2D 검은 토끼 클로즈업 (PIL 전용).
+"""오늘 뭐하고 놀지? — PWA 아이콘: 노란 링 + 정면 2D 웃는 검은 토끼 (PIL 전용).
 
-원본: downloads/icon-bunny-2d-closeup-white.png (1024×1024, 컵 없이 웃는 2D 검은 토끼 —
-      귀 끝부터 패딩 깃까지 꽉 찬 클로즈업, 배경 순백 #FFFFFF)
+원본: downloads/icon-bunny-yellow-front.png (1024×1024, 정면을 보고 웃는 2D 검은 토끼,
+      흰 원 안에 토끼 얼굴·귀가 있고 바깥은 노란 테두리)
 
   assets/icons/icon-180.png           180×180  apple-touch-icon
   assets/icons/icon-192.png           192×192  manifest any / 헤더·푸터 로고
   assets/icons/icon-512.png           512×512  manifest any
   assets/icons/icon-512-maskable.png  512×512  manifest maskable
-                                      (Samsung One UI 스쿼클·안드로이드 원형 마스크가
-                                       귀 끝을 자르지 않도록 위 10%·좌우 12% 흰 여백,
-                                       몸통은 아래 가장자리까지 이어지게 배치)
+                                      (원본을 84%로 줄여 중앙에 놓고 바깥을 원본 테두리에서
+                                       뽑은 정확한 노란색으로 채워 — 원형·One UI 스쿼클
+                                       런처 마스크에서 균일한 노란 링이 보이고 토끼 귀가
+                                       잘리지 않는다)
   assets/icons/favicon-32.png          32×32   브라우저 탭 파비콘
 
-any 아이콘은 원본에서 위 24px·옆 60px를 기준으로 900×900 정사각으로 잘라(아래 몸통
-100px 덜어냄 → 얼굴·귀가 더 크고 또렷) LANCZOS로 축소한다. 잘린 아래 몸통은 아이콘
-아래 가장자리에서 자연스럽게 이어진다.
-
-배경은 테두리에서 연결된 거의 흰 픽셀(>=250, 채도 낮음)만 #FFFFFF로 정리한다.
+any 아이콘 4종은 원본 1024×1024를 통째로(노란 테두리까지 꽉 찬 정사각) LANCZOS로 줄인다.
+maskable은 512×512 노란 캔버스 중앙에 원본을 84% 크기(430px)로 붙이고, 캔버스 가장자리와
+이어진 노란 픽셀을 뽑아 둔 노란색(#FFD23B)으로 통일해 링이 매끈하게 이어진다.
 
 실행:  python3 scripts/make_bunny_icons.py [원본경로]
 """
 import os
 import sys
-from collections import deque
+from collections import Counter, deque
 
 import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "icons")
-DEFAULT_SRC = "/workspace/downloads/icon-bunny-2d-closeup-white.png"
+DEFAULT_SRC = "/workspace/downloads/icon-bunny-yellow-front.png"
 
-WHITE = (255, 255, 255)
-
-# any 아이콘 크롭: 900×900 정사각 (x 60..960, y 24..924)
-ANY_CROP_X = 60
-ANY_CROP_Y = 24
-ANY_CROP_SIDE = 900
-
-# maskable: 위 흰 여백 52px(10.2%), 좌우 (512-내용폭)/2 ≈ 60px(11.8%), 아래는 몸통이 가장자리까지
-MASKABLE_TOP_PAD = 52
-MASKABLE_CONTENT_DARK = 240  # 내용(토끼) 판정: 채널 최솟값 < 240
+# maskable: 원본을 512 캔버스에서 84% 크기(430px)로 중앙 배치 (요청 범위 82~86%)
+MASKABLE_SCALE = 0.84
+# 노란 테두리 판정(플러드 필): 밝은 노란 계열
+def is_yellowish(a):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (r > 225) & (g > 170) & (b < 140)
 
 
-def whiten_background(img):
-    """테두리에서 이어진 거의 흰 배경만 정확한 #FFFFFF로 만든다."""
-    a = np.asarray(img.convert("RGB")).astype(np.uint8).copy()
-    mn = a.min(axis=2)
-    mx = a.max(axis=2)
-    near_white = (mn >= 250) & ((mx - mn) <= 6)
-    h, w = near_white.shape
+def sample_yellow(img):
+    """원본 바깥 테두리(가장자리 16px 프레임)에서 가장 많은 노란색 RGB를 뽑는다."""
+    a = np.asarray(img.convert("RGB"))
+    frame = np.concatenate([
+        a[:16, :].reshape(-1, 3), a[-16:, :].reshape(-1, 3),
+        a[:, :16].reshape(-1, 3), a[:, -16:].reshape(-1, 3),
+    ])
+    frame = frame[is_yellowish(frame)]
+    color = Counter(map(tuple, frame)).most_common(1)[0][0]
+    return tuple(int(v) for v in color)
+
+
+def unify_yellow(img, yellow):
+    """가장자리에서 이어진 노란 계열 픽셀만 정확한 yellow로 통일한다(링 매끈)."""
+    a = np.asarray(img.convert("RGB")).copy()
+    mask = is_yellowish(a)
+    h, w = mask.shape
     visited = np.zeros((h, w), dtype=bool)
     dq = deque()
 
     def seed(y, x):
-        if near_white[y, x] and not visited[y, x]:
+        if mask[y, x] and not visited[y, x]:
             visited[y, x] = True
             dq.append((y, x))
 
@@ -78,72 +83,64 @@ def whiten_background(img):
         if x + 1 < w:
             seed(y, x + 1)
 
-    a[visited] = 255
-    return Image.fromarray(a, "RGB"), float(visited.mean())
+    a[visited] = yellow
+    return Image.fromarray(a, "RGB"), visited
 
 
-def content_bbox(img):
-    """토끼(어두운/유색) 픽셀의 경계 상자 (x0, y0, x1, y1) — x1/y1 포함."""
-    a = np.asarray(img.convert("RGB"))
-    dark = a.min(axis=2) < MASKABLE_CONTENT_DARK
-    ys, xs = np.where(dark)
-    return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+def bunny_stats(canvas, yellow):
+    """토끼(노란색·흰색이 아닌) 픽셀의 중심 기준 최대 반지름과 경계."""
+    a = np.asarray(canvas).astype(int)
+    is_y = is_yellowish(a)
+    is_w = a.min(axis=2) >= 235
+    bunny = (~is_y) & (~is_w)
+    ys, xs = np.where(bunny)
+    c = (canvas.width - 1) / 2.0
+    r = np.sqrt((xs - c) ** 2 + (ys - c) ** 2)
+    i = int(r.argmax())
+    return dict(x0=int(xs.min()), y0=int(ys.min()), x1=int(xs.max()), y1=int(ys.max()),
+                max_r=float(r[i]), max_r_at=(int(xs[i]), int(ys[i])))
 
 
-def make_maskable(master):
-    """512×512 maskable: 위 52px·좌우 ~60px 흰 여백, 몸통은 아래 가장자리까지."""
-    x0, y0, x1, y1 = content_bbox(master)
-    cw, ch = x1 - x0 + 1, y1 - y0 + 1
-    scale = (512 - MASKABLE_TOP_PAD) / float(ch)  # 내용 높이를 460px에 맞춤
-    new_w = int(round(cw * scale))
-    new_h = 512 - MASKABLE_TOP_PAD
-    crop = master.crop((x0, y0, x1 + 1, y1 + 1)).resize((new_w, new_h), Image.LANCZOS)
-
-    canvas = Image.new("RGB", (512, 512), WHITE)
-    off_x = (512 - new_w) // 2
-    canvas.paste(crop, (off_x, MASKABLE_TOP_PAD))
-
-    # 내용 아래(몸통 잘린 면)는 없음 — 아래 가장자리까지 내용이 닿아 있음.
-    # 위·좌우는 순백 여백 유지.
-    return canvas, dict(off_x=off_x, top=MASKABLE_TOP_PAD, new_w=new_w, new_h=new_h,
-                        scale=round(scale, 4), src_bbox=(x0, y0, x1, y1))
+def make_maskable(src, yellow):
+    side = int(round(512 * MASKABLE_SCALE))
+    scaled = src.resize((side, side), Image.LANCZOS)
+    canvas = Image.new("RGB", (512, 512), yellow)
+    off = (512 - side) // 2
+    canvas.paste(scaled, (off, off))
+    canvas, _ = unify_yellow(canvas, yellow)
+    return canvas, dict(scale=MASKABLE_SCALE, side=side, offset=off)
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SRC
-    master, whitened = whiten_background(Image.open(src))
-    print("source:", src, master.size, "whitened bg %.1f%%" % (whitened * 100))
-    print("content bbox (x0,y0,x1,y1):", content_bbox(master))
-
+    src_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SRC
+    src = Image.open(src_path).convert("RGB")
+    yellow = sample_yellow(src)
+    print("source:", src_path, src.size, "sampled yellow:", yellow, "#%02X%02X%02X" % yellow)
     os.makedirs(OUT, exist_ok=True)
 
-    # any 아이콘: 900×900 크롭 → LANCZOS 축소
-    side = ANY_CROP_SIDE
-    crop = master.crop((ANY_CROP_X, ANY_CROP_Y, ANY_CROP_X + side, ANY_CROP_Y + side))
+    # any 아이콘: 원본 정사각 전체를 LANCZOS로 축소 (노란 테두리까지 꽉 참)
     for name, px in [("icon-512.png", 512), ("icon-192.png", 192),
                      ("icon-180.png", 180), ("favicon-32.png", 32)]:
-        img = crop.resize((px, px), Image.LANCZOS)
+        img = src.resize((px, px), Image.LANCZOS)
         path = os.path.join(OUT, name)
         img.save(path, optimize=True)
-        print("saved", path, img.size)
+        print("saved", path, img.size, "corners:", img.getpixel((0, 0)), img.getpixel((px - 1, px - 1)))
 
-    # maskable
-    canvas, info = make_maskable(master)
+    # maskable: 84% 중앙 배치 + 노란 링 통일
+    canvas, info = make_maskable(src, yellow)
     path = os.path.join(OUT, "icon-512-maskable.png")
     canvas.save(path, optimize=True)
     print("saved", path, canvas.size, info)
 
-    # maskable 안전 점검: 토끼 픽셀의 중심(255.5,255.5) 기준 최대 반지름
-    a = np.asarray(canvas).astype(int)
-    dark = a.min(axis=2) < MASKABLE_CONTENT_DARK
-    ys, xs = np.where(dark)
-    r = np.sqrt((xs - 255.5) ** 2 + (ys - 255.5) ** 2)
-    i = int(r.argmax())
-    print("maskable: max r %.1f at (%d,%d) — circle 256, safe 204.8" % (r[i], xs[i], ys[i]))
-    # 귀(위쪽 45% 높이 = y < 0.45*512)만 따로
-    up = ys < 255.5
-    print("maskable: upper-half (ears/head) max r %.1f at (%d,%d)"
-          % (r[up].max(), xs[up][int(r[up].argmax())], ys[up][int(r[up].argmax())]))
+    st = bunny_stats(canvas, yellow)
+    print("maskable bunny bbox:", (st["x0"], st["y0"], st["x1"], st["y1"]),
+          "max r %.1f at %s — circle 256.0, safe 204.8" % (st["max_r"], st["max_r_at"]))
+    # 링 균일성: 캔버스 가장자리 12px 프레임이 모두 정확한 노란색인지
+    a = np.asarray(canvas)
+    frame = np.concatenate([a[:12, :].reshape(-1, 3), a[-12:, :].reshape(-1, 3),
+                            a[:, :12].reshape(-1, 3), a[:, -12:].reshape(-1, 3)])
+    print("maskable outer frame uniform yellow:", bool((frame == np.array(yellow)).all()),
+          "unique:", np.unique(frame, axis=0).tolist()[:4])
 
 
 if __name__ == "__main__":
