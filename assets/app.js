@@ -1,5 +1,5 @@
 /* ==========================================================================
-   육아온 — 전국 육아 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
+   오늘 뭐하고 놀지? — 전국 육아 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
    공통 스크립트:
    - 지역별 데이터(assets/data/<region_id>.js) 동적 로딩
    - 지역 상세 페이지: 탭·시·군·구 필터·검색·가격 2단(무료·유료)·현재 운영 상태·입장료 비교표
@@ -463,6 +463,63 @@
     return '소아청소년과 진료가 가능한 의료기관이에요. 방문 전 진료시간을 확인하세요.';
   }
 
+  /* ---------- 공공 놀이터(무료·공공데이터) 카드 초슬림 도우미 ----------
+     공공 놀이터는 대부분 같은 안내 문구(소개·무료 박스·운영/대상·출처·특징 필·안내문·해시태그)가
+     반복돼 카드 하나가 휴대폰 화면을 다 차지했다. 반복 문구는 덜어내고
+     시설면적·특이 시설처럼 실제로 구별되는 값만 남긴다. */
+  var PUBLIC_PLAY_FEATURE_BOILERPLATE = {
+    '어린이 놀이시설': 1, '공공 운영': 1, '실외 놀이시설': 1, '실내 놀이시설': 1
+  };
+  function isPublicPlayItem(item) {
+    return !!(item && item.tier && item.kind === '공공 놀이터');
+  }
+  /* '공공 어린이놀이터 (도시공원)'처럼 '서산시 · 공공 놀이터'와 같은 말만 반복하는 유형 */
+  function isGenericPublicPlayType(type) {
+    var t = String(type || '').trim();
+    return /^(공공 )?어린이놀이(터|시설)$/.test(t) ||
+      /^(공공 )?어린이놀이터 \(도시공원\)$/.test(t) ||
+      /^도시공원 어린이놀이터$/.test(t) ||
+      /^공원 어린이놀이터$/.test(t) ||
+      /^어린이공원$/.test(t);
+  }
+  function publicPlaySubType(type) {
+    var t = String(type || '').trim();
+    if (!t || isGenericPublicPlayType(t)) return '';
+    /* '공공 어린이놀이터 (도시공원) (실내)'처럼 반복 유형에 꼬리만 구별되는 경우 꼬리만 남긴다. */
+    var m = t.match(/^(?:공공 )?어린이놀이터 \(도시공원\) \((.+)\)$/);
+    if (m) return m[1].trim();
+    return t;
+  }
+  function publicPlayExtras(item) {
+    var area = '', extras = [];
+    ((item && item.features) || []).forEach(function (f) {
+      if (f == null) return;
+      var t = String(f).trim();
+      if (!t || PUBLIC_PLAY_FEATURE_BOILERPLATE[t]) return;
+      var m = t.match(/^시설면적\s*(.+)$/);
+      if (m) { area = m[1].trim(); return; }
+      extras.push(t);
+    });
+    return { area: area, extras: extras };
+  }
+  /* 놀이터·키즈카페 카드의 '출처' 행이 반복 문구인지 판별.
+     공공 놀이터는 항상 빼고, 그 밖에는 '네이버 플레이스 공개 정보'·'공공데이터포털'만 있는
+     반복 출처를 뺀다. 공식 홈페이지 등 구체적인 출처는 그대로 남긴다. */
+  function isBoilerplatePlaySource(item) {
+    if (!item) return true;
+    if (isPublicPlayItem(item)) return true;
+    var raw = item.source;
+    if (raw == null || raw === '' || typeof raw === 'number') return true;
+    var rest = String(raw)
+      .replace(/네이버 플레이스 공개 정보/g, '')
+      .replace(/네이버 플레이스/g, '')
+      .replace(/기존 공공데이터/g, '')
+      .replace(/공공데이터포털/g, '')
+      .replace(/\(20\d\d-\d\d-\d\d[^)]*\)/g, '')
+      .replace(/[\s·,\-()]/g, '');
+    return rest === '';
+  }
+
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
   var CURRENT_META = null;
   /* 지도 검색어는 시설명(item.name)만 사용한다.
@@ -497,18 +554,19 @@
     /* 카카오맵 공식 검색 링크 (map.kakao.com/link/search/<검색어>) */
     return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQueryText(item));
   }
-  function mapActionsHtml(item) {
+  function mapActionsHtml(item, compact) {
     var n = esc(naverMapUrl(item));
     var k = esc(kakaoMapUrl(item));
+    var cc = compact ? ' is-compact' : '';
     /* 피클 미니앱에서는 외부로 나가는 평범한 <a href="https://…"> 링크만 동작하므로
        target(새 창)이나 rel, JS preventDefault 없이 같은 창을 쓰는 링크로 둔다.
        혹시 미니앱 WebView가 스크립트로 만든 링크를 열지 못하는 경우를 대비해
        주소를 복사할 수 있는 버튼도 함께 둔다. */
-    return '<div class="card-actions">' +
+    return '<div class="card-actions' + cc + '">' +
       '<a class="btn btn-outline btn-map" href="' + n + '">🗺️ 네이버 지도(사진·리뷰)</a>' +
       '<a class="btn btn-outline btn-map-kakao" href="' + k + '">카카오맵</a>' +
       '</div>' +
-      '<div class="map-copy-wrap">' +
+      '<div class="map-copy-wrap' + cc + '">' +
       '<div class="map-copy-row">' +
       '<button type="button" class="map-copy-btn" data-copy-naver="' + n + '" data-copy-kakao="' + k + '" aria-expanded="false">📋 지도 링크 복사</button>' +
       '</div>' +
@@ -1165,9 +1223,8 @@
       if (!data || !parkingItems().length) return '';
       if (hasCoord(item)) {
         var near = nearbyParking(item.lat, item.lng);
-        if (!near.length) {
-          return '<p class="nearby-parking is-empty">🅿️ 주변 1km 이내 등록된 주차장이 없어요</p>';
-        }
+        /* 실제 1km 주차장이 있을 때만 박스를 보여 준다 — 빈 안내 박스는 카드만 길어지게 한다. */
+        if (!near.length) return '';
         return '<details class="nearby-parking" data-nearby-lat="' + item.lat + '" data-nearby-lng="' + item.lng + '">' +
           '<summary>🅿️ 주변 1km 주차장 ' + near.length + '곳</summary>' +
           '<div class="nearby-parking-body" data-filled="0"></div>' +
@@ -1183,7 +1240,8 @@
             '</details>';
         }
       }
-      return '<p class="nearby-parking is-pending">🅿️ 좌표 정보 준비 중 (지역 주차장 탭에서 확인)</p>';
+      /* 좌표가 없고 같은 동 주차장도 없으면 빈 '좌표 정보 준비 중' 박스를 넣지 않는다. */
+      return '';
     }
     function fillNearbyParking(det) {
       var body = det.querySelector('.nearby-parking-body');
@@ -1251,7 +1309,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 육아온';
+        document.title = meta.name + ' 육아 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 오늘 뭐하고 놀지?';
       }
     }
 
@@ -1764,6 +1822,10 @@
     function itemCardHtml(item, opts) {
       opts = opts || {};
       var isPlay = !!item.tier;
+      /* 공공 놀이터(무료·공공데이터)는 반복 안내 문구를 덜어낸 초슬림 카드로 그린다.
+         유료·실내 키즈카페 등 다른 놀이터 카드는 기존 구성을 그대로 둔다. */
+      var isPublicPlay = isPublicPlayItem(item);
+      var pp = isPublicPlay ? publicPlayExtras(item) : null;
       var metaText = esc(item.district) + ' · ' + esc(isPlay ? (item.kind || item.type) : item.type) + nearBadgeHtml(item);
 
       var badges = '';
@@ -1772,14 +1834,18 @@
         badges += '<span class="data-badge is-pedi-dent">🦷 소아치과 전문의 ' + esc(item.pediDent) + '명</span>';
       }
       if (item.real) {
-        badges += item.naverPlace
-          ? '<span class="data-badge is-real">네이버 플레이스 확인</span>'
-          : (item.private
-            ? '<span class="data-badge is-real">공식 홈페이지 확인</span>'
-            : '<span class="data-badge is-real">실제 공공데이터</span>');
+        /* 공공 놀이터의 '🆓 무료' 배지 옆 '실제 공공데이터' 배지는 반복 문구라 뺀다. */
+        if (!isPublicPlay) {
+          badges += item.naverPlace
+            ? '<span class="data-badge is-real">네이버 플레이스 확인</span>'
+            : (item.private
+              ? '<span class="data-badge is-real">공식 홈페이지 확인</span>'
+              : '<span class="data-badge is-real">실제 공공데이터</span>');
+        }
       } else {
         badges += '<span class="data-badge">시안 예시 데이터</span>';
       }
+      if (pp && pp.area) badges += '<span class="play-area-badge">면적 ' + esc(pp.area) + '</span>';
 
       var statusHtml = '';
       if (opts.showStatus && (item.schedule || item.hoursUnknown)) statusHtml = hoursBoxHtml(item, opts.now);
@@ -1793,13 +1859,20 @@
             item.address ? ['위치', item.address] : null,
             item.phone ? ['문의', item.phone] : null
           ].filter(Boolean)
-        : [
-            item.address ? ['위치', item.address] : null,
-            item.hours ? ['운영', item.hours] : null,
-            item.target ? ['대상', item.target] : null,
-            item.phone ? ['문의', item.phone] : null,
-            item.source != null && item.source !== '' ? ['출처', sval(item.source)] : null
-          ].filter(Boolean);
+        : (isPublicPlay
+          ? [
+              item.address ? ['위치', item.address] : null,
+              (item.hours && !/^(상시 개방|운영시간 확인 필요)/.test(item.hours)) ? ['운영', item.hours] : null,
+              (item.target && item.target !== '영유아~초등 저학년') ? ['대상', item.target] : null,
+              item.phone ? ['문의', item.phone] : null
+            ].filter(Boolean)
+          : [
+              item.address ? ['위치', item.address] : null,
+              item.hours ? ['운영', item.hours] : null,
+              item.target ? ['대상', item.target] : null,
+              item.phone ? ['문의', item.phone] : null,
+              (!isBoilerplatePlaySource(item) && item.source != null && item.source !== '') ? ['출처', sval(item.source)] : null
+            ].filter(Boolean));
 
       var factsHtml = facts.map(function (pair) {
         return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
@@ -1822,7 +1895,8 @@
           '<div class="info-card-title">' +
             '<p class="info-meta">' + metaText + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
-            (isPlay && item.type ? '<p class="info-sub">' + esc(item.type) + '</p>' : '') +
+            (isPlay && item.type && !(isPublicPlay && !publicPlaySubType(item.type))
+              ? '<p class="info-sub">' + esc(isPublicPlay ? publicPlaySubType(item.type) : item.type) + '</p>' : '') +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>';
@@ -1842,6 +1916,24 @@
           nearbyParkingHtml(item) +
           saveRow +
           mapActionsHtml(item) +
+          '</article>';
+      }
+
+      /* 🧹 공공 놀이터 초슬림 카드 — 제목·'🆓 무료' 배지, 위치(+면적·특이 시설),
+         실제 1km 주차장(있을 때), ☆ 찜·가봤어요·📍 가까운 순 한 줄, 지도 버튼만 남긴다.
+         반복 소개문·무료 박스·운영/대상·출처·특징 필·안내문·해시태그는 넣지 않는다. */
+      if (isPublicPlay) {
+        var ppExtras = (pp && pp.extras && pp.extras.length)
+          ? '<p class="play-extras">' + pp.extras.map(function (f) { return esc(f); }).join(' · ') + '</p>'
+          : '';
+        return '<article class="info-card is-play is-public-play' + visCls + '">' +
+          photoHtml +
+          headHtml +
+          (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
+          ppExtras +
+          nearbyParkingHtml(item) +
+          saveRow +
+          mapActionsHtml(item, true) +
           '</article>';
       }
 
@@ -1866,7 +1958,7 @@
 
     /* ----- 놀이터·키즈카페 탭 (무료·유료 2단 분류) ----- */
     function tierGuideHtml() {
-      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 유료</strong> 2가지와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. <strong>정확한 입장료·이용요금은 카드와 입장료·이용요금 비교 탭</strong>에서 확인할 수 있어요. 공공데이터와 민간 시설 공식 홈페이지에서 확인한 <strong>출처·기준일(2026-12-20 확인)</strong>을 표시했고, 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
+      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 유료</strong> 2가지와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. <strong>정확한 입장료·이용요금은 카드와 입장료·이용요금 비교 탭</strong>에서 확인할 수 있어요. 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
     }
 
     function renderPlay(tabDef, q) {
@@ -3287,7 +3379,7 @@
       var addr = addrEl ? addrEl.value.trim() : '';
       var memo = memoEl ? memoEl.value.trim() : '';
       var lines = [
-        '[육아온 장소 추가 요청]',
+        '[오늘 뭐하고 놀지? 장소 추가 요청]',
         '• 지역: ' + (region || '(미선택)'),
         '• 장소명: ' + (name || '(미입력)'),
         '• 종류: ' + (kind || '(미선택)'),
@@ -3796,7 +3888,7 @@
     window.addEventListener('appinstalled', function () {
       deferredPrompt = null;
       hideInstallButtons();
-      showToast('📲 홈 화면에 육아온 앱을 설치했어요!');
+      showToast('📲 홈 화면에 오늘 뭐하고 놀지? 앱을 설치했어요!');
     });
 
     installBtns.forEach(function (btn) {
@@ -3840,8 +3932,8 @@
     var shareBtns = $$('[data-share-app]');
     if (!shareBtns.length) return;
 
-    var SHARE_TITLE = '육아온 — 우리 동네 생활정보';
-    var SHARE_TEXT = '육아온 — 전국 놀이터·키즈카페·맛집·병원·약국·주차장·관광지·축제 정보';
+    var SHARE_TITLE = '오늘 뭐하고 놀지? — 우리 동네 생활정보';
+    var SHARE_TEXT = '오늘 뭐하고 놀지? — 전국 놀이터·키즈카페·맛집·병원·약국·주차장·관광지·축제 정보';
     var HUB_URL = 'https://kids-info-kr.github.io/';
     var COPY_TOAST = '🔗 링크를 복사했어요! 친구에게 붙여넣어 공유해 보세요.';
 
