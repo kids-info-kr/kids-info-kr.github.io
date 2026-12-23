@@ -522,11 +522,56 @@
 
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
   var CURRENT_META = null;
-  /* 지도 검색어는 시설명(item.name)만 사용한다.
-     예전처럼 뒤에 시·군·구나 시·도를 붙이지 않고, 놀이터·주차장·공원도
-     주소 대신 시설명으로 검색한다. */
+  /* 지도 검색어: 시설명만 넣으면 같은 이름의 다른 지역 시설(예: 서울 강남 청담약국)이
+     먼저 나와서, 주소의 시·도 + 시·군·구 + 동·읍·면(주소에 없으면 도로명)을 앞에 붙인다.
+     예) 청담약국(충청남도 서산시 석림동) → "충청남도 서산시 석림동 청담약국"
+     · 시설명에 이미 들어 있는 지역명은 겹쳐서 붙이지 않는다.
+     · 시설명에 시·군·구 이름이 들어 있거나(예: '금산군 도심속 유아숲체험원')
+       동 이름이 들어 있으면(예: '쌍문2동 공립 작은도서관') 그 이름으로 이미 지역이 잡히므로
+       시·군·구·동·도로명은 더 붙이지 않는다. */
   function mapQueryText(item) {
-    return String(item && item.name != null ? item.name : '').trim();
+    var name = String(item && item.name != null ? item.name : '').trim();
+    if (!name) return '';
+    var district = String(item && item.district != null ? item.district : '')
+      .replace(/\s+/g, ' ').trim();
+    var addr = String(item && item.address != null ? item.address : '')
+      .replace(/[(),]/g, ' ').replace(/\s+/g, ' ').trim();
+    var toks = addr ? addr.split(' ') : [];
+    var parts = [];
+    function add(tok) {
+      if (!tok || name.indexOf(tok) !== -1 || parts.indexOf(tok) !== -1) return;
+      parts.push(tok);
+    }
+    /* 시·도 — 정식 명칭(충청남도 · 서울특별시 · 전남광주통합특별시)과 약칭(충남 · 경기 등) */
+    if (toks.length && (/(특별시|광역시|특별자치시|특별자치도|도)$/.test(toks[0]) ||
+        /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)$/.test(toks[0]))) {
+      add(toks[0]);
+    }
+    /* 시·군·구 — item.district, 없으면 주소 앞 두 토큰 */
+    var distToks = district ? district.split(' ') : toks.slice(0, 2);
+    var distInName = !!distToks.length && name.indexOf(distToks[0]) !== -1;
+    if (!distInName) {
+      for (var i = 0; i < distToks.length; i++) add(distToks[i]);
+      /* 동·읍·면(주소에 있으면) 또는 도로명 — 같은 시·군·구 안에 같은 이름이 더 있을 때 구분해 준다. */
+      var areaRe = /^[가-힣][가-힣0-9]{0,5}(?:동|읍|면)$/;
+      var roadRe = /^[가-힣0-9]+(?:로|길)$/;
+      var nameToks = name.split(/\s+/);
+      var nameHasDong = false;
+      for (var n = 0; n < nameToks.length; n++) {
+        if (areaRe.test(nameToks[n]) && nameToks[n] !== '상가동' && nameToks[n] !== '아파트동') { nameHasDong = true; break; }
+      }
+      if (!nameHasDong) {
+        var dong = '', road = '';
+        for (var t = 0; t < toks.length; t++) {
+          var tk = toks[t];
+          if (!dong && areaRe.test(tk) && tk !== '상가동' && tk !== '아파트동') dong = tk;
+          if (!road && roadRe.test(tk)) road = tk;
+        }
+        add(dong || road);
+      }
+    }
+    parts.push(name);
+    return parts.join(' ');
   }
   /* 네이버 플레이스 ID가 확인된 곳(맛집·카페, 키즈카페, 확인된 놀이터 등)은
      검색 결과 목록이 아니라 장소 상세 페이지(m.place.naver.com/place/<id>/home)로 바로 연다. */
@@ -543,16 +588,25 @@
     var pid = naverPlaceIdOf(item);
     return pid ? ('https://m.place.naver.com/place/' + pid + '/home') : '';
   }
+  /* 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…)
+     ※ m.map.naver.com 새 모바일 지도는 주소에 x/y 좌표를 붙여도 무시하고 서울 중구를 기준으로 검색하므로
+        검색어에 시·도·시·군·구·동을 넣어 지역을 잡는다. */
+  function naverSearchUrl(query) {
+    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(query);
+  }
+  function kakaoSearchUrl(query) {
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(query);
+  }
   function naverMapUrl(item) {
     /* 플레이스 ID가 있으면 장소 상세 페이지로 직링크 */
     var direct = naverPlaceUrl(item);
     if (direct) return direct;
-    /* 없으면 모바일 네이버 지도 검색 (m.map.naver.com/search2/search.naver?query=… → m.map.naver.com/search?query=…) */
-    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(mapQueryText(item));
+    /* 없으면 모바일 네이버 지도 검색 */
+    return naverSearchUrl(mapQueryText(item));
   }
   function kakaoMapUrl(item) {
     /* 카카오맵 공식 검색 링크 (map.kakao.com/link/search/<검색어>) */
-    return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQueryText(item));
+    return kakaoSearchUrl(mapQueryText(item));
   }
   function mapActionsHtml(item, compact) {
     var n = esc(naverMapUrl(item));
@@ -3671,6 +3725,12 @@
   function savedRowHtml(e) {
     var meta = [e.regionName, e.district, e.tabLabel].filter(Boolean).join(' · ');
     var nameForUrl = e.name || '';
+    /* 저장해 둔 예전 검색 링크(시설명만 들어간 주소)는 시·도·시·군·구·동이 들어간 새 검색어로 다시 만든다.
+       네이버 플레이스 상세 링크(m.place.naver.com/place/<id>)는 그대로 둔다. */
+    var savedQuery = mapQueryText({ name: nameForUrl, district: e.district || '', address: e.address || '' });
+    var savedNaver = /^https:\/\/m\.place\.naver\.com\/place\/\d+/.test(e.naverPlaceUrl || '')
+      ? e.naverPlaceUrl
+      : naverSearchUrl(savedQuery);
     var c = {
       key: e.id,
       regionId: e.regionId || '',
@@ -3681,8 +3741,8 @@
       name: nameForUrl,
       categoryLabel: e.categoryLabel || '',
       address: e.address || '',
-      naver: e.naverPlaceUrl || ('https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(nameForUrl)),
-      kakao: e.kakaoMapUrl || ('https://map.kakao.com/link/search/' + encodeURIComponent(nameForUrl))
+      naver: savedNaver,
+      kakao: kakaoSearchUrl(savedQuery)
     };
     return '<article class="saved-row"' + savedDataAttrs(c) + '>' +
       '<div class="saved-row-head">' +
