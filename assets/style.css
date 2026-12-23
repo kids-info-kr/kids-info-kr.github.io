@@ -1818,6 +1818,26 @@ img {
   min-width: 22px;
 }
 
+/* 관광지 탭 '구분' 칩: 360px 모바일에서 10개 칩이 6줄을 차지하던 것을 4줄로 줄이도록
+   이 그룹만 글자·안쪽 여백·칸 사이를 조인다(칩 높이는 30px 이상 유지). */
+.chip-group[data-chip-group="tourKind"] { gap: 4px; }
+.chip-group[data-chip-group="tourKind"] .chip-group-label {
+  min-width: 20px;
+  padding-top: 7px;
+}
+.chip-group[data-chip-group="tourKind"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="tourKind"] .chip {
+  min-height: 30px;
+  padding: 5px 6px;
+  font-size: 0.72rem;
+  letter-spacing: -0.01em;
+}
+.chip-group[data-chip-group="tourKind"] .chip-count {
+  margin-left: 2px;
+  padding: 1px 4px 2px;
+  font-size: 0.61rem;
+}
+
 /* 가격 안내 · 기준 시각 안내 */
 .tier-guide,
 .status-time {
@@ -3843,30 +3863,26 @@ body.modal-open { overflow: hidden; }
   white-space: nowrap;
   vertical-align: middle;
 }
-.near-base-row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
+/* 카드 안 '📍 가까운 순' — ☆ 찜 · 가봤어요(.save-row)와 같은 줄에 나란히 붙는다. */
 .near-base-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 5px 11px;
+  min-height: 34px;
+  padding: 6px 11px;
   border: 1.5px dashed var(--line-strong, #d8cbbd);
   border-radius: 999px;
   background: var(--surface, #fff);
   color: var(--ink-soft, #5c5147);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
 }
 .near-base-btn:hover { border-color: var(--brand, #f26b4e); color: var(--brand-dark, #c2472d); }
 .near-base-btn.is-active { background: #EAF6F1; border-style: solid; border-color: #8FCFB7; color: #1F5C4A; }
-.near-base-row + .card-actions { margin-top: 8px; }
 .clinics-loading {
   margin: 0 0 12px;
   padding: 9px 12px;
@@ -4318,7 +4334,7 @@ body.wp-open { overflow: hidden; }
   color: #4B3D7A;
 }
 
-/* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 슬림 1줄 + 1줄 고지) ---------- */
+/* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 골드박스처럼 눈에 띄는 파란 배너) ---------- */
 .mt-cta {
   margin: 0 0 12px;
   min-width: 0;
@@ -4328,56 +4344,82 @@ body.wp-open { overflow: hidden; }
 .mt-cta-bar {
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 8px 10px;
   box-sizing: border-box;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid #BFE4EC;
-  background: linear-gradient(90deg, #E8F6FC 0%, #E5F8F3 100%);
-  color: #0B6478;
-  font-size: clamp(0.74rem, 3.2vw, 0.88rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  min-height: 76px;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid #0052CC;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, #0B84FE 0%, #0052CC 100%);
+  color: #FFFFFF;
+  font-size: 0.9rem;
   text-decoration: none;
-  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 82, 204, 0.24);
+  transition: transform 0.15s, box-shadow 0.15s;
   min-width: 0;
   max-width: 100%;
-  transition: background 0.15s, border-color 0.15s;
 }
 
 .mt-cta-bar:hover,
 .mt-cta-bar:focus-visible {
-  border-color: #2E9DB8;
-  background: linear-gradient(90deg, #DDF2FA 0%, #DCF5EE 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 82, 204, 0.30);
 }
 
-.mt-cta-label {
-  flex-shrink: 0;
-  font-weight: 900;
+.mt-cta-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.mt-cta-dot {
-  flex-shrink: 0;
-  opacity: 0.55;
+.mt-cta-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .mt-cta-text {
-  flex: 1 1 auto;
-  min-width: 0;
+  max-width: 100%;
+  font-size: clamp(0.95rem, 4.4vw, 1.08rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.mt-cta-arrow {
+.mt-cta-cta {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0052CC;
+  font-size: 0.78rem;
   font-weight: 900;
-  color: #0A7E98;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 40, 110, 0.18);
 }
 
 .mt-cta-disclosure {
-  margin: 5px 0 0;
+  margin: 6px 0 0;
   font-size: clamp(8.05px, 2.42vw, 10.35px);
   line-height: 1.45;
   letter-spacing: -0.04em;

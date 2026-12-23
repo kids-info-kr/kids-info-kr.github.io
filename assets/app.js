@@ -946,15 +946,16 @@
       if (d == null) return '';
       return ' <span class="near-badge">📍 ' + esc(fmtNearDist(d)) + '</span>';
     }
-    /* 카드에서 이 장소를 기준점으로 삼는 버튼 (좌표가 있는 카드에만) */
-    function cardNearbyRow(item) {
+    /* 카드에서 이 장소를 기준점으로 삼는 버튼 (좌표가 있는 카드에만).
+       ☆ 찜 · 가봤어요와 같은 줄(.save-row)에 나란히 들어가므로 짧게 '📍 가까운 순'으로 쓰고
+       aria-label 에 '이 장소 기준 가까운 순'을 남긴다. */
+    function cardNearbyBtnHtml(item) {
       if (!hasCoord(item)) return '';
       var on = nearbyActive() && geo.mode === 'place' && geo.name === item.name && geo.lat === item.lat && geo.lng === item.lng;
-      return '<div class="near-base-row">' +
-        '<button type="button" class="near-base-btn' + (on ? ' is-active' : '') + '"' +
+      return '<button type="button" class="near-base-btn' + (on ? ' is-active' : '') + '"' +
         ' data-near-lat="' + item.lat + '" data-near-lng="' + item.lng + '" data-near-name="' + esc(item.name) + '"' +
-        ' aria-pressed="' + (on ? 'true' : 'false') + '">📍 이 장소 기준 가까운 순</button>' +
-        '</div>';
+        ' aria-label="이 장소 기준 가까운 순" title="이 장소 기준 가까운 순으로 정렬"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">📍 가까운 순</button>';
     }
     function updateNearbyUi() {
       var on = nearbyActive();
@@ -1757,7 +1758,7 @@
         naver: naverMapUrl(item),
         kakao: kakaoMapUrl(item)
       };
-      return savedCardRowHtml(c);
+      return savedCardRowHtml(c, cardNearbyBtnHtml(item));
     }
 
     function itemCardHtml(item, opts) {
@@ -1840,7 +1841,6 @@
           (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
           nearbyParkingHtml(item) +
           saveRow +
-          cardNearbyRow(item) +
           mapActionsHtml(item) +
           '</article>';
       }
@@ -1860,7 +1860,6 @@
         '<div class="tag-row">' + tags + '</div>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -1954,7 +1953,6 @@
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         (placeLink ? '<div class="card-actions card-actions-sub">' + placeLink + '</div>' : '') +
         '</article>';
@@ -2109,7 +2107,6 @@
         '<dl class="info-list">' + factsHtml + '</dl>' +
         '<p class="card-note">출처: 국토교통부 전국주차장정보표준데이터 (2026-12 조회) · 요금·운영시간은 변경될 수 있어 방문 전 현장 안내를 확인하세요.</p>' +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -2164,7 +2161,6 @@
         '<p class="card-note">출처: 국토교통부 전국도시공원정보표준데이터 (2026-12 조회) · 시설 정비로 일시 통제될 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -2223,7 +2219,6 @@
         '<p class="card-note">출처: 전국도서관표준데이터 (2026-12 조회) · 운영시간·휴관일은 기관 사정에 따라 달라질 수 있어요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         homeLink +
         '</article>';
@@ -2309,11 +2304,13 @@
     var MYREALTRIP_URL = 'https://myrealt.rip/1K6Xw1e';
     function tourAffiliateHtml() {
       return '<div class="mt-cta">' +
-        '<a class="mt-cta-bar" href="' + MYREALTRIP_URL + '" target="_blank" rel="noopener sponsored">' +
-          '<span class="mt-cta-label">🎟 마이리얼트립</span>' +
-          '<span class="mt-cta-dot" aria-hidden="true">·</span>' +
-          '<span class="mt-cta-text">티켓·투어·숙소 특가 보기</span>' +
-          '<span class="mt-cta-arrow" aria-hidden="true">→</span>' +
+        '<a class="mt-cta-bar" href="' + MYREALTRIP_URL + '" target="_blank" rel="noopener sponsored"' +
+          ' aria-label="마이리얼트립 특가 보기 — 티켓·투어·숙소 최저가 확인 (새 창)">' +
+          '<span class="mt-cta-copy">' +
+            '<span class="mt-cta-badge">티켓 · 투어 · 숙소</span>' +
+            '<span class="mt-cta-text">마이리얼트립 특가 보기</span>' +
+          '</span>' +
+          '<span class="mt-cta-cta">최저가 확인 →</span>' +
         '</a>' +
         '<p class="mt-cta-disclosure">이 링크는 마이리얼트립 마케팅 파트너 활동으로, 예약 시 수수료를 제공받을 수 있습니다.</p>' +
       '</div>';
@@ -2360,7 +2357,7 @@
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
         (isApi || isNaver) ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
-        (!isApi && !isNaver && item.fac) ? ['편의·문화시설', item.fac] : null,
+        (!isApi && !isNaver && item.fac) ? ['편의', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
@@ -2414,7 +2411,6 @@
         guideLink +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -2429,12 +2425,11 @@
       items = orderByNear(items);
       items = visitedLast(items, 'tour');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터</strong>와 한국관광공사 <strong>TourAPI(KorService2)</strong>의 관광지·문화시설(박물관·미술관·과학관)·체험·레포츠·관광단지 정보를 합쳐 담았어요(2026-12 조회). <strong>👶 영유아 편의</strong> 필터를 켜면 한국관광공사 <strong>무장애 여행 정보(KorWithService2)</strong>에서 유모차 대여·수유실·영유아 편의가 확인된 곳만 볼 수 있어요. 입장료와 운영시간은 관광지 공식 안내를 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = tourAffiliateHtml() + guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = tourAffiliateHtml() + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
       }
-      resultArea.innerHTML = tourAffiliateHtml() + guide +
+      resultArea.innerHTML = tourAffiliateHtml() +
         listGridHtml(items, function (it) { return tourCardHtml(it); }, '곳');
     }
 
@@ -2537,7 +2532,6 @@
         '<p class="card-note">출처: 한국관광공사 TourAPI(축제·공연·행사, 2026-12-22 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + ' · 운영시간·입장료·프로그램은 바뀔 수 있어요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         homeLink +
         '</article>';
@@ -2717,7 +2711,6 @@
         '<p class="card-note">출처: ' + esc(MART_BRAND_SOURCE[item.brandCode] || '공식 매장찾기') + ' (2026-12-23 확인) · 영업시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -2776,7 +2769,6 @@
         '<p class="card-note">출처: 행정안전부 동물_동물병원(지방행정인허가) 영업/정상 등록 정보 (2026-12 조회) · 진료시간·진료 대상은 제공되지 않아요.</p>' +
         nearbyParkingHtml(item) +
         saveRow +
-        cardNearbyRow(item) +
         mapActionsHtml(item) +
         '</article>';
     }
@@ -3494,12 +3486,13 @@
     return '<button type="button" class="' + cls + (on ? ' is-active' : '') + '" data-save-toggle="' + field + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
   }
 
-  /* 카드용 저장 버튼 한 줄 (지도 버튼 바로 위) */
-  function savedCardRowHtml(c) {
+  /* 카드용 저장 버튼 한 줄 (지도 버튼 바로 위) — ★ 찜 · 가봤어요 · 📍 가까운 순을 한 줄에 둔다. */
+  function savedCardRowHtml(c, extraHtml) {
     var cur = savedLoad()[c.key];
     return '<div class="save-row"' + savedDataAttrs(c) + ' role="group" aria-label="내 저장">' +
       savedPillHtml('wish', !!(cur && cur.wish)) +
       savedPillHtml('visited', !!(cur && cur.visited)) +
+      (extraHtml || '') +
       '</div>';
   }
 
