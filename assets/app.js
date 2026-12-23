@@ -55,8 +55,7 @@
 
   /* ---------- 복사 도우미 (지도 링크 복사 등) ----------
      피클 미니앱 화면에서는 브라우저 클립보드 API 가 동작하지 않으므로 쓰지 않는다.
-     textarea + execCommand('copy') 를 시도하고, 안 되면 카드 안에 보여 주는
-     선택 가능한 주소 글(길게 눌러 복사)을 쓰게 한다. */
+     navigator.clipboard 를 먼저 쓰고, 실패하면 textarea + execCommand('copy') 로 시도한다. */
   function copyViaTextarea(text) {
     try {
       var ta = document.createElement('textarea');
@@ -74,6 +73,19 @@
     } catch (e) {
       return false;
     }
+  }
+  /* 클립보드 복사: navigator.clipboard 우선, 안 되면 textarea + execCommand */
+  function copyTextToClipboard(text, done) {
+    function finish(ok) { done(!!ok); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { finish(true); }).catch(function () {
+          finish(copyViaTextarea(text));
+        });
+        return;
+      }
+    } catch (e) { /* 아래 textarea 방식으로 이어서 시도 */ }
+    finish(copyViaTextarea(text));
   }
 
   /* ---------- 링크 자리 클릭 안내 ---------- */
@@ -719,21 +731,12 @@
     var cc = compact ? ' is-compact' : '';
     /* 피클 미니앱에서는 외부로 나가는 평범한 <a href="https://…"> 링크만 동작하므로
        target(새 창)이나 rel, JS preventDefault 없이 같은 창을 쓰는 링크로 둔다.
-       혹시 미니앱 WebView가 스크립트로 만든 링크를 열지 못하는 경우를 대비해
-       주소를 복사할 수 있는 버튼도 함께 둔다. */
-    return '<div class="card-actions' + cc + '">' +
-      '<a class="btn btn-outline btn-map" href="' + n + '">🗺️ 네이버 지도(사진·리뷰)</a>' +
+       지도 버튼과 복사 아이콘 4개를 한 줄에 둔다: [🗺️ 네이버 지도] [📋] [카카오맵] [📋] */
+    return '<div class="card-actions card-actions-map' + cc + '">' +
+      '<a class="btn btn-outline btn-map" href="' + n + '">🗺️ 네이버 지도</a>' +
+      '<button type="button" class="map-copy-icon" data-copy-url="' + n + '" data-copy-label="네이버 지도" aria-label="네이버 지도 링크 복사" title="네이버 지도 링크 복사">📋</button>' +
       '<a class="btn btn-outline btn-map-kakao" href="' + k + '">카카오맵</a>' +
-      '</div>' +
-      '<div class="map-copy-wrap' + cc + '">' +
-      '<div class="map-copy-row">' +
-      '<button type="button" class="map-copy-btn" data-copy-naver="' + n + '" data-copy-kakao="' + k + '" aria-expanded="false">📋 지도 링크 복사</button>' +
-      '</div>' +
-      '<div class="map-copy-box" hidden>' +
-      '<p class="map-copy-line"><span class="map-copy-label">네이버 지도</span> <span class="map-copy-url" data-copy-show="naver"></span></p>' +
-      '<p class="map-copy-line"><span class="map-copy-label">카카오맵</span> <span class="map-copy-url" data-copy-show="kakao"></span></p>' +
-      '<small>주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.</small>' +
-      '</div>' +
+      '<button type="button" class="map-copy-icon" data-copy-url="' + k + '" data-copy-label="카카오맵" aria-label="카카오맵 링크 복사" title="카카오맵 링크 복사">📋</button>' +
       '</div>';
   }
 
@@ -2615,7 +2618,6 @@
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
         (isApi || isNaver) ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
-        (!isApi && !isNaver && item.fac) ? ['편의', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
@@ -2631,9 +2633,13 @@
       var reviewBits = [];
       if (item.blogReviews != null) reviewBits.push('📝 블로그 후기 ' + fmtCount(item.blogReviews));
       if (item.visitorReviews != null) reviewBits.push('🧾 방문자 후기 ' + fmtCount(item.visitorReviews));
-      var priceText = item.hours ? item.hours : (isNaver ? '운영시간·입장료는 방문 전 확인' : '운영시간·입장료는 관광지 안내 확인');
-      var priceLine = '<p class="price-line">' + esc(priceText) +
-        (reviewBits.length ? '<small>' + esc(reviewBits.join(' · ')) + '</small>' : '') + '</p>';
+      /* 실제 운영시간이나 입장료가 있는 관광지에만 안내 박스를 보여 준다.
+         둘 다 없으면 '운영시간·입장료는 관광지 안내 확인' 같은 빈 안내 박스를 넣지 않는다. */
+      var priceText = item.hours || item.fee || item.admission || '';
+      var priceLine = priceText
+        ? '<p class="price-line">' + esc(priceText) +
+        (reviewBits.length ? '<small>' + esc(reviewBits.join(' · ')) + '</small>' : '') + '</p>'
+        : '';
       var photo = item.img ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '';
       var infHtml = infRows.filter(Boolean).length
         ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
@@ -3272,25 +3278,17 @@
           }
           return;
         }
-        var copyMapBtn = event.target.closest ? event.target.closest('[data-copy-naver]') : null;
+        var copyMapBtn = event.target.closest ? event.target.closest('[data-copy-url]') : null;
         if (copyMapBtn) {
-          var naverU = copyMapBtn.getAttribute('data-copy-naver') || '';
-          var kakaoU = copyMapBtn.getAttribute('data-copy-kakao') || '';
-          var copyWrap = copyMapBtn.closest ? copyMapBtn.closest('.map-copy-wrap') : null;
-          var copyBox = copyWrap ? copyWrap.querySelector('.map-copy-box') : null;
-          if (copyBox) {
-            var showN = copyBox.querySelector('[data-copy-show="naver"]');
-            var showK = copyBox.querySelector('[data-copy-show="kakao"]');
-            if (showN) showN.textContent = naverU;
-            if (showK) showK.textContent = kakaoU;
-            var opening = copyBox.hidden;
-            copyBox.hidden = !opening;
-            copyMapBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+          var copyUrl = copyMapBtn.getAttribute('data-copy-url') || '';
+          var copyLabel = copyMapBtn.getAttribute('data-copy-label') || '지도';
+          if (copyUrl) {
+            copyTextToClipboard(copyUrl, function (ok) {
+              showToast(ok
+                ? copyLabel + ' 링크를 복사했어요'
+                : copyLabel + ' 링크 복사가 안 됐어요. 브라우저 주소창에 붙여넣어 확인해 주세요.');
+            });
           }
-          var copied = copyViaTextarea(naverU + '\n' + kakaoU);
-          showToast(copied
-            ? '📋 지도 링크를 복사했어요. 브라우저 주소창에 붙여넣으면 열려요.'
-            : '아래 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.');
           return;
         }
         var listMoreBtn = event.target.closest ? event.target.closest('[data-list-more]') : null;

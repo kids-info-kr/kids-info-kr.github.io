@@ -2079,73 +2079,36 @@ img {
   max-width: 100%;
 }
 
-.map-copy-row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 6px;
+/* 지도 버튼 4개 한 줄: [🗺️ 네이버 지도] [📋] [카카오맵] [📋]
+   320px 에서도 줄바꿈·가로 넘침 없이 한 줄에 들어오게 한다. */
+.card-actions.card-actions-map {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
 }
 
-.map-copy-wrap {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.map-copy-box {
-  margin: 2px 0 4px;
-  padding: 8px 10px;
-  border: 1.5px dashed var(--line-strong, #E7D5C4);
-  border-radius: 10px;
-  background: #FFF9F1;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-}
-
-.map-copy-line {
-  margin: 0 0 4px;
-  word-break: break-all;
-  overflow-wrap: anywhere;
-}
-
-.map-copy-label {
-  font-weight: 800;
-  color: var(--brand-dark);
-}
-
-.map-copy-url {
-  color: var(--ink);
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-.map-copy-box small {
-  display: block;
-  font-size: 0.68rem;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.map-copy-btn {
+.map-copy-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 6px 4px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-dark);
+  font-size: 0.86rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.map-copy-btn:hover,
-.map-copy-btn:focus-visible {
-  color: var(--brand-dark);
+.map-copy-icon:hover,
+.map-copy-icon:focus-visible {
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .price-map-links {
@@ -2165,14 +2128,33 @@ img {
   align-items: center;
   justify-content: center;
   min-height: 40px;
-  padding: 8px 12px;
-  font-size: 0.8rem;
+  padding: 8px 10px;
+  font-size: 0.78rem;
   text-decoration: none;
   flex: 1 1 auto;
 }
 
 .btn-map-kakao {
   flex: 0 0 auto;
+}
+
+.card-actions-map .btn-map,
+.card-actions-map .btn-map-kakao {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.card-actions-map .btn-map {
+  flex: 1 1 auto;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.card-actions-map .btn-map-kakao {
+  flex: 0 0 auto;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .price-map-link {
@@ -4535,28 +4517,28 @@ body.wp-open { overflow: hidden; }
   padding: 4px 10px;
   font-size: 0.74rem;
 }
-.info-card.is-public-play .map-copy-btn {
+.info-card.is-public-play .map-copy-icon {
   min-height: 32px;
-  padding: 2px 2px;
-  font-size: 0.7rem;
+  flex-basis: 32px;
+  width: 32px;
+  font-size: 0.76rem;
 }
 
 /* 공공 놀이터 카드의 컴팩트 지도 버튼 한 벌 */
 .card-actions.is-compact {
   margin-top: 6px;
-  gap: 6px;
+  gap: 4px;
 }
 .card-actions.is-compact .btn-map,
 .card-actions.is-compact .btn-map-kakao {
   min-height: 34px;
-  padding: 5px 10px;
-  font-size: 0.76rem;
+  padding: 4px 8px;
+  font-size: 0.74rem;
 }
-.map-copy-wrap.is-compact .map-copy-row {
-  margin-top: 0;
-}
-.map-copy-wrap.is-compact .map-copy-btn {
-  min-height: 32px;
+.card-actions.is-compact .map-copy-icon {
+  min-height: 34px;
+  flex-basis: 32px;
+  width: 32px;
 }
 
 /* ==========================================================================
