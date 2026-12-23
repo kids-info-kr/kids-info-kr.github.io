@@ -4292,3 +4292,87 @@ body.wp-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .wp-wday-pop b { font-weight: 800; }
+
+/* ---------- 🌾 관광지 탭 체험 테마 배지 (체험농장 · 동물/아쿠아/워터파크 · 수목원/식물원/체험관) ---------- */
+.data-badge.is-farm {
+  background: #E7F5E1;
+  color: #2F6B2B;
+}
+
+.data-badge.is-animal {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+}
+
+.data-badge.is-garden {
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+
+/* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 슬림 1줄 + 1줄 고지) ---------- */
+.mt-cta {
+  margin: 0 0 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mt-cta-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #BFE4EC;
+  background: linear-gradient(90deg, #E8F6FC 0%, #E5F8F3 100%);
+  color: #0B6478;
+  font-size: clamp(0.74rem, 3.2vw, 0.88rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mt-cta-bar:hover,
+.mt-cta-bar:focus-visible {
+  border-color: #2E9DB8;
+  background: linear-gradient(90deg, #DDF2FA 0%, #DCF5EE 100%);
+}
+
+.mt-cta-label {
+  flex-shrink: 0;
+  font-weight: 900;
+}
+
+.mt-cta-dot {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.mt-cta-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mt-cta-arrow {
+  flex-shrink: 0;
+  font-weight: 900;
+  color: #0A7E98;
+}
+
+.mt-cta-disclosure {
+  margin: 5px 0 0;
+  font-size: clamp(8.05px, 2.42vw, 10.35px);
+  line-height: 1.45;
+  letter-spacing: -0.04em;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}

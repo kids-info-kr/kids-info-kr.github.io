@@ -671,7 +671,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223j') : (DATA_BASE + regionId + '_extra.js?v=20261223j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223n') : (DATA_BASE + regionId + '_extra.js?v=20261223n');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -756,7 +756,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223j') : (DATA_BASE + regionId + '.js?v=20261223j');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223n') : (DATA_BASE + regionId + '.js?v=20261223n');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -1302,7 +1302,7 @@
         });
       } else if (kind === 'tour') {
         collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
-          if (state.tourKind !== 'all' && it.ttype !== state.tourKind) return false;
+          if (!tourKindMatch(state.tourKind, it)) return false;
           return state.tourInfant !== 'inf' || tourHasInfant(it);
         });
       } else if (kind === 'vet') {
@@ -1635,14 +1635,15 @@
           countChipOptions(libBase, libFilters, function (id, it) { return id === 'all' || it.ltype === id; }));
       } else if (tabDef.kind === 'tour') {
         var tourBase = districtQueryItems('tour', tourHay);
-        var tourFilters = (data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }];
+        var tourFilters = ((data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }]).slice();
+        tourFilters = tourFilters.concat(tourThemeFiltersFor(data.tabs.tour));
         var tourInfFilters = [{ id: 'all', label: '전체' }, { id: 'inf', label: '👶 영유아 편의' }];
         html += chipGroupHtml('구분', tourFilters, 'tourKind', state.tourKind,
-          countChipOptions(tourBase, tourFilters, function (id, it) { return id === 'all' || it.ttype === id; },
+          countChipOptions(tourBase, tourFilters, tourKindMatch,
             function (it) { return state.tourInfant !== 'inf' || tourHasInfant(it); }));
         html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
           countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
-            function (it) { return state.tourKind === 'all' || it.ttype === state.tourKind; }));
+            function (it) { return tourKindMatch(state.tourKind, it); }));
       } else if (tabDef.kind === 'festival') {
         var festBase = districtQueryItems('festival', festivalHay);
         var ftoday = festivalToday();
@@ -2224,6 +2225,44 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
+    /* 체험 테마 칩 — farm(체험농장) · animal(동물원·아쿠아리움·워터파크) · garden(수목원·식물원·체험관).
+       해당 표시가 있는 항목이 한 곳이라도 있는 지역(데이터)에서만 칩이 자동으로 붙는다. 2~4차 배치 지역도 같은 방식. */
+    var TOUR_THEME_FILTERS = [
+      { id: 'farm', label: '🌾 체험농장', flag: 'farm' },
+      { id: 'animal', label: '🐾 동물·아쿠아·워터파크', flag: 'animal' },
+      { id: 'garden', label: '🌿 수목원·식물원·체험관', flag: 'garden' }
+    ];
+    function tourThemeFiltersFor(tab) {
+      var items = (tab && tab.items) || [];
+      var out = [];
+      for (var i = 0; i < TOUR_THEME_FILTERS.length; i++) {
+        var f = TOUR_THEME_FILTERS[i];
+        for (var j = 0; j < items.length; j++) {
+          if (items[j] && items[j][f.flag]) { out.push({ id: f.id, label: f.label }); break; }
+        }
+      }
+      return out;
+    }
+    function tourKindMatch(id, it) {
+      if (!id || id === 'all') return true;
+      if (id === 'farm') return !!(it && it.farm);
+      if (id === 'animal') return !!(it && it.animal);
+      if (id === 'garden') return !!(it && it.garden);
+      return !!(it && it.ttype === id);
+    }
+    /* 🎟 마이리얼트립 제휴 바 — 관광지(#tour)·축제·공연(#festival) 탭에만. 링크는 제휴사가 발급한 단축 링크를 그대로 쓴다(임의로 바꾸거나 만들지 않는다). */
+    var MYREALTRIP_URL = 'https://myrealt.rip/1K6Xw1e';
+    function tourAffiliateHtml() {
+      return '<div class="mt-cta">' +
+        '<a class="mt-cta-bar" href="' + MYREALTRIP_URL + '" target="_blank" rel="noopener sponsored">' +
+          '<span class="mt-cta-label">🎟 마이리얼트립</span>' +
+          '<span class="mt-cta-dot" aria-hidden="true">·</span>' +
+          '<span class="mt-cta-text">티켓·투어·숙소 특가 보기</span>' +
+          '<span class="mt-cta-arrow" aria-hidden="true">→</span>' +
+        '</a>' +
+        '<p class="mt-cta-disclosure">이 링크는 마이리얼트립 마케팅 파트너 활동으로, 예약 시 수수료를 제공받을 수 있습니다.</p>' +
+      '</div>';
+    }
     function tourHasInfant(item) {
       var inf = item && item.inf;
       return !!(inf && (inf.stroller || inf.lactationroom || inf.babysparechair || inf.infantsfamilyetc));
@@ -2246,12 +2285,17 @@
     }
     function tourHay(item) {
       return normalize([item.name, item.ttype, item.sub, item.district, item.address, item.intro, item.fac, item.phone,
+        item.hours || '',
+        item.farm ? '체험농장 딸기체험 목장 농촌체험 수확체험' : '',
+        item.animal ? '동물원 아쿠아리움 워터파크' : '',
+        item.garden ? '수목원 식물원 체험관' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
       var inf = (item && item.inf) || {};
       var acc = item.acc || [];
       var isApi = item.src === 'tourapi';
+      var isNaver = item.src === 'naver';
       var infRows = [
         inf.stroller ? ['유모차', inf.stroller] : null,
         inf.lactationroom ? ['수유실', inf.lactationroom] : null,
@@ -2260,23 +2304,35 @@
       ];
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
-        isApi ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
-        (!isApi && item.fac) ? ['편의·문화시설', item.fac] : null,
+        (isApi || isNaver) ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
+        (!isApi && !isNaver && item.fac) ? ['편의·문화시설', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
-      var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' +
+      var themeBadge = item.farm ? '<span class="data-badge is-farm">🌾 체험농장</span>'
+        : (item.animal ? '<span class="data-badge is-animal">🐾 동물·아쿠아·워터파크</span>'
+          : (item.garden ? '<span class="data-badge is-garden">🌿 수목원·식물원·체험관</span>' : ''));
+      var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' + themeBadge +
         (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
         (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');
+      var reviewBits = [];
+      if (item.blogReviews != null) reviewBits.push('📝 블로그 후기 ' + fmtCount(item.blogReviews));
+      if (item.visitorReviews != null) reviewBits.push('🧾 방문자 후기 ' + fmtCount(item.visitorReviews));
+      var priceText = item.hours ? item.hours : (isNaver ? '운영시간·입장료는 방문 전 확인' : '운영시간·입장료는 관광지 안내 확인');
+      var priceLine = '<p class="price-line">' + esc(priceText) +
+        (reviewBits.length ? '<small>' + esc(reviewBits.join(' · ')) + '</small>' : '') + '</p>';
       var photo = item.img ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '';
       var infHtml = infRows.filter(Boolean).length
         ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
         : '';
       var accHtml = acc.length ? '<p class="tour-access">♿ 무장애 편의: ' + esc(acc.join(' · ')) + '</p>' : '';
       var hasDetail = infRows.filter(Boolean).length > 0 || acc.length > 0;
-      var note = isApi
-        ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '')
-        : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '');
+      var naverBoost = item.naverPlaceId ? ' · 네이버 플레이스 정보 보강' : '';
+      var note = isNaver
+        ? '출처: 네이버 플레이스 공개 정보 (2026-12-23 확인)'
+        : (isApi
+          ? '출처: 한국관광공사 TourAPI(KorService2)' + (hasDetail ? ' · 무장애 여행 정보(KorWithService2)' : '') + ' (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + naverBoost
+          : '출처: 문화체육관광부 전국관광지정보표준데이터 (2026-12 조회)' + (item.img ? ' · 사진: 한국관광공사(공공누리)' : '') + naverBoost);
       var guideUrl = tourGuideUrl(item);
       var guideLink = guideUrl
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="' + esc(guideUrl) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
@@ -2292,7 +2348,7 @@
         '</div>' +
         photo +
         (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
-        '<p class="price-line">운영시간·입장료는 관광지 안내 확인</p>' +
+        priceLine +
         infHtml +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         accHtml +
@@ -2308,7 +2364,7 @@
       var tab = data.tabs.tour || {};
       var items = (tab.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
-        if (state.tourKind !== 'all' && item.ttype !== state.tourKind) return false;
+        if (!tourKindMatch(state.tourKind, item)) return false;
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
@@ -2317,10 +2373,10 @@
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
       var guide = '<p class="tier-guide">🎡 문화체육관광부 <strong>전국관광지정보표준데이터</strong>와 한국관광공사 <strong>TourAPI(KorService2)</strong>의 관광지·문화시설(박물관·미술관·과학관)·체험·레포츠·관광단지 정보를 합쳐 담았어요(2026-12 조회). <strong>👶 영유아 편의</strong> 필터를 켜면 한국관광공사 <strong>무장애 여행 정보(KorWithService2)</strong>에서 유모차 대여·수유실·영유아 편의가 확인된 곳만 볼 수 있어요. 입장료와 운영시간은 관광지 공식 안내를 확인하고, 카드의 <strong>주변 1km 주차장</strong>도 함께 살펴보세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = tourAffiliateHtml() + guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML = tourAffiliateHtml() + guide +
         '<div class="card-grid">' +
         items.map(function (it) { return tourCardHtml(it); }).join('') +
         '</div>';
@@ -2448,10 +2504,10 @@
       /* (마트 탭 렌더러는 아래 renderMart 참고) */
       var guide = '<p class="tier-guide">🎉 한국관광공사 <strong>TourAPI(축제·공연·행사)</strong>에서 오늘(한국 시간) 기준 <strong>진행 중·예정</strong>인 축제·공연·행사를 담았어요. <strong>진행 중 / 예정</strong>과 <strong>월</strong> 칩으로 골라 볼 수 있고, 이미 끝난 행사는 오늘 날짜 기준으로 자동으로 목록에서 빠져요. 운영시간·입장료·프로그램은 주최 측 사정으로 바뀔 수 있으니 방문 전 <strong>🔗 공식 안내</strong>를 꼭 확인하세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = tourAffiliateHtml() + guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML = tourAffiliateHtml() + guide +
         '<div class="card-grid">' +
         items.map(function (it) { return festivalCardHtml(it, today); }).join('') +
         '</div>';
