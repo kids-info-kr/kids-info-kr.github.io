@@ -632,18 +632,21 @@
   /* ======================================================================
      지역 상세 페이지 (17개 시·도 공통)
      ====================================================================== */
+  /* 지역 페이지 탭 순서 — 이 배열 하나가 모든 시·도에 적용되는 단일 순서다.
+     1 놀이터·키즈카페 · 2 관광지 · 3 축제·공연 · 4 공원 · 5 도서관 · 6 요금비교 ·
+     7 맛집·카페 · 8 병원·약국 · 9 동물병원 · 10 마트·편의점 · 11 주차장 */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
-    { id: 'food', kind: 'food' },
-    { id: 'medical', kind: 'medical' },
-    { id: 'parking', kind: 'parking' },
-    { id: 'park', kind: 'park' },
-    { id: 'library', kind: 'library' },
     { id: 'tour', kind: 'tour' },
     { id: 'festival', kind: 'festival' },
-    { id: 'mart', kind: 'mart' },
+    { id: 'park', kind: 'park' },
+    { id: 'library', kind: 'library' },
+    { id: 'prices', kind: 'prices' },
+    { id: 'food', kind: 'food' },
+    { id: 'medical', kind: 'medical' },
     { id: 'vet', kind: 'vet' },
-    { id: 'prices', kind: 'prices' }
+    { id: 'mart', kind: 'mart' },
+    { id: 'parking', kind: 'parking' }
   ];
   var TAB_MAP = {};
   var TAB_ORDER = [];
@@ -788,6 +791,14 @@
 
     var tabsEl = $('#tabbar', root);
     var tabBtns = tabsEl ? $$('.tab', tabsEl) : [];
+    /* 탭 버튼을 REGION_TABS 순서대로 다시 붙여, HTML 순서가 달라도 모든 지역이 같은 순서로 보이게 한다. */
+    (function applyTabOrder() {
+      if (!tabsEl) return;
+      var bar = tabsEl.querySelector('.tabbar') || tabsEl;
+      var byId = {};
+      $$('.tab', bar).forEach(function (btn) { byId[btn.getAttribute('data-tab')] = btn; });
+      TAB_ORDER.forEach(function (id) { if (byId[id]) bar.appendChild(byId[id]); });
+    })();
     var panel = $('#panel', root);
     var resultArea = $('#resultArea', root);
     var searchInput = $('#itemSearch', root);
@@ -805,11 +816,14 @@
     var meta = null;
     var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', martFilter: 'all', vetKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
-    /* 병원·약국 탭은 전국 약국 2만 5천여 곳이 들어가 카드가 너무 많아,
-       처음 60곳만 그리고 '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지). */
+    /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
+       한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
+       '더 보기'로 60곳씩 이어서 그린다(모바일 렌더링 지연 방지).
+       자르는 것은 화면에 그리는 배열뿐이라 필터 칩 개수·결과 수·정렬은 전체 항목 기준 그대로다. */
     var MED_PAGE_SIZE = 60;
-    var medLimit = MED_PAGE_SIZE;
-    var medPageSig = '';
+    var LIST_PAGE_SIZE = MED_PAGE_SIZE;
+    var listLimit = LIST_PAGE_SIZE;
+    var listPageSig = '';
     /* 📍 내 주변순 / 이 장소 기준 가까운 순
        · geo.mode: '' (꺼짐) · 'me' (내 위치) · 'place' (카드에서 고른 기준 장소)
        · 좌표는 이 브라우저 안에서만 거리 계산에 쓰이고 서버로 보내지 않는다. */
@@ -1867,9 +1881,7 @@
       }
 
       resultArea.innerHTML = tierGuideHtml() +
-        '<div class="card-grid">' +
-        items.map(function (it) { return itemCardHtml(it, { tabId: 'play-all' }); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return itemCardHtml(it, { tabId: 'play-all' }); }, '곳');
     }
 
     /* ----- 🍽️ 맛집·카페 탭 (블로그 리뷰 / 방문자 리뷰 분리 · 노키즈존 포함) ----- */
@@ -1964,18 +1976,43 @@
         return;
       }
 
-      resultArea.innerHTML =
-        '<div class="card-grid">' +
-        items.map(function (it) { return foodCardHtml(it); }).join('') +
-        '</div>';
+      resultArea.innerHTML = listGridHtml(items, function (it) { return foodCardHtml(it); }, '곳');
+    }
+
+    /* ----- 카드 목록 60곳씩 '더 보기' (모든 카드 탭 공통) -----
+       탭·지역·필터 칩·검색어·내 주변순/이 장소 기준이 바뀌면 표시 한도를 60곳으로 되돌리고,
+       같은 조건에서 '더 보기'를 누르면 60곳씩 늘린다. */
+    function listPageSignature() {
+      var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
+      return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
+        state.price, state.foodKind, state.foodReview, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
+        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.martFilter, state.vetKind, nearKey].join('|');
+    }
+    function listGridHtml(items, cardFn, unit) {
+      var sig = listPageSignature();
+      if (sig !== listPageSig) { listPageSig = sig; listLimit = LIST_PAGE_SIZE; }
+      var u = unit || '곳';
+      var totalCount = items.length;
+      var shown = items.slice(0, listLimit);
+      var moreHtml = '';
+      if (totalCount > shown.length) {
+        var remain = totalCount - shown.length;
+        moreHtml = '<div class="load-more-wrap">' +
+          '<p class="load-more-info">전체 ' + totalCount.toLocaleString('ko-KR') + u + ' 중 ' + shown.length.toLocaleString('ko-KR') + u + ' 표시 중</p>' +
+          '<button type="button" class="btn btn-outline load-more-btn" data-list-more="1">더 보기 (' +
+            Math.min(LIST_PAGE_SIZE, remain).toLocaleString('ko-KR') + u + ' 더 · 남은 ' + remain.toLocaleString('ko-KR') + u + ')</button>' +
+          '</div>';
+      } else if (totalCount > LIST_PAGE_SIZE) {
+        moreHtml = '<p class="load-more-info load-more-end">전체 ' + totalCount.toLocaleString('ko-KR') + u + (u === '개' ? '를' : '을') + ' 모두 표시했어요.</p>';
+      }
+      return '<div class="card-grid">' +
+        shown.map(cardFn).join('') +
+        '</div>' + moreHtml;
     }
 
     /* ----- 병원·약국 탭 (기존 심평원·E-Gen 병원·약국 + 탭을 열 때 lazy-load 하는 전국 병·의원) ----- */
     function renderMedical(tabDef, q) {
       var now = nowSeoul();
-      var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
-      var sig = (data.id || '') + '|' + state.district + '|' + state.medical + '|' + state.dept + '|' + q + '|' + nearKey;
-      if (sig !== medPageSig) { medPageSig = sig; medLimit = MED_PAGE_SIZE; }
       var items = (data.tabs.medical.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         if (!medFilterMatch(state.medical, item, now)) return false;
@@ -2022,24 +2059,8 @@
         return;
       }
 
-      var totalCount = items.length;
-      var shown = items.slice(0, medLimit);
-      var moreHtml = '';
-      if (totalCount > shown.length) {
-        var remain = totalCount - shown.length;
-        moreHtml = '<div class="load-more-wrap">' +
-          '<p class="load-more-info">전체 ' + totalCount.toLocaleString('ko-KR') + '곳 중 ' + shown.length.toLocaleString('ko-KR') + '곳 표시 중</p>' +
-          '<button type="button" class="btn btn-outline load-more-btn" data-med-more="1">더 보기 (' +
-            Math.min(MED_PAGE_SIZE, remain).toLocaleString('ko-KR') + '곳 더 · 남은 ' + remain.toLocaleString('ko-KR') + '곳)</button>' +
-          '</div>';
-      } else if (totalCount > MED_PAGE_SIZE) {
-        moreHtml = '<p class="load-more-info load-more-end">전체 ' + totalCount.toLocaleString('ko-KR') + '곳을 모두 표시했어요.</p>';
-      }
-
       resultArea.innerHTML = guide + loadingHtml +
-        '<div class="card-grid">' +
-        shown.map(function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }).join('') +
-        '</div>' + moreHtml;
+        listGridHtml(items, function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }, '곳');
     }
 
     /* ----- 공통: 사실 목록 HTML 도우미 ----- */
@@ -2101,9 +2122,7 @@
         return;
       }
       resultArea.innerHTML = guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return parkingCardHtml(it); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return parkingCardHtml(it); }, '곳');
     }
 
     /* ----- 🌳 공원 탭 ----- */
@@ -2157,9 +2176,7 @@
         return;
       }
       resultArea.innerHTML = guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return parkCardHtml(it); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return parkCardHtml(it); }, '곳');
     }
 
     /* ----- 📚 도서관 탭 ----- */
@@ -2219,9 +2236,7 @@
         return;
       }
       resultArea.innerHTML = guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return libraryCardHtml(it); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return libraryCardHtml(it); }, '곳');
     }
 
     /* ----- 🎡 관광지 탭 ----- */
@@ -2377,9 +2392,7 @@
         return;
       }
       resultArea.innerHTML = tourAffiliateHtml() + guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return tourCardHtml(it); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return tourCardHtml(it); }, '곳');
     }
 
     /* ----- 🎉 축제·공연 탭 (한국관광공사 TourAPI searchFestival2) ----- */
@@ -2508,9 +2521,7 @@
         return;
       }
       resultArea.innerHTML = tourAffiliateHtml() + guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return festivalCardHtml(it, today); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return festivalCardHtml(it, today); }, '개');
     }
 
     /* ----- 🛒 마트·편의점 탭 (전국 대형마트 5개 브랜드 + 편의점·동네 마트 네이버 지도 바로가기) ----- */
@@ -2689,9 +2700,7 @@
         return;
       }
       resultArea.innerHTML = head +
-        '<div class="card-grid">' +
-        items.map(function (it) { return martCardHtml(it, now); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return martCardHtml(it, now); }, '곳');
     }
 
     /* ----- 🐾 동물병원 탭 ----- */
@@ -2744,9 +2753,7 @@
         return;
       }
       resultArea.innerHTML = guide +
-        '<div class="card-grid">' +
-        items.map(function (it) { return vetCardHtml(it); }).join('') +
-        '</div>';
+        listGridHtml(items, function (it) { return vetCardHtml(it); }, '곳');
     }
 
     /* ----- 입장료·이용요금 비교 탭 (실제 공개 요금) ----- */
@@ -3008,9 +3015,9 @@
             : '아래 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 주세요.');
           return;
         }
-        var medMoreBtn = event.target.closest ? event.target.closest('[data-med-more]') : null;
-        if (medMoreBtn) {
-          medLimit += MED_PAGE_SIZE;
+        var listMoreBtn = event.target.closest ? event.target.closest('[data-list-more]') : null;
+        if (listMoreBtn) {
+          listLimit += LIST_PAGE_SIZE;
           renderResults();
           return;
         }
