@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">육아온</string>
+    <string name="app_name">오늘 뭐하고 놀지?</string>
     <string name="offline_title">인터넷에 연결되어 있지 않아요</string>
     <string name="offline_desc">와이파이나 모바일 데이터를 확인한 뒤\n다시 시도해 주세요.</string>
     <string name="offline_retry">다시 시도</string>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 육아온 APK 수동 빌드 스크립트 (Gradle 없이 Android SDK 빌드툴만 사용)
+# 오늘 뭐하고 놀지? APK 수동 빌드 스크립트 (Gradle 없이 Android SDK 빌드툴만 사용)
 #   필요: JDK 17, Android SDK (platforms;android-34, build-tools;34.0.0), python3
 #   사용: ANDROID_HOME=/path/to/sdk JAVA_HOME=/path/to/jdk YOOKAON_KEYSTORE=/path/key.p12 bash build.sh [출력.apk]
 set -euo pipefail
@@ -9,8 +9,8 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 BUILD_TOOLS="${BUILD_TOOLS:-$SDK/build-tools/34.0.0}"
 PLATFORM_JAR="${PLATFORM_JAR:-$SDK/platforms/android-34/android.jar}"
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}"
-VERSION_NAME="1.0.2"
-VERSION_CODE="3"
+VERSION_NAME="1.0.3"
+VERSION_CODE="4"
 BUILD="$ROOT/build"
 OUT_APK="${1:-$BUILD/yookaon-v${VERSION_NAME}.apk}"
 

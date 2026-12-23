@@ -31,7 +31,7 @@ import android.widget.Toast;
 import java.util.Locale;
 
 /**
- * 육아온 (https://kids-info-kr.github.io/) 안드로이드 WebView 래퍼.
+ * 오늘 뭐하고 놀지? (https://kids-info-kr.github.io/) 안드로이드 WebView 래퍼.
  * 같은 도메인은 앱 안에서, 외부 도메인·외부 앱 스킴(tel:, intent://, nmap:// 등)은
  * 기본 브라우저/해당 앱으로 넘긴다.
  */
