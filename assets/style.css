@@ -4546,3 +4546,48 @@ body.wp-open { overflow: hidden; }
 .map-copy-wrap.is-compact .map-copy-btn {
   min-height: 32px;
 }
+
+/* ==========================================================================
+   ✨ 카드 다듬기 (2026-12-24)
+   · 공공 놀이터 '물놀이형 놀이기구' 하늘색 배지
+   · 실내 키즈카페 부제 한 줄 · 편의시설은 잔잔한 한 줄 글자
+   ========================================================================== */
+.play-water-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E6F4FF;
+  color: #0B69A3;
+  border: 1px solid #B8DFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.info-card.is-public-play .play-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.info-card.is-public-play .play-extras-rest {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.info-card.is-kids-cafe .info-sub {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kids-cafe-amenities {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #7E6F63;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}

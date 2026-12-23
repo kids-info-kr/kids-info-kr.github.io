@@ -502,6 +502,36 @@
     });
     return { area: area, extras: extras };
   }
+  /* ---------- 실내 키즈카페 카드 정리 도우미 (2026-12-24) ----------
+     · '민간 실내 키즈카페 (키즈카페·실내놀이터)' → '민간 실내 키즈카페' 부제 한 줄
+     · 모든 카드에 똑같이 붙는 '대상: 영유아~초등 저학년' 은 뺀다
+     · #유료·#무료·#실내 키즈카페 해시태그는 배지·상단 분류와 겹쳐서 뺀다
+     · '놀이방'처럼 뻔한 특징 필은 빼고 나머지 편의시설은 한 줄 글자로 압축한다 */
+  var GENERIC_KIDS_CAFE_TARGETS = { '영유아~초등 저학년': 1, '영유아~초등 어린이': 1, '영유아~초등': 1 };
+  var KIDS_CAFE_OBVIOUS_FEATURES = {
+    '놀이방': 1, '어린이 놀이시설': 1, '실내 놀이시설': 1, '영업 신고 실내 놀이시설': 1,
+    '실내 키즈카페': 1, '공공 운영': 1
+  };
+  function kidsCafeSubType(type) {
+    var raw = String(type == null ? '' : type).trim();
+    var t = raw.replace(/\s*\([^()]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    return t || raw;
+  }
+  function kidsCafeTags(tags) {
+    return (tags || []).filter(function (t) {
+      var s = String(t == null ? '' : t).trim();
+      return s && s !== '유료' && s !== '무료' && s !== '실내 키즈카페';
+    });
+  }
+  function kidsCafeAmenities(features) {
+    var out = [];
+    (features || []).forEach(function (f) {
+      var t = String(f == null ? '' : f).trim();
+      if (!t || KIDS_CAFE_OBVIOUS_FEATURES[t]) return;
+      out.push(t);
+    });
+    return out;
+  }
   /* 카드 안내글(note)이 '출처: …' 같은 순수 출처 안내인지 판별.
      출처만 적힌 안내 박스는 카드에서 빼고, 예약·임시휴무·주의사항·연령 제한 같은
      실제 방문 안내만 남긴다. */
@@ -564,6 +594,86 @@
     parts.push(name);
     return parts.join(' ');
   }
+  /* ---------- 공공데이터 시설의 지도 검색: 깨끗한 도로명·지번 주소 ----------
+     공공 놀이터·공원·주차장·도서관은 정부 공공데이터의 시설명이 네이버·카카오 지도에
+     등록된 이름과 달라 시설명으로 검색하면 결과가 0건일 때가 많다.
+     (예: '곰나루어린이물놀이장' → 0건 / '충청남도 공주시 백제큰길 2110-16' → 6건)
+     네이버 플레이스 ID 가 없는 이런 시설은 괄호 주석·층·필지 꼬리를 떼어 낸
+     도로명/지번 주소로 지도를 검색한다. 병원·약국·맛집·카페·관광지·축제·마트·유료
+     키즈카페처럼 이름이 곧 지도 등록명인 곳은 기존처럼 '지역명 + 시설명'을 쓴다. */
+  function isAddressSearchItem(item) {
+    if (!item) return false;
+    if (item.kind === '공공 놀이터') return true;   /* 놀이터 탭의 공공 놀이터만(유료 키즈카페 제외) */
+    if (item.parkType != null) return true;         /* 공원 탭 */
+    if (item.ptype != null) return true;            /* 주차장 탭 */
+    if (item.ltype != null) return true;            /* 도서관 탭 */
+    return false;
+  }
+  /* 주소에서 지도 검색에 방해되는 꼬리를 떼어 낸다.
+     · 괄호 주석: '(웅진동)', '(명지동, 엘크루솔마레)', '[*미고시]', '(지하 1층 …)'
+     · 꼬리 말: '일원', '번지', '… 외 2필지', '~', '+', '외7', 지목(전·답·대·임·공·잡…)
+     · 도로명/지번 번호 뒤에 붙은 층·동·아파트 이름 */
+  function cleanAddressForMap(address) {
+    var s = String(address == null ? '' : address);
+    var inner = /[\[\(（【][^\[\]\(\)（）【】]*[\]\)）】]/g;
+    var prev;
+    do { prev = s; s = s.replace(inner, ' '); } while (s !== prev);
+    s = s.replace(/[\[\]\(\)（）【】]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s*,\s*/g, ', ');
+    s = s.replace(/\s*,?\s*(?:일원|일대)\s*$/, '').trim();
+    s = s.replace(/\s*번지\s*$/, '').trim();
+    s = s.replace(/[\s,]+$/, '').trim();
+    var toks = s.split(' ');
+    var cut = -1;
+    var i, j, tt, nx;
+    /* 도로명 주소: '…대로/로/길 + 번호' (번호가 붙어 있거나 다음 토큰) */
+    for (i = 0; i < toks.length; i++) {
+      tt = toks[i].replace(/,$/, '');
+      if (!/(?:로|길)\d*$/.test(tt)) continue;
+      if (/^(.*(?:로|길))\d+(?:-\d+)?$/.test(tt)) { cut = i + 1; break; }
+      j = i + 1;
+      if (j < toks.length && toks[j] === '지하') j++;
+      if (j < toks.length && /^(?:산)?\d+(?:-\d+)?/.test(toks[j].replace(/,$/, ''))) { cut = j + 1; break; }
+    }
+    /* 지번 주소: '…동/읍/면/리/가 + 번호' */
+    if (cut < 0) {
+      for (i = 0; i < toks.length; i++) {
+        tt = toks[i].replace(/,$/, '');
+        /* 번호가 동 이름에 붙어 있는 경우: '…동1326-1', '…동206-21' */
+        if (/^(.*(?:동|읍|면|리|가)\d*가?)(?:산)?\d+(?:-\d+)?(?:외.*|등.*|~.*|\+.*|\..*|[과답전대임공잡창학유종장목구도]|번지|번|,.*)?$/.test(tt) && !/(?:로|길)\d*$/.test(tt)) { cut = i + 1; break; }
+        if (!(/(?:동|읍|면|리|가)\d*(?:가)?$/.test(tt) && !/(?:로|길)\d*$/.test(tt))) continue;
+        j = i + 1;
+        if (j < toks.length && toks[j] === '산') j++;
+        if (j < toks.length) {
+          nx = toks[j].replace(/,$/, '');
+          /* '대의동 2가 1-127'의 '2가'는 동 이름의 일부라 번호로 보지 않는다 */
+          if (/^(?:산)?\d+(?:-\d+)?/.test(nx) && !/^\d+가$/.test(nx)) { cut = j + 1; break; }
+        }
+      }
+    }
+    if (cut > 0) s = toks.slice(0, cut).join(' ').split(',')[0].trim();
+    s = s.replace(/(\d)(?:외.*|등.*|~.*|\+.*|\.[^0-9].*|\.)$/, '$1').trim();
+    s = s.replace(/(\d)[과답전대임공잡창학유종장목구도]$/, '$1').trim();
+    s = s.replace(/\s*(?:번지|번)$/, '').trim();
+    s = s.replace(/(\d)-\s*$/, '$1').trim();
+    s = s.replace(/[\s,]+$/, '').trim();
+    return s;
+  }
+  /* 정제한 주소에 지도에서 찾을 수 있는 '번호'가 남아 있는지 */
+  function hasAddressNumber(addr) {
+    var s = String(addr || '');
+    if (!s) return false;
+    if (/(?:로|길)\s*(?:지하\s*)?\d/.test(s)) return true;
+    if (/(?:동|가|읍|면|리)\s*산?\s*\d+(?:-\d+)?(?:대|임)?$/.test(s)) return true;
+    if (/(?:동|가|읍|면|리)\d+(?:-\d+)?(?:대|임)?$/.test(s)) return true;
+    return false;
+  }
+  function addressSearchQuery(item) {
+    if (!isAddressSearchItem(item)) return '';
+    var addr = cleanAddressForMap(item.address);
+    return hasAddressNumber(addr) ? addr : '';
+  }
   /* 네이버 플레이스 ID가 확인된 곳(맛집·카페, 키즈카페, 확인된 놀이터 등)은
      검색 결과 목록이 아니라 장소 상세 페이지(m.place.naver.com/place/<id>/home)로 바로 연다. */
   function naverPlaceIdOf(item) {
@@ -589,15 +699,19 @@
     return 'https://map.kakao.com/link/search/' + encodeURIComponent(query);
   }
   function naverMapUrl(item) {
-    /* 플레이스 ID가 있으면 장소 상세 페이지로 직링크 */
+    /* 플레이스 ID가 있으면 장소 상세 페이지로 직링크 (1순위, 그대로 유지) */
     var direct = naverPlaceUrl(item);
     if (direct) return direct;
-    /* 없으면 모바일 네이버 지도 검색 */
+    /* 공공데이터 시설(공공 놀이터·공원·주차장·도서관)은 깨끗한 도로명/지번 주소로 검색 */
+    var addrQuery = addressSearchQuery(item);
+    if (addrQuery) return naverSearchUrl(addrQuery);
+    /* 없으면 모바일 네이버 지도 검색 (지역명 + 시설명) */
     return naverSearchUrl(mapQueryText(item));
   }
   function kakaoMapUrl(item) {
     /* 카카오맵 공식 검색 링크 (map.kakao.com/link/search/<검색어>) */
-    return kakaoSearchUrl(mapQueryText(item));
+    var addrQuery = addressSearchQuery(item);
+    return kakaoSearchUrl(addrQuery || mapQueryText(item));
   }
   function mapActionsHtml(item, compact) {
     var n = esc(naverMapUrl(item));
@@ -1870,6 +1984,7 @@
       /* 공공 놀이터(무료·공공데이터)는 반복 안내 문구를 덜어낸 초슬림 카드로 그린다.
          유료·실내 키즈카페 등 다른 놀이터 카드는 기존 구성을 그대로 둔다. */
       var isPublicPlay = isPublicPlayItem(item);
+      var isKidsCafe = isPlay && item.kind === '실내 키즈카페';
       var pp = isPublicPlay ? publicPlayExtras(item) : null;
       var metaText = esc(item.district) + ' · ' + esc(isPlay ? (item.kind || item.type) : item.type) + nearBadgeHtml(item);
 
@@ -1914,7 +2029,7 @@
           : [
               item.address ? ['위치', item.address] : null,
               item.hours ? ['운영', item.hours] : null,
-              item.target ? ['대상', item.target] : null,
+              (item.target && !(isKidsCafe && GENERIC_KIDS_CAFE_TARGETS[String(item.target).trim()])) ? ['대상', item.target] : null,
               item.phone ? ['문의', item.phone] : null
             ].filter(Boolean));
 
@@ -1926,7 +2041,14 @@
         return '<li>' + esc(f) + '</li>';
       }).join('');
 
-      var tags = (item.tags || []).map(function (t) {
+      /* 실내 키즈카페: 뻔한 '놀이방' 필은 빼고 편의시설은 한 줄 글자로 압축 */
+      var kcAmenityList = isKidsCafe ? kidsCafeAmenities(item.features) : [];
+      var kcAmenityHtml = kcAmenityList.length
+        ? '<p class="kids-cafe-amenities">' + esc(kcAmenityList.join(' · ')) + '</p>'
+        : '';
+
+      var tagList = isKidsCafe ? kidsCafeTags(item.tags) : (item.tags || []);
+      var tags = tagList.map(function (t) {
         return '<span class="tag">#' + esc(t) + '</span>';
       }).join('');
 
@@ -1940,7 +2062,8 @@
             '<p class="info-meta">' + metaText + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
             (isPlay && item.type && !(isPublicPlay && !publicPlaySubType(item.type))
-              ? '<p class="info-sub">' + esc(isPublicPlay ? publicPlaySubType(item.type) : item.type) + '</p>' : '') +
+              ? '<p class="info-sub' + (isKidsCafe ? ' is-kids-cafe-sub' : '') + '">' +
+                  esc(isPublicPlay ? publicPlaySubType(item.type) : (isKidsCafe ? kidsCafeSubType(item.type) : item.type)) + '</p>' : '') +
           '</div>' +
           '<div class="badge-stack">' + badges + '</div>' +
         '</div>';
@@ -1967,9 +2090,19 @@
          실제 1km 주차장(있을 때), ☆ 찜·가봤어요·📍 가까운 순 한 줄, 지도 버튼만 남긴다.
          반복 소개문·무료 박스·운영/대상·출처·특징 필·안내문·해시태그는 넣지 않는다. */
       if (isPublicPlay) {
-        var ppExtras = (pp && pp.extras && pp.extras.length)
-          ? '<p class="play-extras">' + pp.extras.map(function (f) { return esc(f); }).join(' · ') + '</p>'
-          : '';
+        /* '물놀이형 놀이기구 포함'은 회색 글자 대신 하늘색 배지로 눈에 띄게 보여 준다. */
+        var ppWater = false, ppRest = [];
+        ((pp && pp.extras) || []).forEach(function (f) {
+          if (/물놀이형\s*놀이기구/.test(f)) ppWater = true;
+          else ppRest.push(f);
+        });
+        var ppExtras = '';
+        if (ppWater || ppRest.length) {
+          ppExtras = '<p class="play-extras">' +
+            (ppWater ? '<span class="play-water-badge">💧 물놀이형 놀이기구 포함</span>' : '') +
+            (ppRest.length ? '<span class="play-extras-rest">' + esc(ppRest.join(' · ')) + '</span>' : '') +
+            '</p>';
+        }
         return '<article class="info-card is-play is-public-play' + visCls + '">' +
           photoHtml +
           headHtml +
@@ -1981,7 +2114,7 @@
           '</article>';
       }
 
-      return '<article class="info-card is-play' + visCls + '">' +
+      return '<article class="info-card is-play' + (isKidsCafe ? ' is-kids-cafe' : '') + visCls + '">' +
         photoHtml +
         headHtml +
         '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
@@ -1991,9 +2124,9 @@
           (item.priceNote ? '<small>' + esc(item.priceNote) + '</small>' : '') +
         '</p>' +
         '<dl class="info-list">' + factsHtml + '</dl>' +
-        (features ? '<ul class="feature-list">' + features + '</ul>' : '') +
+        (isKidsCafe ? kcAmenityHtml : (features ? '<ul class="feature-list">' + features + '</ul>' : '')) +
         ((item.note != null && item.note !== '' && !isSourceOnlyNote(sval(item.note))) ? '<p class="card-note">' + esc(sval(item.note)) + '</p>' : '') +
-        '<div class="tag-row">' + tags + '</div>' +
+        (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
         nearbyParkingHtml(item) +
         saveRow +
         mapActionsHtml(item) +
@@ -3697,12 +3830,23 @@
     return store[entry.id] || null;
   }
 
+  /* 내 저장 항목은 kind 필드가 없으므로 저장 당시 탭(tab)·분류(categoryLabel)로
+     주소 검색 대상(공원·주차장·도서관·공공 놀이터)을 판별한다. */
+  function savedAddressSearchMode(e) {
+    var tab = String((e && e.tab) || '');
+    if (tab === 'park' || tab === 'parking' || tab === 'library') return true;
+    if (tab === 'play-all' && /^공공 놀이터/.test(String((e && e.categoryLabel) || ''))) return true;
+    return false;
+  }
   function savedRowHtml(e) {
     var meta = [e.regionName, e.district, e.tabLabel].filter(Boolean).join(' · ');
     var nameForUrl = e.name || '';
+    /* 공원·주차장·도서관·공공 놀이터는 깨끗한 도로명/지번 주소로 지도를 검색한다. */
+    var savedAddrQuery = savedAddressSearchMode(e) ? cleanAddressForMap(e.address || '') : '';
+    if (savedAddrQuery && !hasAddressNumber(savedAddrQuery)) savedAddrQuery = '';
     /* 저장해 둔 예전 검색 링크(시설명만 들어간 주소)는 시·도·시·군·구·동이 들어간 새 검색어로 다시 만든다.
        네이버 플레이스 상세 링크(m.place.naver.com/place/<id>)는 그대로 둔다. */
-    var savedQuery = mapQueryText({ name: nameForUrl, district: e.district || '', address: e.address || '' });
+    var savedQuery = savedAddrQuery || mapQueryText({ name: nameForUrl, district: e.district || '', address: e.address || '' });
     var savedNaver = /^https:\/\/m\.place\.naver\.com\/place\/\d+/.test(e.naverPlaceUrl || '')
       ? e.naverPlaceUrl
       : naverSearchUrl(savedQuery);
