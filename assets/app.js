@@ -671,7 +671,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223i') : (DATA_BASE + regionId + '_extra.js?v=20261223i');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261223j') : (DATA_BASE + regionId + '_extra.js?v=20261223j');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -695,7 +695,7 @@
   };
   var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
     MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
-  var MART_DATA_VERSION = '20261223i';
+  var MART_DATA_VERSION = '20261223j';
   var martsScriptWaiters = null;
   function loadMartsScript(regionId, cb) {
     if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
@@ -756,7 +756,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223i') : (DATA_BASE + regionId + '.js?v=20261223i');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261223j') : (DATA_BASE + regionId + '.js?v=20261223j');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -776,7 +776,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223i') : (DATA_BASE + regionId + '_clinics.js?v=20261223i');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261223j') : (DATA_BASE + regionId + '_clinics.js?v=20261223j');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -2520,17 +2520,63 @@
         item.status === 'temp' ? '임시휴업' : '', '대형마트 마트 편의점'
       ].join(' '));
     }
-    /* 편의점·동네 마트는 전국 실시간 API가 없어 네이버 지도 검색으로 바로 열어 준다 (선택한 시·군·구 기준). */
+    /* 내 위치 좌표 — 📍 내 주변순(내 위치·이 장소 기준) 활성 상태 → 날씨 칩 '내 위치'의 30분 캐시
+       · 위치를 허용한 적 없으면 null → 선택한 시·군·구/지역 이름으로 검색한다. */
+    function martNearbyCoord() {
+      if (nearbyActive()) return { lat: geo.lat, lng: geo.lng };
+      try {
+        var raw = window.localStorage && window.localStorage.getItem('yookaon_weather_geo_v1');
+        if (raw) {
+          var g = JSON.parse(raw);
+          if (g && g.t && Date.now() - g.t <= 30 * 60 * 1000 && isFinite(g.lat) && isFinite(g.lng)) {
+            return { lat: Number(g.lat), lng: Number(g.lng) };
+          }
+        }
+      } catch (e) { /* noop */ }
+      return null;
+    }
+    /* 네이버 플레이스 목록 주소 — 좌표가 있으면 그 주변, 없으면 선택한 지역명으로 검색한다.
+       · 편의점 필터: filterDelivery=true(지금배달) · filterParcel=ALL(택배예약) — 2026-12-23 실제 동작 확인 */
+    function martNaverListUrl(kind, base, loc) {
+      var q = kind === 'mart' ? '마트' : '편의점';
+      var text = (base ? base + ' ' : '') + q;
+      var isCvsFilter = kind === 'delivery' || kind === 'parcel';
+      if (!loc && !isCvsFilter) {
+        /* 좌표가 없을 때 편의점·마트는 기존 모바일 지도 검색 주소 그대로 */
+        return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(text);
+      }
+      var parts = [];
+      if (loc) {
+        parts.push('query=' + encodeURIComponent(q));
+        parts.push('x=' + loc.lng + '&y=' + loc.lat + '&clientX=' + loc.lng + '&clientY=' + loc.lat);
+      } else {
+        parts.push('query=' + encodeURIComponent(text));
+      }
+      parts.push('locale=ko&svcName=map_pcv5&searchText=' + encodeURIComponent(loc ? q : text));
+      if (kind === 'delivery') parts.push('filterDelivery=true');
+      if (kind === 'parcel') parts.push('filterParcel=ALL');
+      return 'https://pcmap.place.naver.com/' + (isCvsFilter ? 'cvs/list' : 'place/list') + '?' + parts.join('&');
+    }
+    /* 편의점·동네 마트는 전국 실시간 API가 없어 네이버 지도 검색으로 바로 열어 준다.
+       위치를 허용했으면 내 주변(좌표) 기준, 아니면 선택한 시·군·구 기준. */
     function martShortcutsHtml() {
       var base = (state.district && state.district !== 'all') ? state.district : ((meta && (meta.fullName || meta.name)) || '');
-      var q1 = (base ? base + ' ' : '') + '편의점';
-      var q2 = (base ? base + ' ' : '') + '마트';
-      var u1 = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q1);
-      var u2 = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q2);
+      var loc = martNearbyCoord();
+      var btns = [
+        ['cvs', '🏪 근처 편의점 실시간'],
+        ['mart', '🛒 근처 마트 실시간'],
+        ['delivery', '🚚 지금배달 편의점'],
+        ['parcel', '📦 택배예약 편의점']
+      ].map(function (b) {
+        return '<a class="btn btn-primary mart-shortcut-btn" href="' + esc(martNaverListUrl(b[0], base, loc)) + '">' + esc(b[1]) + '</a>';
+      }).join('');
       return '<div class="mart-shortcuts">' +
-        '<a class="btn btn-primary mart-shortcut-btn" href="' + esc(u1) + '">🏪 근처 편의점 실시간 (네이버 지도)</a>' +
-        '<a class="btn btn-primary mart-shortcut-btn" href="' + esc(u2) + '">🛒 근처 마트 실시간 (네이버 지도)</a>' +
-        '<p class="mart-shortcut-note">편의점·동네 마트는 실시간 영업 여부가 수시로 바뀌어 네이버 지도로 바로 열리게 해 두었어요.</p>' +
+        '<div class="mart-shortcut-grid">' + btns + '</div>' +
+        '<div class="mart-parcel-links">' +
+          '<a href="https://www.cupost.co.kr/">CU포스트 (반값·택배)</a>' +
+          '<span class="mart-parcel-sep" aria-hidden="true">·</span>' +
+          '<a href="https://www.cvsnet.co.kr/main/index.do">GS포스트박스 (반값·택배)</a>' +
+        '</div>' +
         '</div>';
     }
     function martCardHtml(item, now) {

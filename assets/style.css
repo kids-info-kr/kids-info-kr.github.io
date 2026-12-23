@@ -2934,19 +2934,48 @@ body.modal-open { overflow: hidden; }
   background: #FFFDF7;
 }
 
-.mart-shortcut-btn {
-  width: 100%;
-  text-decoration: none;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.35;
+.mart-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.mart-shortcut-note {
-  margin: 0;
-  font-size: 0.8rem;
+.mart-shortcut-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 6px;
+  font-size: 0.86rem;
+  text-decoration: none;
+  white-space: normal;
+  word-break: keep-all;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.mart-parcel-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.78rem;
   line-height: 1.5;
+}
+
+.mart-parcel-links a {
   color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mart-parcel-links a:hover {
+  color: var(--brand-dark);
+}
+
+.mart-parcel-sep {
+  color: var(--line-strong);
 }
 
 .mart-badge.is-mart-open {
