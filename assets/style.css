@@ -1331,6 +1331,16 @@ img {
   color: var(--ink-soft);
 }
 
+/* 전화번호 바로 걸기(tel:) 링크 — 문의·전화 행 안에서 눌러서 전화할 수 있게 */
+.phone-link {
+  color: var(--brand-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
 /* 관광지 등에서 짧은 문의·주차 두 칸을 한 줄로 합친 행: '문의 042-840-2412 · 주차 35대' */
 .info-row.is-pair {
   flex-wrap: nowrap;
@@ -2103,6 +2113,11 @@ img {
   font-size: 0.84rem;
   line-height: 1.5;
   color: var(--ink-soft);
+  /* 카드 소개문은 길어도 두 줄까지만 보여 준다 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .card-photo {

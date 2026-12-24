@@ -2048,7 +2048,8 @@
             ].filter(Boolean));
 
       var factsHtml = facts.map(function (pair) {
-        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+        var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
+        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
       }).join('');
 
       var features = (item.features || []).map(function (f) {
@@ -2151,10 +2152,6 @@
     }
 
     /* ----- 놀이터·키즈카페 탭 (무료·유료 2단 분류) ----- */
-    function tierGuideHtml() {
-      return '<p class="tier-guide">🎯 아이가 놀 수 있는 곳을 <strong>무료 · 유료</strong> 2가지와 종류(공공 놀이터 · 일반 놀이터 · 실내 키즈카페 · 체험형 놀이공간)로 나눴어요. <strong>정확한 입장료·이용요금은 카드와 입장료·이용요금 비교 탭</strong>에서 확인할 수 있어요. 요금·운영 정보는 방문 전 공식 안내를 한 번 더 확인하세요. 위 <strong>지역</strong> 칩으로 시·군·구를 좁힐 수 있어요.</p>';
-    }
-
     function renderPlay(tabDef, q) {
       var items = (data.tabs.play.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
@@ -2169,11 +2166,11 @@
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
 
       if (!items.length) {
-        resultArea.innerHTML = tierGuideHtml() + emptyStateHtml(data.tabs.play.emptyText);
+        resultArea.innerHTML = emptyStateHtml(data.tabs.play.emptyText);
         return;
       }
 
-      resultArea.innerHTML = tierGuideHtml() +
+      resultArea.innerHTML =
         listGridHtml(items, function (it) { return itemCardHtml(it, { tabId: 'play-all' }); }, '곳');
     }
 
@@ -2197,7 +2194,8 @@
         item.phone ? ['문의', item.phone] : null
       ].filter(Boolean);
       var factsHtml = facts.map(function (pair) {
-        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+        var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
+        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
       }).join('');
 
       var amenHtml = (item.amenities || []).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
@@ -2337,27 +2335,61 @@
           ? '<p class="clinics-loading is-error" role="status">⚠️ 전국 병·의원 목록을 불러오지 못했어요. 병원·약국 탭을 다시 열면 다시 시도해요.</p>'
           : '<p class="clinics-loading" role="status">⏳ 전국 병·의원 목록 불러오는 중…</p>';
       }
-      var clinicCountHtml = data._clinicsLoaded && data._clinicsCount
-        ? ' 국립중앙의료원 <strong>전국 병·의원 정보 ' + Number(data._clinicsCount).toLocaleString('ko-KR') + '곳</strong>(2026-12-22 조회)을 함께 담았어요.'
-        : '';
-      var guide = '<p class="status-time">🕒 지금 시각 <strong>' + esc(nowText) +
-        '</strong> (한국 시간) 기준 영업 상태예요. 운영시간이 확인된 곳은 <strong>영업중 병원</strong>, <strong>영업중 약국</strong> 필터로 나눠 볼 수 있어요(점심시간 중인 곳도 포함). 시간이 확인되지 않은 곳은 <strong>운영시간 확인 필요(낮 진료/영업)</strong>로 표시했어요.' + clinicCountHtml + ' 실제 운영·휴진·공휴일 시간은 방문 전 공식 안내를 꼭 확인하세요.</p>';
-
       if (!items.length) {
-        resultArea.innerHTML = guide + loadingHtml + emptyStateHtml(
+        resultArea.innerHTML = loadingHtml + emptyStateHtml(
           state.medical === 'open' ? data.tabs.medical.emptyTextOpen : data.tabs.medical.emptyText
         );
         return;
       }
 
-      resultArea.innerHTML = guide + loadingHtml +
+      resultArea.innerHTML = loadingHtml +
         listGridHtml(items, function (it) { return itemCardHtml(it, { showStatus: true, now: now, tabId: 'medical' }); }, '곳');
+    }
+
+    /* ----- 공통: 전화번호 표시(한국 번호 정리 + 바로 걸기 tel: 링크) -----
+       '0428411175' → '042-841-1175' · '0212345678' → '02-1234-5678' · '15881234' → '1588-1234'
+       · ',' '/' 로 나열된 번호는 각각 링크로 만든다. 전화번호가 아닌 글자는 그대로 둔다. */
+    function formatPhoneDigits(d) {
+      if (!d) return '';
+      if (d.length === 8 && d.charAt(0) === '1') return d.slice(0, 4) + '-' + d.slice(4);
+      if (d.slice(0, 2) === '02') {
+        if (d.length === 9) return '02-' + d.slice(2, 5) + '-' + d.slice(5);
+        if (d.length === 10) return '02-' + d.slice(2, 6) + '-' + d.slice(6);
+        return '';
+      }
+      if (d.slice(0, 3) === '050' && d.length === 12) return d.slice(0, 4) + '-' + d.slice(4, 8) + '-' + d.slice(8);
+      if (d.charAt(0) === '0' && d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+      if (d.charAt(0) === '0' && d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      return '';
+    }
+    function phoneLinkifyHtml(value) {
+      var text = value == null ? '' : String(value);
+      if (!text.trim()) return '';
+      var parts = text.split(/(\s*[,/]\s*)/);
+      return parts.map(function (part, idx) {
+        if (idx % 2 === 1) return esc(part);
+        var seg = part.trim();
+        if (!seg) return esc(part);
+        var lead = part.match(/^\s*/)[0], tail = part.match(/\s*$/)[0];
+        if (/^[0-9\-\s.()]+$/.test(seg)) {
+          var digits = seg.replace(/\D/g, '');
+          var formatted = formatPhoneDigits(digits);
+          if (formatted) {
+            return lead + '<a class="phone-link" href="tel:' + digits + '">' + formatted + '</a>' + tail;
+          }
+        }
+        return esc(part);
+      }).join('');
+    }
+    function isPhoneLabel(label) {
+      return /^(문의|전화|대표전화|연락처)$/.test(String(label || '').trim());
     }
 
     /* ----- 공통: 사실 목록 HTML 도우미 ----- */
     function factRowsHtml(pairs) {
       return pairs.filter(Boolean).map(function (pair) {
-        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd></div>';
+        var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
+        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
       }).join('');
     }
 
@@ -2406,12 +2438,11 @@
       items = orderByNear(items);
       items = visitedLast(items, 'parking');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">🅿️ 국토교통부 <strong>전국주차장정보표준데이터(2026-12 조회)</strong> 기준 공영·민간 주차장이에요. 위 <strong>구분·요금</strong> 칩으로 공영/민간, 무료/유료를 나워 볼 수 있어요. 다른 탭의 장소 카드에는 그 장소에서 <strong>1km 이내 주차장</strong>이 함께 표시됩니다. 표시된 요금·운영시간·주차면수는 지자체가 등록한 정보라 실제와 다를 수 있으니 방문 전 현장 안내를 확인하세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText);
+        resultArea.innerHTML = emptyStateHtml(tab.emptyText);
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML =
         listGridHtml(items, function (it) { return parkingCardHtml(it); }, '곳');
     }
 
@@ -2428,9 +2459,7 @@
         item.conv ? ['편의시설', item.conv] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
-      var desc = item.play || item.conv
-        ? '지방자치단체가 조성한 ' + item.parkType + '이에요.'
-        : '지방자치단체가 조성한 ' + item.parkType + '이에요. 산책과 아이 놀이에 활용해 보세요.';
+      var desc = '지방자치단체가 조성한 ' + item.parkType + '이에요';
       var saveRow = cardSaveRow('park', item, item.parkType || '공원');
       return '<article class="info-card is-park' + visitedClass('park', item) + '">' +
         '<div class="info-card-head">' +
@@ -2459,12 +2488,11 @@
       items = orderByNear(items);
       items = visitedLast(items, 'park');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">🌳 국토교통부 <strong>전국도시공원정보표준데이터(2026-12 조회)</strong>에 등록된 시·군·구가 조성한 도시공원이에요. 어린이공원·근린공원·수변공원 등 <strong>공원 유형</strong>별로 골라 볼 수 있고, 카드마다 놀이·운동·편의시설과 <strong>주변 1km 주차장</strong>을 보여 줘요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText);
+        resultArea.innerHTML = emptyStateHtml(tab.emptyText);
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML =
         listGridHtml(items, function (it) { return parkCardHtml(it); }, '곳');
     }
 
@@ -2473,15 +2501,15 @@
       return normalize([item.name, item.ltype, item.district, item.address, item.hours, item.closed, item.phone, item.home].join(' '));
     }
     function libraryDesc(item) {
-      if (item.ltype === '어린이도서관') return '아이와 함께 가기 좋은 어린이도서관이에요. 운영시간·휴관일을 확인하고 방문하세요.';
-      if (item.ltype === '작은도서관') return '동네 가까이에서 책을 빌려 볼 수 있는 작은도서관이에요.';
-      return '지역 공공도서관이에요. 운영시간·휴관일을 확인하고 방문하세요.';
+      if (item.ltype === '어린이도서관') return '아이와 함께 가기 좋은 어린이도서관이에요';
+      if (item.ltype === '작은도서관') return '동네 가까이에서 책을 빌려 볼 수 있는 작은도서관이에요';
+      return '지역 공공도서관이에요';
     }
     function libraryCardHtml(item) {
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
         item.hours ? ['운영', item.hours] : null,
-        ['휴관일', item.closed || '도서관 안내 확인'],
+        item.closed ? ['휴관일', item.closed] : null,
         item.seat ? ['열람좌석', Number(item.seat).toLocaleString('ko-KR') + '석'] : null,
         item.books ? ['장서', '도서 ' + Number(item.books).toLocaleString('ko-KR') + '권'] : null,
         item.phone ? ['문의', item.phone] : null
@@ -2518,12 +2546,11 @@
       items = orderByNear(items);
       items = visitedLast(items, 'library');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">📚 <strong>전국도서관표준데이터(2026-12 조회)</strong>에 등록된 공공·작은·어린이 도서관이에요. 카드마다 <strong>평일·토요일·공휴일 운영시간</strong>과 <strong>휴관일</strong>, 열람좌석·장서 수를 담았어요. 비 오는 날 놀이터 대신 방문하기 좋은 곳을 찾아보세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText);
+        resultArea.innerHTML = emptyStateHtml(tab.emptyText);
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML =
         listGridHtml(items, function (it) { return libraryCardHtml(it); }, '곳');
     }
 
@@ -2648,7 +2675,7 @@
       var factsHtml;
       if (mergePair) {
         factsHtml = (item.address ? '<div class="info-row"><dt>위치</dt><dd>' + esc(item.address) + '</dd></div>' : '') +
-          '<div class="info-row is-pair"><span class="pair-item"><dt>문의</dt><dd>' + esc(phoneText) + '</dd></span>' +
+          '<div class="info-row is-pair"><span class="pair-item"><dt>문의</dt><dd>' + phoneLinkifyHtml(phoneText) + '</dd></span>' +
           '<span class="pair-sep" aria-hidden="true">·</span>' +
           '<span class="pair-item"><dt>주차</dt><dd>' + esc(Number(item.parking).toLocaleString('ko-KR') + '대') + '</dd></span></div>';
       } else {
@@ -2845,12 +2872,11 @@
       items = visitedLast(items, 'festival');
       if (countEl) countEl.textContent = '결과 ' + items.length + '개' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
       /* (마트 탭 렌더러는 아래 renderMart 참고) */
-      var guide = '<p class="tier-guide">🎉 한국관광공사 <strong>TourAPI(축제·공연·행사)</strong>에서 오늘(한국 시간) 기준 <strong>진행 중·예정</strong>인 축제·공연·행사를 담았어요. <strong>진행 중 / 예정</strong>과 <strong>월</strong> 칩으로 골라 볼 수 있고, 이미 끝난 행사는 오늘 날짜 기준으로 자동으로 목록에서 빠져요. 운영시간·입장료·프로그램은 주최 측 사정으로 바뀔 수 있으니 방문 전 <strong>🔗 공식 안내</strong>를 꼭 확인하세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = tourAffiliateHtml() + guide + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = tourAffiliateHtml() + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
       }
-      resultArea.innerHTML = tourAffiliateHtml() + guide +
+      resultArea.innerHTML = tourAffiliateHtml() +
         listGridHtml(items, function (it) { return festivalCardHtml(it, today); }, '개');
     }
 
@@ -3014,7 +3040,6 @@
         if (!districtMatch(item)) return false;
         return matchHay(martHay(item), q);
       });
-      var openCount = base.filter(function (it) { return martIsOpenNow(it, now); }).length;
       var items = base.filter(function (item) {
         if (state.martFilter === 'open') return martIsOpenNow(item, now);
         if (state.martFilter !== 'all') return item.brandCode === state.martFilter;
@@ -3023,8 +3048,7 @@
       items = orderByNear(items);
       items = visitedLast(items, 'mart');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
-      var guide = '<p class="tier-guide">🛒 이마트·트레이더스·홈플러스·롯데마트·코스트코 + SSM(이마트 에브리데이·롯데슈퍼·GS더프레시·홈플러스 익스프레스) <strong>공식 매장찾기</strong>(2026-12-23 확인)를 모았어요. <strong>🟢 영업 중 / 🌙 영업 종료 / ⛔ 오늘 의무휴업</strong>은 한국 시간(KST) 지금 시각과 매장별 의무휴업일 규칙으로 자동 계산해요' + (state.district !== 'all' ? ' (지금 이 지역 영업 중 <strong>' + openCount + '곳</strong>)' : ' (지금 전체 영업 중 <strong>' + openCount + '곳</strong>)') + '. 운영시간·의무휴업일은 지자체·매장 사정으로 바뀔 수 있으니 방문 전 확인하세요.</p>';
-      var head = martShortcutsHtml() + guide;
+      var head = martShortcutsHtml();
       if (!items.length) {
         resultArea.innerHTML = head + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
         return;
@@ -3042,12 +3066,11 @@
         (item.h24 ? '<span class="data-badge is-24">24시</span>' : '');
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
-        ['운영', '진료시간 확인 필요 (병원에 문의)'],
         item.phone ? ['문의', item.phone] : null
       ]);
-      var desc = item.vkind === '가축'
-        ? '산업동물·가축 진료 중심 동물병원이에요. 진료 대상과 시간을 방문 전 전화로 확인하세요.'
-        : '반려동물 진료를 보는 동물병원이에요. 진료시간·야간 응급 진료 여부는 방문 전 전화로 확인하세요.';
+      var desc = item.h24
+        ? '24시간 운영 추정 · 방문 전 확인'
+        : (item.vkind === '가축' ? '가축 진료 동물병원' : '반려동물 진료 동물병원');
       var saveRow = cardSaveRow('vet', item, '동물병원');
       return '<article class="info-card is-vet' + visitedClass('vet', item) + '">' +
         '<div class="info-card-head">' +
@@ -3076,12 +3099,11 @@
       items = orderByNear(items);
       items = visitedLast(items, 'vet');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
-      var guide = '<p class="tier-guide">🐾 행정안전부 <strong>동물_동물병원(지방행정인허가)</strong>에 <strong>영업/정상</strong>으로 등록된 동물병원이에요. 진료시간·야간 응급 진료 여부·진료 대상은 공개 데이터에 없어 병원 이름으로 추정한 구분(반려동물·가축·24시)만 표시했으니 방문 전 전화로 꼭 확인하세요.</p>';
       if (!items.length) {
-        resultArea.innerHTML = guide + emptyStateHtml(tab.emptyText);
+        resultArea.innerHTML = emptyStateHtml(tab.emptyText);
         return;
       }
-      resultArea.innerHTML = guide +
+      resultArea.innerHTML =
         listGridHtml(items, function (it) { return vetCardHtml(it); }, '곳');
     }
 
@@ -3120,7 +3142,7 @@
 
       var barsHtml = '' +
         '<section class="price-summary" aria-label="요금 구간 요약">' +
-          '<h3>한눈에 보는 이용요금 <small>' + esc(tab.summaryNote || '공공데이터 공개 공식 요금') + '</small></h3>' +
+          '<h3>한눈에 보는 이용요금</h3>' +
           '<div class="bar-chart">' +
             stats.map(function (s) {
               var tone = s.id === 'paid' ? 'tone-coral' : 'tone-mint';
@@ -3138,10 +3160,6 @@
           '</div>' +
         '</section>';
 
-      var tipsHtml = (tab.tips || []).length
-        ? '<ul class="price-tips">' + tab.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
-        : '';
-
       var rows = allItems.filter(function (item) {
         if (state.district !== 'all' && (item.district || '') !== state.district) return false;
         var filterOk = state.price === 'all' || item.group === state.price;
@@ -3157,7 +3175,7 @@
         tableHtml = '' +
           '<div class="table-scroll" tabindex="0" role="region" aria-label="입장료·이용요금 비교표 (가로로 스크롤할 수 있어요)">' +
             '<table class="price-table">' +
-              '<caption>표가 잘리면 좌우로 스크롤해 주세요 · 공공데이터 공개 요금 및 민간 시설 공식 홈페이지 요금이며 방문 전 공식 홈페이지에서 확인하세요.</caption>' +
+              '<caption>표가 잘리면 좌우로 스크롤해 주세요.</caption>' +
               '<thead>' +
                 '<tr>' +
                   '<th scope="col">구분</th>' +
@@ -3187,11 +3205,10 @@
                 }).join('') +
               '</tbody>' +
             '</table>' +
-          '</div>' +
-          (tab.notice ? '<p class="table-note">💡 ' + esc(tab.notice) + '</p>' : '');
+          '</div>';
       }
 
-      resultArea.innerHTML = barsHtml + tipsHtml + tableHtml;
+      resultArea.innerHTML = barsHtml + tableHtml;
     }
 
     function renderResults() {
