@@ -3390,12 +3390,16 @@
     function martCardHtml(item, now) {
       var st = martStatusInfo(item, now);
       var statusBadge = '<span class="data-badge mart-badge ' + st.cls + '">' + esc(st.badge) + '</span>';
-      var hoursText = item.status === 'temp' ? (item.note || '임시휴업') : (item.hours || '영업시간 확인 필요');
+      var isTemp = item.status === 'temp';
+      var hoursText = isTemp ? (item.note || '임시휴업') : (item.hours || '');
       var saveRow = cardSaveRow('mart', item, item.brand);
-      /* 접힌 카드: 의무휴업일 한 줄 + 위치(영업 중 여부는 상단 배지). 펼치면 영업시간·후기·전화·주변 주차장. */
-      var martSummary = cardSummaryHtml('휴무 ' + esc(martRuleText(item)), item.address);
+      /* 접힌 카드: 의무휴업일 한 줄 + 위치(영업 중 여부는 상단 배지).
+         휴무일·시간 데이터가 없으면 '확인 필요' 같은 빈 문구를 넣지 않는다.
+         펼치면 영업시간·후기·전화·주변 주차장. */
+      var hasRule = isTemp || item.status === 'unk' || (item.rule && item.rule.length) || (item.monthDays && item.monthDays.length);
+      var martSummary = cardSummaryHtml(hasRule ? '휴무 ' + esc(martRuleText(item)) : '', item.address);
       var martFactsHtml = factRowsHtml([
-        ['영업시간', hoursText],
+        (hoursText && !isTemp) ? ['영업시간', hoursText] : null,
         item.phone ? ['전화', item.phone] : null
       ]);
       var martDetail =
