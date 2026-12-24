@@ -98,6 +98,42 @@
     });
   }
 
+  /* ---------- 🗺️ 네이버 지도: 안드로이드에서는 네이버 지도 앱으로 바로 열기 ----------
+     - DOM 의 href 는 표준 https:// 그대로 두어 📋 복사·길게 누르기·iOS/PC 는 기존 https 링크를 그대로 쓴다.
+     - 안드로이드에서 🗺️ 네이버 지도 버튼(.btn-map)을 누를 때만 네이버 지도 공식 intent:// 로 이동하고,
+       앱이 없으면 browser_fallback_url 로 같은 https 주소를 브라우저에서 연다. */
+  function naverMapIntentUrl(href) {
+    if (!/Android/i.test(navigator.userAgent || '')) return '';
+    href = String(href || '');
+    if (!/^https:\/\/(m\.place\.naver\.com\/place\/|m\.map\.naver\.com\/)/.test(href)) return '';
+    var fallback = encodeURIComponent(href);
+    var place = href.match(/^https:\/\/m\.place\.naver\.com\/place\/(\d+)/);
+    if (place) {
+      return 'intent://place?id=' + place[1] +
+        '&appname=kids-info-kr.github.io#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+        fallback + ';end';
+    }
+    var q = href.match(/[?&]query=([^&#]*)/);
+    if (q) {
+      return 'intent://search?query=' + q[1] +
+        '&appname=kids-info-kr.github.io#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+        fallback + ';end';
+    }
+    return '';
+  }
+  function initNaverMapIntent() {
+    window.YookaonNaverMapIntent = naverMapIntentUrl;
+    document.addEventListener('click', function (event) {
+      var link = event.target && event.target.closest
+        ? event.target.closest('a.btn-map, a.btn-map-place, .np-links a') : null;
+      if (!link) return;
+      var intent = naverMapIntentUrl(link.getAttribute('href'));
+      if (!intent) return;
+      event.preventDefault();
+      window.location.href = intent;
+    });
+  }
+
   /* ---------- 문자열 테이블 도우미 ---------- */
   var STRING_TABLE = window.YOOKAON_STRINGS || [];
   function sval(v) {
@@ -897,7 +933,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261224s') : (DATA_BASE + regionId + '_extra.js?v=20261224s');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261224v') : (DATA_BASE + regionId + '_extra.js?v=20261224v');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -990,7 +1026,7 @@
      '사진관' 탭을 처음 열 때만 불러온다(첫 로딩 속도 유지).
      전국 배치 2~4는 studios_all.js의 regions.<지역id>에 이어 붙이면 된다.
      ====================================================================== */
-  var STUDIO_DATA_VERSION = '20261224s';
+  var STUDIO_DATA_VERSION = '20261224v';
   var STUDIO_FILTERS_DEFAULT = [
     { id: 'all', label: '전체' },
     { id: '사진관', label: '사진관' },
@@ -1032,7 +1068,7 @@
     });
     d.tabs = d.tabs || {};
     d.tabs.studio = {
-      tabLabel: '📸 사진관',
+      tabLabel: '사진관',
       placeholder: '사진관 검색 (예: 여권, 증명사진, 셀프사진관, 가족사진, 아기사진)',
       emptyText: items.length
         ? '검색어나 필터를 바꿔 다시 찾아보세요.'
@@ -1440,7 +1476,7 @@
     }
     function parkingRowHtml(p, distText) {
       var kindCls = p.kind === '공영' ? 'np-badge is-public' : 'np-badge is-private';
-      var meta = parkingFeeSummary(p) + (p.spaces ? ' · ' + p.spaces + '면' : '') + (p.hours ? ' · ' + p.hours : '');
+      var meta = parkingFeeSummary(p) + (p.spaces ? ' · 주차장 ' + p.spaces + '면' : '') + (p.hours ? ' · ' + p.hours : '');
       return '<li>' +
         '<div class="np-head">' +
           '<strong>' + esc(p.name) + '</strong>' +
@@ -2522,7 +2558,8 @@
       /* 주차면은 '운영' 시간 뒤에 한 줄로 붙이고(운영 매일 09:30~23:59 · 30면),
          운영 시간이 없는 곳만 '주차면  30면' 행으로 따로 보여 준다. */
       var spacesText = item.spaces ? Number(item.spaces).toLocaleString('ko-KR') + '면' : '';
-      var opText = [item.hours || '', spacesText].filter(Boolean).join(' · ');
+      /* 운영 시간 뒤에는 '주차장 98면' 처럼 한눈에 보이게 '주차장'을 붙인다(시간이 없을 때는 '주차면' 행 그대로). */
+      var opText = [item.hours || '', (item.hours && spacesText) ? '주차장 ' + spacesText : spacesText].filter(Boolean).join(' · ');
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
         opText ? [(item.hours || '').trim() ? '운영' : '주차면', opText] : null,
@@ -2756,7 +2793,7 @@
        아고다 등 새 제휴사가 승인되면 STAY_PARTNERS 배열에 한 줄만 추가하면 오른쪽에 나란히 붙는다. */
     var STAY_BAR_LABEL = '🏨 근처 숙소·호텔 특가 비교';
     var STAY_PARTNERS = [
-      { id: 'trip', name: '트립닷컴 최저가 →', label: '트립닷컴 숙소·호텔 최저가 확인 (새 창)', url: 'https://www.trip.com/?Allianceid=11811598&SID=338952636&trip_sub1=&trip_sub3=D22592684' }
+      { id: 'trip', name: '트립닷컴 최저가 →', label: '트립닷컴 숙소·호텔 최저가 확인 (새 창)', url: 'https://www.trip.com/t/SR7EB2rFhX2' }
       /* 예) { id: 'agoda', name: '아고다 최저가 →', label: '아고다 숙소 최저가 확인 (새 창)', url: 'https://...' } */
     ];
     var AFFILIATE_DISCLOSURE = '※ 마이리얼트립·트립닷컴 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.';
@@ -4564,6 +4601,7 @@
   function init() {
     initPlaceholderLinks();
     initRequestModal();
+    initNaverMapIntent();
     initSaved();
     initSearchJump();
     initInstallApp();
