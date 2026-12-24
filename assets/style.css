@@ -4667,11 +4667,81 @@ body.wp-open { overflow: hidden; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
+/* ---------- 🏨 숙소·호텔 제휴 동반 바 (마이리얼트립 배너 바로 아래 · 고지문 위)
+   트립닷컴 로열블루(#287DFA) 포인트의 36px 슬림 한 줄. 오른쪽 버튼 묶음(.stay-bar-actions)에
+   아고다 등 제휴사가 추가되면 옆에 나란히 붙는다 (STAY_PARTNERS 배열). */
+.stay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin-top: 5px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid #BFD9FE;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #EDF5FF 0%, #F7FAFF 100%);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.stay-bar-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: clamp(0.62rem, 3vw, 0.84rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #1B4C9C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stay-bar-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stay-bar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #287DFA;
+  color: #FFFFFF;
+  font-size: clamp(0.62rem, 2.85vw, 0.78rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(40, 125, 250, 0.30);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.stay-bar-cta:hover,
+.stay-bar-cta:focus-visible {
+  background: #1B6AE0;
+  transform: translateY(-1px);
+}
+
+.stay-bar-cta:active {
+  transform: translateY(0);
+}
+
 .mt-cta-disclosure {
   margin: 6px 0 0;
-  font-size: clamp(7.6px, 2.42vw, 10.35px);
+  font-size: clamp(7.1px, 2.28vw, 10.35px);
   line-height: 1.45;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   color: var(--muted);
   text-align: center;
   white-space: nowrap;

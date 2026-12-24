@@ -2751,6 +2751,27 @@
       festival:  { emoji: '❄️', title: '겨울 스키·눈놀이·투어 특가', cta: '최저가 보기 →', from: '#2563EB', to: '#312E81', ink: '#312E81' }
       /* 예) activity: { emoji: '🎯', title: '실내 활동·방탈출 특가', cta: '최저가 보기 →', from: '#DB2777', to: '#7C3AED', ink: '#7C3AED', url: 'https://myrealt.rip/...' } */
     };
+    /* 🏨 숙소·호텔 제휴 동반 바 — 마이리얼트립 배너 바로 아래, 고지문 위에 붙는 트립닷컴 로열블루 슬림 한 줄.
+       승인된 제휴 링크는 한 글자도 바꾸지 않고 그대로 쓴다.
+       아고다 등 새 제휴사가 승인되면 STAY_PARTNERS 배열에 한 줄만 추가하면 오른쪽에 나란히 붙는다. */
+    var STAY_BAR_LABEL = '🏨 근처 숙소·호텔 특가 비교';
+    var STAY_PARTNERS = [
+      { id: 'trip', name: '트립닷컴 최저가 →', label: '트립닷컴 숙소·호텔 최저가 확인 (새 창)', url: 'https://www.trip.com/?Allianceid=11811598&SID=338952636&trip_sub1=&trip_sub3=D22592684' }
+      /* 예) { id: 'agoda', name: '아고다 최저가 →', label: '아고다 숙소 최저가 확인 (새 창)', url: 'https://...' } */
+    ];
+    var AFFILIATE_DISCLOSURE = '※ 마이리얼트립·트립닷컴 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.';
+    function stayBarHtml() {
+      var btns = '';
+      for (var i = 0; i < STAY_PARTNERS.length; i++) {
+        var p = STAY_PARTNERS[i];
+        btns += '<a class="stay-bar-cta" data-stay-partner="' + esc(p.id) + '" href="' + esc(p.url) + '"' +
+          ' target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(p.label) + '">' + esc(p.name) + '</a>';
+      }
+      return '<div class="stay-bar" data-stay-bar="1">' +
+        '<span class="stay-bar-copy">' + esc(STAY_BAR_LABEL) + '</span>' +
+        '<span class="stay-bar-actions">' + btns + '</span>' +
+      '</div>';
+    }
     function mrtPad2(n) { return (n < 10 ? '0' : '') + n; }
     /* 현재 시각(한국 시간) HH:MM:SS — 카운트다운이 아니라 실제 시계. */
     function mrtClockText() {
@@ -2795,7 +2816,8 @@
           '</span>' +
           '<span class="mt-cta-cta">' + esc(meta.cta) + '</span>' +
         '</a>' +
-        '<p class="mt-cta-disclosure">※ 마이리얼트립 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.</p>' +
+        stayBarHtml() +
+        '<p class="mt-cta-disclosure">' + esc(AFFILIATE_DISCLOSURE) + '</p>' +
       '</div>';
     }
     function tourHasInfant(item) {
