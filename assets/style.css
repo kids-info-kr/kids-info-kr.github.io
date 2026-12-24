@@ -1283,9 +1283,10 @@ img {
 
 .info-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
   margin-bottom: 10px;
 }
 
@@ -1854,15 +1855,21 @@ img {
   color: #A5381F;
 }
 
+/* 배지가 하나면 제목 오른쪽에, 두 개 이상이면 제목 아래 가로 한 줄로 자연스럽게 내려온다(flex-wrap). */
 .badge-stack {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
   gap: 4px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .info-card-title {
+  flex: 1 1 150px;
   min-width: 0;
 }
 

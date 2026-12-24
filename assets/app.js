@@ -933,7 +933,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225p') : (DATA_BASE + regionId + '_extra.js?v=20261225p');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225q') : (DATA_BASE + regionId + '_extra.js?v=20261225q');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -965,7 +965,7 @@
   };
   var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
     MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
-  var MART_DATA_VERSION = '20261224n';
+  var MART_DATA_VERSION = '20261225q';
   var martsScriptWaiters = null;
   function loadMartsScript(regionId, cb) {
     if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
@@ -2163,6 +2163,13 @@
       if (!inner) return '';
       return '<p class="card-summary">' + inner + '</p>';
     }
+    /* 접힌 카드 요약 줄에 쓰는 후기 한 줄 — '📝 블로그 N · 🧾 방문자 M' (숫자가 있을 때만) */
+    function reviewSummaryHtml(item) {
+      var bits = [];
+      if (item.blogReviews != null) bits.push('📝 블로그 <b>' + fmtCount(item.blogReviews) + '</b>');
+      if (item.visitorReviews != null) bits.push('🧾 방문자 <b>' + fmtCount(item.visitorReviews) + '</b>');
+      return bits.length ? '<span class="sum-review">' + bits.join(' · ') + '</span>' : '';
+    }
     function cardFoldHtml(summaryHtml, detailHtml) {
       if (!detailHtml) return summaryHtml || '';
       cardMoreSeq++;
@@ -2631,17 +2638,18 @@
     function parkingCardHtml(item) {
       var kindCls = item.kind === '공영' ? 'parking-badge is-public' : 'parking-badge is-private';
       var feeCls = item.fee === '무료' ? 'fee-badge is-free' : 'fee-badge is-paid';
-      /* 주차면은 '운영' 시간 뒤에 한 줄로 붙이고(운영 매일 09:30~23:59 · 30면),
-         운영 시간이 없는 곳만 '주차면  30면' 행으로 따로 보여 준다. */
+      /* 주차면은 '더보기 ▾' 안 '주차면' 행에 '30면'으로 보여 준다. */
       var spacesText = item.spaces ? Number(item.spaces).toLocaleString('ko-KR') + '면' : '';
-      /* 운영 시간 뒤에는 '주차장 98면' 처럼 한눈에 보이게 '주차장'을 붙인다(시간이 없을 때는 '주차면' 행 그대로). */
-      var opText = [item.hours || '', (item.hours && spacesText) ? '주차장 ' + spacesText : spacesText].filter(Boolean).join(' · ');
       var saveRow = cardSaveRow('parking', item, item.ptype ? item.ptype + ' 주차장' : '주차장');
-      /* 접힌 카드: 요금·운영·주차면 한 줄 + 위치. 펼치면 후기·문의. */
-      var parkFeeMain = esc(parkingFeeSummary(item)) + (opText ? ' · ' + esc(opText) : '');
-      var parkingSummary = cardSummaryHtml(parkFeeMain, item.address);
+      /* 접힌 카드: 요금 한 줄 + 위치. 펼치면 운영시간·주차면·문의. */
+      var parkingSummary = cardSummaryHtml(esc(parkingFeeSummary(item)), item.address);
+      var parkingFactsHtml = factRowsHtml([
+        item.hours ? ['운영', item.hours] : null,
+        spacesText ? ['주차면', spacesText] : null,
+        item.phone ? ['문의', item.phone] : null
+      ]);
       var parkingDetail = reviewLineHtml(item) +
-        (item.phone ? '<dl class="info-list">' + factRowsHtml([['문의', item.phone]]) + '</dl>' : '');
+        (parkingFactsHtml ? '<dl class="info-list">' + parkingFactsHtml + '</dl>' : '');
       return '<article class="info-card is-parking' + visitedClass('parking', item) + '">' +
         '<div class="info-card-head">' +
           '<div class="info-card-title">' +
@@ -2687,12 +2695,9 @@
         item.conv ? ['편의시설', item.conv] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
-      var desc = '지방자치단체가 조성한 ' + item.parkType + '이에요';
       var saveRow = cardSaveRow('park', item, item.parkType || '공원');
       var parkSummary = cardSummaryHtml('입장 무료', item.address);
       var parkDetail =
-        '<p class="card-desc">' + esc(desc) + '</p>' +
-        '<p class="park-free-note">입장료 없음 · 상시 개방 (공원 운영 시간에 따름)</p>' +
         reviewLineHtml(item) +
         (parkFactsHtml ? '<dl class="info-list">' + parkFactsHtml + '</dl>' : '') +
         nearbyParkingHtml(item);
@@ -2731,14 +2736,11 @@
     function libraryHay(item) {
       return normalize([item.name, item.ltype, item.district, item.address, item.hours, item.closed, item.phone, item.home].join(' '));
     }
-    function libraryDesc(item) {
-      if (item.ltype === '어린이도서관') return '아이와 함께 가기 좋은 어린이도서관이에요';
-      if (item.ltype === '작은도서관') return '동네 가까이에서 책을 빌려 볼 수 있는 작은도서관이에요';
-      return '지역 공공도서관이에요';
-    }
     function libraryCardHtml(item) {
-      /* 접힌 카드: 운영시간·휴관일 한 줄 + 위치. 펼치면 소개·후기·좌석/장서/문의·주변 주차장·홈페이지. */
+      /* 접힌 카드: 후기 한 줄 + 위치. 펼치면 운영시간·휴관일·후기·좌석/장서/문의·주변 주차장·홈페이지. */
       var libraryFactsHtml = factRowsHtml([
+        item.hours ? ['운영', item.hours] : null,
+        item.closed ? ['휴관', item.closed] : null,
         item.seat ? ['열람좌석', Number(item.seat).toLocaleString('ko-KR') + '석'] : null,
         item.books ? ['장서', '도서 ' + Number(item.books).toLocaleString('ko-KR') + '권'] : null,
         item.phone ? ['문의', item.phone] : null
@@ -2747,9 +2749,8 @@
         ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(item.home) + '">도서관 홈페이지</a></div>'
         : '';
       var saveRow = cardSaveRow('library', item, item.ltype || '도서관');
-      var librarySummary = cardSummaryHtml(item.hours ? esc(item.hours) : '', item.address, item.closed ? '휴관 ' + esc(item.closed) : '');
+      var librarySummary = cardSummaryHtml(reviewSummaryHtml(item), item.address);
       var libraryDetail =
-        '<p class="card-desc">' + esc(libraryDesc(item)) + '</p>' +
         reviewLineHtml(item) +
         (libraryFactsHtml ? '<dl class="info-list">' + libraryFactsHtml + '</dl>' : '') +
         nearbyParkingHtml(item) +
@@ -2988,25 +2989,15 @@
         inf.babysparechair ? ['유아용 보조의자', inf.babysparechair] : null,
         inf.infantsfamilyetc ? ['영유아 편의', inf.infantsfamilyetc] : null
       ];
-      /* 주차와 문의가 둘 다 짧으면 한 줄로 합친다: '문의 042-840-2412 · 주차 35대'
-         (긴 주차 안내·긴 전화 메모·둘 중 하나만 있을 때는 기존처럼 각각 한 줄) */
-      var parkingText = (isApi || isNaver) ? '' : (item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요');
-      var phoneText = item.phone ? String(item.phone) : '';
-      var mergePair = !!(parkingText && phoneText && item.parking && !/확인 필요/.test(parkingText) &&
-        phoneText.length <= 16 && (parkingText.length + phoneText.length) <= 30);
-      var detailFactsHtml;
-      if (mergePair) {
-        detailFactsHtml = '<div class="info-row is-pair"><span class="pair-item"><dt>문의</dt><dd>' + phoneLinkifyHtml(phoneText) + '</dd></span>' +
-          '<span class="pair-sep" aria-hidden="true">·</span>' +
-          '<span class="pair-item"><dt>주차</dt><dd>' + esc(Number(item.parking).toLocaleString('ko-KR') + '대') + '</dd></span></div>';
-      } else {
-        detailFactsHtml = factRowsHtml([
-          (isApi || isNaver)
-            ? (item.parkingNote ? ['주차', item.parkingNote] : null)
-            : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
-          item.phone ? ['문의', item.phone] : null
-        ]);
-      }
+      /* 주차·시설·문의 — 데이터에 실제로 있는 것만 한 줄씩. '주차 정보 확인 필요' 같은 빈 문구는 넣지 않는다. */
+      var parkingFact = item.parkingNote
+        ? ['주차', item.parkingNote]
+        : ((item.parking && !isApi && !isNaver) ? ['주차', '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대'] : null);
+      var detailFactsHtml = factRowsHtml([
+        parkingFact,
+        item.fac ? ['시설', item.fac] : null,
+        item.phone ? ['문의', item.phone] : null
+      ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
       var themeBadge = '';
       if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
@@ -3022,15 +3013,12 @@
       var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' + themeBadge +
         (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
         (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');
-      var reviewBits = reviewCountBits(item);
-      /* 실제 운영시간이나 입장료가 있는 관광지에만 안내 박스를 보여 준다.
-         둘 다 없어도 후기 숫자가 있으면 후기 한 줄만 담은 박스를 보여 주고,
-         둘 다 없으면 '운영시간·입장료는 관광지 안내 확인' 같은 빈 안내 박스를 넣지 않는다. */
+      /* 운영시간·입장료는 '더보기 ▾' 안에 두고, 접힌 카드에는 후기 한 줄 + 위치만 보여 준다.
+         데이터가 없으면 빈 안내 박스 자체를 넣지 않는다. */
       var priceText = item.hours || item.fee || item.admission || '';
       var priceLine = priceText
-        ? '<p class="price-line">' + esc(priceText) +
-        (reviewBits.length ? '<small>' + esc(reviewBits.join(' · ')) + '</small>' : '') + '</p>'
-        : reviewLineHtml(item);
+        ? '<p class="price-line">' + esc(priceText) + '</p>'
+        : '';
       var photo = item.img ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '';
       var infHtml = infRows.filter(Boolean).length
         ? '<div class="tour-inf"><p class="tour-inf-title">👶 영유아 편의 정보</p><dl class="info-list">' + factRowsHtml(infRows) + '</dl></div>'
@@ -3041,16 +3029,14 @@
         ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="' + esc(guideUrl) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
         : '';
       var saveRow = cardSaveRow('tour', item, item.ttype || '관광지');
-      /* 접힌 카드: 운영·입장료(없으면 후기 숫자) 한 줄 + 위치.
-         펼치면 사진·소개·영유아/무장애 편의·주차·문의·구석구석 링크·주변 주차장. */
-      var tourSummaryMain = priceText
-        ? esc(priceText)
-        : (reviewBits.length ? esc(reviewBits.join(' · ')) : '');
-      var tourSummary = cardSummaryHtml(tourSummaryMain, item.address);
+      /* 접힌 카드: 후기 한 줄 + 위치.
+         펼치면 사진·소개·운영시간·후기·영유아/무장애 편의·주차·시설·문의·구석구석 링크·주변 주차장. */
+      var tourSummary = cardSummaryHtml(reviewSummaryHtml(item), item.address);
       var tourDetail =
         photo +
         (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
-        (priceText ? priceLine : '') +
+        priceLine +
+        reviewLineHtml(item) +
         infHtml +
         (detailFactsHtml ? '<dl class="info-list">' + detailFactsHtml + '</dl>' : '') +
         accHtml +
@@ -3406,11 +3392,15 @@
       var statusBadge = '<span class="data-badge mart-badge ' + st.cls + '">' + esc(st.badge) + '</span>';
       var hoursText = item.status === 'temp' ? (item.note || '임시휴업') : (item.hours || '영업시간 확인 필요');
       var saveRow = cardSaveRow('mart', item, item.brand);
-      /* 접힌 카드: 영업시간·의무휴업일 한 줄 + 위치. 펼치면 후기·전화·주변 주차장. */
-      var martSummary = cardSummaryHtml(esc(hoursText) + ' · 휴무 ' + esc(martRuleText(item)), item.address);
-      var martFactsHtml = factRowsHtml([item.phone ? ['전화', item.phone] : null]);
-      var martDetail = reviewLineHtml(item) +
+      /* 접힌 카드: 의무휴업일 한 줄 + 위치(영업 중 여부는 상단 배지). 펼치면 영업시간·후기·전화·주변 주차장. */
+      var martSummary = cardSummaryHtml('휴무 ' + esc(martRuleText(item)), item.address);
+      var martFactsHtml = factRowsHtml([
+        ['영업시간', hoursText],
+        item.phone ? ['전화', item.phone] : null
+      ]);
+      var martDetail =
         (martFactsHtml ? '<dl class="info-list">' + martFactsHtml + '</dl>' : '') +
+        reviewLineHtml(item) +
         nearbyParkingHtml(item);
       return '<article class="info-card is-mart' + visitedClass('mart', item) + '">' +
         '<div class="info-card-head">' +
