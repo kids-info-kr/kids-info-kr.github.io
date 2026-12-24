@@ -988,7 +988,7 @@ img {
   color: var(--mint-deep);
 }
 
-/* 탭 바 — 6열 2줄 컴팩트 그리드 (11개 탭, 가로 스크롤 없음) */
+/* 탭 바 — 6열 2줄 컴팩트 그리드 (12개 탭, 가로 스크롤 없음) */
 .tabbar-wrap {
   position: static;
   z-index: 40;
@@ -1112,7 +1112,7 @@ img {
 .filter-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
   max-width: 100%;
 }
@@ -1120,12 +1120,15 @@ img {
 .chip {
   display: inline-flex;
   align-items: center;
-  padding: 7px 12px;
+  min-height: 29px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--ink-soft);
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -1143,12 +1146,12 @@ img {
 
 .chip-count {
   display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px 2px;
+  margin-left: 4px;
+  padding: 0 5px 1px;
   border-radius: 999px;
   background: rgba(60, 40, 25, 0.09);
   color: inherit;
-  font-size: 0.74rem;
+  font-size: 0.63rem;
   font-weight: 800;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
@@ -1446,18 +1449,20 @@ img {
 .tag-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 3px;
   margin-top: auto;
   padding-top: 12px;
 }
 
 .tag {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--brand-dark);
   background: var(--brand-soft);
-  padding: 3px 8px;
+  padding: 2px 6px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 /* 빈 결과 */
@@ -1872,24 +1877,24 @@ img {
 .chip-groups {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
 }
 
 .chip-group {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
 }
 
 .chip-group-label {
   flex-shrink: 0;
   width: auto;
-  min-width: 32px;
+  min-width: 30px;
   white-space: nowrap;
-  padding-top: 8px;
-  font-size: 0.72rem;
+  padding-top: 7px;
+  font-size: 0.68rem;
   font-weight: 800;
   color: var(--muted);
   line-height: 1.2;
@@ -1898,7 +1903,7 @@ img {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -1906,7 +1911,7 @@ img {
 .chip-rows {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -1929,24 +1934,59 @@ img {
   min-width: 22px;
 }
 
-/* 관광지 탭 '구분' 칩: 360px 모바일에서 10개 칩이 6줄을 차지하던 것을 4줄로 줄이도록
-   이 그룹만 글자·안쪽 여백·칸 사이를 조인다(칩 높이는 30px 이상 유지). */
+/* 관광지 탭 '구분' 칩: 360px 모바일에서 여러 줄을 차지하던 것을 줄이도록
+   이 그룹은 글자·안쪽 여백·칸 사이를 한 번 더 조인다(칩 높이는 29px 이상 유지). */
 .chip-group[data-chip-group="tourKind"] { gap: 4px; }
 .chip-group[data-chip-group="tourKind"] .chip-group-label {
   min-width: 20px;
-  padding-top: 7px;
+  padding-top: 6px;
 }
 .chip-group[data-chip-group="tourKind"] .chip-row { gap: 3px; }
 .chip-group[data-chip-group="tourKind"] .chip {
-  min-height: 30px;
-  padding: 5px 6px;
-  font-size: 0.72rem;
-  letter-spacing: -0.01em;
+  min-height: 29px;
+  padding: 4px 6px;
+  font-size: 0.7rem;
+  letter-spacing: -0.015em;
 }
 .chip-group[data-chip-group="tourKind"] .chip-count {
   margin-left: 2px;
-  padding: 1px 4px 2px;
-  font-size: 0.61rem;
+  padding: 0 4px 1px;
+  font-size: 0.6rem;
+}
+
+/* 공원·마트 탭처럼 칩이 많은 그룹: 모바일에서 칩을 살짝 더 조이고(공원),
+   마트는 라벨을 위로 올려 공원 2~3줄 · 마트 3~4줄 안에 들어가게 한다. */
+.chip-group[data-chip-group="parkType"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="parkType"] .chip {
+  padding: 3px 6px;
+  font-size: 0.69rem;
+}
+.chip-group[data-chip-group="parkType"] .chip-count {
+  margin-left: 3px;
+  padding: 0 4px 1px;
+  font-size: 0.6rem;
+}
+
+@media (max-width: 430px) {
+  .chip-group[data-chip-group="martFilter"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .chip-group[data-chip-group="martFilter"] .chip-group-label {
+    min-width: 0;
+    padding-top: 0;
+  }
+  .chip-group[data-chip-group="martFilter"] .chip-row { gap: 3px; }
+  .chip-group[data-chip-group="martFilter"] .chip {
+    padding: 3px 6px;
+    font-size: 0.68rem;
+  }
+  .chip-group[data-chip-group="martFilter"] .chip-count {
+    margin-left: 3px;
+    padding: 0 4px 1px;
+    font-size: 0.6rem;
+  }
 }
 
 /* 가격 안내 · 기준 시각 안내 */
@@ -2662,45 +2702,57 @@ body.modal-open { overflow: hidden; }
 }
 
 .kids-amenities {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 10px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-radius: var(--radius-sm);
   background: #F3FAF6;
   border: 1px solid #CFE8DA;
 }
 
 .kids-amenities-label {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-bottom: 0;
+  font-size: 0.69rem;
   font-weight: 800;
+  line-height: 1.3;
   color: #1B6B52;
 }
 
 .kids-amenities ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
+  min-width: 0;
 }
 
 .kids-amenities li {
-  font-size: 0.74rem;
+  font-size: 0.69rem;
   font-weight: 700;
+  line-height: 1.3;
   color: #176A59;
   background: #DFF4EE;
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 2px 6px;
+  white-space: nowrap;
 }
 
 .kids-amenities.is-nokids {
+  display: block;
   background: #FDF1EF;
   border-color: #F2C9C2;
 }
 
 .kids-amenities.is-nokids .kids-amenities-label {
+  margin-bottom: 5px;
   color: #A33527;
 }
 
@@ -2926,6 +2978,39 @@ body.modal-open { overflow: hidden; }
 .info-card.is-tour .price-line {
   min-width: 0;
   max-width: 100%;
+}
+
+/* 주차장 카드: 상단 배지(민간 · 유료 / 공영 · 무료)는 한 줄로 나란히,
+   '주차면' 라벨은 줄바꿈되지 않게 한다. */
+.info-card.is-parking .badge-stack.is-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.info-card.is-parking .info-row dt {
+  width: auto;
+  min-width: 34px;
+  white-space: nowrap;
+}
+
+.info-card.is-parking .info-row dd {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* 📸 사진관 카드 — 공개 가격표 1줄(없으면 .price-line 자체를 넣지 않는다) */
+.info-card.is-studio .price-line.is-studio-price {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.data-badge.is-studio {
+  background: #FFE9EC;
+  color: #B4263F;
 }
 
 .info-card.is-parking .info-row dd,
@@ -4456,6 +4541,16 @@ body.wp-open { overflow: hidden; }
 .data-badge.is-expcenter {
   background: #EDE8F7;
   color: #4B3D7A;
+}
+
+.data-badge.is-activity {
+  background: #FFE7D6;
+  color: #C2410C;
+}
+
+.data-badge.is-spa {
+  background: #FDF0D5;
+  color: #92400E;
 }
 
 /* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 골드박스풍 테마 맞춤 슬림 배너) ----------

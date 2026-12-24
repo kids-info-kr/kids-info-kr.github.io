@@ -856,7 +856,7 @@
      ====================================================================== */
   /* 지역 페이지 탭 순서 — 이 배열 하나가 모든 시·도에 적용되는 단일 순서다.
      1 놀이터·키즈카페 · 2 관광지 · 3 축제·공연 · 4 공원 · 5 도서관 · 6 요금비교 ·
-     7 맛집·카페 · 8 병원·약국 · 9 동물병원 · 10 마트·편의점 · 11 주차장 */
+     7 맛집·카페 · 8 병원·약국 · 9 동물병원 · 10 마트·편의점 · 11 주차장 · 12 사진관 */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
     { id: 'tour', kind: 'tour' },
@@ -868,7 +868,8 @@
     { id: 'medical', kind: 'medical' },
     { id: 'vet', kind: 'vet' },
     { id: 'mart', kind: 'mart' },
-    { id: 'parking', kind: 'parking' }
+    { id: 'parking', kind: 'parking' },
+    { id: 'studio', kind: 'studio' }
   ];
   var TAB_MAP = {};
   var TAB_ORDER = [];
@@ -896,7 +897,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261224q') : (DATA_BASE + regionId + '_extra.js?v=20261224q');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261224s') : (DATA_BASE + regionId + '_extra.js?v=20261224s');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -976,6 +977,78 @@
     return true;
   }
 
+  /* 맛집·카페 '후기' 필터 칩 — 모바일에서 3개가 2줄 안에 들어가도록 짧은 라벨(id는 그대로 유지) */
+  var FOOD_REVIEW_SHORT_LABELS = {
+    all: '전체 1,000↑',
+    total2000: '합계 2,000↑',
+    blog3000: '블로그 3,000↑'
+  };
+
+  /* ======================================================================
+     📸 사진관 — 전국 사진관(사진관 · 셀프사진관 · 베이비·가족) 데이터는
+     assets/data/studios_all.js 한 파일에 지역(시·도)별로 모아 두고
+     '사진관' 탭을 처음 열 때만 불러온다(첫 로딩 속도 유지).
+     전국 배치 2~4는 studios_all.js의 regions.<지역id>에 이어 붙이면 된다.
+     ====================================================================== */
+  var STUDIO_DATA_VERSION = '20261224s';
+  var STUDIO_FILTERS_DEFAULT = [
+    { id: 'all', label: '전체' },
+    { id: '사진관', label: '사진관' },
+    { id: '셀프사진관', label: '셀프사진관' },
+    { id: '베이비·가족', label: '베이비·가족' }
+  ];
+  var studiosScriptWaiters = null;
+  function loadStudiosScript(regionId, cb) {
+    if (window.YOOKAON_STUDIOS && window.YOOKAON_STUDIOS.regions) { cb(true); return; }
+    if (studiosScriptWaiters) { studiosScriptWaiters.push(cb); return; }
+    studiosScriptWaiters = [cb];
+    var finish = function (ok) {
+      var list = studiosScriptWaiters || [];
+      studiosScriptWaiters = null;
+      list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
+    };
+    var s = document.createElement('script');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + 'studios_all.js?v=' + STUDIO_DATA_VERSION) : (DATA_BASE + 'studios_all.js?v=' + STUDIO_DATA_VERSION);
+    s.async = true;
+    s.onload = function () { finish(!!(window.YOOKAON_STUDIOS && window.YOOKAON_STUDIOS.regions)); };
+    s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function attachStudioData(regionId) {
+    var store = window.YookaonData;
+    var d = store && store.getRegion(regionId);
+    var all = window.YOOKAON_STUDIOS;
+    if (!d || !all || !all.regions) return false;
+    var raw = all.regions[regionId] || [];
+    var items = raw.map(function (r) {
+      return {
+        name: r.name, district: r.district, address: r.address || '', phone: r.phone || '',
+        hours: r.hours || '', priceLine: r.priceLine || '',
+        blogReviews: r.blogReviews, visitorReviews: r.visitorReviews, naverPlaceId: r.naverPlaceId,
+        lat: r.lat, lng: r.lng, sub: r.sub || '사진관',
+        placeUrl: r.placeUrl || (r.naverPlaceId ? 'https://m.place.naver.com/place/' + r.naverPlaceId + '/home' : ''),
+        real: true
+      };
+    });
+    d.tabs = d.tabs || {};
+    d.tabs.studio = {
+      tabLabel: '📸 사진관',
+      placeholder: '사진관 검색 (예: 여권, 증명사진, 셀프사진관, 가족사진, 아기사진)',
+      emptyText: items.length
+        ? '검색어나 필터를 바꿔 다시 찾아보세요.'
+        : '이 지역은 아직 사진관 정보를 준비 중이에요. 충청남도부터 차례로 채우고 있어요.',
+      filters: all.filters || STUDIO_FILTERS_DEFAULT,
+      items: items,
+      updatedAt: all.updatedAt || ''
+    };
+    /* 이 지역에 사진관 데이터가 있을 때만 탭 개수를 채운다(없는 지역은 빈칸). */
+    if (raw.length) {
+      d.counts = d.counts || {};
+      d.counts.studio = items.length;
+    }
+    return true;
+  }
+
   var regionScriptWaiters = {};
   function loadRegionScript(regionId, cb) {
     var store = window.YookaonData;
@@ -1045,7 +1118,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', martFilter: 'all', vetKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', martFilter: 'all', vetKind: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -1484,7 +1557,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원 | 오늘 뭐하고 놀지?';
+        document.title = meta.name + ' 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·마트·편의점·동물병원·사진관 | 오늘 뭐하고 놀지?';
       }
     }
 
@@ -1583,6 +1656,10 @@
           if (state.martFilter === 'open') return martIsOpenNow(it, mNow);
           return it.brandCode === state.martFilter;
         });
+      } else if (kind === 'studio') {
+        collect(data.tabs.studio && data.tabs.studio.items, studioHay, function (it) {
+          return state.studioKind === 'all' || (it.sub || '사진관') === state.studioKind;
+        });
       } else {
         var priceTab = data.tabs.prices || {};
         (priceTab.groups || []).forEach(function (g) {
@@ -1658,6 +1735,7 @@
       state.festMonth = 'all';
       state.martFilter = 'all';
       state.vetKind = 'all';
+      state.studioKind = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
 
@@ -1685,6 +1763,7 @@
         else if (tabDef.kind === 'festival') { ph = (extraTab && data.tabs.festival.placeholder) || EXTRA_PLACEHOLDERS.festival; label = '축제·공연'; }
         else if (tabDef.kind === 'mart') { ph = (extraTab && data.tabs.mart.placeholder) || '마트 검색 (예: 이마트, 에브리데이, GS더프레시, 롯데슈퍼, 홈플러스, 코스트코)'; label = '마트·편의점'; }
         else if (tabDef.kind === 'vet') { ph = (extraTab && data.tabs.vet.placeholder) || EXTRA_PLACEHOLDERS.vet; label = '동물병원'; }
+        else if (tabDef.kind === 'studio') { ph = (extraTab && data.tabs.studio.placeholder) || '사진관 검색 (예: 여권, 증명사진, 셀프사진관, 가족사진, 아기사진)'; label = '사진관'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
       if (searchInput) {
@@ -1720,6 +1799,23 @@
           if (state.tab !== martTab || !meta || meta.id !== martRegion) return;
           if (!ok || !attachMartData(martRegion)) {
             if (resultArea) resultArea.innerHTML = emptyStateHtml('대형마트 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+            return;
+          }
+          fillHeader();
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+        });
+      } else if (data && tabDef.kind === 'studio' && !extraTab && meta) {
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        if (resultArea) resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(label || '') + ' 데이터를 불러오는 중…</div>';
+        var studioRegion = meta.id;
+        var studioTab = tabId;
+        loadStudiosScript(studioRegion, function (ok) {
+          if (state.tab !== studioTab || !meta || meta.id !== studioRegion) return;
+          if (!ok || !attachStudioData(studioRegion)) {
+            if (resultArea) resultArea.innerHTML = emptyStateHtml('사진관 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
             return;
           }
           fillHeader();
@@ -1847,9 +1943,11 @@
         var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
           { id: 'all', label: '전체' }, { id: 'restaurant', label: '🍽️ 맛집' }, { id: 'cafe', label: '☕ 카페' }
         ];
-        var foodReviewFilters = (foodTab.filters && (foodTab.filters.review || foodTab.filters.blog)) || [
+        var foodReviewFilters = ((foodTab.filters && (foodTab.filters.review || foodTab.filters.blog)) || [
           { id: 'all', label: '전체 (Blog+영수증) 1,000↑' }, { id: 'total2000', label: 'Blog+영수증 2,000↑' }, { id: 'blog3000', label: 'Blog 리뷰 3,000↑' }
-        ];
+        ]).map(function (f) {
+          return FOOD_REVIEW_SHORT_LABELS[f.id] ? { id: f.id, label: FOOD_REVIEW_SHORT_LABELS[f.id] } : f;
+        });
         var foodKindCounts = countChipOptions(foodBase, foodKindFilters,
           function (id, it) { return id === 'all' || it.kind === id; },
           function (it) { return foodReviewMatch(state.foodReview, it); });
@@ -1871,7 +1969,8 @@
       } else if (tabDef.kind === 'parking') {
         var parkingBase = districtQueryItems('parking', parkingHay);
         var pt = data.tabs.parking || {};
-        var parkingKindFilters = pt.filters || [{ id: 'all', label: '전체' }, { id: '공영', label: '공영주차장' }, { id: '민간', label: '민간주차장' }];
+        var parkingKindFilters = (pt.filters || [{ id: 'all', label: '전체' }, { id: '공영', label: '공영주차장' }, { id: '민간', label: '민간주차장' }])
+          .map(function (f) { return (f.id === '공영' || f.id === '민간') ? { id: f.id, label: f.id } : f; });
         var parkingFeeFilters = pt.feeFilters || [{ id: 'all', label: '전체' }, { id: '무료', label: '무료' }, { id: '유료', label: '유료' }];
         var parkingKindCounts = countChipOptions(parkingBase, parkingKindFilters,
           function (id, it) { return id === 'all' || it.kind === id; },
@@ -1932,12 +2031,18 @@
       } else if (tabDef.kind === 'mart') {
         var martBase = districtQueryItems('mart', martHay);
         var martNow = nowSeoul();
-        var martCounts = countChipOptions(martBase, MART_FILTERS, function (id, it) {
+        /* 모바일에서 브랜드 칩이 3~4줄 안에 들어가도록 긴 두 브랜드만 짧은 이름으로 표시한다(카드에는 정식 브랜드명). */
+        var martFilters = MART_FILTERS.map(function (f) {
+          if (f.id === '이마트 에브리데이') return { id: f.id, label: '에브리데이' };
+          if (f.id === '홈플러스 익스프레스') return { id: f.id, label: '익스프레스' };
+          return f;
+        });
+        var martCounts = countChipOptions(martBase, martFilters, function (id, it) {
           if (id === 'all') return true;
           if (id === 'open') return martIsOpenNow(it, martNow);
           return it.brandCode === id;
         });
-        html += chipGroupHtml('브랜드·영업', MART_FILTERS, 'martFilter', state.martFilter, martCounts);
+        html += chipGroupHtml('브랜드·영업', martFilters, 'martFilter', state.martFilter, martCounts);
       } else if (tabDef.kind === 'vet') {
         var vetBase = districtQueryItems('vet', vetHay);
         var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
@@ -1946,6 +2051,13 @@
             if (id === 'all') return true;
             if (id === '24시') return !!it.h24;
             return it.vkind === id;
+          }));
+      } else if (tabDef.kind === 'studio') {
+        var studioBase = districtQueryItems('studio', studioHay);
+        var studioFilters = (data.tabs.studio && data.tabs.studio.filters) || STUDIO_FILTERS_DEFAULT;
+        html += chipGroupHtml('종류', studioFilters, 'studioKind', state.studioKind,
+          countChipOptions(studioBase, studioFilters, function (id, it) {
+            return id === 'all' || (it.sub || '사진관') === id;
           }));
       } else {
         var priceTab = data.tabs.prices || {};
@@ -2279,7 +2391,7 @@
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
         state.price, state.foodKind, state.foodReview, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
-        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.martFilter, state.vetKind, nearKey].join('|');
+        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.martFilter, state.vetKind, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
       var sig = listPageSignature();
@@ -2407,10 +2519,13 @@
     function parkingCardHtml(item) {
       var kindCls = item.kind === '공영' ? 'parking-badge is-public' : 'parking-badge is-private';
       var feeCls = item.fee === '무료' ? 'fee-badge is-free' : 'fee-badge is-paid';
+      /* 주차면은 '운영' 시간 뒤에 한 줄로 붙이고(운영 매일 09:30~23:59 · 30면),
+         운영 시간이 없는 곳만 '주차면  30면' 행으로 따로 보여 준다. */
+      var spacesText = item.spaces ? Number(item.spaces).toLocaleString('ko-KR') + '면' : '';
+      var opText = [item.hours || '', spacesText].filter(Boolean).join(' · ');
       var factsHtml = factRowsHtml([
         item.address ? ['위치', item.address] : null,
-        item.hours ? ['운영', item.hours] : null,
-        item.spaces ? ['주차면', '주차구획 ' + Number(item.spaces).toLocaleString('ko-KR') + '면'] : null,
+        opText ? [(item.hours || '').trim() ? '운영' : '주차면', opText] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       var saveRow = cardSaveRow('parking', item, item.ptype ? item.ptype + ' 주차장' : '주차장');
@@ -2420,11 +2535,9 @@
             '<p class="info-meta">' + esc(item.district) + ' · ' + esc(item.ptype) + ' 주차장' + nearBadgeHtml(item) + '</p>' +
             '<h3>' + esc(item.name) + '</h3>' +
           '</div>' +
-          '<div class="badge-stack"><span class="' + kindCls + '">' + esc(item.kind) + '</span><span class="' + feeCls + '">' + esc(item.fee) + '</span></div>' +
+          '<div class="badge-stack is-row"><span class="' + kindCls + '">' + esc(item.kind) + '</span><span class="' + feeCls + '">' + esc(item.fee) + '</span></div>' +
         '</div>' +
-        '<p class="price-line">' + esc(parkingFeeSummary(item)) +
-          (item.hours ? '<small>' + esc(item.hours) + '</small>' : '') +
-        '</p>' +
+        '<p class="price-line">' + esc(parkingFeeSummary(item)) + '</p>' +
         reviewLineHtml(item) +
         '<dl class="info-list">' + factsHtml + '</dl>' +
         saveRow +
@@ -2567,9 +2680,11 @@
       { id: 'zoo', label: '🐾 동물원·동물카페' },
       { id: 'water', label: '🐬 아쿠아·워터파크' },
       { id: 'botanical', label: '🌿 수목원·식물원' },
-      { id: 'expcenter', label: '🏛 체험관' }
+      { id: 'expcenter', label: '🏛 체험관' },
+      { id: 'activity', label: '🎢 액티비티' },
+      { id: 'spa', label: '♨️ 온천·스파·찜질방' }
     ];
-    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1 };
+    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1, activity: 1, spa: 1 };
     var TOUR_ZOO_RE = /동물원|동물카페|동물 카페|파충류|고양이|반려동물|먹이체험|동물체험/;
     var TOUR_WATER_RE = /아쿠아|워터파크|물놀이|스파|온천/;
     var TOUR_BOTANICAL_RE = /수목원|식물원|정원|화수목|숲속|생태원|식물/;
@@ -2579,6 +2694,8 @@
     function tourThemeMatch(id, it) {
       if (!it) return false;
       if (id === 'farm') return !!it.farm;
+      if (id === 'activity') return !!it.activity;
+      if (id === 'spa') return !!it.spa;
       var txt = tourThemeText(it);
       var explicitAnimal = (it.zoo === true || it.water === true);
       var explicitGarden = (it.botanical === true || it.expcenter === true);
@@ -2628,6 +2745,9 @@
       water:     { emoji: '🐬', title: '아쿠아리움·워터파크 특가',   cta: '최저가 보기 →', from: '#0891B2', to: '#0369A1', ink: '#075985' },
       botanical: { emoji: '🌿', title: '수목원·식물원 입장권 특가',  cta: '최저가 보기 →', from: '#4D7C0F', to: '#166534', ink: '#166534' },
       expcenter: { emoji: '🏛', title: '전시·체험 티켓 최저가',      cta: '최저가 보기 →', from: '#B45309', to: '#6D28D9', ink: '#5B21B6' },
+      activity:  { emoji: '🎢', title: '액티비티·레저 티켓 특가',   cta: '최저가 보기 →', from: '#F97316', to: '#E11D48', ink: '#C2410C' },
+      spa:       { emoji: '♨️', title: '온천·스파·찜질방 특가',      cta: '최저가 보기 →', from: '#F59E0B', to: '#B45309', ink: '#92400E' },
+      studio:    { emoji: '📸', title: '가족·커플 스냅촬영 특가',    cta: '최저가 보기 →', from: '#FB7185', to: '#E11D48', ink: '#BE123C' },
       festival:  { emoji: '❄️', title: '겨울 스키·눈놀이·투어 특가', cta: '최저가 보기 →', from: '#2563EB', to: '#312E81', ink: '#312E81' }
       /* 예) activity: { emoji: '🎯', title: '실내 활동·방탈출 특가', cta: '최저가 보기 →', from: '#DB2777', to: '#7C3AED', ink: '#7C3AED', url: 'https://myrealt.rip/...' } */
     };
@@ -2704,6 +2824,8 @@
         item.farm ? '체험농장 딸기체험 목장 농촌체험 수확체험' : '',
         (item.animal || item.zoo || item.water) ? '동물원 아쿠아리움 워터파크' : '',
         (item.garden || item.botanical || item.expcenter) ? '수목원 식물원 체험관' : '',
+        item.activity ? '액티비티 레저 카트 루지 레일바이크 케이블카 모노레일 승마 승마장 경마공원 짚라인 번지점프 패러글라이딩 눈썰매 스키 아이스링크 서핑 카약 수상레저 갯벌체험 낚시터 클라이밍 암벽 방탈출 볼링' : '',
+        item.spa ? '온천 스파 찜질방 사우나 목욕탕 불가마' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
@@ -2732,7 +2854,9 @@
       } else {
         factsHtml = factRowsHtml([
           item.address ? ['위치', item.address] : null,
-          (isApi || isNaver) ? null : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
+          (isApi || isNaver)
+            ? (item.parkingNote ? ['주차', item.parkingNote] : null)
+            : ['주차', item.parking ? '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대' : '주차 정보 확인 필요'],
           item.phone ? ['문의', item.phone] : null
         ]);
       }
@@ -2743,6 +2867,8 @@
       else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
       else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
       else if (tourThemeMatch('expcenter', item)) themeBadge = '<span class="data-badge is-expcenter">🏛 체험관</span>';
+      else if (tourThemeMatch('activity', item)) themeBadge = '<span class="data-badge is-activity">🎢 액티비티</span>';
+      else if (tourThemeMatch('spa', item)) themeBadge = '<span class="data-badge is-spa">♨️ 온천·스파·찜질방</span>';
       var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' + themeBadge +
         (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
         (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');
@@ -3164,6 +3290,60 @@
         listGridHtml(items, function (it) { return vetCardHtml(it); }, '곳');
     }
 
+    /* ----- 📸 사진관 탭 (전국 사진관 · 셀프사진관 · 베이비·가족) ----- */
+    function studioHay(item) {
+      return normalize([
+        item.name, item.sub, item.district, item.address, item.phone, item.hours, item.priceLine,
+        '사진관 사진스튜디오 여권사진 증명사진 셀프사진관 가족사진 아기사진 베이비'
+      ].join(' '));
+    }
+    function studioCardHtml(item) {
+      var sub = item.sub || '사진관';
+      var badges = '<span class="data-badge is-studio">📸 ' + esc(sub) + '</span>';
+      var factsHtml = factRowsHtml([
+        item.address ? ['위치', item.address] : null,
+        item.phone ? ['문의', item.phone] : null,
+        item.hours ? ['운영', item.hours] : null
+      ]);
+      /* 가격은 네이버 플레이스 메뉴·가격표에 공개된 것만 한 줄로 보여 준다(없으면 줄 자체를 넣지 않는다). */
+      var priceHtml = item.priceLine ? '<p class="price-line is-studio-price">' + esc(item.priceLine) + '</p>' : '';
+      var saveRow = cardSaveRow('studio', item, sub);
+      return '<article class="info-card is-studio' + visitedClass('studio', item) + '">' +
+        '<div class="info-card-head">' +
+          '<div class="info-card-title">' +
+            '<p class="info-meta">' + esc(item.district) + ' · ' + esc(sub) + nearBadgeHtml(item) + '</p>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+          '</div>' +
+          '<div class="badge-stack">' + badges + '</div>' +
+        '</div>' +
+        priceHtml +
+        reviewLineHtml(item) +
+        '<dl class="info-list">' + factsHtml + '</dl>' +
+        nearbyParkingHtml(item) +
+        saveRow +
+        mapActionsHtml(item) +
+        '</article>';
+    }
+    function renderStudio(tabDef, q) {
+      var tab = data.tabs.studio || {};
+      var items = (tab.items || []).filter(function (item) {
+        if (!districtMatch(item)) return false;
+        if (state.studioKind !== 'all' && (item.sub || '사진관') !== state.studioKind) return false;
+        return matchHay(studioHay(item), q);
+      });
+      items = orderByNear(items);
+      items = visitedLast(items, 'studio');
+      if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
+      var studioBanner = tourAffiliateHtml('studio');
+      if (!items.length) {
+        resultArea.innerHTML = studioBanner + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        ensureMrtClock();
+        return;
+      }
+      resultArea.innerHTML = studioBanner + listGridHtml(items, function (it) { return studioCardHtml(it); }, '곳');
+      ensureMrtClock();
+    }
+
     /* ----- 입장료·이용요금 비교 탭 (실제 공개 요금) ----- */
     function feeText(v) {
       if (v == null) return '-';
@@ -3283,6 +3463,7 @@
       else if (tabDef.kind === 'festival') renderFestival(tabDef, q);
       else if (tabDef.kind === 'mart') renderMart(tabDef, q);
       else if (tabDef.kind === 'vet') renderVet(tabDef, q);
+      else if (tabDef.kind === 'studio') renderStudio(tabDef, q);
       else renderPrices(data.tabs.prices, q);
     }
 
@@ -3309,6 +3490,7 @@
         else if (group === 'festMonth') state.festMonth = val;
         else if (group === 'martFilter') state.martFilter = val;
         else if (group === 'vetKind') state.vetKind = val;
+        else if (group === 'studioKind') state.studioKind = val;
         renderDistrictChips();
         renderChips();
         renderResults();
@@ -3767,7 +3949,8 @@
     tour: '관광지',
     festival: '축제·공연',
     mart: '마트·편의점',
-    vet: '동물병원'
+    vet: '동물병원',
+    studio: '사진관'
   };
   var savedStore = null;
   var savedFilter = 'all';
