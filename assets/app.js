@@ -891,21 +891,21 @@
      지역 상세 페이지 (17개 시·도 공통)
      ====================================================================== */
   /* 지역 페이지 탭 순서 — 이 배열 하나가 모든 시·도에 적용되는 단일 순서다.
-     1 놀이터·키즈카페 · 2 관광지 · 3 축제·공연 · 4 공원 · 5 도서관 · 6 요금비교 ·
-     7 맛집·카페 · 8 병원·약국 · 9 동물병원 · 10 마트·편의점 · 11 주차장 · 12 사진관 */
+     1 놀이터·키즈카페 · 2 맛집·카페 · 3 관광지 · 4 축제·공연 · 5 사진관 · 6 요금비교 ·
+     7 병원·약국 · 8 동물병원 · 9 마트·편의점 · 10 공원 · 11 도서관 · 12 주차장 */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
+    { id: 'food', kind: 'food' },
     { id: 'tour', kind: 'tour' },
     { id: 'festival', kind: 'festival' },
-    { id: 'park', kind: 'park' },
-    { id: 'library', kind: 'library' },
+    { id: 'studio', kind: 'studio' },
     { id: 'prices', kind: 'prices' },
-    { id: 'food', kind: 'food' },
     { id: 'medical', kind: 'medical' },
     { id: 'vet', kind: 'vet' },
     { id: 'mart', kind: 'mart' },
-    { id: 'parking', kind: 'parking' },
-    { id: 'studio', kind: 'studio' }
+    { id: 'park', kind: 'park' },
+    { id: 'library', kind: 'library' },
+    { id: 'parking', kind: 'parking' }
   ];
   var TAB_MAP = {};
   var TAB_ORDER = [];
@@ -1015,9 +1015,9 @@
 
   /* 맛집·카페 '후기' 필터 칩 — 모바일에서 3개가 2줄 안에 들어가도록 짧은 라벨(id는 그대로 유지) */
   var FOOD_REVIEW_SHORT_LABELS = {
-    all: '전체 1,000↑',
-    total2000: '합계 2,000↑',
-    blog3000: '블로그 3,000↑'
+    all: '블로그+영수증 1,000↑',
+    total2000: '블로그+영수증 2,000↑',
+    blog3000: '블로그 단독 3,000↑'
   };
 
   /* ======================================================================
