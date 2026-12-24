@@ -4458,7 +4458,8 @@ body.wp-open { overflow: hidden; }
   color: #4B3D7A;
 }
 
-/* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 골드박스처럼 눈에 띄는 파란 배너) ---------- */
+/* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 골드박스풍 테마 맞춤 슬림 배너) ----------
+   테마별 색은 배너에 인라인으로 넣는 --mrt-from / --mrt-to / --mrt-ink (MRT_THEME_META)를 따른다. */
 .mt-cta {
   margin: 0 0 12px;
   min-width: 0;
@@ -4466,85 +4467,114 @@ body.wp-open { overflow: hidden; }
 }
 
 .mt-cta-bar {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 10px;
+  gap: 4px 6px;
   box-sizing: border-box;
-  min-height: 76px;
-  padding: 11px 12px 11px 14px;
-  border: 1px solid #0052CC;
+  min-height: 58px;
+  padding: 8px 8px 8px 11px;
+  border: 0;
   border-radius: var(--radius-lg);
-  background: linear-gradient(100deg, #0B84FE 0%, #0052CC 100%);
+  background: linear-gradient(100deg, var(--mrt-from, #2563EB) 0%, var(--mrt-to, #4338CA) 100%);
   color: #FFFFFF;
-  font-size: 0.9rem;
   text-decoration: none;
-  box-shadow: 0 6px 16px rgba(0, 82, 204, 0.24);
+  box-shadow: 0 6px 16px rgba(30, 41, 99, 0.24);
   transition: transform 0.15s, box-shadow 0.15s;
   min-width: 0;
   max-width: 100%;
 }
 
+.mt-cta-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 160% at 100% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 56%);
+  pointer-events: none;
+}
+
+.mt-cta-bar > * {
+  position: relative;
+  z-index: 1;
+}
+
 .mt-cta-bar:hover,
 .mt-cta-bar:focus-visible {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(0, 82, 204, 0.30);
+  box-shadow: 0 8px 20px rgba(30, 41, 99, 0.30);
 }
 
 .mt-cta-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.mt-cta-badge {
+.mt-cta-clock {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   color: #FFFFFF;
   font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-cta-clock small {
+  font-size: 0.9em;
+  font-weight: 700;
+  opacity: 0.86;
+  letter-spacing: -0.02em;
 }
 
 .mt-cta-text {
   max-width: 100%;
-  font-size: clamp(0.95rem, 4.4vw, 1.08rem);
+  font-size: clamp(0.78rem, 4vw, 1.02rem);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.mt-cta-emoji {
+  font-size: 1.04em;
 }
 
 .mt-cta-cta {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 8px 12px;
+  justify-content: center;
+  padding: 6px 9px;
   border-radius: 999px;
   background: #FFFFFF;
-  color: #0052CC;
-  font-size: 0.78rem;
+  color: var(--mrt-ink, #3730A3);
+  font-size: clamp(0.7rem, 3.1vw, 0.86rem);
   font-weight: 900;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 40, 110, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .mt-cta-disclosure {
   margin: 6px 0 0;
-  font-size: clamp(8.05px, 2.42vw, 10.35px);
+  font-size: clamp(7.6px, 2.42vw, 10.35px);
   line-height: 1.45;
   letter-spacing: -0.04em;
   color: var(--muted);

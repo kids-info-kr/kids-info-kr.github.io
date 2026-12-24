@@ -2616,19 +2616,66 @@
       if (TOUR_THEME_IDS[id]) return tourThemeMatch(id, it);
       return !!(it && it.ttype === id);
     }
-    /* 🎟 마이리얼트립 제휴 바 — 관광지(#tour)·축제·공연(#festival) 탭에만. 링크는 제휴사가 발급한 단축 링크를 그대로 쓴다(임의로 바꾸거나 만들지 않는다). */
+    /* 🎟 마이리얼트립 제휴 바 — 관광지(#tour)·축제·공연(#festival) 탭에만.
+       링크는 제휴사가 발급한 단축 링크를 그대로 쓴다(임의로 바꾸거나 만들지 않는다).
+       테마 칩에 따라 색·문구가 바로 바뀌는 골드박스풍 슬림 배너. 새 테마(activity·spa·studio 등)는
+       MRT_THEME_META에 한 줄만 추가하면 되고, 테마별 제휴 링크가 오면 같은 줄에 url을 넣으면 된다. */
     var MYREALTRIP_URL = 'https://myrealt.rip/1K6Xw1e';
-    function tourAffiliateHtml() {
-      return '<div class="mt-cta">' +
-        '<a class="mt-cta-bar" href="' + MYREALTRIP_URL + '" target="_blank" rel="noopener sponsored"' +
-          ' aria-label="마이리얼트립 특가 보기 — 티켓·투어·숙소 최저가 확인 (새 창)">' +
+    var MRT_THEME_META = {
+      all:       { emoji: '🎟️', title: '전국 체험·티켓·투어 특가',   cta: '최저가 보기 →', from: '#2563EB', to: '#4338CA', ink: '#3730A3' },
+      farm:      { emoji: '🍓', title: '딸기·체험농장 최저가 예약',  cta: '최저가 보기 →', from: '#E11D48', to: '#9D174D', ink: '#9D174D' },
+      zoo:       { emoji: '🐾', title: '동물원·테마파크 할인권',     cta: '최저가 보기 →', from: '#059669', to: '#0F766E', ink: '#0F766E' },
+      water:     { emoji: '🐬', title: '아쿠아리움·워터파크 특가',   cta: '최저가 보기 →', from: '#0891B2', to: '#0369A1', ink: '#075985' },
+      botanical: { emoji: '🌿', title: '수목원·식물원 입장권 특가',  cta: '최저가 보기 →', from: '#4D7C0F', to: '#166534', ink: '#166534' },
+      expcenter: { emoji: '🏛', title: '전시·체험 티켓 최저가',      cta: '최저가 보기 →', from: '#B45309', to: '#6D28D9', ink: '#5B21B6' },
+      festival:  { emoji: '❄️', title: '겨울 스키·눈놀이·투어 특가', cta: '최저가 보기 →', from: '#2563EB', to: '#312E81', ink: '#312E81' }
+      /* 예) activity: { emoji: '🎯', title: '실내 활동·방탈출 특가', cta: '최저가 보기 →', from: '#DB2777', to: '#7C3AED', ink: '#7C3AED', url: 'https://myrealt.rip/...' } */
+    };
+    function mrtPad2(n) { return (n < 10 ? '0' : '') + n; }
+    /* 현재 시각(한국 시간) HH:MM:SS — 카운트다운이 아니라 실제 시계. */
+    function mrtClockText() {
+      var n = nowSeoul();
+      return mrtPad2(n.getHours()) + ':' + mrtPad2(n.getMinutes()) + ':' + mrtPad2(n.getSeconds());
+    }
+    /* 시계 타이머는 배너가 떠 있을 때만 도는 setInterval 하나뿐. 배너가 사라지면 스스로 멈춘다. */
+    var mrtClockTimer = null;
+    function updateMrtClocks() {
+      var nodes = document.querySelectorAll('[data-mrt-clock]');
+      if (!nodes.length) return false;
+      var txt = mrtClockText();
+      for (var i = 0; i < nodes.length; i++) nodes[i].textContent = txt;
+      return true;
+    }
+    function ensureMrtClock() {
+      if (!updateMrtClocks()) return;
+      if (mrtClockTimer) return;
+      mrtClockTimer = window.setInterval(function () {
+        if (!updateMrtClocks()) {
+          window.clearInterval(mrtClockTimer);
+          mrtClockTimer = null;
+        }
+      }, 1000);
+    }
+    function mrtThemeKeyFor(kind) {
+      if (kind === 'festival') return 'festival';
+      if (kind === 'tour' && state.tourKind && MRT_THEME_META[state.tourKind]) return state.tourKind;
+      return 'all';
+    }
+    function tourAffiliateHtml(themeKey) {
+      var key = (themeKey && MRT_THEME_META[themeKey]) ? themeKey : 'all';
+      var meta = MRT_THEME_META[key];
+      var url = meta.url || MYREALTRIP_URL;
+      return '<div class="mt-cta" data-mrt-theme="' + key + '">' +
+        '<a class="mt-cta-bar" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer sponsored"' +
+          ' style="--mrt-from:' + meta.from + ';--mrt-to:' + meta.to + ';--mrt-ink:' + meta.ink + '"' +
+          ' aria-label="마이리얼트립 ' + esc(meta.title) + ' — 최저가 확인 (새 창)">' +
           '<span class="mt-cta-copy">' +
-            '<span class="mt-cta-badge">티켓 · 투어 · 숙소</span>' +
-            '<span class="mt-cta-text">마이리얼트립 특가 보기</span>' +
+            '<span class="mt-cta-clock" role="timer" aria-label="현재 시각 (한국 시간)">🕒 <span data-mrt-clock>' + mrtClockText() + '</span><small>현재</small></span>' +
+            '<span class="mt-cta-text"><span class="mt-cta-emoji" aria-hidden="true">' + meta.emoji + '</span> ' + esc(meta.title) + '</span>' +
           '</span>' +
-          '<span class="mt-cta-cta">최저가 확인 →</span>' +
+          '<span class="mt-cta-cta">' + esc(meta.cta) + '</span>' +
         '</a>' +
-        '<p class="mt-cta-disclosure">이 링크는 마이리얼트립 마케팅 파트너 활동으로, 예약 시 수수료를 제공받을 수 있습니다.</p>' +
+        '<p class="mt-cta-disclosure">※ 마이리얼트립 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.</p>' +
       '</div>';
     }
     function tourHasInfant(item) {
@@ -2749,12 +2796,15 @@
       items = orderByNear(items);
       items = visitedLast(items, 'tour');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
+      var tourBanner = tourAffiliateHtml(mrtThemeKeyFor('tour'));
       if (!items.length) {
-        resultArea.innerHTML = tourAffiliateHtml() + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = tourBanner + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        ensureMrtClock();
         return;
       }
-      resultArea.innerHTML = tourAffiliateHtml() +
+      resultArea.innerHTML = tourBanner +
         listGridHtml(items, function (it) { return tourCardHtml(it); }, '곳');
+      ensureMrtClock();
     }
 
     /* ----- 🎉 축제·공연 탭 (한국관광공사 TourAPI searchFestival2) ----- */
@@ -2876,12 +2926,15 @@
       items = visitedLast(items, 'festival');
       if (countEl) countEl.textContent = '결과 ' + items.length + '개' + (state.district !== 'all' ? ' · ' + state.district : '') + (nearbyActive() ? ' · 📍 가까운 순' : '');
       /* (마트 탭 렌더러는 아래 renderMart 참고) */
+      var festBanner = tourAffiliateHtml('festival');
       if (!items.length) {
-        resultArea.innerHTML = tourAffiliateHtml() + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        resultArea.innerHTML = festBanner + emptyStateHtml(tab.emptyText || '검색어나 필터를 바꿔 다시 찾아보세요.');
+        ensureMrtClock();
         return;
       }
-      resultArea.innerHTML = tourAffiliateHtml() +
+      resultArea.innerHTML = festBanner +
         listGridHtml(items, function (it) { return festivalCardHtml(it, today); }, '개');
+      ensureMrtClock();
     }
 
     /* ----- 🛒 마트·편의점 탭 (전국 대형마트 5개 브랜드 + 편의점·동네 마트 네이버 지도 바로가기) ----- */
