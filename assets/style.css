@@ -1249,9 +1249,9 @@ img {
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s, box-shadow 0.18s;
   content-visibility: auto;
-  /* 가로는 0, 세로만 380px 자리 표시 — 예전 auto 380px 은 가로 자리도 380px 로 잡혀
+  /* 가로는 0, 세로는 접힌 카드 높이에 맞춰 260px 자리 표시 — 예전 auto 380px 은 가로 자리도 380px 로 잡혀
      화면 밖 카드가 레이아웃 너비를 418px까지 밀어냈다 */
-  contain-intrinsic-size: auto 0px auto 380px;
+  contain-intrinsic-size: auto 0px auto 260px;
   min-width: 0;
   max-width: 100%;
 }
@@ -4908,4 +4908,100 @@ body.wp-open { overflow: hidden; }
   color: #7E6F63;
   letter-spacing: -0.01em;
   word-break: keep-all;
+}
+
+/* ==========================================================================
+   ✨ 카드 '더보기 ▾' 접기 (2026-12-25)
+   — 접힌 카드: 제목·배지 → 핵심 요약 1~2줄(.card-summary) → 더보기 ▾ → ☆찜 줄 → 지도 버튼
+   — 펼치면(.card-more) 사진·소개·운영시간·편의·후기·주차 등 상세가 그대로 펼쳐진다.
+   ========================================================================== */
+.card-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.card-summary-main {
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card-summary-main .open-status {
+  vertical-align: middle;
+}
+.card-summary-sub,
+.card-summary-extra {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.card-summary-addr {
+  font-weight: 600;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.card-summary .sum-review b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.card-more-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 30px;
+  margin: 2px 0 0 -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-more-btn:hover,
+.card-more-btn:focus-visible {
+  background: var(--brand-soft);
+}
+.card-more-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+.card-more {
+  display: block;
+  margin-top: 4px;
+  min-width: 0;
+}
+.card-more[hidden] {
+  display: none !important;
+}
+/* 접힌 상태에서는 '더보기'와 ☆찜 줄 사이를 좁게 */
+.card-more-btn + .card-more[hidden] + .save-row {
+  margin-top: 4px;
+}
+/* 공원 카드 펼침 안내 한 줄 */
+.park-free-note {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* 펼친 카드에서는 소개문을 두 줄 제한 없이 전부 보여 준다 */
+.card-more .card-desc {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
