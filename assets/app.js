@@ -933,7 +933,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225k') : (DATA_BASE + regionId + '_extra.js?v=20261225k');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225t') : (DATA_BASE + regionId + '_extra.js?v=20261225t');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -2709,8 +2709,9 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
-    /* 테마 칩 5종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관.
-       새 데이터는 zoo·water·botanical·expcenter 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
+    /* 테마 칩 10종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
+       ⛺ 캠핑·글램핑 · 🎨 공방·원데이 · 🏛️ 전시·박물관 · 🎢 액티비티 · ♨️ 온천·스파·찜질방.
+       새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
        이름·분류 글자로 나눠 같은 칩에 넣는다. 해당하는 항목이 한 곳이라도 있는 지역에서만 칩이 붙는다. */
     var TOUR_THEME_FILTERS = [
       { id: 'farm', label: '🌾 체험농장·목장' },
@@ -2718,10 +2719,13 @@
       { id: 'water', label: '🐬 아쿠아·워터파크' },
       { id: 'botanical', label: '🌿 수목원·식물원' },
       { id: 'expcenter', label: '🏛 체험관' },
+      { id: 'camp', label: '⛺ 캠핑·글램핑' },
+      { id: 'craft', label: '🎨 공방·원데이' },
+      { id: 'exhibit', label: '🏛️ 전시·박물관' },
       { id: 'activity', label: '🎢 액티비티' },
       { id: 'spa', label: '♨️ 온천·스파·찜질방' }
     ];
-    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1, activity: 1, spa: 1 };
+    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
     var TOUR_ZOO_RE = /동물원|동물카페|동물 카페|파충류|고양이|반려동물|먹이체험|동물체험/;
     var TOUR_WATER_RE = /아쿠아|워터파크|물놀이|스파|온천/;
     var TOUR_BOTANICAL_RE = /수목원|식물원|정원|화수목|숲속|생태원|식물/;
@@ -2731,6 +2735,9 @@
     function tourThemeMatch(id, it) {
       if (!it) return false;
       if (id === 'farm') return !!it.farm;
+      if (id === 'camp') return !!it.camp;
+      if (id === 'craft') return !!it.craft;
+      if (id === 'exhibit') return !!it.exhibit;
       if (id === 'activity') return !!it.activity;
       if (id === 'spa') return !!it.spa;
       var txt = tourThemeText(it);
@@ -2782,6 +2789,9 @@
       water:     { emoji: '🐬', title: '아쿠아리움·워터파크 특가',   cta: '최저가 보기 →', from: '#0891B2', to: '#0369A1', ink: '#075985' },
       botanical: { emoji: '🌿', title: '수목원·식물원 입장권 특가',  cta: '최저가 보기 →', from: '#4D7C0F', to: '#166534', ink: '#166534' },
       expcenter: { emoji: '🏛', title: '전시·체험 티켓 최저가',      cta: '최저가 보기 →', from: '#B45309', to: '#6D28D9', ink: '#5B21B6' },
+      camp:      { emoji: '⛺', title: '캠핑·글램핑·카라반 최저가',  cta: '최저가 보기 →', from: '#65A30D', to: '#166534', ink: '#166534' },
+      craft:     { emoji: '🎨', title: '공방·원데이클래스 예약',     cta: '최저가 보기 →', from: '#DB2777', to: '#7C3AED', ink: '#7C3AED' },
+      exhibit:   { emoji: '🏛️', title: '박물관·미술관 입장권 특가', cta: '최저가 보기 →', from: '#7C3AED', to: '#4338CA', ink: '#4338CA' },
       activity:  { emoji: '🎢', title: '액티비티·레저 티켓 특가',   cta: '최저가 보기 →', from: '#F97316', to: '#E11D48', ink: '#C2410C' },
       spa:       { emoji: '♨️', title: '온천·스파·찜질방 특가',      cta: '최저가 보기 →', from: '#F59E0B', to: '#B45309', ink: '#92400E' },
       studio:    { emoji: '📸', title: '가족·커플 스냅촬영 특가',    cta: '최저가 보기 →', from: '#FB7185', to: '#E11D48', ink: '#BE123C' },
@@ -2883,7 +2893,10 @@
         item.farm ? '체험농장 딸기체험 목장 농촌체험 수확체험' : '',
         (item.animal || item.zoo || item.water) ? '동물원 아쿠아리움 워터파크' : '',
         (item.garden || item.botanical || item.expcenter) ? '수목원 식물원 체험관' : '',
-        item.activity ? '액티비티 레저 카트 루지 레일바이크 케이블카 모노레일 승마 승마장 경마공원 짚라인 번지점프 패러글라이딩 눈썰매 스키 아이스링크 서핑 카약 수상레저 갯벌체험 낚시터 클라이밍 암벽 방탈출 볼링' : '',
+        item.camp ? '캠핑 캠핑장 글램핑 카라반 야영장 오토캠핑 캠프장 차박' : '',
+        item.craft ? '공방 원데이 원데이클래스 도자기 도예 가죽 향수 캔들 베이킹 쿠킹 목공 은공예 반지 플라워 유리공방 체험' : '',
+        item.exhibit ? '박물관 미술관 전시관 과학관 기념관 역사관 문학관 갤러리 전시' : '',
+        item.activity ? '액티비티 레저 카트 루지 짚코스터 레일바이크 스카이바이크 케이블카 모노레일 승마 승마장 경마공원 짚라인 짚트랙 번지점프 패러글라이딩 ATV 사발이 눈썰매 스키 아이스링크 서핑 카약 수상레저 갯벌체험 해루질 요트 유람선 낚시터 클라이밍 암벽 방탈출 볼링 보드게임 VR 오락실 양궁 사격' : '',
         item.spa ? '온천 스파 찜질방 사우나 목욕탕 불가마' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
@@ -2925,6 +2938,9 @@
       else if (tourThemeMatch('zoo', item)) themeBadge = '<span class="data-badge is-zoo">🐾 동물원·동물카페</span>';
       else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
       else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
+      else if (tourThemeMatch('exhibit', item)) themeBadge = '<span class="data-badge is-exhibit">🏛️ 전시·박물관</span>';
+      else if (tourThemeMatch('camp', item)) themeBadge = '<span class="data-badge is-camp">⛺ 캠핑·글램핑</span>';
+      else if (tourThemeMatch('craft', item)) themeBadge = '<span class="data-badge is-craft">🎨 공방·원데이</span>';
       else if (tourThemeMatch('expcenter', item)) themeBadge = '<span class="data-badge is-expcenter">🏛 체험관</span>';
       else if (tourThemeMatch('activity', item)) themeBadge = '<span class="data-badge is-activity">🎢 액티비티</span>';
       else if (tourThemeMatch('spa', item)) themeBadge = '<span class="data-badge is-spa">♨️ 온천·스파·찜질방</span>';

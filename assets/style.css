@@ -4517,7 +4517,7 @@ body.wp-open { overflow: hidden; }
 }
 .wp-wday-pop b { font-weight: 800; }
 
-/* ---------- 🌾 관광지 탭 테마 배지 5종 (체험농장·목장 · 동물원·동물카페 · 아쿠아·워터파크 · 수목원·식물원 · 체험관) ---------- */
+/* ---------- 🌾 관광지 탭 테마 배지 (체험농장·목장 · 동물원·동물카페 · 아쿠아·워터파크 · 수목원·식물원 · 체험관 · 전시·박물관 · 캠핑·글램핑 · 공방·원데이 · 액티비티 · 온천) ---------- */
 .data-badge.is-farm {
   background: #E7F5E1;
   color: #2F6B2B;
@@ -4541,6 +4541,21 @@ body.wp-open { overflow: hidden; }
 .data-badge.is-expcenter {
   background: #EDE8F7;
   color: #4B3D7A;
+}
+
+.data-badge.is-exhibit {
+  background: #E7E5FB;
+  color: #3F3D9E;
+}
+
+.data-badge.is-camp {
+  background: #E3F4D7;
+  color: #2F6212;
+}
+
+.data-badge.is-craft {
+  background: #FCE4EF;
+  color: #9D175E;
 }
 
 .data-badge.is-activity {
