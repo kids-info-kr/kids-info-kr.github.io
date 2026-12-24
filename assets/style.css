@@ -1967,6 +1967,45 @@ img {
   font-size: 0.6rem;
 }
 
+/* 축제·공연 탭 '분류' 칩(전체 · 🎉 축제 · 👶 아동공연 · 🎭 공연): 360px에서 한 줄에 들어오도록 조인다. */
+.chip-group[data-chip-group="festKind"] { gap: 4px; }
+.chip-group[data-chip-group="festKind"] .chip-group-label {
+  min-width: 20px;
+  padding-top: 6px;
+}
+.chip-group[data-chip-group="festKind"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="festKind"] .chip {
+  min-height: 29px;
+  padding: 4px 5px;
+  font-size: 0.68rem;
+  letter-spacing: -0.02em;
+}
+.chip-group[data-chip-group="festKind"] .chip-count {
+  margin-left: 2px;
+  padding: 0 3px 1px;
+  font-size: 0.57rem;
+}
+@media (max-width: 430px) {
+  /* 좌상단 '분류' 라벨을 빼서 4개 칩이 서울(네 자리 개수)에서도 한 줄에 오게 한다. */
+  .chip-group[data-chip-group="festKind"] .chip-group-label { display: none; }
+  .chip-group[data-chip-group="festKind"] .chip-row { gap: 3px; }
+  .chip-group[data-chip-group="festKind"] .chip { flex: 0 0 auto; }
+}
+/* 축제·공연 탭 '월' 칩(전체 · 12월 · 1월 …): 360px에서 다되 한 줄에 들어오게 조인다. */
+.chip-group[data-chip-group="festMonth"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="festMonth"] .chip {
+  padding: 3px 6px;
+  font-size: 0.69rem;
+}
+.chip-group[data-chip-group="festMonth"] .chip-count {
+  margin-left: 3px;
+  padding: 0 4px 1px;
+  font-size: 0.59rem;
+}
+@media (max-width: 430px) {
+  .chip-group[data-chip-group="festMonth"] .chip-group-label { display: none; }
+}
+
 @media (max-width: 430px) {
   .chip-group[data-chip-group="martFilter"] {
     flex-direction: column;
@@ -3144,6 +3183,47 @@ body.modal-open { overflow: hidden; }
 .data-badge.is-fest-month {
   background: var(--brand-soft);
   color: var(--brand-dark);
+}
+
+/* 접힌 카드 요약줄의 구분 배지(🎉 축제 · 👶 아동공연 · 🎭 공연) */
+.fest-kind {
+  display: inline-block;
+  padding: 1px 6px 2px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.fest-kind.is-festival {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.fest-kind.is-kids {
+  background: #E4F0FF;
+  color: #1B57B8;
+}
+.fest-kind.is-perf {
+  background: #F1E9FA;
+  color: #5B3A8C;
+}
+/* KOPIS 포스터는 세로형(약 5:7) — 가로 16:9 틀에 껴서 잘리지 않게 작게 앉힌다. */
+.festival-photo-wrap.is-poster {
+  width: 150px;
+  max-width: 60%;
+  aspect-ratio: 5 / 7;
+  margin: 0 auto 10px;
+}
+/* 🎉 축제·공연 탭 맨 아래 필수 출처 표기(KOPIS 이용조건) — 한 줄, 작은 글씨 */
+.kopis-attr {
+  margin: 12px 0 2px;
+  padding: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .btn-fest-home {
