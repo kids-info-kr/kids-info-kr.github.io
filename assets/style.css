@@ -1296,6 +1296,19 @@ img {
   color: var(--muted);
 }
 
+/* 📝 블로그 후기 · 🧾 방문자 후기 한 줄 (전 장소 탭 공통) */
+.price-line.is-review-only {
+  padding: 6px 10px;
+  background: #FFF7EC;
+}
+
+.price-line.is-review-only small {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6B5640;
+  overflow-wrap: anywhere;
+}
+
 .info-list {
   display: grid;
   gap: 5px;
@@ -1316,6 +1329,37 @@ img {
 
 .info-row dd {
   color: var(--ink-soft);
+}
+
+/* 관광지 등에서 짧은 문의·주차 두 칸을 한 줄로 합친 행: '문의 042-840-2412 · 주차 35대' */
+.info-row.is-pair {
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.info-row.is-pair .pair-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.info-row.is-pair dt {
+  width: auto;
+}
+
+.info-row.is-pair .pair-sep {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.info-row.is-pair dd {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .feature-list {
