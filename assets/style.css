@@ -327,6 +327,51 @@ img {
   margin-right: 4px;
 }
 
+/* 🔍 헤더 '검색창으로 이동' 버튼 (지역 페이지 전용)
+   — 검색창이 스크롤로 스티키 헤더 위로 지나가면 그때만 나타난다(상단에서는 자리 차지 X). */
+.header-search-jump {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.header-search-jump.is-visible {
+  display: inline-flex;
+  animation: headerSearchJumpIn 0.16s ease-out;
+}
+
+.header-search-jump:hover,
+.header-search-jump:focus-visible {
+  border-color: var(--brand);
+  background: #FFFDF9;
+}
+
+.header-search-jump:active { transform: scale(0.94); }
+.header-search-jump:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@keyframes headerSearchJumpIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-search-jump.is-visible { animation: none; }
+}
+
 @media (min-width: 640px) {
   .site-nav a {
     padding: 8px 13px;
@@ -2422,17 +2467,20 @@ body.modal-open { overflow: hidden; }
 
 /* 390px 모바일 헤더: 긴 브랜드명('오늘 뭐하고 놀지?') + 날씨 칩 + 메뉴가 한 줄에 들어오게 */
 @media (max-width: 430px) {
-  .header-inner { gap: 5px; }
-  .brand { gap: 6px; min-width: 0; }
-  .brand-mark { width: 30px; height: 30px; font-size: 0.95rem; border-radius: 10px; }
+  /* 🔍 헤더 검색 이동 버튼(32px)이 날씨 칩 옆에 함께 들어와도 한 줄에 넉넉히 남도록
+     간격·브랜드 아이콘·패딩을 조금씩 줄인다(360px에서 약 10px 여유). */
+  .header-inner { gap: 4px; }
+  .brand { gap: 5px; min-width: 0; }
+  .brand-mark { width: 28px; height: 28px; font-size: 0.95rem; border-radius: 10px; }
   .brand-text { min-width: 0; }
-  .brand-text strong { font-size: 0.92rem; letter-spacing: -0.03em; white-space: nowrap; }
+  .brand-text strong { font-size: 0.9rem; letter-spacing: -0.03em; white-space: nowrap; }
   .brand-text small { display: none; }
-  .weather-pill { padding: 0 6px; gap: 2px; }
+  .weather-pill { padding: 0 5px; gap: 1px; }
   .weather-pill .wp-now { font-size: 0.72rem; }
   .weather-pill .wp-more { font-size: 0.62rem; }
+  .weather-pill .wp-hint-dot { display: none; }
   .site-nav { flex-shrink: 0; gap: 0; }
-  .site-nav a { padding: 7px 4px; font-size: 0.72rem; }
+  .site-nav a { padding: 7px 2px; font-size: 0.72rem; }
 }
 
 @media (max-width: 359px) {

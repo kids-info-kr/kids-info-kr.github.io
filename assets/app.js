@@ -555,6 +555,8 @@
 
   /* ---------- 지도·사진·리뷰 검색 링크 ---------- */
   var CURRENT_META = null;
+  /* 🔍 헤더 '검색창으로 이동' 버튼 표시 갱신 훅 (initSearchJump에서 채운다) */
+  var refreshSearchJump = null;
   /* 지도 검색어: 시설명만 넣으면 같은 이름의 다른 지역 시설(예: 서울 강남 청담약국)이
      먼저 나와서, 주소의 시·도 + 시·군·구 + 동·읍·면(주소에 없으면 도로명)을 앞에 붙인다.
      예) 청담약국(충청남도 서산시 석림동) → "충청남도 서산시 석림동 청담약국"
@@ -1739,6 +1741,8 @@
       if (!opts.silent && hashEnabled && window.history && window.history.replaceState) {
         window.history.replaceState(null, '', '#' + tabId);
       }
+      /* 탭마다 검색창 유무가 다를 수 있어 헤더 🔍 버튼 표시를 다시 계산한다. */
+      if (refreshSearchJump) refreshSearchJump();
     }
 
     /* ----- 필터 칩 ----- */
@@ -3947,6 +3951,80 @@
     savedUpdateBadges();
   }
 
+  /* ======================================================================
+     🔍 헤더 '검색창으로 이동' 버튼 (지역 페이지)
+     — 현재 탭에 보이는 검색창(#itemSearch)이 스티키 헤더 위로 스크롤되면
+       헤더 오른쪽(← 전국 허브 옆)에 동그란 🔍 버튼을 보여 주고,
+       누르면 검색창을 헤더 바로 아래로 올린 뒤 포커스한다.
+     ====================================================================== */
+  function initSearchJump() {
+    var btn = document.getElementById('headerSearchJump');
+    if (!btn) return;
+    var header = document.querySelector('.site-header');
+    var ticking = false;
+
+    function visibleSearchInput() {
+      var list = $$('#itemSearch');
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+      }
+      return null;
+    }
+
+    function update() {
+      ticking = false;
+      var input = visibleSearchInput();
+      var show = false;
+      if (input && header) {
+        var hb = header.getBoundingClientRect().bottom;
+        var ir = input.getBoundingClientRect();
+        /* 검색창이 스티키 헤더 위로 완전히 지나갔을 때만 보여 준다. */
+        show = ir.bottom <= hb + 1;
+      }
+      btn.classList.toggle('is-visible', show);
+    }
+
+    function schedule() {
+      if (ticking) return;
+      ticking = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(update);
+      else setTimeout(update, 60);
+    }
+
+    btn.addEventListener('click', function () {
+      var input = visibleSearchInput();
+      if (!input) { update(); return; }
+      /* 모바일 키보드가 바로 열리도록 클릭 처리 안에서 먼저 포커스한다. */
+      try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) { /* noop */ } }
+      var headerH = header ? header.getBoundingClientRect().height : 0;
+      var y = input.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - headerH - 10;
+      if (y < 0) y = 0;
+      if (window.scrollTo) {
+        try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+        catch (e) { window.scrollTo(0, y); }
+      }
+      /* 스크롤이 끝난 뒤 포커스가 풀렸으면(모바일 브라우저) 한 번 더 잡아 준다. */
+      setTimeout(function () {
+        if (document.activeElement === input) return;
+        var ae = document.activeElement;
+        if (!ae || ae === document.body || ae === btn) {
+          try { input.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+        }
+      }, 450);
+      update();
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    refreshSearchJump = schedule;
+    update();
+  }
+
   /* 아래로 스크롤해 위쪽 '내 저장' 버튼이 가려지면 플로팅 버튼을 보여 준다. */
   function initSavedFabReveal() {
     var fabs = $$('.fab-saved');
@@ -4229,6 +4307,7 @@
     initPlaceholderLinks();
     initRequestModal();
     initSaved();
+    initSearchJump();
     initInstallApp();
     initShareApp();
     initGoldboxCountdown();
