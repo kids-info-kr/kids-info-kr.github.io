@@ -3404,6 +3404,7 @@
       ]);
       var martDetail =
         (martFactsHtml ? '<dl class="info-list">' + martFactsHtml + '</dl>' : '') +
+        ((item.note && !isTemp) ? '<p class="card-note">' + esc(item.note) + '</p>' : '') +
         reviewLineHtml(item) +
         nearbyParkingHtml(item);
       return '<article class="info-card is-mart' + visitedClass('mart', item) + '">' +
