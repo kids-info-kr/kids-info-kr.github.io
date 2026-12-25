@@ -4989,8 +4989,9 @@
     var shareBtns = $$('[data-share-app]');
     if (!shareBtns.length) return;
 
-    var SHARE_TITLE = '오늘 뭐하고 놀지? — 우리 동네 생활정보';
-    var SHARE_TEXT = '오늘 뭐하고 놀지? — 전국 놀이터·키즈카페·맛집·병원·약국·주차장·관광지·축제 정보';
+    var SHARE_TITLE = '오늘 뭐하고 놀지?';
+    /* 제목과 같은 문구를 text에 또 넣으면 카톡 공유에서 "오늘 뭐하고 놀지? - 오늘 뭐하고 놀지?"처럼 두 번 찍히므로,
+       공유 페이로드에는 제목·URL만 싣고(빈 text 생략), 링크 복사문은 '오늘 뭐하고 놀지? <주소>' 한 줄로 만든다. */
     var HUB_URL = 'https://kids-info-kr.github.io/';
     var COPY_TOAST = '🔗 링크를 복사했어요! 친구에게 붙여넣어 공유해 보세요.';
 
@@ -5003,19 +5004,20 @@
       function finish(ok) {
         showToast(ok ? COPY_TOAST : '링크 복사가 안 됐어요. 주소창의 주소를 복사해 친구에게 보내 주세요.');
       }
+      var copyText = SHARE_TITLE + ' ' + url;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { finish(true); }).catch(function () {
-            finish(copyViaTextarea(url));
+          navigator.clipboard.writeText(copyText).then(function () { finish(true); }).catch(function () {
+            finish(copyViaTextarea(copyText));
           });
           return;
         }
       } catch (e) { /* 아래 textarea 방식으로 이어서 시도 */ }
-      finish(copyViaTextarea(url));
+      finish(copyViaTextarea(copyText));
     }
 
     function share(url) {
-      var payload = { title: SHARE_TITLE, text: SHARE_TEXT, url: url };
+      var payload = { title: SHARE_TITLE, url: url };
       if (typeof navigator.share === 'function') {
         try {
           var result = navigator.share(payload);
