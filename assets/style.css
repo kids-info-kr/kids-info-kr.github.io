@@ -1619,6 +1619,15 @@ img {
   font-size: 0.85rem;
 }
 
+/* 요금비교 표 위 1줄 안내(2026-12-25) */
+.price-note {
+  margin: 0 4px 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
 /* 가격 비교표 */
 .table-scroll {
   overflow-x: auto;

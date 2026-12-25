@@ -1704,7 +1704,7 @@
         });
       } else {
         var priceTab = data.tabs.prices || {};
-        /* 기존 정리 요금 + 자동 연동 항목(키즈카페·관광지·사진관·아동공연)을 모두 센다. */
+        /* 기존 정리 요금 + 자동 연동 항목(키즈카페·관광지·아동공연)을 모두 센다. */
         collect(priceAllRows(priceTab), function (it) { return priceHay(it, it.groupLabel); }, function (it) {
           if (state.price !== 'all' && it.group !== state.price) return false;
           return state.priceTheme === 'all' || it.theme === state.priceTheme;
@@ -1865,7 +1865,7 @@
           renderResults();
         });
       } else if (data && tabDef.kind === 'prices' && meta) {
-        /* 요금비교는 관광지·축제(extra)와 사진관(studios_all)의 실제 요금도 모아 오므로
+        /* 요금비교는 관광지·축제(extra)의 실제 요금도 모아 오므로
            아직 안 불러온 파일이 있으면 바로 그리고 나서 불러온 뒤 다시 그린다. */
         renderDistrictChips();
         renderChips();
@@ -3609,17 +3609,16 @@
        직접 정리한 무료/유료 groups 에 더해, 이미 실제 요금이 적힌 다른 탭의 항목을 자동으로 모은다.
        · 키즈카페(kids)     ← 놀이터·키즈카페 탭의 유료 항목 중 실제 금액(원)이 있는 곳
        · 관광지(tour)       ← 관광지 탭의 admission/fee 에 실제 요금이 있는 곳 ('현장 확인' 같은 빈 문구는 제외)
-       · 사진관(studio)     ← 사진관 탭의 priceLine(여권·증명 등 가격)이 있는 곳
        · 아동공연(festival) ← 축제·공연 탭의 아동공연(kind==='kids') 중 fee 가 있는 곳
+       사진관은 전용 '사진관' 탭에서만 보여 준다(요금비교 제외, 2026-12-25).
        이름+시군구를 정규화한 키로 중복을 빼고, 테마 칩으로 골라 볼 수 있다. */
     var PRICE_THEMES = [
       { id: 'all', label: '전체' },
       { id: 'kids', label: '키즈카페' },
       { id: 'tour', label: '관광지' },
-      { id: 'studio', label: '사진관' },
       { id: 'festival', label: '아동공연' }
     ];
-    var PRICE_THEME_LABEL = { kids: '키즈카페', tour: '관광지', studio: '사진관', festival: '아동공연' };
+    var PRICE_THEME_LABEL = { kids: '키즈카페', tour: '관광지', festival: '아동공연' };
     function priceKey(name, district) {
       return normalize(String(name || '').replace(/\s+/g, '')) + '|' + normalize(String(district || '').replace(/\s+/g, ''));
     }
@@ -3758,39 +3757,6 @@
       });
       return out;
     }
-    /* 사진관 탭: priceLine(여권·증명 등 공개 가격)이 있는 곳 */
-    function priceStudioRows(seen) {
-      var items = (data && data.tabs && data.tabs.studio && data.tabs.studio.items) || [];
-      var out = [];
-      items.forEach(function (it) {
-        if (!it) return;
-        var priceLine = String(it.priceLine || '').trim();
-        if (!priceHasWon(priceLine)) return;
-        var key = priceKey(it.name, it.district);
-        if (seen[key]) return;
-        seen[key] = true;
-        out.push({
-          name: it.name,
-          district: it.district,
-          target: '',
-          feeChild: null,
-          feeAdult: null,
-          feeText: priceLine,
-          hours: it.hours || '',
-          feature: it.sub || '사진관',
-          source: '네이버 플레이스 공개 가격',
-          address: it.address || '',
-          lat: it.lat,
-          lng: it.lng,
-          naverPlaceId: it.naverPlaceId,
-          placeUrl: it.placeUrl,
-          group: 'paid',
-          groupLabel: '유료',
-          theme: 'studio'
-        });
-      });
-      return out;
-    }
     /* 축제·공연 탭: 아동공연(kind==='kids') 중 fee 가 있는 곳 (이미 끝난 공연은 뺀다) */
     function priceFestivalRows(seen) {
       var items = (data && data.tabs && data.tabs.festival && data.tabs.festival.items) || [];
@@ -3834,21 +3800,16 @@
       var rows = priceCuratedRows(tab);
       var seen = {};
       rows.forEach(function (r) { seen[priceKey(r.name, r.district)] = true; });
-      return rows.concat(pricePlayRows(seen), priceTourRows(seen), priceStudioRows(seen), priceFestivalRows(seen));
+      return rows.concat(pricePlayRows(seen), priceTourRows(seen), priceFestivalRows(seen));
     }
-    /* 요금비교는 관광지·축제(extra)와 사진관(studios_all) 데이터에서도 요금을 모아 오므로
+    /* 요금비교는 관광지·축제(extra) 데이터에서도 요금을 모아 오므로
        아직 안 불러온 파일이 있으면 불러와서 다시 그린다(첫 로딩 속도를 위해 필요할 때만). */
     function ensurePricesSources() {
       if (!data || !meta) return;
       var regionId = meta.id;
       var needExtra = !(data.tabs && data.tabs.tour && data.tabs.festival);
-      var needStudio = !(data.tabs && data.tabs.studio);
-      if (!needExtra && !needStudio) return;
-      var total = (needExtra ? 1 : 0) + (needStudio ? 1 : 0);
-      var done = 0;
-      function step() {
-        done++;
-        if (done < total) return;
+      if (!needExtra) return;
+      loadExtraScript(regionId, function () {
         var tab = data.tabs.prices || {};
         if (data.counts) data.counts.prices = priceAllRows(tab).length;
         fillHeader();
@@ -3856,16 +3817,7 @@
         renderDistrictChips();
         renderChips();
         renderResults();
-      }
-      if (needExtra) {
-        loadExtraScript(regionId, function () { step(); });
-      }
-      if (needStudio) {
-        loadStudiosScript(regionId, function (ok) {
-          if (ok) attachStudioData(regionId);
-          step();
-        });
-      }
+      });
     }
 
     function renderPrices(tab, q) {
@@ -3927,6 +3879,7 @@
         /* 단일 요금만 있는 테마(사진관·아동공연 등)는 어린이/성인 대신 '요금' 한 칸(colspan 2)으로 보여 준다. */
         var singleFeeOnly = rows.every(function (r) { return r.feeText != null; });
         tableHtml = '' +
+          '<p class="price-note">※ 공개 요금 확인된 곳만 모았어요.</p>' +
           '<div class="table-scroll" tabindex="0" role="region" aria-label="입장료·이용요금 비교표 (가로로 스크롤할 수 있어요)">' +
             '<table class="price-table">' +
               '<caption>표가 잘리면 좌우로 스크롤해 주세요.</caption>' +
