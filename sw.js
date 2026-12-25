@@ -3,6 +3,8 @@
    --------------------------------------------------------------------------
    · HTML · CSS · JS · manifest · 아이콘만 다룬다. 항상 네트워크를 먼저 가져오고,
      성공한 응답만 캐시에 복사해 둔다 (온라인일 때 오래된 캐시가 보이는 일 없음).
+   · HTML 진입(navigate: index.html · events/index.html · region/index.html)은
+     HTTP 캐시를 건너뛰고(cache: 'no-cache') 항상 최신 HTML을 받는다.
    · 오프라인일 때만 캐시로 대신 응답한다.
    · 지역 데이터(/assets/data/*, *_clinics.js 포함) · 외부 API(data.go.kr, coupang,
      naver, kakao 등) · APK 다운로드는 가로채지 않고 그대로 통과시킨다.
@@ -10,13 +12,14 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'yookaon-pwa-v5';
+var CACHE_NAME = 'yookaon-pwa-v6';
 var CACHE_PREFIX = 'yookaon-';
 
 /* install 때 미리 받아 둘 핵심 파일 (실패해도 설치는 계속) */
 var CORE_ASSETS = [
   '/',
   '/index.html',
+  '/events/index.html',
   '/region/index.html',
   '/manifest.json',
   '/assets/style.css',
@@ -89,8 +92,12 @@ self.addEventListener('fetch', function (event) {
 
   var isNavigate = request.mode === 'navigate';
 
+  /* HTML 진입(navigate)은 네트워크 우선 + HTTP 캐시 재검증 — 허브·지역·할인행사
+     페이지를 고친 뒤 사용자가 옛 캐시 화면을 보지 않게 한다. */
+  var fetchInit = isNavigate ? { cache: 'no-cache' } : undefined;
+
   event.respondWith(
-    fetch(request).then(function (response) {
+    fetch(request, fetchInit).then(function (response) {
       if (response && response.ok && response.status === 200 && response.type === 'basic') {
         var copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) {

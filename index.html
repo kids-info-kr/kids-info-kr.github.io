@@ -27,7 +27,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="assets/style.css?v=20261225y">
+  <link rel="stylesheet" href="assets/style.css?v=20261225za">
 </head>
 <body data-page="hub">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -62,19 +62,30 @@
           <input id="heroSearch" type="search" placeholder="지역·시군구 검색 (예: 부산, 해운대, 서산)" autocomplete="off">
           <button type="submit" class="btn btn-primary">지역 찾기</button>
         </form>
-        <ul class="hero-chips" aria-label="주요 카테고리">
-          <li><a href="events/">🎁 할인·행사</a></li>
-          <li><a href="#regions">🆓 무료</a></li>
-          <li><a href="#regions">💳 유료</a></li>
-          <li><a href="#categories">🍽️ 맛집·카페</a></li>
-          <li><a href="#categories">🩺 병원·약국</a></li>
-          <li><a href="#categories">📊 요금비교</a></li>
-          <li><a href="#categories">🅿️ 주차장</a></li>
-          <li><a href="#categories">🎡 관광지</a></li>
-          <li><a href="#categories">🎉 축제·공연</a></li>
-          <li><a href="#categories">🛒 마트·편의점</a></li>
-          <li><a href="#categories">📸 사진관</a></li>
+        <!-- 12개 카테고리 — 지역 페이지 탭과 같은 순서·이름(이모지 포함) · 3열×4줄 컴팩트 그리드 -->
+        <ul class="hero-cats" aria-label="주요 카테고리">
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🛝</span><span class="hc-label">놀이터·키즈카페</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🍽️</span><span class="hc-label">맛집·카페</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🎡</span><span class="hc-label">관광지</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🎉</span><span class="hc-label">축제·공연</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">📸</span><span class="hc-label">사진관</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">📊</span><span class="hc-label">요금비교</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🩺</span><span class="hc-label">병원·약국</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🐾</span><span class="hc-label">동물병원</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🛒</span><span class="hc-label">마트·편의점</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🌳</span><span class="hc-label">공원</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">📚</span><span class="hc-label">도서관</span></a></li>
+          <li><a href="#categories"><span class="hc-emoji" aria-hidden="true">🅿️</span><span class="hc-label">주차장</span></a></li>
         </ul>
+
+        <!-- 🎁 오늘의 할인·행사 — 12개 카테고리와 분리해 강조하는 바 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
+        <a class="hero-events-bar" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
+          <span class="heb-copy">
+            <span class="heb-title"><span aria-hidden="true">🎁</span> 오늘의 할인·행사</span>
+            <span class="heb-count" id="hubEventsCount" data-events-count>진행 중인 할인·행사 모아보기</span>
+          </span>
+          <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
+        </a>
 
         <div class="hero-saved-row">
           <button type="button" class="saved-open-btn" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
@@ -554,6 +565,23 @@
   <script src="assets/app.js?v=20261225y"></script>
   <script src="assets/weather.js?v=20261223k"></script>
   <script src="assets/home-region.js?v=20261223l" defer></script>
+  <script src="assets/data/events_today.js?v=20261225z"></script>
+  <script>
+    /* 🎁 오늘의 할인·행사 바: events_today.js(window.EVENTS_TODAY)에서 KST 오늘 기준 진행·오늘 마감 건수 계산 */
+    (function () {
+      var data = window.EVENTS_TODAY;
+      var el = document.getElementById('hubEventsCount');
+      if (!data || !el || !data.items) return;
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      var today = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+      var live = data.items.filter(function (it) { return it && it.endDate && it.endDate >= today; });
+      var ending = live.filter(function (it) { return it.endDate === today; }).length;
+      if (!live.length) { el.textContent = '지금 진행 중인 할인·행사가 없어요'; return; }
+      el.innerHTML = '진행 <b>' + live.length + '</b>건' +
+        (ending ? ' · <b class="heb-today">🔥 오늘 마감 ' + ending + '</b>건' : '');
+    })();
+  </script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
