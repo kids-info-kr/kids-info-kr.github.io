@@ -933,7 +933,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225t') : (DATA_BASE + regionId + '_extra.js?v=20261225t');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225d1') : (DATA_BASE + regionId + '_extra.js?v=20261225d1');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -1102,7 +1102,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261225p1') : (DATA_BASE + regionId + '.js?v=20261225p1');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261225d1') : (DATA_BASE + regionId + '.js?v=20261225d1');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -2816,13 +2816,15 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
-    /* 테마 칩 10종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
+    /* 테마 칩 12종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐶 애견카페 · 🏨 애견호텔 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
        ⛺ 캠핑·글램핑 · 🎨 공방·원데이 · 🏛️ 전시·박물관 · 🎢 액티비티 · ♨️ 온천·스파·찜질방.
-       새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
+       새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa·dogcafe·doghotel 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
        이름·분류 글자로 나눠 같은 칩에 넣는다. 해당하는 항목이 한 곳이라도 있는 지역에서만 칩이 붙는다. */
     var TOUR_THEME_FILTERS = [
       { id: 'farm', label: '🌾 체험농장·목장' },
       { id: 'zoo', label: '🐾 동물원·동물카페' },
+      { id: 'dogcafe', label: '🐶 애견카페' },
+      { id: 'doghotel', label: '🏨 애견호텔' },
       { id: 'water', label: '🐬 아쿠아·워터파크' },
       { id: 'botanical', label: '🌿 수목원·식물원' },
       { id: 'expcenter', label: '🏛 체험관' },
@@ -2832,7 +2834,7 @@
       { id: 'activity', label: '🎢 액티비티' },
       { id: 'spa', label: '♨️ 온천·스파·찜질방' }
     ];
-    var TOUR_THEME_IDS = { farm: 1, zoo: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
+    var TOUR_THEME_IDS = { farm: 1, zoo: 1, dogcafe: 1, doghotel: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
     var TOUR_ZOO_RE = /동물원|동물카페|동물 카페|파충류|고양이|반려동물|먹이체험|동물체험/;
     var TOUR_WATER_RE = /아쿠아|워터파크|물놀이|스파|온천/;
     var TOUR_BOTANICAL_RE = /수목원|식물원|정원|화수목|숲속|생태원|식물/;
@@ -2847,6 +2849,9 @@
       if (id === 'exhibit') return !!it.exhibit;
       if (id === 'activity') return !!it.activity;
       if (id === 'spa') return !!it.spa;
+      /* 🐶 애견카페 · 🏨 애견호텔 — 새 플래그만 본다(기존 zoo·animal 분류는 건드리지 않음). */
+      if (id === 'dogcafe') return it.dogcafe === true;
+      if (id === 'doghotel') return it.doghotel === true;
       var txt = tourThemeText(it);
       var explicitAnimal = (it.zoo === true || it.water === true);
       var explicitGarden = (it.botanical === true || it.expcenter === true);
@@ -3028,6 +3033,8 @@
         item.exhibit ? '박물관 미술관 전시관 과학관 기념관 역사관 문학관 갤러리 전시' : '',
         item.activity ? '액티비티 레저 카트 루지 짚코스터 레일바이크 스카이바이크 케이블카 모노레일 승마 승마장 경마공원 짚라인 짚트랙 번지점프 패러글라이딩 ATV 사발이 눈썰매 스키 아이스링크 서핑 카약 수상레저 갯벌체험 해루질 요트 유람선 낚시터 클라이밍 암벽 방탈출 볼링 보드게임 VR 오락실 양궁 사격' : '',
         item.spa ? '온천 스파 찜질방 사우나 목욕탕 불가마' : '',
+        item.dogcafe ? '애견카페 강아지카페 애견동반카페 반려견카페 댕댕카페 도그카페 멍카페' : '',
+        item.doghotel ? '애견호텔 강아지호텔 반려동물호텔 애견유치원 강아지유치원 펫호텔 애견펜션 애견리조트' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
@@ -3052,16 +3059,21 @@
       ]);
       var meta = item.district + ' · ' + item.ttype + (item.sub ? ' · ' + item.sub : '');
       var themeBadge = '';
-      if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
-      else if (tourThemeMatch('zoo', item)) themeBadge = '<span class="data-badge is-zoo">🐾 동물원·동물카페</span>';
-      else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
-      else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
-      else if (tourThemeMatch('exhibit', item)) themeBadge = '<span class="data-badge is-exhibit">🏛️ 전시·박물관</span>';
-      else if (tourThemeMatch('camp', item)) themeBadge = '<span class="data-badge is-camp">⛺ 캠핑·글램핑</span>';
-      else if (tourThemeMatch('craft', item)) themeBadge = '<span class="data-badge is-craft">🎨 공방·원데이</span>';
-      else if (tourThemeMatch('expcenter', item)) themeBadge = '<span class="data-badge is-expcenter">🏛 체험관</span>';
-      else if (tourThemeMatch('activity', item)) themeBadge = '<span class="data-badge is-activity">🎢 액티비티</span>';
-      else if (tourThemeMatch('spa', item)) themeBadge = '<span class="data-badge is-spa">♨️ 온천·스파·찜질방</span>';
+      /* 🐶 애견카페 · 🏨 애견호텔 — 기존 🐾 동물원·동물카페와 별도 칩. 둘 다 하는 곳은 배지 두 개. */
+      if (tourThemeMatch('dogcafe', item)) themeBadge += '<span class="data-badge is-dogcafe">🐶 애견카페</span>';
+      if (tourThemeMatch('doghotel', item)) themeBadge += '<span class="data-badge is-doghotel">🏨 애견호텔</span>';
+      if (!themeBadge) {
+        if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
+        else if (tourThemeMatch('zoo', item)) themeBadge = '<span class="data-badge is-zoo">🐾 동물원·동물카페</span>';
+        else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
+        else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
+        else if (tourThemeMatch('exhibit', item)) themeBadge = '<span class="data-badge is-exhibit">🏛️ 전시·박물관</span>';
+        else if (tourThemeMatch('camp', item)) themeBadge = '<span class="data-badge is-camp">⛺ 캠핑·글램핑</span>';
+        else if (tourThemeMatch('craft', item)) themeBadge = '<span class="data-badge is-craft">🎨 공방·원데이</span>';
+        else if (tourThemeMatch('expcenter', item)) themeBadge = '<span class="data-badge is-expcenter">🏛 체험관</span>';
+        else if (tourThemeMatch('activity', item)) themeBadge = '<span class="data-badge is-activity">🎢 액티비티</span>';
+        else if (tourThemeMatch('spa', item)) themeBadge = '<span class="data-badge is-spa">♨️ 온천·스파·찜질방</span>';
+      }
       var badges = '<span class="data-badge is-real">' + esc(item.ttype) + '</span>' + themeBadge +
         (tourHasInfant(item) ? '<span class="data-badge is-infant">👶 영유아 편의</span>' : '') +
         (acc.length ? '<span class="data-badge is-access">♿ 무장애</span>' : '');

@@ -4955,6 +4955,16 @@ body.wp-open { overflow: hidden; }
   color: #92400E;
 }
 
+.data-badge.is-dogcafe {
+  background: #FFE6B3;
+  color: #7A4B00;
+}
+
+.data-badge.is-doghotel {
+  background: #DCE8FF;
+  color: #1B4AB8;
+}
+
 /* ---------- 🎟 마이리얼트립 제휴 바 (관광지·축제·공연 탭 상단 · 골드박스풍 테마 맞춤 슬림 배너) ----------
    테마별 색은 배너에 인라인으로 넣는 --mrt-from / --mrt-to / --mrt-ink (MRT_THEME_META)를 따른다. */
 .mt-cta {
