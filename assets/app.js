@@ -2185,7 +2185,8 @@
       if (mainHtml) inner += '<span class="card-summary-main">' + mainHtml + '</span>';
       if (extraHtml) inner += '<span class="card-summary-extra">' + extraHtml + '</span>';
       if (reviewHtml) inner += '<span class="card-summary-main card-summary-review">' + reviewHtml + '</span>';
-      if (addrText) inner += '<span class="card-summary-addr">📍 ' + esc(addrText) + '</span>';
+      if (addrText) inner += '<span class="card-summary-addr">📍 ' + esc(addrText) +
+        '<button type="button" class="addr-copy-btn" data-copy-addr="' + esc(addrText) + '" aria-label="주소 복사" title="주소 복사">📋</button></span>';
       if (!inner) return '';
       return '<p class="card-summary">' + inner + '</p>';
     }
@@ -4109,6 +4110,19 @@
               showToast(ok
                 ? copyLabel + ' 링크를 복사했어요'
                 : copyLabel + ' 링크 복사가 안 됐어요. 브라우저 주소창에 붙여넣어 확인해 주세요.');
+            });
+          }
+          return;
+        }
+        /* 주소 옆 📋 — 카드 주소를 클립보드로 복사하고 토스트로 알려 준다 */
+        var copyAddrBtn = event.target.closest ? event.target.closest('[data-copy-addr]') : null;
+        if (copyAddrBtn) {
+          var copyAddr = copyAddrBtn.getAttribute('data-copy-addr') || '';
+          if (copyAddr) {
+            copyTextToClipboard(copyAddr, function (ok) {
+              showToast(ok
+                ? '주소를 복사했어요'
+                : '주소 복사가 안 됐어요. 주소를 길게 눌러 복사해 주세요.');
             });
           }
           return;

@@ -5449,6 +5449,38 @@ body.wp-open { overflow: hidden; }
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+/* 📋 주소 옆 원클릭 복사 버튼 (2026-12-26) — 주소 글자 바로 뒤에 붙는 작은 인라인 알약.
+   위·아래 음수 마진으로 주소 줄 높이를 거의 늘리지 않고, 탭 영역은 28px 이상 유지한다. */
+.addr-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 28px;
+  margin: -5px 0 -5px 4px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  vertical-align: baseline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+.addr-copy-btn:hover,
+.addr-copy-btn:focus-visible,
+.addr-copy-btn:active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.addr-copy-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
 .card-summary .sum-review b {
   color: var(--ink);
   font-weight: 800;
