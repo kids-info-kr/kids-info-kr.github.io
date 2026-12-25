@@ -2198,6 +2198,53 @@ img {
   .chip-group[data-chip-group="priceTheme"] .chip-row { gap: 3px; }
   .chip-group[data-chip-group="priceTheme"] .chip { flex: 0 0 auto; }
 }
+/* 반려동물 탭 '분류' 칩(전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔): 360px에서 한 줄에 들어오게 조인다. */
+.chip-group[data-chip-group="vetKind"] { gap: 4px; }
+.chip-group[data-chip-group="vetKind"] .chip-group-label {
+  min-width: 20px;
+  padding-top: 6px;
+}
+.chip-group[data-chip-group="vetKind"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="vetKind"] .chip {
+  min-height: 29px;
+  padding: 4px 5px;
+  font-size: 0.67rem;
+  letter-spacing: -0.02em;
+}
+.chip-group[data-chip-group="vetKind"] .chip-count {
+  margin-left: 2px;
+  padding: 0 3px 1px;
+  font-size: 0.57rem;
+}
+@media (max-width: 430px) {
+  /* 좌상단 '분류' 라벨을 빼서 4개 칩이 360px에서도 한 줄에 오게 한다. */
+  .chip-group[data-chip-group="vetKind"] .chip-group-label { display: none; }
+  .chip-group[data-chip-group="vetKind"] .chip-row { gap: 2px; }
+  .chip-group[data-chip-group="vetKind"] .chip {
+    flex: 0 0 auto;
+    padding: 4px 4px;
+    font-size: 0.64rem;
+    letter-spacing: -0.03em;
+  }
+  .chip-group[data-chip-group="vetKind"] .chip-count {
+    margin-left: 1px;
+    padding: 0 3px 1px;
+    font-size: 0.55rem;
+  }
+}
+/* 반려동물 탭 '조건' 칩(전체 · 반려동물 · 24시 · 가축): 동물병원 조건 — 360px에서 한 줄에 들어오게 조인다. */
+.chip-group[data-chip-group="vetSub"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="vetSub"] .chip {
+  min-height: 29px;
+  padding: 4px 6px;
+  font-size: 0.69rem;
+  letter-spacing: -0.015em;
+}
+.chip-group[data-chip-group="vetSub"] .chip-count {
+  margin-left: 2px;
+  padding: 0 4px 1px;
+  font-size: 0.59rem;
+}
 @media (max-width: 430px) {
   /* 좌상단 '분류' 라벨을 빼서 4개 칩이 서울(네 자리 개수)에서도 한 줄에 오게 한다. */
   .chip-group[data-chip-group="festKind"] .chip-group-label { display: none; }

@@ -892,7 +892,7 @@
      ====================================================================== */
   /* 지역 페이지 탭 순서 — 이 배열 하나가 모든 시·도에 적용되는 단일 순서다.
      1 놀이터·키즈카페 · 2 맛집·카페 · 3 관광지 · 4 축제·공연 · 5 사진관 · 6 요금비교 ·
-     7 병원·약국 · 8 동물병원 · 9 복합몰·마트 · 10 공원 · 11 도서관 · 12 주차장 */
+     7 병원·약국 · 8 반려동물(동물병원·애견카페·애견호텔) · 9 복합몰·마트 · 10 공원 · 11 도서관 · 12 주차장 */
   var REGION_TABS = [
     { id: 'play-all', kind: 'play' },
     { id: 'food', kind: 'food' },
@@ -911,14 +911,14 @@
   var TAB_ORDER = [];
   REGION_TABS.forEach(function (t) { TAB_MAP[t.id] = t; TAB_ORDER.push(t.id); });
 
-  /* 공원·도서관·관광지·동물병원은 <region>_extra.js 로 나누어 두고 해당 탭을 열 때 불러온다. */
+  /* 공원·도서관·관광지·반려동물(동물병원·애견카페·애견호텔)은 <region>_extra.js 로 나누어 두고 해당 탭을 열 때 불러온다. */
   var EXTRA_KINDS = { park: true, library: true, tour: true, festival: true, vet: true };
   var EXTRA_PLACEHOLDERS = {
     park: '공원 검색 (예: 어린이공원, 근린공원, 그네, 화장실)',
     library: '도서관 검색 (예: 공공도서관, 어린이도서관, 작은도서관)',
     tour: '관광지 검색 (예: 수유실, 유모차, 박물관, 해수욕장, 전망대)',
     festival: '축제·공연 검색 (예: 아동공연, 뮤지컬, 연극, 불꽃, 무료)',
-    vet: '동물병원 검색 (예: 24시, 반려동물, 가축)'
+    vet: '반려동물 검색 (예: 동물병원, 24시, 애견카페, 애견호텔)'
   };
   var extraScriptWaiters = {};
   function loadExtraScript(regionId, cb) {
@@ -1157,7 +1157,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', vetKind: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -1573,6 +1573,9 @@
     function fillHeader() {
       if (!meta || !data) return;
       CURRENT_META = meta;
+      /* 관광지·반려동물·요금비교 탭 타일 숫자는 데이터에 박힌 예전 수동 숫자 대신
+         지금 불러온 데이터로 다시 센 값으로 맞춘다(extra 파일이 아직 안 왔으면 그대로 둔다). */
+      syncDerivedCounts();
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 생활정보');
       setText('#breadcrumbCurrent', meta.name);
@@ -1598,7 +1601,7 @@
       }
 
       if (hashEnabled) {
-        document.title = meta.name + ' 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·복합몰·마트·동물병원·사진관 | 오늘 뭐하고 놀지?';
+        document.title = meta.name + ' 생활정보 — 놀이터·키즈카페·맛집·카페·병원·약국·주차장·공원·도서관·관광지·축제·공연·복합몰·마트·반려동물·사진관 | 오늘 뭐하고 놀지?';
       }
     }
 
@@ -1672,15 +1675,19 @@
         });
       } else if (kind === 'tour') {
         collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
+          if (tourIsPetOnly(it)) return false;
           if (!tourKindMatch(state.tourKind, it)) return false;
           return state.tourInfant !== 'inf' || tourHasInfant(it);
         });
       } else if (kind === 'vet') {
-        collect(data.tabs.vet && data.tabs.vet.items, vetHay, function (it) {
-          if (state.vetKind === 'all') return true;
-          if (state.vetKind === '24시') return !!it.h24;
-          return it.vkind === state.vetKind;
-        });
+        var petList = petAllItems();
+        for (var pj = 0; pj < petList.length; pj++) {
+          var pit = petList[pj];
+          if (q && !matchHay(petHay(pit), q)) continue;
+          if (!petCategoryMatch(state.vetKind, pit)) continue;
+          if (!petVetDetailMatch(state.vetSub, pit)) continue;
+          list.push(pit);
+        }
       } else if (kind === 'festival') {
         var ftoday = festivalToday();
         collect(data.tabs.festival && data.tabs.festival.items, festivalHay, function (it) {
@@ -1777,9 +1784,13 @@
       state.festKind = 'all';
       state.martFilter = 'all';
       state.vetKind = 'all';
+      state.vetSub = 'all';
       state.studioKind = 'all';
       state.query = '';
       if (searchInput) searchInput.value = '';
+
+      /* 탭 타일 숫자(관광지·반려동물·요금비교)를 지금 데이터 기준으로 맞춘다. */
+      fillHeader();
 
       tabBtns.forEach(function (tab) {
         var active = tab.getAttribute('data-tab') === tabId;
@@ -1804,7 +1815,7 @@
         else if (tabDef.kind === 'tour') { ph = (extraTab && data.tabs.tour.placeholder) || EXTRA_PLACEHOLDERS.tour; label = '관광지'; }
         else if (tabDef.kind === 'festival') { ph = (extraTab && data.tabs.festival.placeholder) || EXTRA_PLACEHOLDERS.festival; label = '축제·공연'; }
         else if (tabDef.kind === 'mart') { ph = (extraTab && data.tabs.mart.placeholder) || '마트 검색 (예: 이마트, 에브리데이, GS더프레시, 롯데슈퍼, 홈플러스, 코스트코)'; label = '복합몰·마트'; }
-        else if (tabDef.kind === 'vet') { ph = (extraTab && data.tabs.vet.placeholder) || EXTRA_PLACEHOLDERS.vet; label = '동물병원'; }
+        else if (tabDef.kind === 'vet') { ph = EXTRA_PLACEHOLDERS.vet; label = '반려동물'; }
         else if (tabDef.kind === 'studio') { ph = (extraTab && data.tabs.studio.placeholder) || '사진관 검색 (예: 여권, 증명사진, 셀프사진관, 가족사진, 아기사진)'; label = '사진관'; }
         else { ph = data.tabs.prices.placeholder; label = '입장료·이용요금 비교'; }
       }
@@ -2042,7 +2053,7 @@
         html += chipGroupHtml('유형', libFilters, 'libraryKind', state.libraryKind,
           countChipOptions(libBase, libFilters, function (id, it) { return id === 'all' || it.ltype === id; }));
       } else if (tabDef.kind === 'tour') {
-        var tourBase = districtQueryItems('tour', tourHay);
+        var tourBase = districtQueryItems('tour', tourHay).filter(function (it) { return !tourIsPetOnly(it); });
         var tourFilters = ((data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }]).slice();
         tourFilters = tourFilters.concat(tourThemeFiltersFor(data.tabs.tour));
         var tourInfFilters = [{ id: 'all', label: '전체' }, { id: 'inf', label: '👶 영유아 편의' }];
@@ -2119,14 +2130,19 @@
         });
         html += chipGroupHtml('브랜드·영업', martFilters, 'martFilter', state.martFilter, martCounts);
       } else if (tabDef.kind === 'vet') {
-        var vetBase = districtQueryItems('vet', vetHay);
-        var vetFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }];
-        html += chipGroupHtml('구분', vetFilters, 'vetKind', state.vetKind,
-          countChipOptions(vetBase, vetFilters, function (id, it) {
-            if (id === 'all') return true;
-            if (id === '24시') return !!it.h24;
-            return it.vkind === id;
-          }));
+        /* 🐾 반려동물 탭 — 1줄 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔
+           (나중에 ✂️ 애견미용 · 🛒 애견용품점은 PET_CATEGORY_FILTERS에 한 줄씩 추가하면 된다.)
+           동물병원이 포함된 분류(전체·🏥 동물병원)에서는 기존 동물병원 조건 칩(반려동물·24시·가축)도 함께 보여 준다. */
+        var petBase = petQueryItems();
+        html += chipGroupHtml('분류', PET_CATEGORY_FILTERS, 'vetKind', state.vetKind,
+          countChipOptions(petBase, PET_CATEGORY_FILTERS, petCategoryMatch,
+            function (it) { return petVetDetailMatch(state.vetSub, it); }));
+        if (state.vetKind === 'all' || state.vetKind === 'vet') {
+          var vetTabFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }, { id: '반려동물', label: '반려동물' }, { id: '24시', label: '24시' }, { id: '가축', label: '가축' }];
+          var vetSubBase = petBase.filter(function (it) { return petCategoryMatch(state.vetKind, it); });
+          html += chipGroupHtml('조건', vetTabFilters, 'vetSub', state.vetSub,
+            countChipOptions(vetSubBase, vetTabFilters, petVetDetailMatch));
+        }
       } else if (tabDef.kind === 'studio') {
         var studioBase = districtQueryItems('studio', studioHay);
         var studioFilters = (data.tabs.studio && data.tabs.studio.filters) || STUDIO_FILTERS_DEFAULT;
@@ -2543,7 +2559,7 @@
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
         state.price, state.foodKind, state.foodReview, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
-        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.vetKind, state.studioKind, nearKey].join('|');
+        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
       var sig = listPageSignature();
@@ -2817,15 +2833,14 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
-    /* 테마 칩 12종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐶 애견카페 · 🏨 애견호텔 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
+    /* 테마 칩 10종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
        ⛺ 캠핑·글램핑 · 🎨 공방·원데이 · 🏛️ 전시·박물관 · 🎢 액티비티 · ♨️ 온천·스파·찜질방.
-       새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa·dogcafe·doghotel 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
+       🐶 애견카페 · 🏨 애견호텔은 🐾 반려동물 탭으로 옮겨 관광지 칩에서는 뺐다(2026-12-26).
+       새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
        이름·분류 글자로 나눠 같은 칩에 넣는다. 해당하는 항목이 한 곳이라도 있는 지역에서만 칩이 붙는다. */
     var TOUR_THEME_FILTERS = [
       { id: 'farm', label: '🌾 체험농장·목장' },
       { id: 'zoo', label: '🐾 동물원·동물카페' },
-      { id: 'dogcafe', label: '🐶 애견카페' },
-      { id: 'doghotel', label: '🏨 애견호텔' },
       { id: 'water', label: '🐬 아쿠아·워터파크' },
       { id: 'botanical', label: '🌿 수목원·식물원' },
       { id: 'expcenter', label: '🏛 체험관' },
@@ -2880,6 +2895,7 @@
       for (var i = 0; i < TOUR_THEME_FILTERS.length; i++) {
         var f = TOUR_THEME_FILTERS[i];
         for (var j = 0; j < items.length; j++) {
+          if (tourIsPetOnly(items[j])) continue;
           if (tourThemeMatch(f.id, items[j])) { out.push({ id: f.id, label: f.label }); break; }
         }
       }
@@ -3122,6 +3138,7 @@
     function renderTour(tabDef, q) {
       var tab = data.tabs.tour || {};
       var items = (tab.items || []).filter(function (item) {
+        if (tourIsPetOnly(item)) return false;
         if (!districtMatch(item)) return false;
         if (!tourKindMatch(state.tourKind, item)) return false;
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
@@ -3511,7 +3528,98 @@
         listGridHtml(items, function (it) { return martCardHtml(it, now); }, '곳');
     }
 
-    /* ----- 🐾 동물병원 탭 ----- */
+    /* ----- 🐾 반려동물 탭 (🏥 동물병원 + 🐶 애견카페 + 🏨 애견호텔) -----
+       · 동물병원(vet) 데이터와 관광지(tour) 데이터의 dogcafe / doghotel 항목을 한 탭에 모은다.
+       · pet-cafe-hotel 배치로 새로 들어온 '애견 전용' 업소(sub가 애견카페·애견호텔 등)는
+         관광지 목록·숫자에서 빼고, 기존 관광지(동물원·동물카페·애견글램핑 등)는 관광지에도 그대로 두면서
+         반려동물 탭에도 함께 보여 준다.
+       · 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔 (나중에 ✂️ 애견미용 · 🛒 애견용품점만 추가) */
+    var PET_CATEGORY_FILTERS = [
+      { id: 'all', label: '전체' },
+      { id: 'vet', label: '🏥 동물병원' },
+      { id: 'cafe', label: '🐶 애견카페' },
+      { id: 'hotel', label: '🏨 애견호텔' }
+      /* 예) { id: 'grooming', label: '✂️ 애견미용' }, { id: 'supplies', label: '🛒 애견용품점' } */
+    ];
+    var PET_ONLY_SUBS = {
+      '애견카페': 1, '애견동반카페': 1, '애견유치원·호텔': 1, '애견호텔': 1,
+      '애견카페·호텔': 1, '애견펜션·리조트': 1
+    };
+    function tourIsPetVenue(item) {
+      return !!(item && (item.dogcafe === true || item.doghotel === true));
+    }
+    /* pet-cafe-hotel 배치로 새로 들어온 애견 전용 업소 → 관광지 탭에서는 뺀다. */
+    function tourIsPetOnly(item) {
+      if (!tourIsPetVenue(item)) return false;
+      return !!PET_ONLY_SUBS[String(item.sub || '').trim()];
+    }
+    function petItemKind(item) {
+      if (tourIsPetVenue(item)) {
+        if (item.dogcafe === true && item.doghotel === true) return 'both';
+        return item.dogcafe === true ? 'cafe' : 'hotel';
+      }
+      return 'vet';
+    }
+    /* 반려동물 탭 전체 목록 = 동물병원(기존 순서) + 애견카페·애견호텔(관광지 데이터 순서, 겹치는 곳은 한 번만) */
+    function petAllItems() {
+      var out = [];
+      var vetTab = (data && data.tabs && data.tabs.vet) || {};
+      var vetItems = vetTab.items || [];
+      for (var i = 0; i < vetItems.length; i++) out.push(vetItems[i]);
+      var tour = (data && data.tabs && data.tabs.tour && data.tabs.tour.items) || [];
+      for (var j = 0; j < tour.length; j++) {
+        if (tourIsPetVenue(tour[j])) out.push(tour[j]);
+      }
+      return out;
+    }
+    function petHay(item) {
+      if (petItemKind(item) === 'vet') return vetHay(item);
+      return tourHay(item);
+    }
+    function petCategoryMatch(id, item) {
+      if (!id || id === 'all') return true;
+      var k = petItemKind(item);
+      if (id === 'vet') return k === 'vet';
+      if (id === 'cafe') return k === 'cafe' || k === 'both';
+      if (id === 'hotel') return k === 'hotel' || k === 'both';
+      return false;
+    }
+    /* 기존 동물병원 조건 필터(반려동물·24시·가축) — 동물병원에만 적용된다. */
+    function petVetDetailMatch(id, item) {
+      if (!id || id === 'all') return true;
+      if (petItemKind(item) !== 'vet') return false;
+      if (id === '24시') return !!item.h24;
+      return item.vkind === id;
+    }
+    function petQueryItems() {
+      var q = normalize(state.query);
+      var src = petAllItems();
+      var out = [];
+      for (var i = 0; i < src.length; i++) {
+        if (!districtMatch(src[i])) continue;
+        if (q && !matchHay(petHay(src[i]), q)) continue;
+        out.push(src[i]);
+      }
+      return out;
+    }
+    /* 탭 타일 숫자를 지금 데이터 기준으로 다시 센다.
+       · 관광지: 애견 전용 업소를 뺀 수
+       · 반려동물: 동물병원 + 애견카페·애견호텔(겹치는 곳은 한 번만)
+       · 요금비교: 직접 정리 + 자동 연동(키즈카페·관광지·아동공연) 합계
+       extra 파일이 아직 안 왔으면 그 탭 숫자는 데이터 파일의 counts를 그대로 둔다. */
+    function syncDerivedCounts() {
+      if (!data) return;
+      data.counts = data.counts || {};
+      var tabs = data.tabs || {};
+      if (tabs.tour) {
+        var tourItems = tabs.tour.items || [];
+        var n = 0;
+        for (var i = 0; i < tourItems.length; i++) { if (!tourIsPetOnly(tourItems[i])) n++; }
+        data.counts.tour = n;
+      }
+      if (tabs.vet && tabs.tour) data.counts.vet = petAllItems().length;
+      if (tabs.tour && tabs.festival && tabs.prices) data.counts.prices = priceAllRows(tabs.prices).length;
+    }
     function vetHay(item) {
       return normalize([item.name, '동물병원', item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone].join(' '));
     }
@@ -3544,13 +3652,60 @@
         mapActionsHtml(item) +
         '</article>';
     }
+    /* 🐶 애견카페 · 🏨 애견호텔 카드 — 관광지 데이터의 dogcafe / doghotel 항목용.
+       동물병원 카드와 같은 구성: 굵은 후기 한 줄 → 📋 주소 → 더보기 ▾ 알약 → ☆찜 줄 → 지도 버튼. */
+    function petCardHtml(item) {
+      var isCafe = item.dogcafe === true;
+      var isHotel = item.doghotel === true;
+      var badges = '';
+      if (isCafe) badges += '<span class="data-badge is-dogcafe">🐶 애견카페</span>';
+      if (isHotel) badges += '<span class="data-badge is-doghotel">🏨 애견호텔</span>';
+      var sub = item.sub || (isCafe ? '애견카페' : '애견호텔');
+      var meta = esc(item.district) + ' · ' + esc(sub);
+      var priceText = item.hours || item.fee || item.admission || '';
+      var priceLine = priceText ? '<p class="price-line">' + esc(priceText) + '</p>' : '';
+      var photo = item.img
+        ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+        : '';
+      var factsHtml = factRowsHtml([
+        item.parkingNote ? ['주차', item.parkingNote] : null,
+        item.fac ? ['시설', item.fac] : null,
+        item.phone ? ['문의', item.phone] : null
+      ]);
+      var guideUrl = tourGuideUrl(item);
+      var guideLink = guideUrl
+        ? '<div class="card-actions"><a class="btn btn-outline btn-tour-guide" href="' + esc(guideUrl) + '">🏞️ 대한민국 구석구석에서 보기</a></div>'
+        : '';
+      var saveRow = cardSaveRow('vet', item, sub);
+      /* 접힌 카드: 후기 한 줄(굵게) + 📋 주소. 펼치면 사진·소개·운영시간·주차·시설·문의·구석구석 링크·주변 주차장. */
+      var petSummary = cardSummaryHtml('', item.address, '', reviewSummaryHtml(item));
+      var petDetail =
+        photo +
+        (item.intro ? '<p class="card-desc">' + esc(item.intro) + '</p>' : '') +
+        priceLine +
+        (factsHtml ? '<dl class="info-list">' + factsHtml + '</dl>' : '') +
+        guideLink +
+        nearbyParkingHtml(item);
+      return '<article class="info-card is-tour is-pet' + visitedClass('vet', item) + '">' +
+        '<div class="info-card-head">' +
+          '<div class="info-card-title">' +
+            '<p class="info-meta">' + meta + nearBadgeHtml(item) + '</p>' +
+            '<h3>' + esc(item.name) + '</h3>' +
+          '</div>' +
+          '<div class="badge-stack">' + badges + '</div>' +
+        '</div>' +
+        cardFoldHtml(petSummary, petDetail) +
+        saveRow +
+        mapActionsHtml(item) +
+        '</article>';
+    }
     function renderVet(tabDef, q) {
       var tab = data.tabs.vet || {};
-      var items = (tab.items || []).filter(function (item) {
+      var items = petAllItems().filter(function (item) {
         if (!districtMatch(item)) return false;
-        if (state.vetKind === '24시' && !item.h24) return false;
-        if (state.vetKind !== 'all' && state.vetKind !== '24시' && item.vkind !== state.vetKind) return false;
-        return matchHay(vetHay(item), q);
+        if (!petCategoryMatch(state.vetKind, item)) return false;
+        if (!petVetDetailMatch(state.vetSub, item)) return false;
+        return matchHay(petHay(item), q);
       });
       items = orderByNear(items);
       items = visitedLast(items, 'vet');
@@ -3560,7 +3715,7 @@
         return;
       }
       resultArea.innerHTML =
-        listGridHtml(items, function (it) { return vetCardHtml(it); }, '곳');
+        listGridHtml(items, function (it) { return petItemKind(it) === 'vet' ? vetCardHtml(it) : petCardHtml(it); }, '곳');
     }
 
     /* ----- 📸 사진관 탭 (전국 사진관 · 셀프사진관 · 베이비·가족) ----- */
@@ -3762,6 +3917,7 @@
       var out = [];
       items.forEach(function (it) {
         if (!it) return;
+        if (tourIsPetOnly(it)) return;
         var fee = priceRealFeeText(it.admission) || priceRealFeeText(it.fee);
         if (!fee) return;
         var key = priceKey(it.name, it.district);
@@ -4003,7 +4159,12 @@
         else if (group === 'festMonth') state.festMonth = val;
         else if (group === 'festKind') state.festKind = val;
         else if (group === 'martFilter') state.martFilter = val;
-        else if (group === 'vetKind') state.vetKind = val;
+        else if (group === 'vetKind') {
+          state.vetKind = val;
+          /* 애견카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·가축)은 하위로 둔다. */
+          if (val === 'cafe' || val === 'hotel') state.vetSub = 'all';
+        }
+        else if (group === 'vetSub') state.vetSub = val;
         else if (group === 'studioKind') state.studioKind = val;
         renderDistrictChips();
         renderChips();
@@ -4152,6 +4313,7 @@
         state.festKind = 'all';
         state.martFilter = 'all';
         state.vetKind = 'all';
+        state.vetSub = 'all';
         state.district = 'all';
         state.query = '';
         if (searchInput) searchInput.value = '';
@@ -4212,6 +4374,7 @@
       if (h === 'playground') return { tab: 'play-all', kind: '일반 놀이터' };
       if (h === 'play') return { tab: 'play-all' };
       if (h === 'matjip' || h === 'cafe' || h === 'restaurant' || h === 'foods') return { tab: 'food' };
+      if (h === 'pet' || h === 'pets' || h === 'dog') return { tab: 'vet' };
       if (TAB_MAP[h]) return { tab: h };
       return null;
     }
@@ -4505,7 +4668,7 @@
     tour: '관광지',
     festival: '축제·공연',
     mart: '복합몰·마트',
-    vet: '동물병원',
+    vet: '반려동물',
     studio: '사진관'
   };
   var savedStore = null;
