@@ -125,7 +125,7 @@
     window.YookaonNaverMapIntent = naverMapIntentUrl;
     document.addEventListener('click', function (event) {
       var link = event.target && event.target.closest
-        ? event.target.closest('a.btn-map, a.btn-map-place, .np-links a') : null;
+        ? event.target.closest('a.btn-map, a.btn-map-place, .np-links a, .price-map-links a') : null;
       if (!link) return;
       var intent = naverMapIntentUrl(link.getAttribute('href'));
       if (!intent) return;
@@ -1013,12 +1013,15 @@
     return true;
   }
 
-  /* 맛집·카페 '후기' 필터 칩 — 모바일에서 3개가 2줄 안에 들어가도록 짧은 라벨(id는 그대로 유지) */
+  /* 맛집·카페 '후기' 필터 칩 — 360px에서 '합산 1,000↑'과 '합산 2,000↑'이 한 줄에,
+     '블로그 단독 3,000↑'은 아래 줄에 따로 놓이도록 짧은 라벨(id는 그대로 유지).
+     '블로그 단독 3,000↑'은 블로그 리뷰만 3,000건 이상인 곳이라 신뢰도가 높은 기준 → ⭐ + 골드 강조(is-trust). */
   var FOOD_REVIEW_SHORT_LABELS = {
-    all: '블로그+영수증 1,000↑',
-    total2000: '블로그+영수증 2,000↑',
-    blog3000: '블로그 단독 3,000↑'
+    all: '합산 1,000↑',
+    total2000: '합산 2,000↑',
+    blog3000: '⭐ 블로그 단독 3,000↑'
   };
+  var FOOD_REVIEW_TRUST_ID = 'blog3000';
 
   /* ======================================================================
      📸 사진관 — 전국 사진관(사진관 · 셀프사진관 · 베이비·가족) 데이터는
@@ -1885,7 +1888,7 @@
         var active = f.id === current;
         var n = counts && counts[f.id] != null ? counts[f.id] : null;
         var countHtml = n != null ? '<span class="chip-count">' + esc(Number(n).toLocaleString('ko-KR')) + '</span>' : '';
-        return '<button type="button" class="chip' + (active ? ' is-active' : '') +
+        return '<button type="button" class="chip' + (active ? ' is-active' : '') + (f.trust ? ' is-trust' : '') +
           '" data-filter-group="' + esc(groupKey) + '" data-filter="' + esc(f.id) +
           '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(f.label) + countHtml + '</button>';
       });
@@ -1984,7 +1987,8 @@
         var foodReviewFilters = ((foodTab.filters && (foodTab.filters.review || foodTab.filters.blog)) || [
           { id: 'all', label: '전체 (Blog+영수증) 1,000↑' }, { id: 'total2000', label: 'Blog+영수증 2,000↑' }, { id: 'blog3000', label: 'Blog 리뷰 3,000↑' }
         ]).map(function (f) {
-          return FOOD_REVIEW_SHORT_LABELS[f.id] ? { id: f.id, label: FOOD_REVIEW_SHORT_LABELS[f.id] } : f;
+          if (!FOOD_REVIEW_SHORT_LABELS[f.id]) return f;
+          return { id: f.id, label: FOOD_REVIEW_SHORT_LABELS[f.id], trust: f.id === FOOD_REVIEW_TRUST_ID };
         });
         var foodKindCounts = countChipOptions(foodBase, foodKindFilters,
           function (id, it) { return id === 'all' || it.kind === id; },
@@ -1992,7 +1996,8 @@
         var foodReviewCounts = countChipOptions(foodBase, foodReviewFilters, foodReviewMatch,
           function (it) { return state.foodKind === 'all' || it.kind === state.foodKind; });
         html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind, foodKindCounts);
-        html += chipGroupHtml('후기', foodReviewFilters, 'foodReview', state.foodReview, foodReviewCounts);
+        /* 첫 줄: 합산 1,000↑ · 합산 2,000↑ / 둘째 줄: ⭐ 블로그 단독 3,000↑ (따로 한 줄) */
+        html += chipGroupHtml('후기', foodReviewFilters, 'foodReview', state.foodReview, foodReviewCounts, 2);
       } else if (tabDef.kind === 'medical') {
         var now = nowSeoul();
         var medBase = districtQueryItems('medical', medHay);
@@ -2432,9 +2437,17 @@
       var saveRow = cardSaveRow('food', item, item.type || (isCafe ? '카페' : '맛집'));
 
       /* 접힌 카드: 후기 숫자 한 줄 + 위치. 펼치면 후기 분리 표·총 후기·운영·문의·편의·태그·주차. */
+      /* 블로그 리뷰 1,000↑인데 방문자(영수증) 리뷰가 블로그의 20% 미만인 곳:
+         판단·평가 없이 네이버 공개 리뷰 숫자만 그대로 짚어 주는 중립 표기.
+         (예: 블로그 3,627 · 방문자 637 → 17.6%) */
+      var lowReceipt = blog != null && visitor != null && blog >= 1000 && visitor < blog * 0.20;
+      var lowReceiptBadge = lowReceipt ? ' <span class="low-receipt-badge">ℹ️ 영수증 적음</span>' : '';
       var foodBits = [];
       if (blog != null) foodBits.push('📝 블로그 <b>' + fmtCount(blog) + '</b>');
-      if (visitor != null) foodBits.push('🧾 방문자 <b>' + fmtCount(visitor) + '</b>');
+      if (visitor != null) {
+        var visitorBit = '🧾 방문자 <b>' + fmtCount(visitor) + '</b>' + lowReceiptBadge;
+        foodBits.push(lowReceipt ? '<span class="sum-review-visitor">' + visitorBit + '</span>' : visitorBit);
+      }
       var foodSummary = cardSummaryHtml(foodBits.length ? '<span class="sum-review">' + foodBits.join(' · ') + '</span>' : '', item.address);
       var foodFactsHtml = facts.filter(function (pair) { return !(pair[0] === '위치' && item.address); }).map(function (pair) {
         var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
@@ -2454,6 +2467,7 @@
           '</div>' +
         '</div>' +
         '<div class="review-total"><span>총 후기 <small>(블로그 + 영수증)</small></span><strong>' + fmtCount(total) + '</strong></div>' +
+        (lowReceipt ? '<p class="low-receipt-note">네이버 공개 리뷰 수 기준 단순 표기 (블로그 1,000↑ 대비 방문자 20% 미만)</p>' : '') +
         (foodFactsHtml ? '<dl class="info-list">' + foodFactsHtml + '</dl>' : '') +
         (item.noKidsZone
           ? '<div class="kids-amenities is-nokids"><span class="kids-amenities-label">🚫 노키즈존</span><p>네이버 플레이스에 노키즈존으로 표시된 곳이에요. 아이 동반이 어려울 수 있으니 방문 전 확인하세요.</p></div>'
@@ -3562,6 +3576,19 @@
       return Number(v).toLocaleString('ko-KR') + '원';
     }
 
+    /* 요금비교 부제: '서산시 · 단독 대관(최대 30명)'처럼 시·군·구와 실제 조건만 남긴다.
+       '영유아~초등', '전 연령', '어린이~성인', '37개월 이상 어린이' 같은 연령대 문구는 빼고,
+       신장·키 제한, 대관·인원, 할인처럼 알아야 할 조건이 적힌 경우만 함께 보여 준다. */
+    var PRICE_GENERIC_AGE = /(영유아|유아|어린이|초등|중학|성인|전 연령|미취학|키즈|가족|세|개월|나이|연령)/;
+    var PRICE_TARGET_DETAIL = /(cm|신장|키\s*\d|대관|인원|명|할인)/;
+    function priceSubText(item) {
+      var parts = [];
+      if (item.district) parts.push(item.district);
+      var target = String(item.target || '').trim();
+      if (target && !(PRICE_GENERIC_AGE.test(target) && !PRICE_TARGET_DETAIL.test(target))) parts.push(target);
+      return parts.join(' · ');
+    }
+
     function renderPrices(tab, q) {
       var groups = tab.groups || [];
       var allItems = [];
@@ -3626,7 +3653,6 @@
               '<caption>표가 잘리면 좌우로 스크롤해 주세요.</caption>' +
               '<thead>' +
                 '<tr>' +
-                  '<th scope="col">구분</th>' +
                   '<th scope="col">시설명</th>' +
                   '<th scope="col">어린이</th>' +
                   '<th scope="col">성인</th>' +
@@ -3637,14 +3663,17 @@
               '<tbody>' +
                 rows.map(function (it) {
                   var isPaid = it.group === 'paid';
+                  var sub = priceSubText(it);
                   return '' +
                     '<tr>' +
-                      '<td><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span></td>' +
-                      '<td class="cell-name"><strong>' + esc(it.name) + '</strong><small>' + esc(it.district) + ' · ' + esc(it.target) + '</small>' +
+                      '<td class="cell-name">' +
+                        '<div class="price-name"><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span><strong>' + esc(it.name) + '</strong></div>' +
+                        (sub ? '<small>' + esc(sub) + '</small>' : '') +
                         '<div class="price-map-links">' +
                           '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '">🗺️ 네이버 지도</a>' +
                           '<a class="price-map-link" href="' + esc(kakaoMapUrl(it)) + '">카카오맵</a>' +
-                        '</div></td>' +
+                        '</div>' +
+                      '</td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
                       '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +
                       '<td>' + esc(it.hours) + '</td>' +

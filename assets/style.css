@@ -1676,6 +1676,28 @@ img {
   font-size: 0.92rem;
 }
 
+/* 요금비교: 무료/유료 배지를 따로 된 첫 칸이 아니라 시설명 바로 옆에 한 줄로 둔다.
+   (빈 칸을 없애 이름 칸이 넓어지고 '큐리키즈카페 서산점'처럼 긴 이름도 한 줄에 들어간다.) */
+.price-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.price-name .type-badge {
+  flex: 0 0 auto;
+}
+
+.price-name strong {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.price-table .cell-name {
+  width: 224px;
+}
+
 .cell-name small {
   display: block;
   margin-top: 2px;
@@ -2035,6 +2057,43 @@ img {
   }
 }
 
+.chip-group[data-chip-group="foodReview"] .chip {
+  padding: 4px 7px;
+  font-size: 0.72rem;
+}
+.chip-group[data-chip-group="foodReview"] .chip-count {
+  margin-left: 3px;
+  padding: 0 4px 1px;
+  font-size: 0.62rem;
+}
+
+/* 맛집·카페 후기 '⭐ 블로그 단독 3,000↑' 칩: 블로그 리뷰만 3,000건 이상이라
+   신뢰도가 높은 기준 → 사이트의 따뜻한 골드(허니) 톤으로 강조한다. */
+.chip-group[data-chip-group="foodReview"] .chip.is-trust {
+  border-color: var(--honey);
+  background: #FFF6E2;
+  color: #7A4B09;
+  font-weight: 800;
+}
+.chip-group[data-chip-group="foodReview"] .chip.is-trust:not(.is-active):hover {
+  border-color: var(--honey-deep);
+  color: #6B4006;
+}
+.chip-group[data-chip-group="foodReview"] .chip.is-trust .chip-count {
+  background: rgba(184, 117, 26, 0.16);
+  opacity: 1;
+}
+.chip-group[data-chip-group="foodReview"] .chip.is-trust.is-active {
+  border-color: #A35F0C;
+  background: #A35F0C;
+  color: #FFFFFF;
+}
+.chip-group[data-chip-group="foodReview"] .chip.is-trust.is-active .chip-count {
+  background: rgba(255, 255, 255, 0.26);
+  color: #FFFFFF;
+  opacity: 1;
+}
+
 /* 가격 안내 · 기준 시각 안내 */
 .tier-guide,
 .status-time {
@@ -2303,13 +2362,17 @@ img {
 
 .price-map-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 8px;
   margin-top: 3px;
+  white-space: nowrap;
 }
 
 .price-map-links .price-map-link {
   margin-top: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .btn-map,
@@ -5039,6 +5102,38 @@ body.wp-open { overflow: hidden; }
 .card-summary .sum-review b {
   color: var(--ink);
   font-weight: 800;
+}
+
+/* 맛집·카페: 블로그 리뷰 1,000↑인데 방문자(영수증) 리뷰가 블로그의 20% 미만인 곳에
+   방문자 숫자 바로 옆에 붙이는 중립 안내 배지(판단·평가 문구 없이 사실만). */
+.low-receipt-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1px;
+  padding: 1px 6px 2px;
+  border: 1px solid #D5DCE4;
+  border-radius: 999px;
+  background: #F1F4F8;
+  color: #4A5A6B;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.sum-review-visitor {
+  white-space: nowrap;
+}
+
+/* 더보기 안: 위 배지에 대한 짧은 기준 설명(1줄, 작고 차분한 회색) */
+.low-receipt-note {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--muted);
 }
 .card-more-btn {
   display: inline-flex;
