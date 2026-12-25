@@ -4177,8 +4177,9 @@
         else if (group === 'martFilter') state.martFilter = val;
         else if (group === 'vetKind') {
           state.vetKind = val;
-          /* 애견카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·농장동물)은 하위로 둔다. */
-          if (val === 'cafe' || val === 'hotel') state.vetSub = 'all';
+          /* 애견카페·고양이카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·농장동물)은 하위로 둔다.
+             (조건 칩이 숨겨진 상태에서 이전 조건이 남아 결과가 0곳이 되지 않도록 초기화) */
+          if (val !== 'all' && val !== 'vet') state.vetSub = 'all';
         }
         else if (group === 'vetSub') state.vetSub = val;
         else if (group === 'studioKind') state.studioKind = val;
