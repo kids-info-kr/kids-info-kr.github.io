@@ -70,32 +70,37 @@
       letter-spacing: -0.01em;
     }
 
+    /* 6개 분류 칩 — 3×2 균일 격자(이모지+라벨+숫자), 320px에서도 줄바꿈 없이 한 칸에 들어간다 */
     .ev-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       margin-top: 12px;
     }
     .ev-chip {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 3px;
-      padding: 6px 9px;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 4px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 12px;
       background: var(--surface);
       color: var(--ink-soft);
       font-family: inherit;
-      font-size: 0.77rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       line-height: 1.2;
       white-space: nowrap;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
       transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
-    .ev-chip b { font-size: 0.68rem; font-weight: 800; opacity: 0.72; }
+    .ev-chip-ico { font-size: 0.9em; line-height: 1; }
+    .ev-chip b { font-size: 0.86em; font-weight: 800; opacity: 0.72; }
     .ev-chip.is-active {
       background: var(--brand);
       border-color: var(--brand);
@@ -103,6 +108,9 @@
     }
     .ev-chip.is-active b { opacity: 0.9; }
     .ev-chip:active { transform: translateY(1px); }
+    @media (max-width: 335px) {
+      .ev-chip { font-size: 0.73rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
+    }
 
     .ev-count {
       margin: 9px 0 0;
@@ -342,12 +350,12 @@
 
       var DATA = window.EVENTS_TODAY || { items: [] };
       var CATS = [
-        { id: 'all', label: '전체' },
-        { id: 'bakery', label: '카페·디저트' },
-        { id: 'food', label: '외식' },
-        { id: 'mart', label: '편의점·마트' },
-        { id: 'fuel', label: '주유' },
-        { id: 'membership', label: '멤버십' }
+        { id: 'all', label: '전체', emoji: '🎁' },
+        { id: 'bakery', label: '카페·디저트', emoji: '☕' },
+        { id: 'food', label: '외식', emoji: '🍔' },
+        { id: 'mart', label: '편의점·마트', emoji: '🏪' },
+        { id: 'fuel', label: '주유', emoji: '⛽' },
+        { id: 'membership', label: '멤버십', emoji: '📱' }
       ];
       var CAT_LABEL = {};
       for (var i = 0; i < CATS.length; i++) CAT_LABEL[CATS[i].id] = CATS[i].label;
@@ -411,7 +419,7 @@
           var c = CATS[i];
           var on = state.cat === c.id;
           html += '<button type="button" class="ev-chip' + (on ? ' is-active' : '') + '" data-cat="' + c.id +
-            '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + ' <b>' + countFor(c.id) + '</b></button>';
+            '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="ev-chip-ico" aria-hidden="true">' + c.emoji + '</span><span class="ev-chip-txt">' + esc(c.label) + ' <b>' + countFor(c.id) + '</b></span></button>';
         }
         chipsEl.innerHTML = html;
       }
