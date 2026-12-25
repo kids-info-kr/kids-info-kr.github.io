@@ -3576,17 +3576,18 @@
       return Number(v).toLocaleString('ko-KR') + '원';
     }
 
-    /* 요금비교 부제: '서산시 · 단독 대관(최대 30명)'처럼 시·군·구와 실제 조건만 남긴다.
+    /* 요금비교 부제: 시·군·구는 지도 링크와 한 줄에 두고('서산시 · 네이버 지도 · 카카오맵'),
+       실제 조건은 아래 줄에 따로 보여 준다.
        '영유아~초등', '전 연령', '어린이~성인', '37개월 이상 어린이' 같은 연령대 문구는 빼고,
        신장·키 제한, 대관·인원, 할인처럼 알아야 할 조건이 적힌 경우만 함께 보여 준다. */
     var PRICE_GENERIC_AGE = /(영유아|유아|어린이|초등|중학|성인|전 연령|미취학|키즈|가족|세|개월|나이|연령)/;
     var PRICE_TARGET_DETAIL = /(cm|신장|키\s*\d|대관|인원|명|할인)/;
-    function priceSubText(item) {
-      var parts = [];
-      if (item.district) parts.push(item.district);
+    function priceSubParts(item) {
+      var district = String(item.district || '').trim();
+      var cond = '';
       var target = String(item.target || '').trim();
-      if (target && !(PRICE_GENERIC_AGE.test(target) && !PRICE_TARGET_DETAIL.test(target))) parts.push(target);
-      return parts.join(' · ');
+      if (target && !(PRICE_GENERIC_AGE.test(target) && !PRICE_TARGET_DETAIL.test(target))) cond = target;
+      return { district: district, cond: cond };
     }
 
     function renderPrices(tab, q) {
@@ -3663,16 +3664,20 @@
               '<tbody>' +
                 rows.map(function (it) {
                   var isPaid = it.group === 'paid';
-                  var sub = priceSubText(it);
+                  var sub = priceSubParts(it);
                   return '' +
                     '<tr>' +
                       '<td class="cell-name">' +
                         '<div class="price-name"><span class="type-badge ' + (isPaid ? 'tone-coral' : 'tone-mint') + '">' + (isPaid ? '유료' : '무료') + '</span><strong>' + esc(it.name) + '</strong></div>' +
-                        (sub ? '<small>' + esc(sub) + '</small>' : '') +
-                        '<div class="price-map-links">' +
-                          '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '">🗺️ 네이버 지도</a>' +
-                          '<a class="price-map-link" href="' + esc(kakaoMapUrl(it)) + '">카카오맵</a>' +
+                        '<div class="price-meta">' +
+                          (sub.district ? '<small class="price-sub">' + esc(sub.district) + '</small><span class="price-sep" aria-hidden="true">·</span>' : '') +
+                          '<span class="price-map-links">' +
+                            '<a class="price-map-link" href="' + esc(naverMapUrl(it)) + '">네이버 지도</a>' +
+                            '<span class="price-sep" aria-hidden="true">·</span>' +
+                            '<a class="price-map-link" href="' + esc(kakaoMapUrl(it)) + '">카카오맵</a>' +
+                          '</span>' +
                         '</div>' +
+                        (sub.cond ? '<small class="price-cond">' + esc(sub.cond) + '</small>' : '') +
                       '</td>' +
                       '<td class="num">' + esc(feeText(it.feeChild)) + '</td>' +
                       '<td class="num">' + esc(feeText(it.feeAdult)) + '</td>' +

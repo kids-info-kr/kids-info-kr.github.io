@@ -2360,19 +2360,56 @@ img {
   background: var(--brand-soft);
 }
 
-.price-map-links {
+/* 요금비교 2줄 카드: 1줄 = 배지+시설명, 2줄 = '서산시 · 네이버 지도 · 카카오맵'
+   시·군·구 이름이 아주 길면(9자 이상) 지도 링크만 다음 줄로 조용히 넘어가게 wrap 을 둔다. */
+.price-meta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 3px;
+  margin-top: 1px;
+  min-height: 28px;
+  white-space: nowrap;
+}
+
+.price-meta .price-sub {
+  display: inline;
+  margin-top: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+.price-meta .price-sep {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #CDBBA8;
+}
+
+.price-map-links {
+  display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0 8px;
-  margin-top: 3px;
+  gap: 0 3px;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .price-map-links .price-map-link {
   margin-top: 0;
   flex: 0 0 auto;
   white-space: nowrap;
+}
+
+/* 부제 아래에 따로 붙는 조건 줄(예: '단독 대관(최대 30명)') */
+.cell-name small.price-cond {
+  margin-top: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
 }
 
 .btn-map,
@@ -2413,13 +2450,18 @@ img {
 .price-map-link {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 28px;
   margin-top: 3px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: var(--brand-dark);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.price-meta .price-map-link {
+  min-height: 28px;
+  line-height: 1.3;
 }
 
 .district-quick {
