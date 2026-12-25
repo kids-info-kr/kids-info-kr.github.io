@@ -27,7 +27,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261225za">
+  <link rel="stylesheet" href="../assets/style.css?v=20261225zb">
   <style>
     /* 🎁 오늘의 할인·행사 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 를 그대로 쓴다) */
     .ev-main { padding-bottom: 28px; }
@@ -101,7 +101,7 @@
     }
 
     .ev-card {
-      padding: 10px 12px 9px;
+      padding: 7px 12px 6px;
       border: 1px solid var(--line);
       border-radius: 16px;
       background: var(--surface);
@@ -162,7 +162,7 @@
     .ev-dday.is-today { background: var(--brand); color: #FFFFFF; }
 
     .ev-title {
-      margin: 5px 0 0;
+      margin: 4px 0 0;
       font-size: 0.98rem;
       font-weight: 900;
       letter-spacing: -0.03em;
@@ -175,7 +175,7 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      margin: 3px 0 0;
+      margin: 2px 0 0;
       font-size: 0.77rem;
       font-weight: 500;
       line-height: 1.42;
@@ -183,12 +183,34 @@
       letter-spacing: -0.015em;
       word-break: keep-all;
     }
+    /* 2026-12-25: 어디서 참여하는지(앱·매장·홈페이지) 한 줄 강조 알약 */
+    .ev-where {
+      margin: 3px 0 0;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .ev-where-label {
+      display: inline-block;
+      max-width: 100%;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      background: #FFF3DE;
+      color: #8A4B00;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
     .ev-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 5px;
+      margin-top: 3px;
     }
     .ev-period {
       font-size: 0.69rem;
@@ -292,7 +314,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20261225z"></script>
+  <script src="../assets/data/events_today.js?v=20261225zb"></script>
   <script src="../assets/weather.js?v=20261225z"></script>
   <script>
     (function () {
@@ -386,9 +408,10 @@
           '</div>' +
           '<h2 class="ev-title">' + esc(it.title) + '</h2>' +
           '<p class="ev-cond">' + esc(it.condition) + '</p>' +
+          (it.where ? '<p class="ev-where"><span class="ev-where-label">' + esc(it.where) + '</span></p>' : '') +
           '<div class="ev-foot">' +
             '<span class="ev-period">' + esc(periodText(it)) + '</span>' +
-            '<a class="ev-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.brand + ' ' + it.title + ' 출처 보기 (새 창)') + '">출처 보기 →</a>' +
+            '<a class="ev-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.brand + ' ' + it.title + ' 자세히 보기 (새 창)') + '">자세히 보기 →</a>' +
           '</div>' +
         '</article>';
       }

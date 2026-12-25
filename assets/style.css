@@ -420,6 +420,13 @@ img {
   opacity: 0.85;
 }
 
+/* 2026-12-25: 모바일에서 히어로 위 빈 여백을 줄여 "전국 17개 시·도"가 헤더 바로 밑에 붙게 한다. */
+@media (max-width: 640px) {
+  .hero { padding: 6px 0 12px; }
+  .hero .eyebrow { margin-bottom: 6px; }
+  .hero h1 { line-height: 1.22; }
+}
+
 .hero-search {
   margin-top: 16px;
   display: flex;
@@ -468,12 +475,12 @@ img {
 }
 
 /* 2026-12-25: 허브 카테고리를 지역 페이지 12칸 탭과 같은 순서·이름으로 맞춘 3열×4줄 그리드.
-   이모지+이름을 한 줄로 조여 첫 화면 안에 골드박스·로켓프레시가 그대로 들어온다. */
+   검색창 밑에는 🎁 오늘의 할인·행사 바가 먼저 오고, 그 아래 12칸 그리드가 붙는다. */
 .hero-cats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
-  margin-top: 11px;
+  margin-top: 7px;
 }
 
 .hero-cats li {
@@ -519,13 +526,13 @@ img {
   color: var(--brand-dark);
 }
 
-/* 🎁 오늘의 할인·행사 — 12개 카테고리와 따로 떼어 강조하는 따뜻한 그라데이션 바 */
+/* 🎁 오늘의 할인·행사 — 검색창 바로 밑(12개 카테고리 위)에 두어 잘 보이게 강조하는 바 */
 .hero-events-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 10px;
   min-height: 44px;
   padding: 5px 8px 5px 12px;
   border: 1.5px solid #F59E6B;
