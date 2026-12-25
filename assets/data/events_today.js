@@ -182,6 +182,42 @@ window.EVENTS_TODAY = {
       url: 'https://www.dolmeori.com/deal/6c64aaaf-1604-41e1-9b00-bf06a00d2574',
       source: '배달의민족'
     },
+    {
+      id: 'momstouch-tteonggyeo-3000',
+      brand: '맘스터치',
+      cat: 'food',
+      title: '땡겨요 3,000원 할인 (첫 주문 최대 8,000원)',
+      condition: '18,400원 이상 주문 시 기본 3,000원 · 첫 주문 최대 8,000원',
+      startDate: '2026-12-14',
+      endDate: '2026-12-27',
+      where: "🛵 땡겨요 앱",
+      url: 'https://deal.modunow.com/e/b3dc18c36b/',
+      source: '모두의혜택'
+    },
+    {
+      id: 'momstouch-peachset-5000',
+      brand: '맘스터치',
+      cat: 'food',
+      title: '맘스피자 피치세트 5,000원 할인',
+      condition: '순살·뼈 M·L 4종 · 예) 뼈 M 25,000→20,000원 · 쿠폰 1매 중복 불가',
+      startDate: '2026-11-20',
+      endDate: '2026-12-31',
+      where: "📱 맘스터치 앱 · 매장",
+      url: 'https://yeseo13.tistory.com/62',
+      source: 'YEPPI인사이트노트'
+    },
+    {
+      id: 'momstouch-relay3-bigsaisunsal-9900',
+      brand: '맘스터치',
+      cat: 'food',
+      title: '연말 릴레이 3차 — 빅싸이순살(R) 9,900원',
+      condition: '12/28~31 예정 · 후라이드 레귤러 정가 12,900→9,900원 · 배달·앱·전화 제외',
+      startDate: '2026-12-28',
+      endDate: '2026-12-31',
+      where: "🏪 매장 방문·포장 전용",
+      url: 'https://www.wikitree.co.kr/articles/1185698',
+      source: '위키트리'
+    },
 
     /* ── 🛒 편의점·마트 ──────────────────────────────────────────── */
     {
