@@ -383,7 +383,7 @@ img {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 44px 0 38px;
+  padding: 24px 0 22px;
   background: linear-gradient(180deg, #FFF3E6 0%, var(--bg) 100%);
 }
 
@@ -421,7 +421,7 @@ img {
 }
 
 .hero-search {
-  margin-top: 22px;
+  margin-top: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -467,23 +467,26 @@ img {
   color: var(--brand-dark);
 }
 
+/* 2026-12-25: 허브 첫 화면에 골드박스 카드가 다 보이도록 칩을 3줄로 조이고 여백을 줄인다. */
 .hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 5px;
+  margin-top: 14px;
 }
 
 .hero-chips a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 7px 13px;
-  font-size: 0.84rem;
+  padding: 6px 8px;
+  font-size: 0.79rem;
   font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
   color: var(--ink-soft);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s, border-color 0.15s, color 0.15s;
@@ -2259,6 +2262,14 @@ img {
   padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
+/* 2026-12-25: 휴대폰에서 떠 있는 '⭐ 내 저장'(아래 70px·높이 44px)과 '📍 장소 추가 요청'(아래 16px)
+   버튼이 푸터 링크를 가리지 않도록, 맨 아래까지 내렸을 때 푸터 내용이 두 버튼 위로 올라온다. */
+@media (max-width: 719px) {
+  .site-footer {
+    padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* ---------- v0.4: 시·군·구 필터 / 카드 설명 / 지도 버튼 / 장소 추가 요청 ---------- */
 .district-chips,
 .district-select-wrap {
@@ -3782,7 +3793,7 @@ body.modal-open { overflow: hidden; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .region-hero-actions {
@@ -4990,6 +5001,105 @@ body.wp-open { overflow: hidden; }
   margin: 6px 0 0;
   font-size: clamp(7.1px, 2.28vw, 10.35px);
   line-height: 1.45;
+  letter-spacing: -0.045em;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- 🧳 하단 슬림 여행 제휴 바 (지역 페이지 목록 끝 · 푸터 위, 2026-12-25) ----------
+   한 줄(~30px) 라벨 + 알약 버튼 2개, 아래에 작은 제휴 고지 1줄. 전체 높이 약 52px. */
+.bottom-aff-wrap {
+  margin-top: 14px;
+}
+
+.bottom-aff {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bottom-aff-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(100deg, #FFF6EA 0%, #F7FAFF 100%);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.bottom-aff-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bottom-aff-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bottom-aff-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.bottom-aff-btn.is-mrt {
+  background: #FF6B4A;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(255, 107, 74, 0.28);
+}
+
+.bottom-aff-btn.is-mrt:hover,
+.bottom-aff-btn.is-mrt:focus-visible {
+  background: #E8573A;
+  transform: translateY(-1px);
+}
+
+.bottom-aff-btn.is-stay {
+  background: #287DFA;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(40, 125, 250, 0.28);
+}
+
+.bottom-aff-btn.is-stay:hover,
+.bottom-aff-btn.is-stay:focus-visible {
+  background: #1B6AE0;
+  transform: translateY(-1px);
+}
+
+.bottom-aff-btn:active { transform: translateY(0); }
+
+.bottom-aff-note {
+  margin: 3px 0 0;
+  font-size: clamp(7.1px, 2.28vw, 10.35px);
+  line-height: 1.4;
   letter-spacing: -0.045em;
   color: var(--muted);
   text-align: center;

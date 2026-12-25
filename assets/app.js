@@ -2926,6 +2926,29 @@
         '<span class="stay-bar-actions">' + btns + '</span>' +
       '</div>';
     }
+    /* 🧳 하단 슬림 여행 제휴 바 — 지역 페이지 목록 끝(더 보기 아래)·푸터 위 (2026-12-25).
+       승인된 마이리얼트립·트립닷컴 링크를 그대로 쓴다. 아고다 등이 승인되면
+       STAY_PARTNERS 배열에 한 줄만 추가하면 트립닷컴 옆에 나란히 붙는다. */
+    function bottomAffiliateHtml() {
+      var btns = '<a class="bottom-aff-btn is-mrt" href="' + esc(MYREALTRIP_URL) + '"' +
+        ' target="_blank" rel="noopener noreferrer sponsored" aria-label="마이리얼트립 여행·체험 특가 확인 (새 창)">마이리얼트립 특가 →</a>';
+      for (var i = 0; i < STAY_PARTNERS.length; i++) {
+        var p = STAY_PARTNERS[i];
+        btns += '<a class="bottom-aff-btn is-stay" data-stay-partner="' + esc(p.id) + '" href="' + esc(p.url) + '"' +
+          ' target="_blank" rel="noopener noreferrer sponsored" aria-label="' + esc(p.label) + '">트립닷컴 숙소 →</a>';
+      }
+      return '<div class="bottom-aff" data-bottom-affiliate="1">' +
+        '<div class="bottom-aff-row">' +
+          '<span class="bottom-aff-label">🧳 여행·숙소 특가</span>' +
+          '<span class="bottom-aff-actions">' + btns + '</span>' +
+        '</div>' +
+        '<p class="bottom-aff-note">' + esc(AFFILIATE_DISCLOSURE) + '</p>' +
+      '</div>';
+    }
+    function initBottomAffiliate() {
+      var el = document.getElementById('bottomAffiliate');
+      if (el) el.innerHTML = bottomAffiliateHtml();
+    }
     function mrtPad2(n) { return (n < 10 ? '0' : '') + n; }
     /* 현재 시각(한국 시간) HH:MM:SS — 카운트다운이 아니라 실제 시계. */
     function mrtClockText() {
@@ -4238,6 +4261,9 @@
         });
       });
     }
+
+    /* 🧳 목록 끝·푸터 위 하단 슬림 여행 제휴 바 (승인 링크 상수는 이 컨트롤러 안에 있다) */
+    initBottomAffiliate();
 
     return {
       load: load,
