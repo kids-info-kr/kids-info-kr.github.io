@@ -3055,6 +3055,7 @@
         item.spa ? '온천 스파 찜질방 사우나 목욕탕 불가마' : '',
         item.dogcafe ? '애견카페 강아지카페 애견동반카페 반려견카페 댕댕카페 도그카페 멍카페' : '',
         item.doghotel ? '애견호텔 강아지호텔 반려동물호텔 애견유치원 강아지유치원 펫호텔 애견펜션 애견리조트' : '',
+        tourIsCatCafe(item) ? '고양이카페 고양이 냥이 냥냥 캣카페 유기묘 집사' : '',
         tourGuideUrl(item) ? '대한민국 구석구석' : '', tourInfText(item), (item.acc || []).join(' ')].join(' '));
     }
     function tourCardHtml(item) {
@@ -3536,11 +3537,14 @@
        · pet-cafe-hotel 배치로 새로 들어온 '애견 전용' 업소(sub가 애견카페·애견호텔 등)는
          관광지 목록·숫자에서 빼고, 기존 관광지(동물원·동물카페·애견글램핑 등)는 관광지에도 그대로 두면서
          반려동물 탭에도 함께 보여 준다.
-       · 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔 (나중에 ✂️ 애견미용 · 🛒 애견용품점만 추가) */
+       · 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🐱 고양이카페 · 🏨 애견호텔 (나중에 ✂️ 애견미용 · 🛒 애견용품점만 추가)
+       · 🐱 고양이카페는 관광지(tour) 데이터의 sub가 '고양이카페'인 곳을 그대로 모은다(데이터 변경 없음).
+         관광지의 🐾 동물원·동물카페에도 그대로 남는다. */
     var PET_CATEGORY_FILTERS = [
       { id: 'all', label: '전체' },
       { id: 'vet', label: '🏥 동물병원' },
       { id: 'cafe', label: '🐶 애견카페' },
+      { id: 'cat', label: '🐱 고양이카페' },
       { id: 'hotel', label: '🏨 애견호텔' }
       /* 예) { id: 'grooming', label: '✂️ 애견미용' }, { id: 'supplies', label: '🛒 애견용품점' } */
     ];
@@ -3548,8 +3552,13 @@
       '애견카페': 1, '애견동반카페': 1, '애견유치원·호텔': 1, '애견호텔': 1,
       '애견카페·호텔': 1, '애견펜션·리조트': 1
     };
+    /* 🐱 고양이카페 — sub가 정확히 '고양이카페'인 관광지 항목만. 강아지·고양이를 함께 다루는
+       동물카페나 애견호텔(고양이도 보호하는 곳)은 넣지 않는다. */
+    function tourIsCatCafe(item) {
+      return !!(item && item.dogcafe !== true && item.doghotel !== true && String(item.sub || '').trim() === '고양이카페');
+    }
     function tourIsPetVenue(item) {
-      return !!(item && (item.dogcafe === true || item.doghotel === true));
+      return !!(item && (item.dogcafe === true || item.doghotel === true || tourIsCatCafe(item)));
     }
     /* pet-cafe-hotel 배치로 새로 들어온 애견 전용 업소 → 관광지 탭에서는 뺀다. */
     function tourIsPetOnly(item) {
@@ -3557,6 +3566,7 @@
       return !!PET_ONLY_SUBS[String(item.sub || '').trim()];
     }
     function petItemKind(item) {
+      if (tourIsCatCafe(item)) return 'cat';
       if (tourIsPetVenue(item)) {
         if (item.dogcafe === true && item.doghotel === true) return 'both';
         return item.dogcafe === true ? 'cafe' : 'hotel';
@@ -3584,6 +3594,7 @@
       var k = petItemKind(item);
       if (id === 'vet') return k === 'vet';
       if (id === 'cafe') return k === 'cafe' || k === 'both';
+      if (id === 'cat') return k === 'cat';
       if (id === 'hotel') return k === 'hotel' || k === 'both';
       return false;
     }
@@ -3660,7 +3671,9 @@
     function petCardHtml(item) {
       var isCafe = item.dogcafe === true;
       var isHotel = item.doghotel === true;
+      var isCatCafe = tourIsCatCafe(item);
       var badges = '';
+      if (isCatCafe) badges += '<span class="data-badge is-zoo">🐱 고양이카페</span>';
       if (isCafe) badges += '<span class="data-badge is-dogcafe">🐶 애견카페</span>';
       if (isHotel) badges += '<span class="data-badge is-doghotel">🏨 애견호텔</span>';
       var sub = item.sub || (isCafe ? '애견카페' : '애견호텔');
