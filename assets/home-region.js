@@ -1,19 +1,23 @@
 /* ==========================================================================
-   육아온 — '내 지역' 기억 + 허브 카테고리 카드 '○○에서 보기 →' 전환 (독립 모듈)
+   육아온 — '내 지역' 기억 + 허브 12칸 카테고리 칩 직행 (독립 모듈)
    --------------------------------------------------------------------------
    · 저장 키: yookaon_home_region_v1 (지역 id, 예: 'chungnam')
    · 지역 페이지(/region/?id=xxx)를 열면 그 지역 id 를 자동 저장한다.
      (주소에 ?id= 가 명시된 경우에만 저장 — 기본 '서울'로 열린 경우는 덮어쓰지 않음)
-   · 허브(/)의 #categories 머리 아래에 '📍 내 지역 [드롭다운]'을 그려,
-     카테고리 카드 01~08 의 링크(href·문구)와 푸터 '○○ 페이지' 링크를
-     고른 지역의 '○○에서 보기 →' 로 바꾼다. 고르면 바로 저장돼 다음 방문에도 유지.
+   · 허브(/)의 #categories 머리 아래에 '📍 내 지역 [드롭다운]'을 그린다.
+     - 내 지역이 정해져 있으면(저장된 값 있음):
+         · 히어로 12칸 카테고리 칩(.hero-cats a[data-hub-tab]) → region/index.html?id=<지역>#<탭> 직행
+         · 카테고리 카드 01~12 '○○에서 보기 →' 와 푸터 '○○ 페이지' 링크도 같은 지역으로
+     - 내 지역이 아직 없으면(첫 방문):
+         · 드롭다운은 '지역 선택' 상태
+         · 히어로 칩은 아래 해당 카테고리 카드(#cat-<탭>)로 부드럽게 이동
    · style.css · app.js 를 건드리지 않도록 CSS 는 이 파일이 <style>로 주입한다.
    ========================================================================== */
 (function () {
   'use strict';
 
   var KEY = 'yookaon_home_region_v1';
-  var DEFAULT_ID = 'seoul';
+  var BASE = 'region/index.html?id=';
 
   /* common.js(YOOKAON_REGIONS)가 없을 때를 위한 17개 시·도 대체 목록 */
   var FALLBACK_REGIONS = [
@@ -30,7 +34,10 @@
   }
 
   function save(id) {
-    try { window.localStorage.setItem(KEY, id); } catch (e) { /* 저장 못 해도 화면 전환은 계속 */ }
+    try {
+      if (id) window.localStorage.setItem(KEY, id);
+      else window.localStorage.removeItem(KEY);
+    } catch (e) { /* 저장 못 해도 화면 전환은 계속 */ }
   }
 
   function getRegions() {
@@ -77,31 +84,51 @@
     document.head.appendChild(style);
   }
 
-  /* ---------- 허브: 카테고리 카드·푸터 링크를 선택 지역으로 ---------- */
+  /* ---------- 허브: 카드·푸터·히어로 칩 링크를 선택 지역으로 ---------- */
   function applyRegion(regions, id) {
-    var region = findRegion(regions, id) || findRegion(regions, DEFAULT_ID) || regions[0];
-    if (!region) return;
+    var region = id ? findRegion(regions, id) : null;
+    var base = region ? BASE + encodeURIComponent(region.id) : '';
+    var i;
 
-    var base = 'region/?id=' + encodeURIComponent(region.id);
-
+    /* 카테고리 카드 01~12 '○○에서 보기 →' — 선택 지역이 없으면 원래(서울) 링크 그대로 */
     var links = document.querySelectorAll('#categories a.category-link');
-    for (var i = 0; i < links.length; i++) {
+    for (i = 0; i < links.length; i++) {
       var link = links[i];
-      var href = link.getAttribute('href') || '';
-      var hashAt = href.indexOf('#');
-      var hash = hashAt >= 0 ? href.slice(hashAt) : '';
-      link.setAttribute('href', base + hash);
-      link.textContent = region.name + '에서 보기 →';
+      var origHref = link.getAttribute('data-orig-href') || '';
+      var origText = link.getAttribute('data-orig-text') || '';
+      if (region) {
+        var hashAt = origHref.indexOf('#');
+        var hash = hashAt >= 0 ? origHref.slice(hashAt) : '';
+        link.setAttribute('href', base + hash);
+        link.textContent = region.name + '에서 보기 →';
+      } else {
+        link.setAttribute('href', origHref);
+        link.textContent = origText;
+      }
     }
 
     /* 푸터의 '서울 페이지' 바로가기도 같은 지역으로 맞춘다 */
     var footerLink = document.querySelector('.footer-links a[href*="region/"]');
     if (footerLink) {
-      footerLink.setAttribute('href', base);
-      footerLink.textContent = region.name + ' 페이지';
+      var footerOrigHref = footerLink.getAttribute('data-orig-href') || '';
+      var footerOrigText = footerLink.getAttribute('data-orig-text') || '';
+      if (region) {
+        footerLink.setAttribute('href', base);
+        footerLink.textContent = region.name + ' 페이지';
+      } else {
+        footerLink.setAttribute('href', footerOrigHref);
+        footerLink.textContent = footerOrigText;
+      }
     }
 
-    /* 페이지에 `${region.name}...` 안내가 따로 있다면 건너뛴다(허브에는 없음) */
+    /* 히어로 12칸 카테고리 칩 — 내 지역이 있으면 해당 탭 직행, 없으면 아래 카드로 이동 */
+    var chips = document.querySelectorAll('.hero-cats a[data-hub-tab]');
+    for (i = 0; i < chips.length; i++) {
+      var chip = chips[i];
+      var tab = chip.getAttribute('data-hub-tab');
+      if (!tab) continue;
+      chip.setAttribute('href', region ? (base + '#' + tab) : ('#cat-' + tab));
+    }
   }
 
   /* ---------- 허브: '📍 내 지역' 드롭다운 ---------- */
@@ -113,8 +140,20 @@
 
     ensureStyles();
 
+    /* 지금 화면에 박혀 있는 원래 링크·문구를 기억해 두었다가 '지역 선택' 상태에서 되돌린다 */
+    var links = document.querySelectorAll('#categories a.category-link');
+    for (var l = 0; l < links.length; l++) {
+      if (!links[l].getAttribute('data-orig-href')) links[l].setAttribute('data-orig-href', links[l].getAttribute('href') || '');
+      if (!links[l].getAttribute('data-orig-text')) links[l].setAttribute('data-orig-text', links[l].textContent);
+    }
+    var footerLink = document.querySelector('.footer-links a[href*="region/"]');
+    if (footerLink) {
+      if (!footerLink.getAttribute('data-orig-href')) footerLink.setAttribute('data-orig-href', footerLink.getAttribute('href') || '');
+      if (!footerLink.getAttribute('data-orig-text')) footerLink.setAttribute('data-orig-text', footerLink.textContent);
+    }
+
     var saved = readSaved();
-    var current = findRegion(regions, saved) ? saved : DEFAULT_ID;
+    var current = findRegion(regions, saved) ? saved : '';
 
     var picker = document.createElement('div');
     picker.className = 'home-region-picker';
@@ -132,7 +171,14 @@
     var select = document.createElement('select');
     select.id = 'homeRegionSelect';
     select.className = 'home-region-select';
-    select.setAttribute('aria-label', '내 지역 선택 — 카테고리 카드의 보기 링크에 적용');
+    select.setAttribute('aria-label', '내 지역 선택 — 고르면 12개 카테고리 버튼이 그 지역의 해당 탭으로 바로 갑니다');
+
+    /* 아직 고른 적이 없으면 '지역 선택'으로 표시 — 칩은 아래 카테고리 카드로 이동한다 */
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '지역 선택';
+    select.appendChild(placeholder);
+
     for (var i = 0; i < regions.length; i++) {
       var opt = document.createElement('option');
       opt.value = regions[i].id;
@@ -146,17 +192,17 @@
     head.appendChild(picker);
 
     select.addEventListener('change', function () {
-      var id = findRegion(regions, select.value) ? select.value : DEFAULT_ID;
+      var id = findRegion(regions, select.value) ? select.value : '';
       save(id);
       applyRegion(regions, id);
     });
 
     /* 다른 탭에서 지역을 바꾸거나 지역 페이지를 열었을 때 맞춰 갱신 */
     window.addEventListener('storage', function (e) {
-      if (e.key !== KEY || !e.newValue) return;
-      if (!findRegion(regions, e.newValue)) return;
-      select.value = e.newValue;
-      applyRegion(regions, e.newValue);
+      if (e.key !== KEY) return;
+      var id = findRegion(regions, e.newValue || '') ? e.newValue : '';
+      select.value = id;
+      applyRegion(regions, id);
     });
 
     applyRegion(regions, current);
