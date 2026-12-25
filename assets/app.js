@@ -4996,7 +4996,14 @@
     var COPY_TOAST = '🔗 링크를 복사했어요! 친구에게 붙여넣어 공유해 보세요.';
 
     function currentShareUrl() {
-      if (document.body.getAttribute('data-page') === 'region') return window.location.href;
+      if (document.body.getAttribute('data-page') === 'region') {
+        /* GA 제외용 ?noga=1 이 주소에 남아 있어도 친구에게 전해지지 않게 뺀다 */
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.delete('noga');
+          return u.toString();
+        } catch (e) { return window.location.href; }
+      }
       return HUB_URL;
     }
 
