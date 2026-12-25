@@ -933,7 +933,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225r') : (DATA_BASE + regionId + '_extra.js?v=20261225r');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261225s') : (DATA_BASE + regionId + '_extra.js?v=20261225s');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -963,9 +963,9 @@
     'GS더프레시': 'GS리테일 공식 GS THE FRESH 매장찾기(gsretail.com)',
     '홈플러스 익스프레스': '홈플러스 공식 매장찾기(my.homeplus.co.kr)'
   };
-  var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'open', label: '🟢 영업 중' }].concat(
+  var MART_FILTERS = [{ id: 'all', label: '전체' }, { id: 'MALL', label: '🏬 복합몰·아울렛' }, { id: 'open', label: '🟢 영업 중' }].concat(
     MART_BRAND_ORDER.map(function (b) { return { id: b, label: MART_BRAND_LABEL[b] }; }));
-  var MART_DATA_VERSION = '20261225q';
+  var MART_DATA_VERSION = '20261225r';
   var martsScriptWaiters = null;
   function loadMartsScript(regionId, cb) {
     if (window.YOOKAON_MARTS && window.YOOKAON_MARTS.regions) { cb(true); return; }
@@ -990,7 +990,7 @@
       lat: raw.y, lng: raw.x, hours: raw.h || '',
       rule: raw.r || [], monthDays: raw.m || [], uncertain: !!raw.u, status: raw.s || '', note: raw.nt || '',
       blogReviews: raw.blogReviews, visitorReviews: raw.visitorReviews, naverPlaceId: raw.naverPlaceId,
-      real: true
+      mall: !!raw.mall, real: true
     };
   }
   function attachMartData(regionId) {
@@ -1003,7 +1003,7 @@
     d.tabs = d.tabs || {};
     d.tabs.mart = {
       tabLabel: '🛒 마트·편의점',
-      placeholder: '마트 검색 (예: 이마트, 에브리데이, GS더프레시, 롯데슈퍼, 홈플러스, 코스트코, 서산)',
+      placeholder: '마트·아울렛 검색 (예: 이마트, 에브리데이, 스타필드, 아울렛, 서산)',
       emptyText: '이 지역에는 등록된 대형마트가 없어요. 위의 네이버 지도 바로가기로 근처 편의점·마트를 확인해 보세요.',
       items: items,
       updatedAt: all.updatedAt || ''
@@ -2112,6 +2112,7 @@
         });
         var martCounts = countChipOptions(martBase, martFilters, function (id, it) {
           if (id === 'all') return true;
+          if (id === 'MALL') return !!it.mall;
           if (id === 'open') return martIsOpenNow(it, martNow);
           return it.brandCode === id;
         });
@@ -3314,7 +3315,9 @@
 
     /* ----- 🛒 마트·편의점 탭 (전국 대형마트 5개 브랜드 + 편의점·동네 마트 네이버 지도 바로가기) ----- */
     function martParseHours(hours) {
-      var m = String(hours || '').match(/^(\d{1,2}):(\d{2})\s*[~\-]\s*(\d{1,2}):(\d{2})$/);
+      var hs = String(hours || '');
+      if (/24시간/.test(hs)) return [0, 1440];
+      var m = hs.match(/(\d{1,2}):(\d{2})\s*[~\-]\s*(\d{1,2}):(\d{2})/);
       if (!m) return null;
       return [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])];
     }
@@ -3344,6 +3347,7 @@
     function martStatusInfo(item, now) {
       if (item.status === 'temp') return { code: 'temp', badge: '⛔ 임시휴업', cls: 'is-mart-closed' };
       if (item.status === 'unk') return { code: 'unk', badge: '❔ 확인 필요', cls: 'is-mart-unknown' };
+      if (item.mall && !martParseHours(item.hours)) return { code: 'mall', badge: '🏬 복합몰', cls: 'is-mart-unknown' };
       if (martIsHolidayToday(item, now)) return { code: 'holiday', badge: '⛔ 오늘 의무휴업', cls: 'is-mart-holiday' };
       if (martIsOpenNow(item, now)) return { code: 'open', badge: '🟢 영업 중', cls: 'is-mart-open' };
       return { code: 'closed', badge: '🌙 영업 종료', cls: 'is-mart-evening' };
@@ -3376,7 +3380,7 @@
     function martHay(item) {
       return normalize([
         item.name, item.brand, item.district, item.address, item.hours, item.phone, item.note,
-        item.status === 'temp' ? '임시휴업' : '', '대형마트 마트 편의점'
+        item.status === 'temp' ? '임시휴업' : '', item.mall ? '복합몰 아울렛 백화점 쇼핑몰' : '', '대형마트 마트 편의점'
       ].join(' '));
     }
     /* 내 위치 좌표 — 📍 내 주변순(내 위치·이 장소 기준) 활성 상태 → 날씨 칩 '내 위치'의 30분 캐시
@@ -3480,6 +3484,7 @@
         return matchHay(martHay(item), q);
       });
       var items = base.filter(function (item) {
+        if (state.martFilter === 'MALL') return !!item.mall;
         if (state.martFilter === 'open') return martIsOpenNow(item, now);
         if (state.martFilter !== 'all') return item.brandCode === state.martFilter;
         return true;
