@@ -3539,7 +3539,7 @@ body.modal-open { overflow: hidden; }
   text-decoration: none;
 }
 
-/* ---------- 🛒 마트·편의점 탭 ---------- */
+/* ---------- 🛒 복합몰·마트 탭 ---------- */
 .info-card.is-mart .info-row dt {
   width: 66px;
 }
@@ -5422,6 +5422,10 @@ body.wp-open { overflow: hidden; }
 }
 .card-summary-main .open-status {
   vertical-align: middle;
+}
+/* 📝 블로그 N · 🧾 방문자 M — 맛집·카페 카드와 같은 굵기·색으로, 한 줄을 다 차지해 주소 바로 위에 온다 */
+.card-summary-main.card-summary-review {
+  flex: 0 0 100%;
 }
 .card-summary-sub,
 .card-summary-extra {
