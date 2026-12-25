@@ -2132,13 +2132,16 @@
       } else if (tabDef.kind === 'vet') {
         /* 🐾 반려동물 탭 — 1줄 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔
            (나중에 ✂️ 애견미용 · 🛒 애견용품점은 PET_CATEGORY_FILTERS에 한 줄씩 추가하면 된다.)
-           동물병원이 포함된 분류(전체·🏥 동물병원)에서는 기존 동물병원 조건 칩(반려동물·24시·가축)도 함께 보여 준다. */
+           동물병원이 포함된 분류(전체·🏥 동물병원)에서는 기존 동물병원 조건 칩(반려동물·24시·농장동물)도 함께 보여 준다. */
         var petBase = petQueryItems();
         html += chipGroupHtml('분류', PET_CATEGORY_FILTERS, 'vetKind', state.vetKind,
           countChipOptions(petBase, PET_CATEGORY_FILTERS, petCategoryMatch,
             function (it) { return petVetDetailMatch(state.vetSub, it); }));
         if (state.vetKind === 'all' || state.vetKind === 'vet') {
-          var vetTabFilters = (data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }, { id: '반려동물', label: '반려동물' }, { id: '24시', label: '24시' }, { id: '가축', label: '가축' }];
+          /* 데이터의 조건 id('가축')는 그대로 두고, 화면에 보이는 이름만 '농장동물'로 바꾼다. */
+          var vetTabFilters = ((data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }, { id: '반려동물', label: '반려동물' }, { id: '24시', label: '24시' }, { id: '가축', label: '농장동물' }]).map(function (f) {
+            return { id: f.id, label: (f.id === '가축' || f.label === '가축') ? '농장동물' : f.label, trust: f.trust };
+          });
           var vetSubBase = petBase.filter(function (it) { return petCategoryMatch(state.vetKind, it); });
           html += chipGroupHtml('조건', vetTabFilters, 'vetSub', state.vetSub,
             countChipOptions(vetSubBase, vetTabFilters, petVetDetailMatch));
@@ -3584,7 +3587,7 @@
       if (id === 'hotel') return k === 'hotel' || k === 'both';
       return false;
     }
-    /* 기존 동물병원 조건 필터(반려동물·24시·가축) — 동물병원에만 적용된다. */
+    /* 기존 동물병원 조건 필터(반려동물·24시·농장동물) — 동물병원에만 적용된다. */
     function petVetDetailMatch(id, item) {
       if (!id || id === 'all') return true;
       if (petItemKind(item) !== 'vet') return false;
@@ -3621,14 +3624,14 @@
       if (tabs.tour && tabs.festival && tabs.prices) data.counts.prices = priceAllRows(tabs.prices).length;
     }
     function vetHay(item) {
-      return normalize([item.name, '동물병원', item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone].join(' '));
+      return normalize([item.name, '동물병원', item.vkind === '가축' ? '농장동물 가축' : item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone].join(' '));
     }
     function vetCardHtml(item) {
-      var badges = '<span class="data-badge is-real">' + (item.vkind === '가축' ? '가축 진료' : '반려동물') + '</span>' +
+      var badges = '<span class="data-badge is-real">' + (item.vkind === '가축' ? '농장동물 진료' : '반려동물') + '</span>' +
         (item.h24 ? '<span class="data-badge is-24">24시</span>' : '');
       var desc = item.h24
         ? '24시간 운영 추정 · 방문 전 확인'
-        : (item.vkind === '가축' ? '가축 진료 동물병원' : '반려동물 진료 동물병원');
+        : (item.vkind === '가축' ? '농장동물 진료 동물병원' : '반려동물 진료 동물병원');
       var saveRow = cardSaveRow('vet', item, '동물병원');
       /* 접힌 카드: 위치(24시면 주의 문구 함께) 한 줄. 펼치면 소개·후기·문의·주변 주차장.
          넘길 상세가 없으면 '더보기' 없이 둔다. */
@@ -4161,7 +4164,7 @@
         else if (group === 'martFilter') state.martFilter = val;
         else if (group === 'vetKind') {
           state.vetKind = val;
-          /* 애견카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·가축)은 하위로 둔다. */
+          /* 애견카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·농장동물)은 하위로 둔다. */
           if (val === 'cafe' || val === 'hotel') state.vetSub = 'all';
         }
         else if (group === 'vetSub') state.vetSub = val;
