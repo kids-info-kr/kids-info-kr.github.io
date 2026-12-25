@@ -56,7 +56,7 @@ window.EVENTS_TODAY = {
       condition: 'Npay 머니·포인트 QR·Npay 삼성페이 현장 결제 · 1인 1회 · 일반 신용카드 제외 · 휴게소·공항 제외',
       startDate: '2026-12-24',
       endDate: '2026-12-25',
-      where: "🏪 매장 · Npay QR",
+      where: "🏪 매장 · Npay QR · 삼성페이",
       url: 'https://www.diarypoint.com/news/articleView.html?idxno=8331',
       source: '다이어리포인트'
     },
