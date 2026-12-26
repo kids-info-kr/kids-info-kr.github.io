@@ -134,6 +134,17 @@
     }
     .mk-more:active { transform: translateY(1px); }
 
+    /* 탭별 한 줄 안내문 (칩 줄 바로 아래) */
+    .mk-hint {
+      margin: 8px 2px 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
     /* 부류 칩 6개 — 3×2 균일 격자 (수산물이 맨 앞·기본 선택) */
     .mk-chips {
       display: grid;
@@ -450,6 +461,8 @@
           <select id="mkMkt" class="mk-mkt" aria-label="도매시장 선택"></select>
         </div>
 
+        <p class="mk-hint" id="mkHint"></p>
+
         <div class="mk-tools">
           <label class="mk-search">
             <span aria-hidden="true">🔍</span>
@@ -590,6 +603,11 @@
       var PH_LIVE = '광어, 방어, 도미, 연어…';
       var PH_WM = '사과, 딸기, 배추…';
       var WM_PAGE = 60;
+      var HINT_RETAIL = '※ 마트·전통시장 상품(정품) 전국 평균가';
+      var HINT_WHOLESALE = '※ 도매시장 박스·단위별 평균가 (인터넷 소과·못난이와 다를 수 있어요)';
+      var HINT_LIVE = '※ 노량진 도매 1kg당 시세 (손질·상차림비 별도)';
+      var HINT_MEAT = '※ 산지·도매 경락 평균가 (한우·제주돼지·닭·계란·오리, 마트 판매가와 다름)';
+      var HINT_WM = '※ 전국 공영도매시장 실제 낙찰가 (평균·최저·최고)';
 
       var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name', wmMkt: 'all', wmShow: WM_PAGE };
 
@@ -608,6 +626,7 @@
       var lfNoteEl = document.getElementById('mkLfNote');
       var lvNoteEl = document.getElementById('mkLvNote');
       var wmNoteEl = document.getElementById('mkWmNote');
+      var hintEl = document.getElementById('mkHint');
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -1027,6 +1046,9 @@
         if (lfNoteEl) lfNoteEl.hidden = !live;
         syncSortOptions(live ? 'livefish' : (wm ? 'wm' : 'market'));
         searchEl.placeholder = live ? PH_LIVE : (wm ? PH_WM : (state.cat === 'meat' ? PH_MEAT : PH_MARKET));
+        if (hintEl) {
+          hintEl.textContent = live ? HINT_LIVE : (wm ? HINT_WM : (state.cat === 'meat' ? HINT_MEAT : (state.se === 'wholesale' ? HINT_WHOLESALE : HINT_RETAIL)));
+        }
         renderUpdated();
 
         if (live) {
