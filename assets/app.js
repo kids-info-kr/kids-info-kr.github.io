@@ -1062,7 +1062,7 @@
      '사진관' 탭을 처음 열 때만 불러온다(첫 로딩 속도 유지).
      전국 배치 2~4는 studios_all.js의 regions.<지역id>에 이어 붙이면 된다.
      ====================================================================== */
-  var STUDIO_DATA_VERSION = '20261224y';
+  var STUDIO_DATA_VERSION = '20261227a';
   var STUDIO_FILTERS_DEFAULT = [
     { id: 'all', label: '전체' },
     { id: '사진관', label: '사진관' },
