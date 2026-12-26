@@ -16,9 +16,11 @@
   'use strict';
 
   var API = 'https://api.open-meteo.com/v1/forecast';
+  var AIR_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
   var API_TTL = 15 * 60 * 1000;   /* 날씨 응답 캐시 15분 */
   var GEO_TTL = 30 * 60 * 1000;   /* 내 위치 캐시 30분 */
-  var API_KEY = 'yookaon_weather_v3_';   /* v3: 오전/오후(hourly) 요약 포함 — v2 캐시 무효화 */
+  var API_KEY = 'yookaon_weather_v4_';   /* v4: 현재 체감온도(apparent_temperature) 포함 — v3 캐시 무효화 */
+  var AIR_KEY = 'yookaon_air_v1_';        /* 미세먼지(PM10·PM2.5) 응답 캐시 15분 */
   var GEO_KEY = 'yookaon_weather_geo_v1';
 
   /* ---------- 17개 시·도 중심 좌표 ---------- */
@@ -255,6 +257,112 @@
     return out;
   }
 
+  /* ---------- 오늘 시간대별 강수 요약 재료 (현재 시각 ~ 23시) ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  /* 한국시간(Asia/Seoul = UTC+9) 기준 오늘 날짜·현재 시 */
+  function seoulNow() {
+    var t = new Date(Date.now() + 9 * 3600 * 1000);
+    return {
+      date: t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()),
+      hour: t.getUTCHours()
+    };
+  }
+  /* hourly 응답에서 오늘(첫째 날) 시간별 weather_code·강수확률만 추린다 */
+  function todayHours(json) {
+    var out = [];
+    var hourly = json && json.hourly ? json.hourly : {};
+    var hTimes = hourly.time || [];
+    var hCodes = hourly.weather_code || [];
+    var hPops = hourly.precipitation_probability || [];
+    var day = String(hTimes[0] || '').slice(0, 10);
+    if (!day) return { date: '', hours: [] };
+    for (var h = 0; h < hTimes.length; h++) {
+      var ts = String(hTimes[h] || '');
+      if (ts.slice(0, 10) !== day) continue;
+      var hour = Number(ts.slice(11, 13));
+      if (!isFinite(hour)) continue;
+      out.push({ h: hour, code: numCode(hCodes[h], 0), pop: numInt(hPops[h]) });
+    }
+    return { date: day, hours: out };
+  }
+  function isSnowCode(code) {
+    var c = Number(code);
+    return (c >= 71 && c <= 77) || c === 85 || c === 86;
+  }
+  function hourLabel(h) {
+    if (h === 0) return '자정';
+    if (h < 6) return '새벽 ' + h + '시';
+    if (h < 12) return '오전 ' + h + '시';
+    if (h === 12) return '오후 12시';
+    if (h <= 21) return '오후 ' + (h - 12) + '시';
+    return '밤 ' + (h - 12) + '시';
+  }
+  function segText(seg) {
+    var type = (seg.snow > 0 && seg.rain === 0) ? '눈' : '비';
+    var range = seg.start === seg.end ? hourLabel(seg.start)
+      : hourLabel(seg.start) + '~' + (seg.end === 23 ? '밤' : hourLabel(seg.end));
+    return range + ' ' + type + (seg.maxPop >= 30 ? ' (' + seg.maxPop + '%)' : '');
+  }
+  /* 오늘 남은 시간(지금~23시) 중 강수확률 30%↑ 또는 눈/비 코드인 연속 구간 → 짧은 한 줄 */
+  function precipSummary(data) {
+    if (!data || !data.dayDate || !data.dayHours || !data.dayHours.length) return null;
+    var now = seoulNow();
+    if (data.dayDate !== now.date) return null;
+    var segs = [];
+    var cur = null;
+    for (var i = 0; i < data.dayHours.length; i++) {
+      var it = data.dayHours[i];
+      if (it.h < now.hour || it.h > 23) continue;
+      var wet = (it.pop != null && it.pop >= 30) || (it.code != null && it.code >= 51);
+      if (!wet) { cur = null; continue; }
+      if (!cur || cur.end !== it.h - 1) {
+        cur = { start: it.h, end: it.h, snow: 0, rain: 0, maxPop: (it.pop == null ? 0 : it.pop) };
+        segs.push(cur);
+      } else {
+        cur.end = it.h;
+        if (it.pop != null && it.pop > cur.maxPop) cur.maxPop = it.pop;
+      }
+      if (it.code != null && it.code >= 51) {
+        if (isSnowCode(it.code)) cur.snow++; else cur.rain++;
+      }
+    }
+    if (!segs.length) return null;
+    var texts = [];
+    for (var j = 0; j < segs.length && j < 2; j++) texts.push(segText(segs[j]));
+    if (segs.length > 2) texts[texts.length - 1] += ' 외 ' + (segs.length - 2) + '구간';
+    var snowOnly = segs[0].snow > 0 && segs[0].rain === 0;
+    return { texts: texts, icon: snowOnly ? '❄️' : '🌧️' };
+  }
+
+  /* ---------- 미세먼지 등급 (환경부 기준) · Open-Meteo Air Quality ---------- */
+  function airGrade(kind, v) {
+    var n = Number(v);
+    if (v == null || !isFinite(n)) return null;
+    if (kind === 'pm25') {
+      if (n <= 15) return { key: 'good', label: '좋음' };
+      if (n <= 35) return { key: 'mod', label: '보통' };
+      if (n <= 75) return { key: 'bad', label: '나쁨' };
+      return { key: 'vbad', label: '매우나쁨' };
+    }
+    if (n <= 30) return { key: 'good', label: '좋음' };
+    if (n <= 80) return { key: 'mod', label: '보통' };
+    if (n <= 150) return { key: 'bad', label: '나쁨' };
+    return { key: 'vbad', label: '매우나쁨' };
+  }
+  function airHTML(air) {
+    if (!air) return '';
+    var parts = [];
+    if (air.pm10 != null) {
+      var g10 = airGrade('pm10', air.pm10);
+      if (g10) parts.push('<span class="wp-air-item is-' + g10.key + '">미세 <b>' + g10.label + '</b> <em>(' + air.pm10 + ')</em></span>');
+    }
+    if (air.pm25 != null) {
+      var g25 = airGrade('pm25', air.pm25);
+      if (g25) parts.push('<span class="wp-air-item is-' + g25.key + '">초미세 <b>' + g25.label + '</b> <em>(' + air.pm25 + ')</em></span>');
+    }
+    return parts.join('<span class="wp-air-sep" aria-hidden="true"> · </span>');
+  }
+
   /* ---------- 요일 (daily.time 'YYYY-MM-DD' → 한국 날짜 기준 요일) ---------- */
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   function weekdayOf(timeStr) {
@@ -397,6 +505,8 @@
     }
     var out = {
       temp: numInt(cur.temperature_2m),
+      /* 체감온도 — Open-Meteo current.apparent_temperature (없으면 null → 모달에서 숨김) */
+      feels: numInt(cur.apparent_temperature),
       code: todayCode,
       today: {
         min: numInt(min[0]),
@@ -412,6 +522,10 @@
       days: days
     };
     if (out.temp == null) out.temp = out.today.max;
+    /* 오늘 시간대별 강수 요약용 — 시간별 weather_code·강수확률(오늘 하루만) */
+    var th = todayHours(json);
+    out.dayDate = th.date;
+    out.dayHours = th.hours;
     return out;
   }
 
@@ -429,7 +543,7 @@
     }
     if (typeof window.fetch !== 'function') { done('no-fetch'); return; }
     var url = API + '?latitude=' + rlat + '&longitude=' + rlng +
-      '&current=temperature_2m,weather_code' +
+      '&current=temperature_2m,apparent_temperature,weather_code' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
       '&hourly=weather_code,precipitation_probability' +
       '&timezone=Asia%2FSeoul&forecast_days=7';
@@ -457,6 +571,45 @@
     }
   }
 
+  /* ---------- 미세먼지 요청 (Open-Meteo Air Quality · 반올림 좌표별 15분 캐시) ---------- */
+  function fetchAir(lat, lng, done) {
+    var rlat = Math.round(Number(lat) * 100) / 100;
+    var rlng = Math.round(Number(lng) * 100) / 100;
+    if (!isFinite(rlat) || !isFinite(rlng)) { done('bad-coord'); return; }
+    var key = AIR_KEY + rlat.toFixed(2) + ',' + rlng.toFixed(2);
+    var cached = readSession(key);
+    if (cached && cached.d && cached.t && (Date.now() - cached.t) < API_TTL) {
+      done(null, cached.d);
+      return;
+    }
+    if (typeof window.fetch !== 'function') { done('no-fetch'); return; }
+    var url = AIR_API + '?latitude=' + rlat + '&longitude=' + rlng +
+      '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
+    var finished = false;
+    var timer = setTimeout(function () { finish('timeout'); }, 8000);
+    function finish(err, data) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (!err && data) writeSession(key, { t: Date.now(), d: data });
+      done(err, data);
+    }
+    try {
+      window.fetch(url, { mode: 'cors' }).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '?'));
+        return res.json();
+      }).then(function (json) {
+        var cur = json && json.current ? json.current : null;
+        var pm10 = cur ? numInt(cur.pm10) : null;
+        var pm25 = cur ? numInt(cur.pm2_5) : null;
+        if (pm10 == null && pm25 == null) finish('bad-data');
+        else finish(null, { pm10: pm10, pm25: pm25 });
+      }).catch(function (err) { finish(err || 'error'); });
+    } catch (e) {
+      finish(e || 'error');
+    }
+  }
+
   /* ---------- 상태 ---------- */
   var pill = document.querySelector('[data-weather-pill]');
   if (!pill) return;
@@ -465,6 +618,7 @@
     loc: null,
     status: 'loading',   /* loading | ready | error */
     data: null,
+    air: null,
     note: '',
     seq: 0,
     open: false,
@@ -501,13 +655,16 @@
             '<span class="wp-tag">오늘 · 현재</span>' +
             '<span class="wp-rain">💧 강수확률 <b data-wp-today-pop>--%</b></span>' +
           '</div>' +
+          '<p class="wp-air" data-wp-air hidden></p>' +
           '<div class="wp-today-main">' +
             '<span class="wp-big-ic" data-wp-today-ico aria-hidden="true">⛅</span>' +
             '<div class="wp-today-copy">' +
               '<p class="wp-temp"><strong data-wp-cur>--°</strong><span class="wp-desc" data-wp-today-desc>불러오는 중</span></p>' +
-              '<p class="wp-range">최저 <b data-wp-today-min>--°</b> · 최고 <b data-wp-today-max>--°</b></p>' +
+              '<p class="wp-range">최저 <b data-wp-today-min>--°</b> · 최고 <b data-wp-today-max>--°</b>' +
+                '<span class="wp-feels" data-wp-feels hidden>(체감 <b data-wp-feels-v>--°</b>)</span></p>' +
             '</div>' +
           '</div>' +
+          '<p class="wp-precip" data-wp-precip hidden><span class="wp-precip-ic" data-wp-precip-ic aria-hidden="true">🌧️</span><span class="wp-precip-txt" data-wp-precip-txt></span></p>' +
         '</div>' +
         '<div class="wp-tmrw" aria-label="내일 날씨">' +
           '<span class="wp-tmrw-tag">내일</span>' +
@@ -529,7 +686,7 @@
           '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치로 보기</button>' +
           '<div class="wp-chips" role="group" aria-label="빠른 지역 선택">' + chips + '</div>' +
         '</div>' +
-        '<p class="wp-src" id="wpSrc">날씨: Open-Meteo (실시간 · 한국시간)</p>' +
+        '<p class="wp-src" id="wpSrc">날씨·미세먼지: Open-Meteo (실시간 · 한국시간)</p>' +
       '</div>';
 
     document.body.appendChild(backdrop);
@@ -542,6 +699,12 @@
     ui.todayDesc = q('[data-wp-today-desc]');
     ui.todayMin = q('[data-wp-today-min]');
     ui.todayMax = q('[data-wp-today-max]');
+    ui.feels = q('[data-wp-feels]');
+    ui.feelsV = q('[data-wp-feels-v]');
+    ui.air = q('[data-wp-air]');
+    ui.precip = q('[data-wp-precip]');
+    ui.precipIc = q('[data-wp-precip-ic]');
+    ui.precipTxt = q('[data-wp-precip-txt]');
     ui.todayPop = q('[data-wp-today-pop]');
     ui.tmrwIco = q('[data-wp-tmrw-ico]');
     ui.tmrwDesc = q('[data-wp-tmrw-desc]');
@@ -684,6 +847,32 @@
       txt(ui.todayDesc, w[1]);
       txt(ui.todayMin, tStr(d.today.min));
       txt(ui.todayMax, tStr(d.today.max));
+      if (ui.feels) {
+        var hasFeels = d.feels != null;
+        ui.feels.hidden = !hasFeels;
+        if (hasFeels) txt(ui.feelsV, tStr(d.feels));
+      }
+      if (ui.air) {
+        var ahtml = airHTML(state.air);
+        ui.air.innerHTML = ahtml;
+        ui.air.hidden = !ahtml;
+      }
+      if (ui.precip) {
+        var psum = precipSummary(d);
+        if (psum && psum.texts && psum.texts.length) {
+          txt(ui.precipIc, psum.icon);
+          /* 구간이 둘 이상이면 구간 단위로만 줄바꿈되게 한다 */
+          var phtml = '';
+          for (var pi = 0; pi < psum.texts.length; pi++) {
+            phtml += '<span class="wp-precip-seg">' + (pi ? '<span class="wp-precip-sep" aria-hidden="true">· </span>' : '') + psum.texts[pi] + '</span>';
+          }
+          ui.precipTxt.innerHTML = phtml;
+          ui.precip.hidden = false;
+        } else {
+          ui.precip.hidden = true;
+          ui.precipTxt.innerHTML = '';
+        }
+      }
       txt(ui.todayPop, popStr(d.today.pop));
       if (d.tmrw) {
         var tw = wmo(d.tmrw.code);
@@ -705,6 +894,9 @@
       txt(ui.todayDesc, '정보 없음');
       txt(ui.todayMin, '--°');
       txt(ui.todayMax, '--°');
+      if (ui.feels) ui.feels.hidden = true;
+      if (ui.air) { ui.air.hidden = true; ui.air.innerHTML = ''; }
+      if (ui.precip) ui.precip.hidden = true;
       txt(ui.todayPop, '-');
       txt(ui.tmrwIco, '⛅');
       txt(ui.tmrwDesc, '정보 없음');
@@ -717,6 +909,9 @@
       txt(ui.todayDesc, '불러오는 중…');
       txt(ui.todayMin, '--°');
       txt(ui.todayMax, '--°');
+      if (ui.feels) ui.feels.hidden = true;
+      if (ui.air) { ui.air.hidden = true; ui.air.innerHTML = ''; }
+      if (ui.precip) ui.precip.hidden = true;
       txt(ui.todayPop, '-');
       txt(ui.tmrwIco, '⛅');
       txt(ui.tmrwDesc, '불러오는 중…');
@@ -756,6 +951,7 @@
     state.loc = loc;
     state.status = 'loading';
     state.data = null;
+    state.air = null;
     state.note = '';
     var seq = ++state.seq;
     render();
@@ -769,6 +965,12 @@
         state.data = data;
       }
       render();
+    });
+    /* 미세먼지 — 실패해도 조용히 숨기고 날씨 표시는 그대로 */
+    fetchAir(loc.lat, loc.lng, function (err, air) {
+      if (seq !== state.seq) return;
+      state.air = (!err && air) ? air : null;
+      updatePopover();
     });
   }
 

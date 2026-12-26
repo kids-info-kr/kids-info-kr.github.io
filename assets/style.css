@@ -4778,6 +4778,63 @@ body.wp-open { overflow: hidden; }
   color: var(--ink-soft);
 }
 .wp-range b { font-weight: 800; color: var(--ink); }
+/* 현재 체감온도 — 최저·최고 줄에 붙여 '(체감 -18°)' 형태로. 공간이 없으면 통째로 다음 줄로 내려가게 한다. */
+.wp-range .wp-feels {
+  display: inline-block;
+  margin-left: 5px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.wp-range .wp-feels b { color: var(--brand-dark); font-weight: 800; }
+@media (max-width: 339px) {
+  .wp-range .wp-feels { margin-left: 4px; }
+}
+/* 현재 미세·초미세 (환경부 기준 등급) — 강수확률 아래 오른쪽 한 줄. 실패하면 [hidden]으로 통째로 숨는다. */
+.wp-air {
+  margin: -2px 0 7px;
+  text-align: right;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.wp-air-item { display: inline-block; white-space: nowrap; }
+.wp-air-item b { font-weight: 800; }
+.wp-air-item em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.wp-air-item.is-good b { color: var(--mint-deep); }
+.wp-air-item.is-mod b { color: var(--sky-deep); }
+.wp-air-item.is-bad b { color: var(--honey-deep); }
+.wp-air-item.is-vbad b { color: var(--brand-dark); }
+.wp-air-sep { color: var(--muted); }
+/* 오늘 남은 시간(지금~밤) 눈·비 한 줄 요약 — 없으면 [hidden]으로 숨는다. */
+.wp-precip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.wp-precip-ic { flex-shrink: 0; font-size: 0.86rem; line-height: 1; }
+.wp-precip-txt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  row-gap: 1px;
+  min-width: 0;
+}
+.wp-precip-seg { white-space: nowrap; }
+.wp-precip-sep { color: var(--muted); }
 
 .wp-tmrw {
   display: flex;
