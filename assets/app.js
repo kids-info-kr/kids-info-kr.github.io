@@ -1135,7 +1135,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261226t5') : (DATA_BASE + regionId + '.js?v=20261226t5');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261227sk1') : (DATA_BASE + regionId + '.js?v=20261227sk1');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
@@ -4614,6 +4614,8 @@
     var modal = document.getElementById('requestModal');
     if (!modal) return;
     var openBtns = $$('[data-open-request]');
+    /* 💬 기능·장소 요청은 Google 설문으로 바로 여는 링크(a.fab-request)라 모달을 열 버튼이 없으면 초기화하지 않는다 */
+    if (!openBtns.length) return;
     var closeBtns = $$('[data-close-request]', modal);
     var regionSel = document.getElementById('reqRegion');
     var nameEl = document.getElementById('reqName');
