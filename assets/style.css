@@ -6156,3 +6156,26 @@ body.rs-open { overflow: hidden; }
   .rs-grid { gap: 6px; }
   .rs-item { min-height: 42px; font-size: 0.9rem; }
 }
+
+/* ==========================================================================
+   ⛅ 헤더 날씨 칩 '7일 ▾' 강조 (2026-12-27) — 누르고 싶어지는 살구 알약 배지
+   · weather.js가 나중에 <style id="wpExtraStyles">를 넣으므로, 칩 패딩·간격은
+     .site-header .weather-pill(특이도 0,2,0)로 덮어 좁은 폭에서도 폭을 보전한다.
+   · 배지는 padding만 더하고 display는 건드리지 않아 로딩·오류 때 숨김 규칙 그대로.
+   ========================================================================== */
+.weather-pill .wp-more {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FFD9BA;
+  color: #9E3607;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(226, 98, 40, 0.38);
+}
+@media (max-width: 430px) {
+  .site-header .weather-pill { padding: 0 4px; gap: 1px; }
+  .weather-pill .wp-more { padding: 1px 4px; }
+}
+@media (max-width: 359px) {
+  .site-header .weather-pill { padding: 0 2px; gap: 0; }
+  .weather-pill .wp-more { padding: 1px 3px; }
+}
