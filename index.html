@@ -48,7 +48,7 @@
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="assets/style.css?v=20261226p5">
+  <link rel="stylesheet" href="assets/style.css?v=20261226p6">
 </head>
 <body data-page="hub">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -83,11 +83,12 @@
           <input id="heroSearch" type="search" placeholder="지역·시군구 검색 (예: 부산, 해운대, 서산)" autocomplete="off">
           <button type="submit" class="btn btn-primary">지역 찾기</button>
         </form>
-        <!-- 🎁 오늘의 할인·행사 — 검색창 바로 밑에 두어 잘 보이게 강조 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
+        <!-- 🎁 오늘의 할인·행사 — 검색창 바로 밑에 두어 잘 보이게 강조하는 배너 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
         <a class="hero-events-bar" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
+          <span class="heb-gift" aria-hidden="true">🎁</span>
           <span class="heb-copy">
-            <span class="heb-title"><span aria-hidden="true">🎁</span> 오늘의 할인·행사</span>
-            <span class="heb-count" id="hubEventsCount" data-events-count>진행 중인 할인·행사 모아보기</span>
+            <span class="heb-title">오늘의 할인·행사</span>
+            <span class="heb-count" id="hubEventsCount" data-events-count>카페·외식·마트·주유·멤버십 매일 갱신</span>
           </span>
           <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
         </a>
@@ -650,21 +651,23 @@
   <script src="assets/app.js?v=20261226p5"></script>
   <script src="assets/weather.js?v=20261226p5"></script>
   <script src="assets/home-region.js?v=20261225zi" defer></script>
-  <script src="assets/data/events_today.js?v=20261225zd"></script>
+  <script src="assets/data/events_today.js?v=20261226g1"></script>
   <script>
-    /* 🎁 오늘의 할인·행사 바: events_today.js(window.EVENTS_TODAY)에서 KST 오늘 기준 진행·오늘 마감 건수 계산 */
+    /* 🎁 오늘의 할인·행사 배너: events_today.js(window.EVENTS_TODAY)에서 KST 오늘 기준 진행·오늘 마감 건수 계산 */
     (function () {
       var data = window.EVENTS_TODAY;
       var el = document.getElementById('hubEventsCount');
-      if (!data || !el || !data.items) return;
+      if (!el) return;
       function pad(n) { return (n < 10 ? '0' : '') + n; }
       var d = new Date(Date.now() + 9 * 3600 * 1000);
       var today = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+      var dated = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 · 매일 아침 자동 갱신';
+      if (!data || !data.items) { el.textContent = dated; return; }
       var live = data.items.filter(function (it) { return it && it.endDate && it.endDate >= today; });
       var ending = live.filter(function (it) { return it.endDate === today; }).length;
       if (!live.length) { el.textContent = '지금 진행 중인 할인·행사가 없어요'; return; }
-      el.innerHTML = '진행 <b>' + live.length + '</b>건' +
-        (ending ? ' · <b class="heb-today">🔥 오늘 마감 ' + ending + '</b>건' : '');
+      el.innerHTML = '진행 중 <b>' + live.length + '</b>건' +
+        (ending ? ' · <span class="heb-today">🔥 오늘 마감 ' + ending + '건</span>' : ' · 매일 아침 갱신');
     })();
   </script>
   <script>
