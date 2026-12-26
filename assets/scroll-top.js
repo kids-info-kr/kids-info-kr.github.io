@@ -4,7 +4,7 @@
    · 허브(index.html) · 지역(region/index.html) 어디에 넣어도 되는 독립 모듈.
      (자체 <style> 주입 + 버튼 1개 + scroll 리스너 — app.js · style.css 무관)
    · 스크롤이 350px 를 넘으면 우측 하단에 원형 ↑ 버튼이 서서히 나타난다.
-   · 화면 우측 아래에 떠 있는 기존 버튼(.fab-request '📍 장소 추가 요청',
+   · 화면 우측 아래에 떠 있는 기존 버튼(.fab-request '💬 기능·장소 요청',
      .fab-saved '⭐ 내 저장' 등 position:fixed)의 위치를 직접 재서
      그 '바로 위'에 겹치지 않게 붙는다.
    · 누르면 window.scrollTo({ top: 0, behavior: 'smooth' }) 로 맨 위로.

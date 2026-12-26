@@ -631,8 +631,8 @@
   <!-- ⭐ 내 저장 플로팅 버튼 (위쪽 버튼이 스크롤로 가려지면 나타남) -->
   <button type="button" class="fab-saved" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
 
-  <!-- 📍 장소 추가 요청 (플로팅 버튼 + 모달) -->
-  <button type="button" class="fab-request" data-open-request aria-haspopup="dialog" aria-controls="requestModal">📍 장소 추가 요청</button>
+  <!-- 💬 기능·장소 요청 (플로팅 버튼 + 모달) -->
+  <button type="button" class="fab-request" data-open-request aria-haspopup="dialog" aria-controls="requestModal">💬 기능·장소 요청</button>
   <!-- ⭐ 내 저장 (찜 · 가봤어요) 모달 -->
   <div class="modal-backdrop" id="savedModal" hidden>
     <div class="modal-dialog saved-dialog" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
@@ -672,8 +672,8 @@
   <div class="modal-backdrop" id="requestModal" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
       <button type="button" class="modal-close" data-close-request aria-label="닫기">✕</button>
-      <h2 id="requestModalTitle">📍 장소 추가 요청</h2>
-      <p class="modal-desc">아이와 가본 좋은 장소를 알려주세요. 확인 후 사이트에 추가할게요.</p>
+      <h2 id="requestModalTitle">💬 기능·장소 요청</h2>
+      <p class="modal-desc">누락된 장소, 틀린 정보, 새 기능 요청을 모두 받아요. 확인 후 반영할게요.</p>
       <form id="requestForm" class="request-form" novalidate>
         <label>지역
           <select id="reqRegion" name="region">
@@ -739,7 +739,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/data/common.js?v=20261226f9"></script>
-  <script src="assets/app.js?v=20261226v4"></script>
+  <script src="assets/app.js?v=20261227rq1"></script>
   <script src="assets/weather.js?v=20261226w3"></script>
   <script src="assets/home-region.js?v=20261225zi" defer></script>
   <script src="assets/data/events_today.js?v=20261226g1"></script>
