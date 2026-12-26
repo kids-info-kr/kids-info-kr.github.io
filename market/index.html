@@ -272,6 +272,19 @@
     .mk-badge.mk-farm { background: var(--sky-soft); color: var(--sky-deep); }
     .mk-badge.mk-org { background: var(--bg-soft); color: var(--ink-soft); }
     .mk-badge.mk-spec { background: var(--honey-soft); color: var(--honey-deep); }
+    .mk-badge.mk-lv-beef { background: var(--brand-soft); color: #C2472D; }
+    .mk-badge.mk-lv-pork { background: #FCE3EC; color: #B23A68; }
+    .mk-badge.mk-lv-chicken { background: var(--honey-soft); color: var(--honey-deep); }
+    .mk-badge.mk-lv-egg { background: #FFF6C9; color: #8A6A12; }
+    .mk-badge.mk-lv-duck { background: var(--mint-soft); color: var(--mint-deep); }
+    .mk-lv-sub {
+      margin: 4px 2px 1px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
 
     .mk-price-row {
       display: flex;
@@ -423,6 +436,7 @@
         <p class="mk-empty" id="mkEmpty" hidden></p>
         <p class="mk-note" id="mkNote">※ 최근 90일 안에 조사된 품목 · 도매가는 중도매인 판매가격 · 가격은 조사일 평균가(원)</p>
         <p class="mk-note" id="mkLfNote" hidden>출처: 노도시(노량진 도매시장 1층 B5) 공개 판매가 기준 · 가격은 kg당 단가(EA 표시 품목 제외) · <a href="https://www.susansijang.co.kr/nsis/mim/info/mim9030" target="_blank" rel="noopener noreferrer">노량진수산시장 공식 경락시세 →</a></p>
+        <p class="mk-note" id="mkLvNote" hidden>출처: 축산물품질평가원 · 공공데이터포털 15057912(축산물경락가격정보)·15073985(가금산물 일일거래가격정보) 기준 · 단위 원/kg, 계란 30개 · <a href="https://www.data.go.kr/data/15057912/openapi.do" target="_blank" rel="noopener noreferrer">공공데이터포털에서 보기 →</a></p>
 
         <!-- 🧳 하단 슬림 여행 제휴 바 (지역·할인 페이지와 같은 승인 링크·문구) -->
         <div class="bottom-aff-wrap">
@@ -462,6 +476,7 @@
 
   <script src="../assets/data/market_prices.js?v=20261226"></script>
   <script src="../assets/data/livefish_prices.js?v=20261227lf"></script>
+  <script src="../assets/data/livestock_prices.js?v=20261227ls"></script>
   <script src="../assets/weather.js?v=20261226w3"></script>
   <script>
     (function () {
@@ -471,6 +486,25 @@
       var ITEMS = DATA.items || [];
       var LF = window.LIVEFISH_PRICES || { items: [], updatedAt: '' };
       var LF_ITEMS = LF.items || [];
+      var LV = window.LIVESTOCK_PRICES || { items: [], groups: [], updatedAt: '' };
+      var LV_GROUP = {};
+      for (var gi = 0; gi < (LV.groups || []).length; gi++) LV_GROUP[LV.groups[gi].id] = LV.groups[gi];
+      // 축산물 항목을 장보기 카드와 같은 정렬 기준(price, d1=전일)으로 쓰도록 맞춘다.
+      var LV_ITEMS = (LV.items || []).map(function (it) {
+        return {
+          lv: true,
+          cat: 'meat',
+          g: it.g,
+          name: it.name,
+          variety: it.detail || '',
+          grade: (LV_GROUP[it.g] && LV_GROUP[it.g].label) || '',
+          unit: it.unit || 'kg',
+          price: it.price,
+          d1: (typeof it.prev === 'number' && isFinite(it.prev)) ? it.prev : null,
+          date: it.date || '',
+          sub: it.sub || ''
+        };
+      });
       var GROUPS = (DATA.categories && DATA.categories.length) ? DATA.categories : [
         { id: 'fish', label: '수산물', emoji: '🐟' },
         { id: 'meat', label: '축산물', emoji: '🥩' },
@@ -505,6 +539,7 @@
         ]
       };
       var PH_MARKET = '고등어, 갈치, 사과…';
+      var PH_MEAT = '한우, 등심, 계란, 닭…';
       var PH_LIVE = '광어, 방어, 도미, 연어…';
 
       var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name' };
@@ -520,6 +555,7 @@
       var updateEl = document.getElementById('mkUpdated');
       var noteEl = document.getElementById('mkNote');
       var lfNoteEl = document.getElementById('mkLfNote');
+      var lvNoteEl = document.getElementById('mkLvNote');
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -566,6 +602,8 @@
           } else {
             updateEl.textContent = '기준일 불러오는 중… · 노도시';
           }
+        } else if (state.cat === 'meat' && LV.updatedAt) {
+          updateEl.innerHTML = '기준일 <b>' + esc(LV.updatedAt) + ' (' + esc(weekdayKo(LV.updatedAt)) + ')</b> · 축산물품질평가원';
         } else if (DATA.updatedAt) {
           updateEl.innerHTML = '조사일 <b>' + esc(DATA.updatedAt) + ' (' + esc(weekdayKo(DATA.updatedAt)) + ')</b> · 한국농수산식품유통공사';
         } else {
@@ -588,14 +626,15 @@
         sortEl.value = state.sort;
       }
 
-      /* ── 기존: 장보기 시세 (소매가 / 도매가) ── */
+      /* ── 장보기 시세 (소매가 / 도매가) + 🥩 축산물(축산물품질평가원) ── */
       function pool() {
         var out = [];
         for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].se === state.se) out.push(ITEMS[i]);
         return out;
       }
       function countCat(cat, p) {
-        if (cat === 'all') return p.length;
+        if (cat === 'all') return p.length + LV_ITEMS.length;
+        if (cat === 'meat') return LV_ITEMS.length;
         var n = 0;
         for (var i = 0; i < p.length; i++) if (p[i].cat === cat) n++;
         return n;
@@ -675,6 +714,34 @@
           '<div class="mk-top"><h2 class="mk-name">' + esc(it.name) + '</h2>' + badges + '</div>' +
           '<div class="mk-price-row"><strong class="mk-price">' + won(it.price) + '<small>원</small></strong>' + kg + '</div>' +
           '<div class="mk-pills">' + pills + '</div>' +
+          '</article>';
+      }
+
+      function lvCardHtml(it) {
+        var grp = LV_GROUP[it.g] || { label: '', emoji: '' };
+        var badges = '';
+        badges += '<span class="mk-badge mk-lv-' + esc(it.g) + '">' + (grp.emoji ? grp.emoji + ' ' : '') + esc(grp.label) + '</span>';
+        if (it.variety) badges += '<span class="mk-badge mk-org">' + esc(it.variety) + '</span>';
+        var d = isNum(it.d1) ? (it.price - it.d1) : null;
+        var pill, title = '';
+        if (d === null) {
+          pill = '<span class="mk-pill mk-none">전일 <b>—</b></span>';
+        } else {
+          var p = pct(it.price, it.d1);
+          title = '1일 전 ' + won(it.d1) + '원';
+          if (d > 0) {
+            pill = '<span class="mk-pill mk-up"' + ' title="' + esc(title + ' · +' + fmtPct(p || 0)) + '">전일 <b>▲' + won(d) + '</b></span>';
+          } else if (d < 0) {
+            pill = '<span class="mk-pill mk-down"' + ' title="' + esc(title + ' · ' + fmtPct(p || 0)) + '">전일 <b>▼' + won(-d) + '</b></span>';
+          } else {
+            pill = '<span class="mk-pill mk-flat" title="' + esc(title + ' · 변동 없음') + '">전일 <b>— 0</b></span>';
+          }
+        }
+        var sub = it.sub ? '<p class="mk-lv-sub">' + esc(it.sub) + '</p>' : '';
+        return '<article class="mk-card mk-lv-card" data-cat="meat" data-group="' + esc(it.g) + '" data-name="' + esc(it.name) + '">' +
+          '<div class="mk-top"><h2 class="mk-name">' + esc(it.name) + '</h2>' + badges + '</div>' +
+          '<div class="mk-price-row"><strong class="mk-price">' + won(it.price) + '<small>원/' + esc(it.unit) + '</small></strong>' + pill + '</div>' +
+          sub +
           '</article>';
       }
 
@@ -789,36 +856,50 @@
         var live = isLive();
         chipsEl.hidden = live;
         lfChipsEl.hidden = !live;
-        if (noteEl) noteEl.hidden = live;
         if (lfNoteEl) lfNoteEl.hidden = !live;
         syncSortOptions(live);
-        searchEl.placeholder = live ? PH_LIVE : PH_MARKET;
+        searchEl.placeholder = live ? PH_LIVE : (state.cat === 'meat' ? PH_MEAT : PH_MARKET);
         renderUpdated(live);
 
-        if (live) { renderLive(); return; }
+        if (live) {
+          if (noteEl) noteEl.hidden = true;
+          if (lvNoteEl) lvNoteEl.hidden = true;
+          renderLive();
+          return;
+        }
 
         var p = pool();
         renderChips(p);
 
         var qRaw = state.q.replace(/^\s+|\s+$/g, '');
         var q = qRaw.toLowerCase();
-        var list;
+        var mList, lList;
         if (q) {
           var toks = q.split(/\s+/);
-          list = p.filter(function (it) {
+          mList = p.filter(function (it) {
             var hay = [it.name, it.variety, it.grade, it.ctgry || ''].join(' ').toLowerCase();
             for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
             return true;
           });
+          lList = LV_ITEMS.filter(function (it) {
+            var hay = [it.name, it.variety, it.grade, LV_GROUP[it.g] ? LV_GROUP[it.g].label : ''].join(' ').toLowerCase();
+            for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
+            return true;
+          });
         } else if (state.cat === 'all') {
-          list = p.slice();
+          mList = p.slice();
+          lList = LV_ITEMS.slice();
+        } else if (state.cat === 'meat') {
+          mList = [];
+          lList = LV_ITEMS.slice();
         } else {
-          list = p.filter(function (it) { return it.cat === state.cat; });
+          mList = p.filter(function (it) { return it.cat === state.cat; });
+          lList = [];
         }
-        list = sortList(list);
+        var list = sortList(mList.concat(lList));
 
         var html = '';
-        for (var i = 0; i < list.length; i++) html += cardHtml(list[i]);
+        for (var j = 0; j < list.length; j++) html += list[j].lv ? lvCardHtml(list[j]) : cardHtml(list[j]);
         listEl.innerHTML = html;
 
         if (q) {
@@ -827,10 +908,16 @@
           countEl.innerHTML = (CHIP_EMOJI[state.cat] || '') + ' ' + esc(CHIP_LABEL[state.cat] || '') + ' <b>' + list.length + '</b>개';
         }
 
+        // 각주: 품목 종류에 맞게
+        var showLv = (state.cat === 'meat' || state.cat === 'all' || (q && lList.length > 0));
+        var showMk = (state.cat !== 'meat') && (!q || mList.length > 0 || lList.length === 0);
+        if (noteEl) noteEl.hidden = !showMk;
+        if (lvNoteEl) lvNoteEl.hidden = !showLv;
+
         if (!list.length) {
           emptyEl.hidden = false;
-          if (q) emptyEl.textContent = '“' + qRaw + '”에 맞는 품목이 없어요. 다른 이름(예: 고등어, 사과, 배추)으로 검색해 보세요.';
-          else if (state.cat === 'meat') emptyEl.textContent = '🥩 축산물은 이 공공데이터에 최근 조사된 자료가 없어요. (쇠고기·우유 조사가 2022년에 멈춰 있어요)';
+          if (q) emptyEl.textContent = '“' + qRaw + '”에 맞는 품목이 없어요. 다른 이름(예: 고등어, 사과, 배추, 한우)으로 검색해 보세요.';
+          else if (state.cat === 'meat') emptyEl.textContent = '🥩 축산물 시세 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
           else emptyEl.textContent = '이 분류에 표시할 품목이 없어요.';
         } else {
           emptyEl.hidden = true;
