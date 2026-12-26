@@ -4781,8 +4781,9 @@ body.wp-open { overflow: hidden; }
 .wp-today-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
   margin-bottom: 6px;
 }
 .wp-tag {
@@ -4793,8 +4794,28 @@ body.wp-open { overflow: hidden; }
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.35;
+  white-space: nowrap;
 }
+/* 다른 날 상세를 볼 때 라벨 옆에 붙는 '오늘로' 환원 알약 */
+.wp-back-today {
+  flex-shrink: 0;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-dark);
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wp-back-today:hover { background: var(--brand-soft); }
+.wp-back-today[hidden] { display: none; }
 .wp-rain {
+  margin-left: auto;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--sky-deep);
@@ -4833,6 +4854,14 @@ body.wp-open { overflow: hidden; }
   color: var(--ink-soft);
 }
 .wp-range b { font-weight: 800; color: var(--ink); }
+/* 다른 날 상세의 큰 온도 앞 작은 '최고' 라벨 */
+.wp-temp .wp-cur-lb {
+  margin-right: 2px;
+  font-size: 0.6em;
+  font-weight: 800;
+  color: var(--ink-soft);
+  letter-spacing: 0;
+}
 /* 현재 체감온도 — 최저·최고 줄에 붙여 '(체감 -18°)' 형태로. 공간이 없으면 통째로 다음 줄로 내려가게 한다. */
 .wp-range .wp-feels {
   display: inline-block;
@@ -4866,6 +4895,9 @@ body.wp-open { overflow: hidden; }
 .wp-air-item.is-bad b { color: var(--honey-deep); }
 .wp-air-item.is-vbad b { color: var(--brand-dark); }
 .wp-air-sep { color: var(--muted); }
+.wp-air-lb { font-weight: 700; color: var(--muted); }
+.wp-air-out { font-weight: 700; color: var(--muted); white-space: nowrap; }
+.wp-air[hidden] { display: none; }
 /* 오늘 남은 시간(지금~밤) 눈·비 한 줄 요약 — 없으면 [hidden]으로 숨는다. */
 .wp-precip {
   display: flex;
@@ -4929,6 +4961,7 @@ body.wp-open { overflow: hidden; }
   white-space: nowrap;
 }
 .wp-tmrw-pop b { font-weight: 800; }
+.wp-tmrw[hidden] { display: none; }
 
 .wp-msg {
   margin-top: 10px;
@@ -5040,16 +5073,35 @@ body.wp-open { overflow: hidden; }
   list-style: none;
 }
 .wp-wday {
-  display: grid;
-  grid-template-columns: 62px 20px minmax(0, 1fr) auto 44px;
-  align-items: center;
-  column-gap: 6px;
-  padding: 4px 4px;
   border-top: 1px solid var(--line);
+  border-radius: 8px;
   font-size: 0.74rem;
   line-height: 1.3;
   color: var(--ink);
 }
+/* 날짜 줄 버튼 — 누르면 위쪽 요약 카드가 그날 상세로 바뀐다 */
+.wp-wday-btn {
+  display: grid;
+  grid-template-columns: 62px 20px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  column-gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wp-wday-btn:hover { background: var(--bg-soft); }
+}
+.wp-wday-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .wp-week-list .wp-wday:first-child { border-top: 0; }
 .wp-wday-name {
   font-weight: 800;
@@ -5063,16 +5115,19 @@ body.wp-open { overflow: hidden; }
   font-size: 0.64rem;
   color: var(--muted);
 }
-.wp-wday.is-today {
-  border-radius: 8px;
-  background: var(--brand-soft);
-  border-top-color: transparent;
-}
-.wp-wday.is-today + .wp-wday { border-top-color: transparent; }
 .wp-wday.is-today .wp-wday-name { color: var(--brand-dark); }
 .wp-wday.is-today .wp-wday-name em { color: var(--brand-dark); }
+.wp-wday.is-selected .wp-wday-name { color: var(--brand-dark); }
+.wp-wday.is-selected .wp-wday-name em { color: var(--brand-dark); }
 .wp-wday.is-sat .wp-wday-name { color: var(--sky-deep); }
 .wp-wday.is-sun .wp-wday-name { color: var(--brand); }
+/* 선택한 날짜 줄 강조 (연한 배경 + 브랜드 테두리) */
+.wp-wday.is-selected { border-top-color: transparent; }
+.wp-wday.is-selected + .wp-wday { border-top-color: transparent; }
+.wp-wday.is-selected .wp-wday-btn {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
 .wp-wday-ic {
   font-size: 0.95rem;
   line-height: 1;
