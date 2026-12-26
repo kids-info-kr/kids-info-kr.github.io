@@ -5791,3 +5791,95 @@ body.wp-open { overflow: hidden; }
   -webkit-line-clamp: unset;
   overflow: visible;
 }
+
+/* ==========================================================================
+   🧭 2026-12-26 (p7): 지역 페이지 '← 전국 허브' · '전국 허브 › 지역' 이동 버튼 키우기
+   — 헤더 오른쪽 '← 전국 허브' 알약과 히어로 위 '전국 허브 › 충남' 링크가 작아
+     다른 지역으로 넘어갈 때 손가락이 버벅였다. 한 번에 딱 누르도록 높이 40px·
+     굵은 글씨·연한 테두리(#E6B89C)+배경(#FFF5EE)으로 키운다.
+     (360/320px에서는 헤더 한 줄에 브랜드·날씨 칩과 함께 들어가도록 좌우 패딩만 조인다)
+   ========================================================================== */
+.site-nav a.nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid #E6B89C;
+  border-radius: 999px;
+  background: #FFF5EE;
+  color: #9E3C16;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  box-shadow: var(--shadow-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.site-nav a.nav-back:hover,
+.site-nav a.nav-back:focus-visible {
+  background: #FFE3D0;
+  border-color: #D18F63;
+  color: #7A2B0D;
+  text-decoration: none;
+}
+.site-nav a.nav-back:active { transform: scale(0.97); }
+.site-nav a.nav-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* 히어로 위 '전국 허브 › 충남' — '전국 허브' 링크도 같은 결의 큰 알약으로 */
+.region-hero-top .breadcrumb {
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.region-hero-top .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #E6B89C;
+  border-radius: 999px;
+  background: #FFF5EE;
+  color: #9E3C16;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.region-hero-top .breadcrumb a:hover,
+.region-hero-top .breadcrumb a:focus-visible {
+  background: #FFE3D0;
+  border-color: #D18F63;
+  color: #7A2B0D;
+  text-decoration: none;
+}
+.region-hero-top .breadcrumb a:active { transform: scale(0.97); }
+.region-hero-top .breadcrumb a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.region-hero-top .breadcrumb #breadcrumbCurrent {
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 431px) {
+  .site-nav a.nav-back { padding: 0 13px; font-size: 0.88rem; }
+  .region-hero-top .breadcrumb a { padding: 0 16px; }
+}
+@media (max-width: 359px) {
+  .site-nav a.nav-back { padding: 0 9px; font-size: 0.85rem; letter-spacing: -0.03em; }
+  .region-hero-top .breadcrumb a { padding: 0 12px; font-size: 0.88rem; }
+}
+/* 320px 아래(갤럭시 폴드 커버 280px 등)에서도 '← 전국 허브' 알약이 한 줄에 들어오게 */
+@media (max-width: 319px) {
+  .brand-text strong { font-size: 0.78rem; letter-spacing: -0.04em; }
+  .weather-pill { padding: 0 3px; }
+  .site-nav a.nav-back { min-height: 38px; padding: 0 7px; font-size: 0.8rem; letter-spacing: -0.04em; }
+  .region-hero-top .breadcrumb a { padding: 0 11px; font-size: 0.86rem; }
+}
