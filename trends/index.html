@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔥 요즘 뜨는 검색어·이슈 — 오늘의 실시간 인기 검색어 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="Google 트렌드 한국 급상승 검색어와 실시간 검색어 Top 10을 한눈에. 검색어마다 관련 기사와 구글·네이버 검색 바로가기를 함께 모았어요.">
+  <title>🔥 요즘 뜨는 검색어·이슈 — 실시간 검색어·한국 주요 뉴스·Google 트렌드 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="실시간 검색어 Top 10, 한국 주요 뉴스 헤드라인 Top 10, Google 트렌드 급상승 검색어 Top 10을 한눈에. 검색어·기사마다 관련 링크와 구글·네이버 검색 바로가기를 함께 모았어요.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
   <meta property="og:title" content="🔥 요즘 뜨는 검색어·이슈 — 오늘 뭐하고 놀지?">
-  <meta property="og:description" content="지금 사람들이 가장 많이 찾는 검색어와 관련 이슈 한눈에">
+  <meta property="og:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드 급상승 검색어 Top 10 한눈에">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -43,7 +43,7 @@
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="🔥 요즘 뜨는 검색어·이슈 — 오늘 뭐하고 놀지?">
-  <meta name="twitter:description" content="지금 사람들이 가장 많이 찾는 검색어와 관련 이슈 한눈에">
+  <meta name="twitter:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드 급상승 검색어 Top 10 한눈에">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
@@ -77,10 +77,10 @@
       line-height: 1.4;
     }
 
-    /* 출처 칩 — 전체 · Google · 실시간 (보조 소스가 있을 때만 보인다) */
+    /* 분류 칩 — 2×2 대칭 그리드: 전체 · 📈 실시간 / 📰 주요 뉴스 · 🔥 Google */
     .tr-chips {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       margin-top: 10px;
     }
@@ -91,7 +91,7 @@
       gap: 3px;
       min-width: 0;
       min-height: 40px;
-      padding: 8px 4px;
+      padding: 8px 6px;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: var(--surface);
@@ -219,6 +219,10 @@
       background: linear-gradient(135deg, #58A3DB 0%, #2E78BC 100%);
       box-shadow: 0 2px 6px rgba(46, 120, 188, 0.25);
     }
+    .tr-card[data-source="news"] .tr-rank {
+      background: linear-gradient(135deg, #2FBF9B 0%, #0F8C6D 100%);
+      box-shadow: 0 2px 6px rgba(15, 140, 109, 0.25);
+    }
     .tr-col { flex: 1 1 auto; min-width: 0; }
     .tr-kwrow {
       display: flex;
@@ -265,6 +269,32 @@
       line-height: 1.3;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* 한국 주요 뉴스 카드 — 언론사 배지 + KST 시각 */
+    .tr-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+      margin-top: 3px;
+    }
+    .tr-press {
+      display: inline-block;
+      max-width: 72%;
+      padding: 1.5px 7px;
+      border: 1px solid #BFE6DC;
+      border-radius: 999px;
+      background: #E3F6F1;
+      color: #0B6B57;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.34;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tr-news {
@@ -332,6 +362,7 @@
     }
     .tr-google { background: #EEF4FB; color: #2B5EA0; border: 1px solid #CBDDF3; }
     .tr-naver { background: #E9F9EF; color: #0B7A3B; border: 1px solid #BFE7CD; }
+    .tr-article { background: #E3F6F1; color: #0B6B57; border: 1px solid #BFE6DC; }
     .tr-go:active { transform: translateY(1px); }
 
     .tr-empty {
@@ -363,6 +394,7 @@
       .tr-kw { font-size: 0.92rem; }
       .tr-news a { font-size: 0.69rem; }
       .tr-news-src { max-width: 64px; font-size: 0.64rem; }
+      .tr-press { font-size: 0.64rem; padding: 1.5px 6px; }
       .tr-go { font-size: 0.72rem; padding: 0 8px; }
     }
   </style>
@@ -397,7 +429,7 @@
 
         <label class="tr-search">
           <span aria-hidden="true">🔍</span>
-          <input id="trSearch" type="search" placeholder="검색어·기사 키워드 검색 (예: 리버풀, 탄핵)" autocomplete="off" aria-label="검색어 검색">
+          <input id="trSearch" type="search" placeholder="검색어·뉴스 키워드 검색 (예: 리버풀, 탄핵)" autocomplete="off" aria-label="검색어 검색">
         </label>
 
         <p class="tr-count" id="trCount" aria-live="polite"></p>
@@ -408,7 +440,7 @@
       <div class="wrap">
         <div class="tr-list" id="trList"></div>
         <p class="tr-empty" id="trEmpty" hidden></p>
-        <p class="tr-note-foot" id="trNote">※ Google 트렌드 한국 급상승 검색어 · signal.bz 실시간 검색어 Top 10 기준 · 네이버·다음 공식 실시간 검색어는 2024년 폐지됐어요</p>
+        <p class="tr-note-foot" id="trNote">※ signal.bz 실시간 검색어 · Google 뉴스 한국 주요 뉴스 · Google 트렌드 기준 · 네이버·다음 공식 실시간 검색어는 2024년 폐지됐어요</p>
 
         <!-- 🧳 하단 슬림 여행 제휴 바 (다른 페이지와 같은 승인 링크·문구) -->
         <div class="bottom-aff-wrap">
@@ -448,7 +480,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/trends_today.js?v=2026122705"></script>
+  <script src="../assets/data/trends_today.js?v=202612270529"></script>
   <script src="../assets/weather.js?v=20261226w3"></script>
   <script>
     (function () {
@@ -484,10 +516,14 @@
         return;
       }
 
-      var hasSignal = !!SRC.signal;
-      baseEl.textContent = '기준 ' + (DATA.updatedLabel || '') + ' · Google 트렌드 한국' + (hasSignal ? ' + signal.bz' : '') + ' 기준';
-      noteEl.textContent = '※ Google 트렌드 한국 급상승 검색어' + (hasSignal ? ' · signal.bz 실시간 검색어 Top 10' : '') +
-        ' 기준 · 네이버·다음 공식 실시간 검색어는 2024년 폐지됐어요';
+      var labelParts = [];
+      for (var li = 0; li < SOURCES.length; li++) labelParts.push(SOURCES[li].label);
+      baseEl.textContent = '기준 ' + (DATA.updatedLabel || '') + ' · ' + labelParts.join(' · ');
+      var noteParts = [];
+      if (SRC.signal) noteParts.push('signal.bz 실시간 검색어 Top 10');
+      if (SRC.news) noteParts.push('Google 뉴스 한국 주요 뉴스 Top 10');
+      if (SRC.google) noteParts.push('Google 트렌드 한국 급상승 검색어');
+      noteEl.textContent = '※ ' + noteParts.join(' · ') + ' 기준 · 네이버·다음 공식 실시간 검색어는 2024년 폐지됐어요';
 
       function countSource(id) {
         var n = 0;
@@ -510,14 +546,13 @@
 
       if (SOURCES.length > 1) {
         chipsEl.hidden = false;
-        chipsEl.style.gridTemplateColumns = 'repeat(' + (SOURCES.length + 1) + ', minmax(0, 1fr))';
         renderChips();
       }
 
       function matches(it, toks) {
         if (!toks.length) return true;
         var s = SRC[it.source] || {};
-        var hay = [it.keyword, it.traffic || '', s.label || '', s.short || ''].join(' ').toLowerCase();
+        var hay = [it.keyword, it.traffic || '', it.sourceName || '', s.label || '', s.short || ''].join(' ').toLowerCase();
         if (it.news && it.news.length) {
           for (var n = 0; n < it.news.length; n++) hay += ' ' + it.news[n].title + ' ' + (it.news[n].source || '');
         }
@@ -529,6 +564,26 @@
         var side = '';
         if (it.traffic) side += '<span class="tr-traffic">' + esc(it.traffic) + '</span>';
         if (it.timeLabel) side += '<span class="tr-time">' + esc(it.timeLabel) + '</span>';
+
+        // 한국 주요 뉴스: 헤드라인 + 언론사 배지 + KST 시각 + 기사 보기 · 네이버 검색
+        if (it.source === 'news') {
+          var meta = '';
+          if (it.sourceName) meta += '<span class="tr-press">' + esc(it.sourceName) + '</span>';
+          if (it.timeLabel) meta += '<span class="tr-time">' + esc(it.timeLabel) + '</span>';
+          return '<article class="tr-card" data-source="news">' +
+            '<div class="tr-top">' +
+              '<span class="tr-rank" aria-label="' + it.rank + '위">' + it.rank + '</span>' +
+              '<div class="tr-col">' +
+                '<h2 class="tr-kw">' + esc(it.keyword) + '</h2>' +
+                (meta ? '<div class="tr-meta">' + meta + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="tr-links">' +
+              '<a class="tr-go tr-article" href="' + esc(it.articleUrl) + '" target="_blank" rel="noopener noreferrer">기사 보기 ↗</a>' +
+              '<a class="tr-go tr-naver" href="' + esc(it.naverUrl) + '" target="_blank" rel="noopener noreferrer">네이버 검색 ↗</a>' +
+            '</div>' +
+            '</article>';
+        }
 
         var news = '';
         if (it.news && it.news.length) {
@@ -603,8 +658,8 @@
         if (!list.length) {
           emptyEl.hidden = false;
           emptyEl.textContent = qRaw
-            ? '“' + qRaw + '”에 맞는 검색어가 없어요. 다른 키워드(예: 리버풀, 탄핵)로 검색해 보세요.'
-            : '이 조건에 맞는 검색어가 없어요.';
+            ? '“' + qRaw + '”에 맞는 검색어·뉴스가 없어요. 다른 키워드(예: 리버풀, 탄핵)로 검색해 보세요.'
+            : '이 조건에 맞는 검색어·뉴스가 없어요.';
         } else {
           emptyEl.hidden = true;
         }

@@ -1,37 +1,46 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🔥 요즘 뜨는 검색어·이슈 데이터 갱신 스크립트
+"""🔥 요즘 뜨는 검색어·이슈 데이터 갱신 스크립트 (3종: 실시간 · 한국 주요 뉴스 · Google 트렌드)
 
-한국 인기 검색어·이슈를 모아 사이트의 `assets/data/trends_today.js` (window.TRENDS_DATA) 로 저장한다.
+한국 인기 검색어·주요 뉴스·이슈를 모아 사이트의 `assets/data/trends_today.js`
+(window.TRENDS_DATA) 로 저장한다. 저장 순서는 **signal → news → google** 로 고정.
 
 소스 (모두 공개 · 인증키 없음)
-  1) Google 트렌드 한국 「Daily Search Trends」 RSS — 필수
+  1) signal.bz 실시간 검색어 Top 10
+     https://api.signal.bz/news/realtime  →  {"top10":[{"rank":1,"keyword":"..."}, ...]}
+     · 깔끔한 JSON 으로 응답하면 '실시간 검색어' 소스로 싣고, 실패·차단·형식 이상이면 뺀다.
+  2) Google 뉴스 한국 주요 뉴스 Top 10
+     https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko
+     · 순위 1~10 · 제목(끝에 붙는 " - 언론사" 접미사는 분리해 sourceName 배지로)
+     · 원문 링크(link) · pubDate → KST · 한글 제목만 채택
+  3) Google 트렌드 한국 「Daily Search Trends」 RSS
      https://trends.google.com/trending/rss?geo=KR
      · 순위(item 순서) · 검색어(title) · 대략 검색량(ht:approx_traffic) · 시각(pubDate → KST)
      · 대표 썸네일(ht:picture) · 관련 뉴스(ht:news_item 1~3건)
      · Google 이 가끔 검색어와 무관한 뉴스(예: 풀럼 대 브라이턴 아래 일본 방위비 기사)를
        붙여 주므로, 뉴스 제목에 검색어 토큰이 하나도 걸리지 않으면 그 기사는 버린다.
-  2) signal.bz 실시간 검색어 Top 10 — 선택(보조)
-     https://api.signal.bz/news/realtime  →  {"top10":[{"rank":1,"keyword":"..."}, ...]}
-     · 깔끔한 JSON 으로 응답하면 '실시간 검색어' 보조 소스로 함께 싣고,
-       실패·차단·형식 이상이면 과감히 빼고 Google 트렌드 단독으로 저장한다.
+
+각 소스는 개별 실패해도 나머지 소스는 그대로 저장한다(세 소스 모두 비면 종료코드 1).
 
 모든 카드에는 구글 검색(`https://www.google.com/search?q=...`) · 네이버 검색
-(`https://search.naver.com/search.naver?query=...`) 링크를 기본으로 넣는다.
+(`https://search.naver.com/search.naver?query=...`) 링크를 넣는다.
+한국 주요 뉴스 카드는 원문 기사(`articleUrl`) + 네이버 검색(`naverUrl`).
 
-갱신 시 `trends/index.html` 의 `trends_today.js?v=YYYYMMDDHH` 캐시버스터도 함께 바꾼다.
+내용이 실제로 바뀌었을 때만 저장하고, 그때 `trends/index.html` 의
+`trends_today.js?v=YYYYMMDDHHmm` 캐시버스터도 함께 바꾼다.
 
 기본 사용:
   python3 scripts/update_trends.py
 
 다른 사이트 폴더에도 같은 파일을 써 주려면:
-  python3 scripts/update_trends.py --also-site /workspace/parenting-info-site
+  python3 scripts/update_trends.py --also-site /workspace/kids-info-kr.github.io
 
 옵션:
   --site DIR        사이트 폴더 (기본: 이 스크립트의 상위 폴더)
   --out PATH        출력 JS 경로 (기본: <site>/assets/data/trends_today.js)
   --also-site DIR   같은 데이터·캐시버스터를 함께 갱신할 다른 사이트 폴더 (여러 번 가능)
-  --no-signal       보조 소스(signal.bz)를 쓰지 않는다
+  --no-signal       signal.bz 실시간 검색어를 쓰지 않는다
+  --no-news         Google 뉴스 한국 주요 뉴스를 쓰지 않는다
   --force           내용이 그대로여도 파일을 다시 쓴다(기본: 바뀐 게 없으면 건드리지 않음)
   --quiet
 """
@@ -54,14 +63,47 @@ GOOGLE_RSS = "https://trends.google.com/trending/rss?geo=KR"
 GOOGLE_PAGE = "https://trends.google.com/trending?geo=KR&hl=ko"
 SIGNAL_API = "https://api.signal.bz/news/realtime"
 SIGNAL_PAGE = "https://signal.bz/"
+NEWS_RSS = "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"
+NEWS_PAGE = "https://news.google.com/?hl=ko&gl=KR&ceid=KR:ko"
 
-HEADER = "/* 자동 생성: scripts/update_trends.py — Google 트렌드(한국) 급상승 검색어 + signal.bz 실시간 검색어 Top 10 */"
+HEADER = "/* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국) 급상승 검색어 Top 10 */"
 NS = {"ht": "https://trends.google.com/trending/rss"}
 
+TOP_N = 10                 # 소스별 최대 항목 수
 NEWS_KEEP_MAX = 3          # 저장해 두는 관련 기사 최대 수 (화면에는 2줄까지 보여 준다)
 STOP_TOKENS = {"vs", "v", "and", "the", "of", "in", "on", "for", "to", "a", "an", "대"}
 WORD_RE = re.compile(r"[^0-9a-z가-힣]+")
 HANGUL_RE = re.compile(r"[가-힣]")
+PRESS_SUFFIX_RE = re.compile(r"\s+-\s+([^-]{1,40})$")
+
+# 저장 순서 고정: signal → news → google
+SOURCE_ORDER = ["signal", "news", "google"]
+SOURCE_META = {
+    "signal": {
+        "id": "signal",
+        "label": "실시간 검색어",
+        "short": "실시간",
+        "emoji": "📈",
+        "desc": "signal.bz 실시간 검색어 Top 10",
+        "url": SIGNAL_PAGE,
+    },
+    "news": {
+        "id": "news",
+        "label": "한국 주요 뉴스",
+        "short": "주요 뉴스",
+        "emoji": "📰",
+        "desc": "Google 뉴스 한국 주요 뉴스 헤드라인 Top 10",
+        "url": NEWS_PAGE,
+    },
+    "google": {
+        "id": "google",
+        "label": "Google 트렌드",
+        "short": "Google",
+        "emoji": "🔥",
+        "desc": "Google 트렌드 한국 · 오늘의 급상승 검색어",
+        "url": GOOGLE_PAGE,
+    },
+}
 
 
 # --------------------------------------------------------------------------- HTTP
@@ -109,12 +151,28 @@ def make_time_label(dt_kst, now_kst):
     return dt_kst.strftime("%m/%d %H:%M")
 
 
+def google_search_url(q):
+    return "https://www.google.com/search?q=" + urllib.parse.quote_plus(q)
+
+
+def naver_search_url(q):
+    return "https://search.naver.com/search.naver?query=" + urllib.parse.quote_plus(q)
+
+
 def search_links(keyword):
-    q = keyword
     return {
-        "googleUrl": "https://www.google.com/search?q=" + urllib.parse.quote_plus(q),
-        "naverUrl": "https://search.naver.com/search.naver?query=" + urllib.parse.quote_plus(q),
+        "googleUrl": google_search_url(keyword),
+        "naverUrl": naver_search_url(keyword),
     }
+
+
+def parse_pubdate(pub_raw, now_kst):
+    if pub_raw:
+        try:
+            return email.utils.parsedate_to_datetime(pub_raw.strip()).astimezone(KST)
+        except (TypeError, ValueError):
+            return None
+    return None
 
 
 # --------------------------------------------------------------------------- 관련 기사 판별
@@ -144,57 +202,6 @@ def news_relevant(keyword, news_title):
                 if len(tt) >= 2 and tt.startswith(pre):
                     return True
     return False
-
-
-# --------------------------------------------------------------------------- Google 트렌드
-
-def parse_google(xml_bytes, now_kst):
-    root = ET.fromstring(xml_bytes)
-    items = []
-    for it in root.findall("./channel/item"):
-        keyword = clean_text(it.findtext("title"))
-        if not keyword:
-            continue
-        traffic = format_traffic(it.findtext("ht:approx_traffic", namespaces=NS))
-        pub_raw = it.findtext("pubDate")
-        dt = None
-        if pub_raw:
-            try:
-                dt = email.utils.parsedate_to_datetime(pub_raw.strip()).astimezone(KST)
-            except (TypeError, ValueError):
-                dt = None
-        if dt is None:
-            dt = now_kst
-
-        news = []
-        for ni in it.findall("ht:news_item", NS):
-            nt = clean_text(ni.findtext("ht:news_item_title", namespaces=NS))
-            nu = clean_text(ni.findtext("ht:news_item_url", namespaces=NS))
-            ns_ = clean_text(ni.findtext("ht:news_item_source", namespaces=NS))
-            if not nt or not nu.startswith("http"):
-                continue
-            if not news_relevant(keyword, nt):
-                continue
-            news.append({"title": nt, "url": nu, "source": ns_ or urllib.parse.urlparse(nu).netloc})
-            if len(news) >= NEWS_KEEP_MAX:
-                break
-
-        pic = clean_text(it.findtext("ht:picture", namespaces=NS))
-        item = {
-            "id": "g%d" % (len(items) + 1),
-            "source": "google",
-            "rank": len(items) + 1,
-            "keyword": keyword,
-            "traffic": traffic,
-            "publishedAt": dt.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
-            "timeLabel": make_time_label(dt, now_kst),
-            "news": news,
-        }
-        if pic.startswith("http"):
-            item["image"] = pic
-        item.update(search_links(keyword))
-        items.append(item)
-    return items
 
 
 # --------------------------------------------------------------------------- signal.bz 실시간 검색어
@@ -233,33 +240,123 @@ def parse_signal(raw_bytes, now_kst):
         }
         item.update(search_links(keyword))
         items.append(item)
+        if len(items) >= TOP_N:
+            break
     if len(items) < 5:
         return []
     return items
 
 
+# --------------------------------------------------------------------------- Google 뉴스 한국 주요 뉴스
+
+def split_press(raw_title, src_name):
+    """'제목 - 언론사' 에서 언론사 접미사를 떼어 (제목, 언론사) 로 돌려준다."""
+    title = raw_title
+    press = clean_text(src_name)
+    if press and title.endswith(" - " + press):
+        title = title[: -(len(press) + 3)].strip()
+    else:
+        m = PRESS_SUFFIX_RE.search(title)
+        if m and (not press or clean_text(m.group(1)) == press):
+            title = title[: m.start()].strip()
+            press = press or clean_text(m.group(1))
+    for tail in (" 홈페이지",):
+        if press.endswith(tail):
+            press = press[: -len(tail)].strip()
+    return clean_text(title), press
+
+
+def parse_news(xml_bytes, now_kst):
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for it in root.findall("./channel/item"):
+        raw_title = clean_text(it.findtext("title"))
+        if not raw_title:
+            continue
+        src_el = it.find("source")
+        src_name = clean_text(src_el.text) if (src_el is not None and src_el.text) else ""
+        title, press = split_press(raw_title, src_name)
+        if not title or not HANGUL_RE.search(title):
+            continue  # 한국어 기사만
+        link = clean_text(it.findtext("link"))
+        if not link.startswith("http"):
+            continue
+        dt = parse_pubdate(it.findtext("pubDate"), now_kst) or now_kst
+        item = {
+            "id": "n%d" % (len(items) + 1),
+            "source": "news",
+            "rank": len(items) + 1,
+            "keyword": title,
+            "sourceName": press or urllib.parse.urlparse(link).netloc,
+            "traffic": "",
+            "articleUrl": link,
+            "publishedAt": dt.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+            "timeLabel": make_time_label(dt, now_kst),
+            "news": [],
+            "naverUrl": naver_search_url(title),
+        }
+        items.append(item)
+        if len(items) >= TOP_N:
+            break
+    return items
+
+
+# --------------------------------------------------------------------------- Google 트렌드
+
+def parse_google(xml_bytes, now_kst):
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for it in root.findall("./channel/item"):
+        keyword = clean_text(it.findtext("title"))
+        if not keyword:
+            continue
+        traffic = format_traffic(it.findtext("ht:approx_traffic", namespaces=NS))
+        dt = parse_pubdate(it.findtext("pubDate"), now_kst) or now_kst
+
+        news = []
+        for ni in it.findall("ht:news_item", NS):
+            nt = clean_text(ni.findtext("ht:news_item_title", namespaces=NS))
+            nu = clean_text(ni.findtext("ht:news_item_url", namespaces=NS))
+            ns_ = clean_text(ni.findtext("ht:news_item_source", namespaces=NS))
+            if not nt or not nu.startswith("http"):
+                continue
+            if not news_relevant(keyword, nt):
+                continue
+            news.append({"title": nt, "url": nu, "source": ns_ or urllib.parse.urlparse(nu).netloc})
+            if len(news) >= NEWS_KEEP_MAX:
+                break
+
+        pic = clean_text(it.findtext("ht:picture", namespaces=NS))
+        item = {
+            "id": "g%d" % (len(items) + 1),
+            "source": "google",
+            "rank": len(items) + 1,
+            "keyword": keyword,
+            "traffic": traffic,
+            "publishedAt": dt.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+            "timeLabel": make_time_label(dt, now_kst),
+            "news": news,
+        }
+        if pic.startswith("http"):
+            item["image"] = pic
+        item.update(search_links(keyword))
+        items.append(item)
+        if len(items) >= TOP_N:
+            break
+    return items
+
+
 # --------------------------------------------------------------------------- 저장
 
-def build_payload(now_kst, google_items, signal_items):
-    sources = [{
-        "id": "google",
-        "label": "Google 트렌드",
-        "short": "Google",
-        "emoji": "🔥",
-        "desc": "Google 트렌드 한국 · 오늘의 급상승 검색어",
-        "url": GOOGLE_PAGE,
-    }]
-    items = list(google_items)
-    if signal_items:
-        sources.append({
-            "id": "signal",
-            "label": "실시간 검색어",
-            "short": "실시간",
-            "emoji": "📈",
-            "desc": "signal.bz 실시간 검색어 Top 10",
-            "url": SIGNAL_PAGE,
-        })
-        items.extend(signal_items)
+def build_payload(now_kst, by_source):
+    sources = []
+    items = []
+    for sid in SOURCE_ORDER:
+        arr = by_source.get(sid) or []
+        if not arr:
+            continue
+        sources.append(SOURCE_META[sid])
+        items.extend(arr)
     return {
         "updatedAt": now_kst.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
         "generatedAt": now_kst.strftime("%Y-%m-%dT%H:%M:%S+09:00"),
@@ -274,8 +371,9 @@ def build_js(payload):
     return HEADER + "\nwindow.TRENDS_DATA = " + body + ";\n"
 
 
-def strip_generated_at(js):
-    return re.sub(r'\n\s*"generatedAt":\s*"[^"]*",?', "", js)
+def strip_volatile(js):
+    """updatedAt·generatedAt·updatedLabel 같은 시각 표시만 지워 내용 비교용으로 만든다."""
+    return re.sub(r'("updatedAt"|"generatedAt"|"updatedLabel")\s*:\s*"[^"]*"', r"\1: \"\"", js)
 
 
 def update_html_version(site, ver):
@@ -294,12 +392,13 @@ def update_html_version(site, ver):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="요즘 뜨는 검색어·이슈 데이터 갱신")
+    ap = argparse.ArgumentParser(description="요즘 뜨는 검색어·이슈 데이터 갱신 (실시간·한국 뉴스·Google 트렌드 3종)")
     ap.add_argument("--site", help="사이트 폴더 (기본: 이 스크립트의 상위 폴더)")
     ap.add_argument("--out", help="출력 JS 경로 (기본: <site>/assets/data/trends_today.js)")
     ap.add_argument("--also-site", action="append", default=[],
                     help="같은 데이터·캐시버스터를 함께 갱신할 다른 사이트 폴더")
-    ap.add_argument("--no-signal", action="store_true", help="보조 소스(signal.bz)를 쓰지 않는다")
+    ap.add_argument("--no-signal", action="store_true", help="signal.bz 실시간 검색어를 쓰지 않는다")
+    ap.add_argument("--no-news", action="store_true", help="Google 뉴스 한국 주요 뉴스를 쓰지 않는다")
     ap.add_argument("--force", action="store_true", help="내용이 같아도 다시 쓴다")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
@@ -308,41 +407,62 @@ def main():
     out_path = Path(args.out).resolve() if args.out else site / "assets" / "data" / "trends_today.js"
     now_kst = datetime.datetime.now(KST)
 
-    # 1) Google 트렌드 (필수)
-    try:
-        google_xml = http_get(GOOGLE_RSS, timeout=20)
-        google_items = parse_google(google_xml, now_kst)
-    except Exception as e:  # noqa: BLE001
-        print("Google 트렌드 RSS 실패: %s" % e, file=sys.stderr)
-        return 1
-    if not google_items:
-        print("Google 트렌드 RSS 에 항목이 없습니다.", file=sys.stderr)
-        return 1
+    by_source = {}
 
-    # 2) signal.bz 실시간 검색어 (선택)
-    signal_items = []
-    signal_note = "건너뜀(--no-signal)"
-    if not args.no_signal:
+    # 1) signal.bz 실시간 검색어
+    if args.no_signal:
+        signal_note = "건너뜀(--no-signal)"
+    else:
         try:
             raw = http_get(SIGNAL_API, timeout=12)
-            signal_items = parse_signal(raw, now_kst)
-            signal_note = ("%d개" % len(signal_items)) if signal_items else "응답 형식 이상 → 제외"
+            by_source["signal"] = parse_signal(raw, now_kst)
+            signal_note = ("%d개" % len(by_source["signal"])) if by_source["signal"] else "응답 형식 이상 → 제외"
         except Exception as e:  # noqa: BLE001
             signal_note = "실패(%s) → 제외" % str(e)[:60]
 
-    payload = build_payload(now_kst, google_items, signal_items)
+    # 2) Google 뉴스 한국 주요 뉴스
+    if args.no_news:
+        news_note = "건너뜀(--no-news)"
+    else:
+        try:
+            news_xml = http_get(NEWS_RSS, timeout=20)
+            by_source["news"] = parse_news(news_xml, now_kst)
+            news_note = ("%d개" % len(by_source["news"])) if by_source["news"] else "항목 없음 → 제외"
+        except Exception as e:  # noqa: BLE001
+            news_note = "실패(%s) → 제외" % str(e)[:60]
+
+    # 3) Google 트렌드 한국
+    try:
+        google_xml = http_get(GOOGLE_RSS, timeout=20)
+        by_source["google"] = parse_google(google_xml, now_kst)
+        google_note = ("%d개" % len(by_source["google"])) if by_source["google"] else "항목 없음 → 제외"
+    except Exception as e:  # noqa: BLE001
+        google_note = "실패(%s) → 제외" % str(e)[:60]
+
+    if not any(by_source.values()):
+        print("모든 소스에서 항목을 얻지 못했습니다: signal=%s / news=%s / google=%s" % (
+            signal_note, news_note, google_note), file=sys.stderr)
+        return 1
+
+    payload = build_payload(now_kst, by_source)
     js = build_js(payload)
 
     if not args.quiet:
         print("기준 시각: %s KST" % now_kst.strftime("%Y-%m-%d %H:%M:%S"))
-        print("Google 트렌드: %d개 (관련 뉴스 %d건)" % (
-            len(google_items), sum(len(x["news"]) for x in google_items)))
-        print("signal.bz 실시간 검색어: %s" % signal_note)
+        print("실시간 검색어(signal.bz): %s" % signal_note)
+        print("한국 주요 뉴스(Google 뉴스): %s" % news_note)
+        print("Google 트렌드(한국): %s (관련 뉴스 %d건)" % (
+            google_note, sum(len(x["news"]) for x in (by_source.get("google") or []))))
         for x in payload["items"]:
+            extra = ""
+            if x["source"] == "news":
+                extra = "  [%s]" % x.get("sourceName", "")
+            elif x.get("traffic"):
+                extra = "  (%s)" % x["traffic"]
+            if x.get("news"):
+                extra += "  ↳ 뉴스 %d" % len(x["news"])
             print("  [%s %2d] %s%s  %s" % (
-                x["source"][:1].upper(), x["rank"], x["keyword"],
-                "  (%s)" % x["traffic"] if x["traffic"] else "", x["timeLabel"]) +
-                ("  ↳ 뉴스 %d" % len(x["news"]) if x["news"] else ""))
+                x["source"][:1].upper(), x["rank"], x["keyword"], extra, x["timeLabel"]))
 
     targets = [out_path]
     for extra in args.also_site:
@@ -350,7 +470,7 @@ def main():
     written = 0
     for t in targets:
         old = t.read_text(encoding="utf-8") if t.is_file() else None
-        if old is not None and not args.force and strip_generated_at(old) == strip_generated_at(js):
+        if old is not None and not args.force and strip_volatile(old) == strip_volatile(js):
             if not args.quiet:
                 print("변경 없음(건너뜀):", t)
             continue
@@ -362,8 +482,8 @@ def main():
         if not args.quiet:
             print("저장:", t, "(%d bytes)" % t.stat().st_size)
 
-    # 캐시버스터(YYYYMMDDHH) — 데이터 JS 가 갱신되면 trends/index.html 의 ?v= 도 함께
-    ver = now_kst.strftime("%Y%m%d%H")
+    # 캐시버스터(YYYYMMDDHHmm) — 데이터 JS 가 갱신되면 trends/index.html 의 ?v= 도 함께
+    ver = now_kst.strftime("%Y%m%d%H%M")
     html_sites = [site] + [Path(x).resolve() for x in args.also_site]
     html_res = []
     if written or args.force:
