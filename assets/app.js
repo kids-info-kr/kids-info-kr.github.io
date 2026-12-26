@@ -2130,14 +2130,17 @@
         });
         html += chipGroupHtml('브랜드·영업', martFilters, 'martFilter', state.martFilter, martCounts);
       } else if (tabDef.kind === 'vet') {
-        /* 🐾 반려동물 탭 — 1줄 분류 칩: 전체 · 🏥 동물병원 · 🐶 애견카페 · 🏨 애견호텔
+        /* 🐾 반려동물 탭 — 분류 칩 5개를 2줄 균등 그리드로 (splitAfter=2 → 윗줄 2칸 · 아랫줄 3칸):
+           윗줄: 전체 · 🏥 동물병원 / 아랫줄: 🐶 애견카페 · 🐱 고양이카페 · 🏨 애견호텔
            (나중에 ✂️ 애견미용 · 🛒 애견용품점은 PET_CATEGORY_FILTERS에 한 줄씩 추가하면 된다.)
-           동물병원이 포함된 분류(전체·🏥 동물병원)에서는 기존 동물병원 조건 칩(반려동물·24시·농장동물)도 함께 보여 준다. */
+           동물병원 조건 칩(반려동물·24시·농장동물)은 🏥 동물병원 분류일 때만 보여 준다.
+           다른 분류로 바꾸면 조건은 전체로 초기화해(아래 상태 확인 포함) 결과가 빠지지 않게 한다.
+           분류 칩 숫자는 동물병원 조건과 무관하게 각 분류 전체 개수를 보여 준다(조건은 동물병원에만 적용). */
+        if (state.vetKind !== 'vet' && state.vetSub !== 'all') state.vetSub = 'all';
         var petBase = petQueryItems();
         html += chipGroupHtml('분류', PET_CATEGORY_FILTERS, 'vetKind', state.vetKind,
-          countChipOptions(petBase, PET_CATEGORY_FILTERS, petCategoryMatch,
-            function (it) { return petVetDetailMatch(state.vetSub, it); }));
-        if (state.vetKind === 'all' || state.vetKind === 'vet') {
+          countChipOptions(petBase, PET_CATEGORY_FILTERS, petCategoryMatch), 2);
+        if (state.vetKind === 'vet') {
           /* 데이터의 조건 id('가축')는 그대로 두고, 화면에 보이는 이름만 '농장동물'로 바꾼다. */
           var vetTabFilters = ((data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }, { id: '반려동물', label: '반려동물' }, { id: '24시', label: '24시' }, { id: '가축', label: '농장동물' }]).map(function (f) {
             return { id: f.id, label: (f.id === '가축' || f.label === '가축') ? '농장동물' : f.label, trust: f.trust };
@@ -2179,6 +2182,8 @@
       }
 
       chipsEl.innerHTML = '<div class="chip-groups">' + html + '</div>';
+      /* 🐾 반려동물 탭 2줄 분류 그리드가 화면 너비를 가득 채우도록(칩 그룹은 원래 내용 너비만큼만 차지한다) */
+      chipsEl.classList.toggle('is-vet-grid', tabDef.kind === 'vet');
     }
 
     /* ----- 결과 렌더링 도우미 ----- */
@@ -4177,9 +4182,10 @@
         else if (group === 'martFilter') state.martFilter = val;
         else if (group === 'vetKind') {
           state.vetKind = val;
-          /* 애견카페·고양이카페·애견호텔로 바꾸면 동물병원 조건(반려동물·24시·농장동물)은 하위로 둔다.
-             (조건 칩이 숨겨진 상태에서 이전 조건이 남아 결과가 0곳이 되지 않도록 초기화) */
-          if (val !== 'all' && val !== 'vet') state.vetSub = 'all';
+          /* 동물병원 조건(반려동물·24시·농장동물)은 🏥 동물병원 분류일 때만 보인다.
+             전체·애견카페·고양이카페·애견호텔로 바꾸면 조건을 전체로 초기화해
+             (조건 칩이 숨겨진 상태에서 이전 조건이 남아 결과가 0곳이 되지 않도록) 결과가 빠지지 않게 한다. */
+          if (val !== 'vet') state.vetSub = 'all';
         }
         else if (group === 'vetSub') state.vetSub = val;
         else if (group === 'studioKind') state.studioKind = val;
