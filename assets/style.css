@@ -5927,3 +5927,194 @@ body.wp-open { overflow: hidden; }
   .site-nav a.nav-back { min-height: 38px; padding: 0 7px; font-size: 0.8rem; letter-spacing: -0.04em; }
   .region-hero-top .breadcrumb a { padding: 0 11px; font-size: 0.86rem; }
 }
+
+/* ==========================================================================
+   🧭 2026-12-26 (r1): 지역 페이지 '전국 허브 › 충남 ▾' 17개 시·도 바로 전환
+   — 브레드크럼 현재 지역(#breadcrumbCurrent)을 '전국 허브' 알약과 같은 결의
+     선택 버튼(.region-switch-btn)으로 바꾸고, 누르면 4열 시·도 시트(.rs-*)가 열린다.
+     (region-switcher.js · region/index.html 에서만 사용 · 320/360px 한 줄 유지)
+   ========================================================================== */
+.region-hero-top .breadcrumb .region-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 11px 0 14px;
+  border: 1.5px solid #E6B89C;
+  border-radius: 999px;
+  background: #FFF5EE;
+  color: #9E3C16;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.region-hero-top .breadcrumb .region-switch-btn:hover,
+.region-hero-top .breadcrumb .region-switch-btn:focus-visible {
+  background: #FFE3D0;
+  border-color: #D18F63;
+  color: #7A2B0D;
+}
+.region-hero-top .breadcrumb .region-switch-btn:active { transform: scale(0.97); }
+.region-hero-top .breadcrumb .region-switch-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.region-hero-top .breadcrumb .region-switch-btn[aria-expanded="true"] {
+  background: #FFE3D0;
+  border-color: #D18F63;
+  color: #7A2B0D;
+}
+/* 기존 '#breadcrumbCurrent { color: var(--ink-soft) }' 를 버튼 색에 맞춘다 */
+.region-hero-top .breadcrumb .region-switch-btn #breadcrumbCurrent {
+  font-weight: 800;
+  color: inherit;
+}
+.region-hero-top .breadcrumb .region-switch-btn .rsb-caret {
+  display: inline-block;
+  margin-left: 1px;
+  font-size: 0.8em;
+  line-height: 1;
+  opacity: 0.85;
+  transform: translateY(0.5px);
+  transition: transform 0.15s;
+}
+.region-hero-top .breadcrumb .region-switch-btn[aria-expanded="true"] .rsb-caret { transform: rotate(180deg); }
+
+@media (min-width: 431px) {
+  .region-hero-top .breadcrumb .region-switch-btn { padding: 0 13px 0 16px; }
+}
+@media (max-width: 359px) {
+  .region-hero-top .breadcrumb .region-switch-btn { padding: 0 10px 0 12px; font-size: 0.88rem; }
+}
+@media (max-width: 319px) {
+  .region-hero-top .breadcrumb .region-switch-btn { min-height: 38px; padding: 0 9px 0 11px; font-size: 0.86rem; }
+}
+
+/* ----- 17개 시·도 선택 시트 ----- */
+body.rs-open { overflow: hidden; }
+.rs-backdrop[hidden] { display: none; }
+.rs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(24, 18, 12, 0.42);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+@media (min-width: 640px) {
+  .rs-backdrop { align-items: center; }
+}
+.rs-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  animation: rsSheetIn 0.16s ease-out;
+}
+@keyframes rsSheetIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.rs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 4px 10px;
+}
+.rs-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.rs-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.rs-close:hover,
+.rs-close:focus-visible { background: var(--brand-soft); color: var(--brand-dark); }
+.rs-close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.rs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.rs-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: #FFFDFB;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.rs-item:hover,
+.rs-item:focus-visible {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.rs-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rs-item:active { transform: scale(0.97); }
+.rs-item.is-current {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(242, 107, 78, 0.28);
+}
+.rs-item.is-current:hover,
+.rs-item.is-current:focus-visible {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #FFFFFF;
+}
+@media (max-width: 359px) {
+  .rs-backdrop { padding: 10px; }
+  .rs-sheet { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .rs-grid { gap: 6px; }
+  .rs-item { min-height: 42px; font-size: 0.9rem; }
+}
