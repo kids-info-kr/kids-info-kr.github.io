@@ -404,6 +404,39 @@
     '</details>';
   }
 
+  /* ---------- 🏥 병원·약국 '더보기' 안 진료 정보 복원 (2026-12-26) ----------
+     카드 슬림화 때 뺐던 특징(features) 중 실제로 구별되는 정보만 되살린다.
+     · '의사 33명 (심평원 신고 기준)' → 병원 규모를 가늠하는 알짜 (0명은 뺀다)
+     · '소아 야간진료 운영' · '취약지 소아 야간·휴일 진료기관' · '달빛어린이병원 (평일 야간·주말·공휴일 소아 진료)'
+     · 달빛어린이병원 진료비 메모(priceNote)의 '만 18세 이하 소아 경증 진료'처럼 기준이 적힌 한 줄도 되살린다
+     · 카드 상단 유형(type)과 같은 말(소아청소년과 진료·응급실 운영·병원 기관…), '기관구분: …'(유형에 같은 말이 있음),
+       '처방전 조제 가능 여부는 방문 전 확인' 같은 빈 안내 문구는 넣지 않는다. */
+  var MED_FEATURE_BOILERPLATE = {
+    '소아청소년과 진료 (심평원 병원정보 기준)': 1, '동네 외래 진료': 1, '건강보험심사평가원 약국정보 등록': 1,
+    '처방전 조제 가능 여부는 방문 전 확인': 1, '처방전 조제 가능 여부는 약국 확인': 1,
+    '병원 기관': 1, '종합병원 기관': 1, '상급종합 기관': 1, '보건의료원 기관': 1,
+    '소아청소년과 진료': 1, '응급실 운영': 1, '권역응급의료센터': 1, '지역응급의료센터': 1,
+    '지역응급의료기관': 1, '소아전문 응급의료기관': 1, '심야(22시 이후) 운영 약국': 1
+  };
+  function medicalFeatureList(item) {
+    var typeText = String((item && item.type) || '');
+    var out = [];
+    ((item && item.features) || []).forEach(function (f) {
+      var t = String(f == null ? '' : f).trim();
+      if (!t || MED_FEATURE_BOILERPLATE[t]) return;
+      if (/^기관구분\s*:/.test(t)) return;
+      var doc = t.match(/^의사\s*(\d+)\s*명/);
+      if (doc) { if (Number(doc[1]) > 0) out.push(t); return; }
+      if (typeText.indexOf(t) !== -1) return;
+      out.push(t);
+    });
+    /* 진료비 메모(priceNote)는 대부분 '항목별 상이' 같은 반복 문구라 빼고,
+       달빛어린이병원처럼 실제 기준이 적힌 경우('만 18세 이하 소아 경증 진료')만 되살린다. */
+    var nightNote = String((item && item.priceNote) || '').match(/^달빛어린이병원 지정 기관\s*·\s*(.+)$/);
+    if (nightNote && nightNote[1] && out.indexOf(nightNote[1].trim()) === -1) out.push(nightNote[1].trim());
+    return out;
+  }
+
   /* 맛집·카페 후기 필터: '전체 (Blog+영수증) 1,000↑' / 'Blog+영수증 2,000↑' / 'Blog 리뷰 3,000↑' */
   function foodReviewMatch(id, it) {
     if (!id || id === 'all') return true;
@@ -2347,7 +2380,7 @@
       var visCls = visitedClass(cardTabId, item);
 
       if (isMedical) {
-        /* 접힌 카드: 지금 운영 상태 한 줄 + 위치. 펼치면 운영시간표·비급여 진료비·후기·문의·주변 주차장. */
+        /* 접힌 카드: 지금 운영 상태 한 줄 + 위치. 펼치면 운영시간표·진료 정보(의사 수·야간진료 등)·비급여 진료비·후기·문의·주변 주차장. */
         var medSt = (opts.showStatus && (item.schedule || item.hoursUnknown)) ? getOpenStatus(item, opts.now || nowSeoul()) : null;
         var medMain = '';
         if (medSt) {
@@ -2357,8 +2390,13 @@
           medMain = esc(item.hours);
         }
         var medSummary = cardSummaryHtml(medMain, item.address, '', reviewSummaryHtml(item));
+        var medFeatures = medicalFeatureList(item);
+        var medFeatureHtml = medFeatures.length
+          ? '<ul class="feature-list" aria-label="진료 정보">' + medFeatures.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>'
+          : '';
         var medDetail = photoHtml +
           (item.schedule ? statusHtml : '') +
+          medFeatureHtml +
           npayBoxHtml(item) +
           (item.phone ? '<dl class="info-list">' + factRowsHtml([['문의', item.phone]]) + '</dl>' : '') +
           nearbyParkingHtml(item);
@@ -2446,6 +2484,28 @@
     }
 
     /* ----- 🍽️ 맛집·카페 탭 (블로그 리뷰 / 방문자 리뷰 분리 · 노키즈존 포함) ----- */
+    /* 🍽️ 맛집·카페 '더보기' 안 알짜 정보 복원 (2026-12-26) —
+       · 편의시설(conveniences) 중 '아이 동반 편의' 블록에 이미 나온 말(주차·단체석·예약·아기의자·반려동물·놀이방)과
+         노키즈존 배지는 빼고, 나머지(무선 인터넷·남/녀 화장실 구분·포장·간편결제·배달·대기공간·발렛파킹·드라이브스루…)만
+         '🏷 편의시설' 칩으로 보여 준다. */
+    var FOOD_CONVENIENCE_SAME = {
+      '주차': '주차', '단체 이용 가능': '단체석', '예약': '예약', '유아의자': '아기의자',
+      '반려동물 동반': '반려동물', '유아시설 (놀이방)': '놀이방'
+    };
+    function foodExtraConveniences(item) {
+      var shown = {};
+      if (!item.noKidsZone) (item.amenities || []).forEach(function (a) { shown[a] = 1; });
+      var out = [];
+      (item.conveniences || []).forEach(function (c) {
+        var t = String(c == null ? '' : c).trim();
+        if (!t || t === '노키즈존') return;
+        if (t === '유아의자' && (shown['아기의자'] || shown['유아의자'])) return;
+        var same = FOOD_CONVENIENCE_SAME[t];
+        if (same && shown[same]) return;
+        if (out.indexOf(t) === -1) out.push(t);
+      });
+      return out;
+    }
     function foodCardHtml(item) {
       var isCafe = item.kind === 'cafe';
       var kindLabel = isCafe ? '☕ 카페' : '🍽️ 맛집';
@@ -2479,7 +2539,7 @@
 
       var saveRow = cardSaveRow('food', item, item.type || (isCafe ? '카페' : '맛집'));
 
-      /* 접힌 카드: 후기 숫자 한 줄 + 위치. 펼치면 후기 분리 표·총 후기·운영·문의·편의·태그·주차. */
+      /* 접힌 카드: 후기 숫자 한 줄 + 위치. 펼치면 후기 분리 표·총 후기·별점·운영·문의·아이 동반 편의·편의시설·태그·주차. */
       /* 블로그 리뷰 1,000↑인데 방문자(영수증) 리뷰가 블로그의 20% 미만인 곳:
          판단·평가 없이 네이버 공개 리뷰 숫자만 그대로 짚어 주는 중립 표기.
          (예: 블로그 3,627 · 방문자 637 → 17.6%) */
@@ -2496,6 +2556,17 @@
         var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
         return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
       }).join('');
+      /* ⭐ 별점(visitorScore = 네이버 플레이스 방문자 리뷰 별점) — 값이 0이거나 비어 있으면 줄 자체를 넣지 않는다. */
+      var foodScoreNum = (item.visitorScore != null && isFinite(Number(item.visitorScore)) && Number(item.visitorScore) > 0) ? Number(item.visitorScore) : null;
+      var foodScoreRow = foodScoreNum != null
+        ? '<div class="info-row"><dt>별점</dt><dd>⭐ ' + esc(String(foodScoreNum)) + '</dd></div>'
+        : '';
+      /* 🏷 편의시설 — '아이 동반 편의'와 겹치지 않는 나머지 편의시설만 */
+      var foodConv = foodExtraConveniences(item);
+      var foodConvHtml = foodConv.length
+        ? '<div class="kids-amenities is-convenience"><span class="kids-amenities-label">🏷 편의시설</span><ul>' +
+            foodConv.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>'
+        : '';
       var foodDetail =
         '<div class="review-metrics" role="group" aria-label="블로그 리뷰와 방문자 리뷰 분리 표시">' +
           '<div class="review-box is-blog">' +
@@ -2511,10 +2582,11 @@
         '</div>' +
         '<div class="review-total"><span>총 후기 <small>(블로그 + 영수증)</small></span><strong>' + fmtCount(total) + '</strong></div>' +
         (lowReceipt ? '<p class="low-receipt-note">네이버 공개 리뷰 수 기준 단순 표기 (블로그 1,000↑ 대비 방문자 20% 미만)</p>' : '') +
-        (foodFactsHtml ? '<dl class="info-list">' + foodFactsHtml + '</dl>' : '') +
+        ((foodScoreRow || foodFactsHtml) ? '<dl class="info-list">' + foodScoreRow + foodFactsHtml + '</dl>' : '') +
         (item.noKidsZone
           ? '<div class="kids-amenities is-nokids"><span class="kids-amenities-label">🚫 노키즈존</span><p>네이버 플레이스에 노키즈존으로 표시된 곳이에요. 아이 동반이 어려울 수 있으니 방문 전 확인하세요.</p></div>'
           : (amenHtml ? '<div class="kids-amenities"><span class="kids-amenities-label">👶 아이 동반 편의</span><ul>' + amenHtml + '</ul></div>' : '')) +
+        foodConvHtml +
         (tags ? '<div class="tag-row">' + tags + '</div>' : '') +
         nearbyParkingHtml(item);
 
@@ -3488,16 +3560,20 @@
       var saveRow = cardSaveRow('mart', item, item.brand);
       /* 접힌 카드: 의무휴업일 한 줄 + 위치(영업 중 여부는 상단 배지).
          휴무일·시간 데이터가 없으면 '확인 필요' 같은 빈 문구를 넣지 않는다.
-         펼치면 영업시간·후기·전화·주변 주차장. */
+         펼치면 유형(복합몰·아울렛)·영업시간·매장 안내·전화·주변 주차장. */
       var hasRule = isTemp || (item.rule && item.rule.length) || (item.monthDays && item.monthDays.length);
       var martSummary = cardSummaryHtml(hasRule ? '휴무 ' + esc(martRuleText(item)) : '', item.address, '', reviewSummaryHtml(item));
       var martFactsHtml = factRowsHtml([
+        item.mall ? ['유형', '🏬 복합몰·아울렛'] : null,
         (hoursText && !isTemp) ? ['영업시간', hoursText] : null,
         item.phone ? ['전화', item.phone] : null
       ]);
+      /* 임시휴업 매장 안내는 '마트 임시휴업.' 뒤에 몰 영업시간 같은 알짜가 붙어 있다 → 그 부분만 남긴다. */
+      var martNote = item.note ? String(item.note) : '';
+      if (isTemp) martNote = martNote.replace(/^마트\s*임시휴업\.?\s*/, '').trim();
       var martDetail =
         (martFactsHtml ? '<dl class="info-list">' + martFactsHtml + '</dl>' : '') +
-        ((item.note && !isTemp) ? '<p class="card-note">' + esc(item.note) + '</p>' : '') +
+        (martNote ? '<p class="card-note">' + esc(martNote) + '</p>' : '') +
         nearbyParkingHtml(item);
       return '<article class="info-card is-mart' + visitedClass('mart', item) + '">' +
         '<div class="info-card-head">' +
