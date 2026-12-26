@@ -243,6 +243,11 @@ def build_js(payload) -> str:
     return "\n".join(out)
 
 
+def strip_generated_at(js: str) -> str:
+    """실행 시각(generatedAt) 줄을 빼고 나머지를 비교하기 위한 정규화."""
+    return re.sub(r'^\s*"generatedAt": .*$', '', js, flags=re.M)
+
+
 def main():
     ap = argparse.ArgumentParser(description="오늘의 수산·장보기 시세 데이터 갱신 (공공데이터포털 15156063)")
     ap.add_argument("--key", help="data.go.kr 서비스 키 (환경변수 DATA_GO_KR_KEY 권장)")
@@ -253,6 +258,8 @@ def main():
                     help="같은 결과를 복사할 다른 사이트 폴더 (예: /workspace/kids-info-kr.github.io)")
     ap.add_argument("--window-days", type=int, default=90,
                     help="최신 조사일 기준 이 일수 안에 조사된 행만 포함 (기본 90)")
+    ap.add_argument("--force", action="store_true",
+                    help="조사일·품목 내용이 그대로여도 파일을 다시 쓴다(기본: 바뀐 게 없으면 건드리지 않음)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
@@ -278,24 +285,37 @@ def main():
     }
     js = build_js(payload)
 
+    if not args.quiet:
+        from collections import Counter
+        print("조사일 최신: %s / 기준(%d일 전부터): %s" % (payload["updatedAt"], args.window_days, ymd_iso(cutoff)))
+        print("API 전체 %d행 → 유효 %d행 → 최근 %d행" % (total, valid_rows, len(items)))
+        for se in ("retail", "wholesale"):
+            c = Counter(x["cat"] for x in items if x["se"] == se)
+            print("  %-9s %3d  " % (se, sum(c.values())) + " · ".join("%s %d" % (cid, c.get(cid, 0)) for cid, _, _, _ in CATEGORY_GROUPS))
+
     targets = [out_path]
     for extra in args.also_site:
         targets.append(Path(extra).resolve() / "assets" / "data" / "market_prices.js")
+    written = 0
     for t in targets:
+        old = t.read_text(encoding="utf-8") if t.is_file() else None
+        # generatedAt(실행 시각)만 다른 경우는 '변경 없음'으로 보고 파일을 건드리지 않는다.
+        if old is not None and not args.force and strip_generated_at(old) == strip_generated_at(js):
+            if not args.quiet:
+                print("변경 없음(건너뜀):", t)
+            continue
         t.parent.mkdir(parents=True, exist_ok=True)
         tmp = t.with_suffix(".js.tmp")
         tmp.write_text(js, encoding="utf-8")
         tmp.replace(t)
-
-    if not args.quiet:
-        from collections import Counter
-        print("조사일 최신: %s / 기준(%d일 전부터): %s" % (payload["updatedAt"], args.window_days, ymd_iso(cutoff)))
-        print("API 전체 %d행 → 유효 %d행 → 최근 %d행 저장" % (total, valid_rows, len(items)))
-        for se in ("retail", "wholesale"):
-            c = Counter(x["cat"] for x in items if x["se"] == se)
-            print("  %-9s %3d  " % (se, sum(c.values())) + " · ".join("%s %d" % (cid, c.get(cid, 0)) for cid, _, _, _ in CATEGORY_GROUPS))
-        for t in targets:
+        written += 1
+        if not args.quiet:
             print("저장:", t, "(%d bytes)" % t.stat().st_size)
+    if not args.quiet:
+        if written:
+            print("RESULT: updated (%d files)" % written)
+        else:
+            print("RESULT: unchanged")
 
 
 if __name__ == "__main__":
