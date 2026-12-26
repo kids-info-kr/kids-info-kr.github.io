@@ -11,10 +11,14 @@
    · 미세·초미세는 Air Quality hourly(5일)로 날짜별 하루 평균을 내 보여 주고,
      예보 범위 밖(5일째 이후)은 '예보 범위 밖' 한 줄만 남긴다
    · 헤더 칩은 '🌤 6° · 7일 ▾' 한 줄 — 320px에서도 줄바꿈·가로 넘침 없이 표시
-   · 허브(index.html)      : 서울 기본 (최근 30분 내 '내 위치'를 봤다면 그 위치)
+   · 허브(index.html)·할인행사(events/index.html) 기본 위치 우선순위
+       ① 최근 24시간 내 저장된 '내 위치' GPS 캐시(yookaon_weather_geo_v1)
+       ② 없으면 '📍 내 지역'(yookaon_home_region_v1, 예: chungnam → 충남)
+       ③ 둘 다 없을 때만 서울
    · 지역(region/index.html): 주소의 id·district 로 지역/시군구 중심 좌표를 자동 선택
+     ('📍 내 위치로 보기'를 누르면 그 위치로 전환하고 24시간 캐시에 저장)
    · 날씨 응답은 반올림한 좌표별 sessionStorage 에 15분 캐시
-   · 위치는 localStorage 에 30분 캐시 (GPS 권한 팝업은 버튼을 눌렀을 때만)
+   · 위치는 localStorage 에 24시간 캐시 (GPS 권한 팝업은 버튼을 눌렀을 때만)
    · 네트워크 실패 시 조용히 짧은 안내만 표시하고 콘솔 오류를 내지 않는다
    ========================================================================== */
 (function () {
@@ -23,10 +27,11 @@
   var API = 'https://api.open-meteo.com/v1/forecast';
   var AIR_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
   var API_TTL = 15 * 60 * 1000;   /* 날씨 응답 캐시 15분 */
-  var GEO_TTL = 30 * 60 * 1000;   /* 내 위치 캐시 30분 */
+  var GEO_TTL = 24 * 60 * 60 * 1000;   /* 내 위치 캐시 24시간 */
   var API_KEY = 'yookaon_weather_v5_';   /* v5: 날짜별 hourly·체감 최저/최고(apparent min/max) 포함 — v4 캐시 무효화 */
   var AIR_KEY = 'yookaon_air_v2_';        /* v2: 날짜별(5일) PM10·PM2.5 hourly 포함 — 15분 캐시 */
   var GEO_KEY = 'yookaon_weather_geo_v1';
+  var HOME_REGION_KEY = 'yookaon_home_region_v1';   /* home-region.js '내 지역' (예: 'chungnam') */
 
   /* ---------- 17개 시·도 중심 좌표 ---------- */
   var REGIONS = {
@@ -442,6 +447,22 @@
   function writeGeo(lat, lng) {
     try { window.localStorage.setItem(GEO_KEY, JSON.stringify({ lat: lat, lng: lng, t: Date.now() })); } catch (e) { /* noop */ }
   }
+  /* '📍 내 지역' — REGIONS 에 있는 시·도 id 일 때만 인정한다 */
+  function readHomeRegion() {
+    try {
+      var raw = window.localStorage.getItem(HOME_REGION_KEY);
+      if (!raw) return '';
+      var id = String(raw).trim().toLowerCase();
+      return REGIONS[id] ? id : '';
+    } catch (e) { return ''; }
+  }
+  function homeLocation(id) {
+    if (id === 'seoul') {
+      return { key: 'chip:seoul', regionId: 'seoul', district: '', label: REGIONS.seoul.name, lat: REGIONS.seoul.lat, lng: REGIONS.seoul.lng };
+    }
+    var reg = REGIONS[id];
+    return { key: 'home-region', regionId: id, district: '', label: reg.name, lat: reg.lat, lng: reg.lng };
+  }
 
   /* ---------- 현재 페이지의 지역·시군구 → 위치 ---------- */
   function locateInRegion(id, district) {
@@ -490,9 +511,12 @@
       var info = pageRegionInfo();
       return locateInRegion(info.id, info.district);
     }
+    /* 허브·할인행사: ① 최근 24시간 '내 위치' GPS → ② '내 지역' → ③ 서울 */
     var geo = readGeo();
     if (geo) return { key: 'geo', label: '내 위치', lat: geo.lat, lng: geo.lng };
-    return { key: 'chip:seoul', regionId: 'seoul', district: '', label: '서울', lat: REGIONS.seoul.lat, lng: REGIONS.seoul.lng };
+    var homeId = readHomeRegion();
+    if (homeId) return homeLocation(homeId);
+    return homeLocation('seoul');
   }
 
   /* ---------- Open-Meteo 응답 → 필요한 값만 ---------- */
@@ -1155,7 +1179,10 @@
     if (state.loc) loadLocation(state.loc);
   }
 
-  /* ---------- 내 위치 (버튼을 눌렀을 때만 GPS 권한 요청) ---------- */
+  /* ---------- 내 위치 (버튼을 눌렀을 때만 GPS 권한 요청) ----------
+     · 1차: 고정밀 GPS(enableHighAccuracy: true, 8초) — 막연한 IP 좌표(서울) 방지
+     · 1차가 실패(code !== 1)하면 2차: 저정밀(네트워크 위치)로 1번 폴백
+     · code === 1(권한 거부)은 다시 묻지 않고 바로 안내한다 */
   function locateMe() {
     if (state.geoBusy) return;
     if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
@@ -1166,26 +1193,40 @@
     state.geoBusy = true;
     state.note = '';
     updatePopover();
-    try {
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        state.geoBusy = false;
-        var lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
-        var lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
-        if (!isFinite(lat) || !isFinite(lng)) {
-          state.note = '위치를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.';
-          updatePopover();
-          return;
-        }
-        writeGeo(lat, lng);
-        loadLocation({ key: 'geo', label: '내 위치', lat: lat, lng: lng });
-      }, function (err) {
-        state.geoBusy = false;
-        var msg = '위치를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.';
-        if (err && err.code === 1) msg = '위치 권한이 꺼져 있어요. 허용하면 내 위치 날씨를 보여 드려요.';
-        else if (err && err.code === 3) msg = '위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.';
-        state.note = msg;
+
+    function onGeoPos(pos) {
+      state.geoBusy = false;
+      var lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+      var lng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+      if (!isFinite(lat) || !isFinite(lng)) {
+        state.note = '위치를 확인하지 못했어요. 잠시 후 다시 눌러 주세요.';
         updatePopover();
-      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+        return;
+      }
+      writeGeo(lat, lng);
+      loadLocation({ key: 'geo', label: '내 위치', lat: lat, lng: lng });
+    }
+
+    function onGeoFail(err) {
+      state.geoBusy = false;
+      var msg = '위치를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.';
+      if (err && err.code === 1) msg = '위치 권한이 꺼져 있어요. 허용하면 내 위치 날씨를 보여 드려요.';
+      else if (err && err.code === 3) msg = '위치 확인이 오래 걸려요. 잠시 후 다시 눌러 주세요.';
+      state.note = msg;
+      updatePopover();
+    }
+
+    try {
+      navigator.geolocation.getCurrentPosition(onGeoPos, function (err) {
+        /* 권한 거부(code 1)는 다시 묻지 않는다 */
+        if (err && err.code === 1) { onGeoFail(err); return; }
+        try {
+          navigator.geolocation.getCurrentPosition(onGeoPos, onGeoFail,
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+        } catch (e2) {
+          onGeoFail(err);
+        }
+      }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
     } catch (e) {
       state.geoBusy = false;
       state.note = '위치를 가져오지 못했어요. 빠른 지역에서 골라 주세요.';
@@ -1230,6 +1271,25 @@
   pill.addEventListener('click', function () {
     if (state.open) closePop(true);
     else openPop();
+  });
+
+  /* 허브·할인행사에서 '내 지역'(home-region.js #homeRegionSelect)을 바꾸면
+     지금 날씨가 '내 지역'(또는 기본 서울) 기준일 때만 따라간다.
+     '내 위치'(key 'geo')·빠른 지역 칩을 직접 고른 상태는 건드리지 않는다. */
+  function syncHomeRegion(id) {
+    if (!state.loc) return;
+    var key = state.loc.key || '';
+    if (key !== 'home-region' && key !== 'chip:seoul') return;
+    var rid = String(id || '').trim().toLowerCase();
+    loadLocation(REGIONS[rid] ? homeLocation(rid) : homeLocation('seoul'));
+  }
+  document.addEventListener('change', function (e) {
+    var sel = e && e.target;
+    if (!sel || sel.id !== 'homeRegionSelect') return;
+    syncHomeRegion(sel.value || '');
+  });
+  window.addEventListener('storage', function (e) {
+    if (e && e.key === HOME_REGION_KEY) syncHomeRegion(e.newValue || '');
   });
 
   /* 지역 페이지에서 시·군·구 선택을 바꾸면 날씨 위치도 따라간다 (직접 고른 위치는 유지). */
