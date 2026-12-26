@@ -7,7 +7,7 @@
      더 '강한' 날씨(뇌우>눈>비>안개>흐림>맑음)와 최대 강수확률을 보여 준다
    · 7일 예보의 날짜 줄(button)을 누르면 위쪽 요약 카드가 그날 상세(최저·최고·
      체감 최저~최고·강수확률 최대·그날 00~23시 연속 눈/비 구간)로 바뀌고,
-     '오늘로' 알약이나 '오늘' 줄을 누르면 오늘(현재)로 돌아온다
+     '오늘' 줄을 누르면 오늘(현재)로 돌아온다
    · 미세·초미세는 Air Quality hourly(5일)로 날짜별 하루 평균을 내 보여 주고,
      예보 범위 밖(5일째 이후)은 '예보 범위 밖' 한 줄만 남긴다
    · 헤더 칩은 '🌤 6° · 7일 ▾' 한 줄 — 320px에서도 줄바꿈·가로 넘침 없이 표시
@@ -715,7 +715,6 @@
         '<div class="wp-today" data-wp-today aria-label="오늘 현재 날씨">' +
           '<div class="wp-today-head">' +
             '<span class="wp-tag" data-wp-tag>오늘 · 현재</span>' +
-            '<button type="button" class="wp-back-today" data-wp-back-today hidden>오늘로</button>' +
             '<span class="wp-rain">💧 강수확률 <b data-wp-today-pop>--%</b></span>' +
           '</div>' +
           '<p class="wp-air" data-wp-air hidden></p>' +
@@ -781,7 +780,6 @@
     ui.kicker = q('[data-wp-kicker]');
     ui.today = q('[data-wp-today]');
     ui.tag = q('[data-wp-tag]');
-    ui.backToday = q('[data-wp-back-today]');
     ui.maxWrap = q('[data-wp-max-wrap]');
     ui.tmrw = q('.wp-tmrw');
 
@@ -791,9 +789,8 @@
       if (!t || !t.closest) return;
       if (t.closest('[data-wp-close]')) { closePop(true); return; }
       if (t.closest('[data-wp-geo]')) { locateMe(); return; }
-      if (t.closest('[data-wp-back-today]')) { selectDay(0, true); return; }
       var dayBtn = t.closest('[data-wp-day]');
-      if (dayBtn) { selectDay(Number(dayBtn.getAttribute('data-wp-day')), false); return; }
+      if (dayBtn) { selectDay(Number(dayBtn.getAttribute('data-wp-day'))); return; }
       var chip = t.closest('[data-wp-chip]');
       if (chip) {
         var id = chip.getAttribute('data-wp-chip');
@@ -875,21 +872,13 @@
   }
 
   /* 7일 예보에서 날짜 선택 — 0=오늘(현재), 1=내일 … 6 */
-  function selectDay(i, fromBackToday) {
+  function selectDay(i) {
     var days = (state.status === 'ready' && state.data) ? state.data.days : null;
     if (!days || !(i >= 0 && i < days.length)) return;
     if (state.sel === i) return;
     state.sel = i;
     renderDetail();
     applyWeekSelection();
-    if (fromBackToday && ui.week) {
-      var todayBtn = ui.week.querySelector('[data-wp-day="0"]');
-      if (todayBtn && todayBtn.focus) {
-        try { todayBtn.focus({ preventScroll: true }); } catch (e) {
-          try { todayBtn.focus(); } catch (e2) { /* noop */ }
-        }
-      }
-    }
   }
 
   function renderPill() {
@@ -989,7 +978,6 @@
     var sel = (ready && days && state.sel > 0 && state.sel < days.length) ? state.sel : 0;
     var isToday = sel === 0;
 
-    if (ui.backToday) ui.backToday.hidden = isToday;
     if (ui.tmrw) ui.tmrw.hidden = !isToday;
     if (ui.kicker) txt(ui.kicker, isToday ? '⛅ 오늘의 날씨' : '⛅ 날짜별 날씨');
 
