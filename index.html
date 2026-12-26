@@ -50,7 +50,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="assets/style.css?v=20261227w4">
   <style>
-    /* 2026-12-27 허브 첫 화면 압축: 히어로 제목 1줄 · 검색창 슬림(≈40px) · 농축수산·꽃 시세/휴양림 반반 2열(33px) + 무료 입장 1줄 · 360×800 첫 화면에 골드박스+로켓프레시까지 노출 */
+    /* 2026-12-27 허브 첫 화면 압축: 히어로 제목 1줄 · 검색창 슬림(≈40px) · 농축수산·꽃 시세/휴양림 반반 2열(33px) + 무료 입장 1줄 + 요즘 뜨는 검색어·이슈 1줄 · 360×800 첫 화면에 골드박스+로켓프레시까지 노출 */
     #hero-title {
       font-size: clamp(1.24rem, 7.6vw, 2.25rem);
       white-space: nowrap;
@@ -116,6 +116,12 @@
       color: #A63A6C;
     }
     .hub-slim.is-babyfree .hs-arrow { color: #B0479A; }
+    .hub-slim.is-trends {
+      border: 1px solid #F7C6AE;
+      background: linear-gradient(105deg, #FFE8DC 0%, #FFF6EF 100%);
+      color: #A83A14;
+    }
+    .hub-slim.is-trends .hs-arrow { color: #D2551F; }
     @media (max-width: 349px) {
       .hub-slim { font-size: 12px; padding: 0 5px; gap: 3px; }
     }
@@ -175,13 +181,14 @@
           </span>
           <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
         </a>
-        <!-- 🏷️ 농축수산·꽃 시세 / 🌲 휴양림 오픈런 — 할인·행사 배너 바로 아래 슬림 진입 버튼: 반반 2열 1줄 + 👶 무료 입장 1줄 (33px·카테고리 타일 높이) -->
+        <!-- 🏷️ 농축수산·꽃 시세 / 🌲 휴양림 오픈런 — 할인·행사 배너 바로 아래 슬림 진입 버튼: 반반 2열 1줄 + 👶 무료 입장 1줄 + 🔥 요즘 뜨는 검색어·이슈 1줄 (33px·카테고리 타일 높이) -->
         <div class="hub-slim-links">
           <div class="hub-slim-row">
             <a class="hub-slim is-market" href="market/" aria-label="🏷️ 오늘의 농축수산·꽃 시세 보기"><span aria-hidden="true" class="hs-ico">🏷️</span><span>농축수산·꽃 시세</span><span aria-hidden="true" class="hs-arrow">→</span></a>
             <a class="hub-slim is-forest" href="forest/" aria-label="🌲 휴양림 오픈런 달력 보기"><span aria-hidden="true" class="hs-ico">🌲</span><span>휴양림 오픈런</span><span aria-hidden="true" class="hs-arrow">→</span></a>
           </div>
           <a class="hub-slim is-babyfree" href="babyfree/" aria-label="👶 24·36개월 미만 무료 입장 보기"><span aria-hidden="true" class="hs-ico">👶</span><span>24·36개월 미만 무료 입장</span><span aria-hidden="true" class="hs-arrow">→</span></a>
+          <a class="hub-slim is-trends" href="trends/" aria-label="🔥 요즘 뜨는 검색어·이슈 보기"><span aria-hidden="true" class="hs-ico">🔥</span><span>요즘 뜨는 검색어·이슈</span><span aria-hidden="true" class="hs-arrow">→</span></a>
         </div>
 
         <!-- 12개 카테고리 — 지역 페이지 탭과 같은 순서·이름(이모지 포함) · 3열×4줄 컴팩트 그리드
