@@ -102,7 +102,52 @@
       box-shadow: 0 4px 10px rgba(217, 78, 40, 0.28);
     }
     .mk-tg:active { transform: translateY(1px); }
-    .mk-tg-wide { grid-column: 1 / -1; height: 34px; font-size: 0.86rem; }
+
+    /* 🏬 전국 도매시장 경락가 — 위 3칸 토글(소매가·도매가·활어시세)과 시각적으로 분리된 별도 카테고리 버튼 (2026-12-27) */
+    .mk-tabs { margin-top: 10px; }
+    .mk-tabs .mk-toggle { margin-top: 0; }
+    .mk-tg.mk-tg-wm {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      height: 40px;
+      margin-top: 8px;
+      padding: 0 10px;
+      border: 1.5px solid #9EC2E6;
+      border-radius: 12px;
+      background: #EEF5FC;
+      color: #1B4F82;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(27, 79, 130, 0.14);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .mk-tg-wm .mk-wm-cnt {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #D4E6F7;
+      color: #1B4F82;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+    .mk-tg-wm .mk-wm-arrow { font-size: 0.95em; font-weight: 800; line-height: 1; opacity: 0.75; }
+    .mk-tg.mk-tg-wm.is-active {
+      border-color: #1D5C99;
+      background: linear-gradient(105deg, #1D5C99 0%, #2E7AC4 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(29, 92, 153, 0.30);
+    }
+    .mk-tg-wm.is-active .mk-wm-cnt { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
+    .mk-tg-wm.is-active .mk-wm-arrow { opacity: 0.9; }
+    .mk-tg-wm:active { transform: translateY(1px); }
 
     /* 🏬 도매시장 선택 드롭다운 (전국 도매시장 경락가 모드) */
     .mk-mkt-bar { margin-top: 10px; }
@@ -120,6 +165,22 @@
       color: var(--ink-soft);
     }
     .mk-badge.mk-wm-mkt { background: var(--mint-soft); color: var(--mint-deep); }
+    /* 🏬 도매시장 경락가 카드 — 대표가는 '평균' 경락가, 최저·최고 옆 kg당 환산 */
+    .mk-wm-avg {
+      align-self: center;
+      flex: 0 0 auto;
+      padding: 1.5px 6px;
+      border: 1px solid #9EC2E6;
+      border-radius: 999px;
+      background: #EEF5FC;
+      color: #1B4F82;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.32;
+      white-space: nowrap;
+    }
+    .mk-pill .mk-pill-kg { color: #2C6B9B; font-weight: 800; }
     .mk-more {
       width: 100%;
       min-height: 44px;
@@ -134,15 +195,33 @@
     }
     .mk-more:active { transform: translateY(1px); }
 
-    /* 탭별 한 줄 안내문 (칩 줄 바로 아래) */
+    /* 탭별 안내 배지 — 눈에 잘 띄는 따뜻한 강조 알약 (2026-12-27) */
     .mk-hint {
-      margin: 8px 2px 0;
-      font-size: 0.72rem;
-      font-weight: 600;
-      line-height: 1.45;
-      color: var(--muted);
-      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      margin: 8px 0 0;
+      padding: 5px 10px;
+      border: 1px solid #F0C6A8;
+      border-radius: 999px;
+      background: #FFF3DE;
+      color: #8A4B00;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      text-align: center;
       word-break: keep-all;
+    }
+    /* 소매가·도매가 — 부류 칩 격자 안, 🥩 축산물 칩 바로 오른쪽(같은 줄) */
+    .mk-chips .mk-hint {
+      margin: 0;
+      min-width: 0;
+      padding: 5px 4px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      line-height: 1.22;
     }
 
     /* 부류 칩 6개 — 3×2 균일 격자 (수산물이 맨 앞·기본 선택) */
@@ -181,6 +260,8 @@
     }
     .mk-chip.is-active b { opacity: 0.9; }
     .mk-chip:active { transform: translateY(1px); }
+    /* 안내 배지가 1행 3칸(🥩 축산물 옆)에 들어가므로 📦 전체는 3칸 폭 한 줄 칩 */
+    .mk-chip[data-cat="all"] { grid-column: 1 / -1; min-height: 36px; padding: 6px 4px; }
 
     /* 🐟 활어시세 전용 — 자연산 / 양식 / 전체 1줄 칩 */
     .mk-lf-chips {
@@ -413,7 +494,8 @@
       .mk-chip { font-size: 0.73rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
       .mk-lf-chip { font-size: 0.77rem; }
       .mk-tg { font-size: 0.82rem; letter-spacing: -0.045em; }
-      .mk-tg-wide { font-size: 0.78rem; }
+      .mk-tg.mk-tg-wm { font-size: 0.79rem; padding: 0 8px; gap: 4px; }
+      .mk-chips .mk-hint { font-size: 0.63rem; padding: 4px 3px; }
       .mk-sort { font-size: 0.72rem; padding: 0 2px 0 6px; }
       .mk-search input { font-size: 0.8rem; padding: 0 8px 0 29px; }
       .mk-search > span { left: 8px; font-size: 0.8rem; }
@@ -448,11 +530,13 @@
         <h1 id="mkTitle">🐟 오늘의 수산·장보기 시세</h1>
         <p class="mk-updated" id="mkUpdated">조사일 불러오는 중… · 한국농수산식품유통공사</p>
 
-        <div class="mk-toggle" id="mkToggle" role="group" aria-label="가격 구분">
-          <button type="button" class="mk-tg is-active" data-se="retail" aria-pressed="true">소매가</button>
-          <button type="button" class="mk-tg" data-se="wholesale" aria-pressed="false" aria-label="도매가 (중도매인 판매가격)">도매가</button>
-          <button type="button" class="mk-tg" data-se="livefish" aria-pressed="false" aria-label="노량진 활어 도매시세">🐟 활어시세</button>
-          <button type="button" class="mk-tg mk-tg-wide" data-se="wm" aria-pressed="false" aria-label="전국 도매시장 경락가">🏬 전국 도매시장 경락가</button>
+        <div class="mk-tabs" id="mkTabs">
+          <div class="mk-toggle" id="mkToggle" role="group" aria-label="가격 구분">
+            <button type="button" class="mk-tg is-active" data-se="retail" aria-pressed="true">소매가</button>
+            <button type="button" class="mk-tg" data-se="wholesale" aria-pressed="false" aria-label="도매가 (중도매인 판매가격)">도매가</button>
+            <button type="button" class="mk-tg" data-se="livefish" aria-pressed="false" aria-label="노량진 활어 도매시세">🐟 활어시세</button>
+          </div>
+          <button type="button" class="mk-tg mk-tg-wm" data-se="wm" aria-pressed="false" aria-label="전국 도매시장 경락가 (전국 공영도매시장 실제 낙찰가)"><span class="mk-wm-lbl">🏬 전국 도매시장 경락가</span><span class="mk-wm-cnt" id="mkWmCnt" aria-hidden="true"></span><span class="mk-wm-arrow" aria-hidden="true">›</span></button>
         </div>
 
         <div class="mk-chips" id="mkChips" role="group" aria-label="부류 선택"></div>
@@ -603,11 +687,11 @@
       var PH_LIVE = '광어, 방어, 도미, 연어…';
       var PH_WM = '사과, 딸기, 배추…';
       var WM_PAGE = 60;
-      var HINT_RETAIL = '※ 마트·전통시장 상품(정품) 전국 평균가';
-      var HINT_WHOLESALE = '※ 도매시장 박스·단위별 평균가 (인터넷 소과·못난이와 다를 수 있어요)';
-      var HINT_LIVE = '※ 노량진 도매 1kg당 시세 (손질·상차림비 별도)';
-      var HINT_MEAT = '※ 산지·도매 경락 평균가 (한우·제주돼지·닭·계란·오리, 마트 판매가와 다름)';
-      var HINT_WM = '※ 전국 공영도매시장 실제 낙찰가 (평균·최저·최고)';
+      var HINT_RETAIL = '※ 상품(정품) 전국 평균';
+      var HINT_WHOLESALE = '※ 도매 박스·단위 평균';
+      var HINT_LIVE = '※ 노량진 1kg 원물 시세';
+      var HINT_MEAT = '※ 산지·도매 경락 평균';
+      var HINT_WM = '※ 공영도매시장 실제 낙찰가';
 
       var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name', wmMkt: 'all', wmShow: WM_PAGE };
 
@@ -621,6 +705,8 @@
       var searchEl = document.getElementById('mkSearch');
       var sortEl = document.getElementById('mkSort');
       var toggleEl = document.getElementById('mkToggle');
+      var tabsEl = document.getElementById('mkTabs');
+      var wmCntEl = document.getElementById('mkWmCnt');
       var updateEl = document.getElementById('mkUpdated');
       var noteEl = document.getElementById('mkNote');
       var lfNoteEl = document.getElementById('mkLfNote');
@@ -664,6 +750,21 @@
 
       function isLive() { return state.se === 'livefish'; }
       function isWm() { return state.se === 'wm'; }
+
+      /* 안내 배지(#mkHint) 위치: 소매가·도매가는 🥩 축산물 칩 바로 오른쪽(칩 격자 1행 3칸),
+         활어시세·도매시장은 드롭다운/칩 바로 아래 원래 자리 */
+      function placeHintHome() {
+        if (!hintEl || !mktBar || !mktBar.parentNode) return;
+        if (mktBar.nextElementSibling !== hintEl) mktBar.insertAdjacentElement('afterend', hintEl);
+      }
+      function placeHintInChips() {
+        if (!hintEl) return;
+        var meat = chipsEl.querySelector('.mk-chip[data-cat="meat"]');
+        if (!meat) return;
+        if (hintEl.parentNode !== chipsEl || hintEl.previousElementSibling !== meat) {
+          meat.insertAdjacentElement('afterend', hintEl);
+        }
+      }
 
       function renderUpdated() {
         if (!updateEl) return;
@@ -962,19 +1063,34 @@
         if (kg >= 1000) return (Math.round(kg / 100) / 10).toLocaleString('ko-KR') + '톤';
         return won(kg) + 'kg';
       }
+      /* 단위 문자열('2kg 상자', '10kg 그물망', '500g 봉')에서 중량(kg)을 파싱 — 파싱 불가('단'·'봉'·'개' 등)면 0 */
+      function wmUnitKg(it) {
+        var m = /^(\d+(?:\.\d+)?)\s*(kg|g)/i.exec(String((it && it.unit) || ''));
+        if (!m) return 0;
+        var n = parseFloat(m[1]);
+        if (!isFinite(n) || n <= 0) return 0;
+        if (m[2].toLowerCase() === 'g') n = n / 1000;
+        return n;
+      }
       function wmCardHtml(m, it) {
         var badges = '<span class="mk-badge mk-wm-mkt">🏬 ' + esc(m.name) + '</span>';
         if (it.lclsf) badges += '<span class="mk-badge mk-org">' + esc(it.lclsf) + '</span>';
         if (it.unit) badges += '<span class="mk-badge mk-spec">' + esc(it.unit) + '</span>';
+        var uk = wmUnitKg(it);
+        function kgPer(v) {
+          // 단위 중량을 알 수 있고 1kg을 넘을 때만 kg당 환산을 붙인다.
+          if (!uk || uk === 1 || !isNum(v)) return '';
+          return '<span class="mk-pill-kg"> (kg당 ' + won(v / uk) + '원)</span>';
+        }
         var pills = '';
-        if (isNum(it.low)) pills += '<span class="mk-pill">최저 <b>' + won(it.low) + '원</b></span>';
-        if (isNum(it.high)) pills += '<span class="mk-pill">최고 <b>' + won(it.high) + '원</b></span>';
+        if (isNum(it.low)) pills += '<span class="mk-pill">최저 <b>' + won(it.low) + '원</b>' + kgPer(it.low) + '</span>';
+        if (isNum(it.high)) pills += '<span class="mk-pill">최고 <b>' + won(it.high) + '원</b>' + kgPer(it.high) + '</span>';
         if (isNum(it.kg)) pills += '<span class="mk-pill">거래 <b>' + esc(fmtKg(it.kg)) + '</b></span>';
         if (m.date) pills += '<span class="mk-pill">기준일 <b>' + esc(m.date) + '</b></span>';
         var kgTxt = (isNum(it.avgKg) && it.avgKg !== it.avg) ? '<span class="mk-kg">kg당 ' + won(it.avgKg) + '원</span>' : '';
         return '<article class="mk-card mk-wm-card" data-mkt="' + esc(m.id) + '" data-name="' + esc(it.name) + '">' +
           '<div class="mk-top"><h2 class="mk-name">' + esc(it.name) + '</h2>' + badges + '</div>' +
-          '<div class="mk-price-row"><strong class="mk-price">' + won(it.avg) + '<small>원</small></strong>' + kgTxt + '</div>' +
+          '<div class="mk-price-row"><span class="mk-wm-avg">평균</span><strong class="mk-price">' + won(it.avg) + '<small>원</small></strong>' + kgTxt + '</div>' +
           '<div class="mk-pills">' + pills + '</div>' +
           '</article>';
       }
@@ -1049,6 +1165,7 @@
         if (hintEl) {
           hintEl.textContent = live ? HINT_LIVE : (wm ? HINT_WM : (state.cat === 'meat' ? HINT_MEAT : (state.se === 'wholesale' ? HINT_WHOLESALE : HINT_RETAIL)));
         }
+        if (live || wm) placeHintHome();
         renderUpdated();
 
         if (live) {
@@ -1069,6 +1186,7 @@
 
         var p = pool();
         renderChips(p);
+        placeHintInChips();
 
         var qRaw = state.q.replace(/^\s+|\s+$/g, '');
         var q = qRaw.toLowerCase();
@@ -1152,7 +1270,7 @@
         });
       }
 
-      toggleEl.addEventListener('click', function (e) {
+      tabsEl.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.mk-tg') : null;
         if (!btn) return;
         var se = btn.getAttribute('data-se');
@@ -1169,7 +1287,7 @@
           state.sort = (newMode === 'wm') ? 'amount' : 'name';
           if (!CHIP_LABEL[state.cat]) state.cat = 'fish';
         }
-        var btns = toggleEl.querySelectorAll('.mk-tg');
+        var btns = tabsEl.querySelectorAll('.mk-tg');
         for (var i = 0; i < btns.length; i++) {
           var on = btns[i].getAttribute('data-se') === se;
           btns[i].classList.toggle('is-active', on);
@@ -1198,6 +1316,7 @@
       });
 
       buildMktOptions();
+      if (wmCntEl) wmCntEl.textContent = WM_MARKETS.length + '곳';
       render();
     })();
   </script>
