@@ -1,5 +1,5 @@
 /* ==========================================================================
-   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-26 KST 확인)
+   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-27 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
    · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership) · title
@@ -9,7 +9,7 @@
      updatedAt 을 바꾸고, 끝난 행사는 지우지 말고 새 행사를 더한다(자동 숨김).
    ========================================================================== */
 window.EVENTS_TODAY = {
-  updatedAt: '2026-12-26',
+  updatedAt: '2026-12-27',
   items: [
     /* ── ☕ 카페·디저트 ───────────────────────────────────────────── */
     {
@@ -108,6 +108,18 @@ window.EVENTS_TODAY = {
       url: 'https://news.coupang.com/archives/69732/',
       source: '쿠팡이츠·뚜레쥬르'
     },
+    {
+      id: 'br-31day-preorder',
+      brand: '배스킨라빈스',
+      cat: 'bakery',
+      title: '31데이 사전예약 — 패밀리→하프갤론 사이즈업·버라이어티 6팩 31%',
+      condition: '사전예약 픽업 주문 · 패밀리 33,900→27,900원(하프갤론) · 버라이어티 6팩 25,800→17,800원 · 픽업 12/31 · 결제금액 5% 해피포인트 적립 · 타 할인 중복 불가 · 일부 점포 제외',
+      startDate: '2026-12-24',
+      endDate: '2026-12-30',
+      where: "📱 해피오더·배스킨라빈스 앱 사전예약 → 매장 픽업",
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=684',
+      source: '배스킨라빈스 공식'
+    },
 
     /* ── 🍔 외식 ──────────────────────────────────────────────────── */
     {
@@ -143,6 +155,30 @@ window.EVENTS_TODAY = {
       startDate: '2026-12-21',
       endDate: '2027-01-05',
       where: "🏪 매장 방문 주문 전용",
+      url: 'https://www.burgerking.co.kr/event/ongoing/',
+      source: '버거킹 공식'
+    },
+    {
+      id: 'bk-kakao-3pack',
+      brand: '버거킹',
+      cat: 'food',
+      title: '카카오톡 선물하기 3인팩 4종 약 24~25% 할인',
+      condition: '3인용 버거팩 4종 25,000·26,300·26,500·27,000원(사이드 2종+콜라 3잔) · 사용기한 구매일부터 366일 · 모바일 금액권 5% 할인(2만→1.9만·3만→2.85만·5만→4.75만원)은 12/27까지',
+      startDate: '2026-12-21',
+      endDate: '2027-01-03',
+      where: "💬 카카오톡 선물하기",
+      url: 'https://www.segye.com/newsView/20261226501452',
+      source: '버거킹·세계일보'
+    },
+    {
+      id: 'bk-delivery-4000',
+      brand: '버거킹',
+      cat: 'food',
+      title: '딜리버리 21,000원↑ 주문 시 4,000원 할인',
+      condition: '버거킹 공식 앱 딜리버리(배달)만 · 21,000원 이상 주문 시 주문당 4,000원 할인 · 매장 주문 불가 · 타 쿠폰·프로모션 중복 불가 · 서울역·공항·휴게소 등 28개 매장 제외',
+      startDate: '2026-12-21',
+      endDate: '2026-12-27',
+      where: "📱 버거킹 공식 앱 딜리버리(배달)",
       url: 'https://www.burgerking.co.kr/event/ongoing/',
       source: '버거킹 공식'
     },
@@ -293,6 +329,18 @@ window.EVENTS_TODAY = {
       source: 'CU·BGF리테일'
     },
     {
+      id: 'cu-platter-40',
+      brand: 'CU',
+      cat: 'mart',
+      title: '연말 안주 플래터·카나페 7종 40% 할인',
+      condition: '포켓CU 멤버십 QR 스캔 후 BC·하나카드 결제 시 40% · 치즈 플래터 3종(싱글 10,900·더블 19,900·모둠 29,900원)은 자체 최대 3,000원 할인 · 법인·선불·기프트카드·간편결제 제외 · 예산 소진 시 조기 종료',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🏪 CU 매장 · 📱 포켓CU QR · BC카드 · 하나카드",
+      url: 'https://m.hanacard.co.kr/MKEVT1010M.web?EVN_SEQ=60682',
+      source: 'CU·하나카드'
+    },
+    {
       id: 'gs25-wine-50',
       brand: 'GS25',
       cat: 'mart',
@@ -303,6 +351,18 @@ window.EVENTS_TODAY = {
       where: "🏪 GS25 매장 · GS페이·Npay",
       url: 'https://www.etoday.co.kr/news/view/2656856',
       source: 'GS25 발표'
+    },
+    {
+      id: 'gs25-minicake-1plus1',
+      brand: 'GS25',
+      cat: 'mart',
+      title: '크리스마스 미니케이크 4종 1+1 (BC·NH농협카드)',
+      condition: '호빵맨 달콤고구마(4,900원)·짤랑이 단짠황치즈(4,900원)·본죽 초코케이크(3,900원) 등 4종 · BC·NH농협 개인카드 결제 시 1+1 · BC·선불·기프트카드·복합결제·간편결제 제외 · 일부 점포 제외',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🏪 GS25 매장 · BC카드 · NH농협카드",
+      url: 'https://card.nonghyup.com/servlet/IpCb2002R.act?EVT_CRT_SQNO=6634',
+      source: 'NH농협카드·GS25'
     },
     {
       id: 'seven-global-dessert',
@@ -333,7 +393,7 @@ window.EVENTS_TODAY = {
       brand: '이마트',
       cat: 'mart',
       title: '창립 33주년 2차 할인행사',
-      condition: '탄탄포크 삼겹살·목심 30% · 특선 홈파티 모둠회 89,800원 · 딸무크 25,980원+e머니 1,000원(~27일) · 신세계포인트 적립 · 27일 휴무 점포 확인',
+      condition: '탄탄포크 삼겹살·목심 30% · 특선 홈파티 모둠회 89,800원 · 딸무크 25,980원+e머니 1,000원(~27일) · 28~30일 18~23시 타임특가 · 신세계포인트 적립 · 27일 휴무 점포 확인',
       startDate: '2026-12-24',
       endDate: '2026-12-30',
       where: "🏪 이마트 매장 · 신세계포인트",
@@ -377,6 +437,18 @@ window.EVENTS_TODAY = {
       where: "📱 MY S-OIL 앱 · s-oilbonus.com",
       url: 'https://www.s-oil.com/relation/NewsView.aspx?BoardDataIndex=15630',
       source: 'S-OIL 공식'
+    },
+    {
+      id: 'soil-taptap-30',
+      brand: 'S-OIL',
+      cat: 'fuel',
+      title: '삼성 taptap DRIVE 리터당 30원 추가 할인',
+      condition: 'S-OIL 주유소에서 대상 카드 결제 시 리터당 30원 결제일 할인(경유·등유는 휘발유 환산, LPG 제외) · 전월 30만원↑ · 월 주유금액 15만원까지',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "⛽ S-OIL 주유소 · 💳 삼성 taptap DRIVE 카드",
+      url: 'https://cardtyranno.com/issuer-events-45e4ee95-7341-5b34-847a-37e94362b518',
+      source: '삼성카드'
     },
     {
       id: 'gs-caltex-card-5',
@@ -451,6 +523,18 @@ window.EVENTS_TODAY = {
       where: "📱 U+one 앱 쿠폰 (유플투쁠)",
       url: 'https://www.gong-cha.co.kr/brand/content/eventdetail?keyword=&scroll=y&seq=693&status=',
       source: '공차·LG U+'
+    },
+    {
+      id: 'lguplus-baskin-cake-9000',
+      brand: 'LG U+ 유플투쁠',
+      cat: 'membership',
+      title: '유플투쁠 × 배스킨라빈스 케이크 최대 9,000원 OFF',
+      condition: 'VIP/VVIP 쿠폰 다운로드 · 23,000원 이상 케이크 구매 시 최대 9,000원 할인 · 매장 현장 결제 · 타 쿠폰·행사·제휴할인 중복 불가 · 일부 매장·재고 소진 제외',
+      startDate: '2026-12-14',
+      endDate: '2026-12-31',
+      where: "📱 U+one 앱 쿠폰 (유플투쁠) · 🏪 배스킨라빈스 매장",
+      url: 'https://baskinrobbins.co.kr/play/event/view.php?seq=678',
+      source: '배스킨라빈스·LG U+'
     }
   ]
 };
