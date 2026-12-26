@@ -50,17 +50,17 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="assets/style.css?v=20261226w2">
   <style>
-    /* 2026-12-27 허브 첫 화면 압축: 히어로 제목 1줄 · 검색창 슬림(≈43px) · 수산/휴양림 진입 2줄(33px) */
+    /* 2026-12-27 허브 첫 화면 압축: 히어로 제목 1줄 · 검색창 슬림(≈40px) · 수산/휴양림 반반 2열(33px) + 무료 입장 1줄 · 360×800 첫 화면에 골드박스+로켓프레시까지 노출 */
     #hero-title {
       font-size: clamp(1.24rem, 7.6vw, 2.25rem);
       white-space: nowrap;
     }
     #heroSearchForm {
-      margin-top: 11px;
-      padding: 4px 4px 4px 14px;
+      margin-top: 8px;
+      padding: 3px 3px 3px 13px;
     }
     #heroSearchForm input {
-      padding: 5px 4px;
+      padding: 4px 4px;
       font-size: 0.92rem;
     }
     #heroSearchForm .btn {
@@ -70,16 +70,21 @@
     .hub-slim-links {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-top: 6px;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .hub-slim-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
     }
     .hub-slim {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       height: 33px;
-      padding: 0 10px;
+      padding: 0 8px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 900;
@@ -111,6 +116,21 @@
       color: #A63A6C;
     }
     .hub-slim.is-babyfree .hs-arrow { color: #B0479A; }
+    @media (max-width: 349px) {
+      .hub-slim { font-size: 12px; padding: 0 5px; gap: 3px; }
+    }
+    /* 2026-12-27 모바일 첫 화면 압축: 간격·패딩만 조금씩 줄여 로켓프레시(+공시문)까지 한 화면에 (터치 영역 32px+ 유지) */
+    @media (max-width: 640px) {
+      .hero { padding-bottom: 8px; }
+      .hero-events-bar { margin-top: 8px; min-height: 60px; padding: 8px 10px 8px 11px; }
+      .hero-cats { margin-top: 6px; gap: 4px; }
+      .hero-cats a { min-height: 32px; padding: 4px 2px; }
+      .hero-saved-row { margin-top: 8px; }
+      .goldbox-wrap { padding: 8px 0 4px; }
+      .goldbox-banner { padding: 9px 12px; gap: 5px 10px; }
+      .rocketfresh-banner { min-height: 44px; margin-top: 6px; padding: 7px 10px 7px 12px; }
+      .goldbox-disclosure { margin-top: 4px; }
+    }
   </style>
 </head>
 <body data-page="hub">
@@ -155,10 +175,12 @@
           </span>
           <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
         </a>
-        <!-- 🐟 수산·장보기 시세 / 🌲 휴양림 오픈런 달력 — 할인·행사 배너 바로 아래 슬림 2줄 진입 버튼 (33px·카테고리 타일 높이) -->
+        <!-- 🐟 수산·장보기 / 🌲 휴양림 오픈런 — 할인·행사 배너 바로 아래 슬림 진입 버튼: 반반 2열 1줄 + 👶 무료 입장 1줄 (33px·카테고리 타일 높이) -->
         <div class="hub-slim-links">
-          <a class="hub-slim is-market" href="market/" aria-label="🐟 오늘의 수산·장보기 시세 보기"><span aria-hidden="true" class="hs-ico">🐟</span><span>오늘의 수산·장보기 시세</span><span aria-hidden="true" class="hs-arrow">→</span></a>
-          <a class="hub-slim is-forest" href="forest/" aria-label="🌲 휴양림 오픈런 달력 보기"><span aria-hidden="true" class="hs-ico">🌲</span><span>휴양림 오픈런 달력</span><span aria-hidden="true" class="hs-arrow">→</span></a>
+          <div class="hub-slim-row">
+            <a class="hub-slim is-market" href="market/" aria-label="🐟 오늘의 수산·장보기 시세 보기"><span aria-hidden="true" class="hs-ico">🐟</span><span>수산·장보기</span><span aria-hidden="true" class="hs-arrow">→</span></a>
+            <a class="hub-slim is-forest" href="forest/" aria-label="🌲 휴양림 오픈런 달력 보기"><span aria-hidden="true" class="hs-ico">🌲</span><span>휴양림 오픈런</span><span aria-hidden="true" class="hs-arrow">→</span></a>
+          </div>
           <a class="hub-slim is-babyfree" href="babyfree/" aria-label="👶 24·36개월 미만 무료 입장 보기"><span aria-hidden="true" class="hs-ico">👶</span><span>24·36개월 미만 무료 입장</span><span aria-hidden="true" class="hs-arrow">→</span></a>
         </div>
 
