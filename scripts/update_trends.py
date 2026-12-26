@@ -6,20 +6,21 @@
 (window.TRENDS_DATA) 로 저장한다. 저장 순서는 **signal → news → google** 로 고정.
 
 소스 (모두 공개 · 인증키 없음)
-  1) signal.bz 실시간 검색어 Top 10
+  1) signal.bz 실시간 검색어 (API가 내려주는 만큼 — 보통 10개)
      https://api.signal.bz/news/realtime  →  {"top10":[{"rank":1,"keyword":"..."}, ...]}
      · 깔끔한 JSON 으로 응답하면 '실시간 검색어' 소스로 싣고, 실패·차단·형식 이상이면 뺀다.
-  2) Google 뉴스 한국 주요 뉴스 Top 10
+  2) Google 뉴스 한국 주요 뉴스 (최대 20개)
      https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko
-     · 순위 1~10 · 제목(끝에 붙는 " - 언론사" 접미사는 분리해 sourceName 배지로)
+     · 순위 1~20 · 제목(끝에 붙는 " - 언론사" 접미사는 분리해 sourceName 배지로)
      · 원문 링크(link) · pubDate → KST · 한글 제목만 채택
-  3) Google 트렌드 한국 「Daily Search Trends」 RSS
+  3) Google 트렌드 한국 「Daily Search Trends」 RSS (내려주는 만큼 — 보통 10개)
      https://trends.google.com/trending/rss?geo=KR
      · 순위(item 순서) · 검색어(title) · 대략 검색량(ht:approx_traffic) · 시각(pubDate → KST)
      · 대표 썸네일(ht:picture) · 관련 뉴스(ht:news_item 1~3건)
      · Google 이 가끔 검색어와 무관한 뉴스(예: 풀럼 대 브라이턴 아래 일본 방위비 기사)를
        붙여 주므로, 뉴스 제목에 검색어 토큰이 하나도 걸리지 않으면 그 기사는 버린다.
 
+각 소스는 실제로 내려주는 만큼 최대 TOP_N(20)개까지 저장한다.
 각 소스는 개별 실패해도 나머지 소스는 그대로 저장한다(세 소스 모두 비면 종료코드 1).
 
 모든 카드에는 구글 검색(`https://www.google.com/search?q=...`) · 네이버 검색
@@ -66,10 +67,10 @@ SIGNAL_PAGE = "https://signal.bz/"
 NEWS_RSS = "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"
 NEWS_PAGE = "https://news.google.com/?hl=ko&gl=KR&ceid=KR:ko"
 
-HEADER = "/* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국) 급상승 검색어 Top 10 */"
+HEADER = "/* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국) 급상승 검색어 (소스별 최대 20개) */"
 NS = {"ht": "https://trends.google.com/trending/rss"}
 
-TOP_N = 10                 # 소스별 최대 항목 수
+TOP_N = 20                 # 소스별 최대 항목 수 (실제 내려주는 만큼만 저장)
 NEWS_KEEP_MAX = 3          # 저장해 두는 관련 기사 최대 수 (화면에는 2줄까지 보여 준다)
 STOP_TOKENS = {"vs", "v", "and", "the", "of", "in", "on", "for", "to", "a", "an", "대"}
 WORD_RE = re.compile(r"[^0-9a-z가-힣]+")
@@ -84,7 +85,7 @@ SOURCE_META = {
         "label": "실시간 검색어",
         "short": "실시간",
         "emoji": "📈",
-        "desc": "signal.bz 실시간 검색어 Top 10",
+        "desc": "signal.bz 실시간 검색어",
         "url": SIGNAL_PAGE,
     },
     "news": {
@@ -92,7 +93,7 @@ SOURCE_META = {
         "label": "한국 주요 뉴스",
         "short": "주요 뉴스",
         "emoji": "📰",
-        "desc": "Google 뉴스 한국 주요 뉴스 헤드라인 Top 10",
+        "desc": "Google 뉴스 한국 주요 뉴스 헤드라인",
         "url": NEWS_PAGE,
     },
     "google": {
