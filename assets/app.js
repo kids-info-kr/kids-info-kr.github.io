@@ -966,7 +966,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261226t5') : (DATA_BASE + regionId + '_extra.js?v=20261226t5');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=20261226v1') : (DATA_BASE + regionId + '_extra.js?v=20261226v1');
     s.async = true;
     s.onload = function () {
       var r = window.YookaonData && window.YookaonData.getRegion(regionId);
@@ -2178,9 +2178,14 @@
           var vetTabFilters = ((data.tabs.vet && data.tabs.vet.filters) || [{ id: 'all', label: '전체' }, { id: '반려동물', label: '반려동물' }, { id: '24시', label: '24시' }, { id: '가축', label: '농장동물' }]).map(function (f) {
             return { id: f.id, label: (f.id === '가축' || f.label === '가축') ? '농장동물' : f.label, trust: f.trust };
           });
+          /* 🟢 영업 중 — 요일별 영업시간을 받아 둔 동물병원을 지금 시각 기준으로 거른다(24시는 항상 포함). */
+          if (!vetTabFilters.some(function (f) { return f.id === 'open'; })) {
+            vetTabFilters.splice(1, 0, { id: 'open', label: '🟢 영업 중' });
+          }
+          var vetNow = nowSeoul();
           var vetSubBase = petBase.filter(function (it) { return petCategoryMatch(state.vetKind, it); });
           html += chipGroupHtml('조건', vetTabFilters, 'vetSub', state.vetSub,
-            countChipOptions(vetSubBase, vetTabFilters, petVetDetailMatch));
+            countChipOptions(vetSubBase, vetTabFilters, function (id, it) { return petVetDetailMatch(id, it, vetNow); }));
         }
       } else if (tabDef.kind === 'studio') {
         var studioBase = districtQueryItems('studio', studioHay);
@@ -3492,7 +3497,7 @@
         item.status === 'temp' ? '임시휴업' : '', item.mall ? '복합몰 아울렛 백화점 쇼핑몰' : '', '대형마트 마트 편의점'
       ].join(' '));
     }
-    /* 내 위치 좌표 — 📍 내 주변순(내 위치·이 장소 기준) 활성 상태 → 날씨 칩 '내 위치'의 30분 캐시
+    /* 내 위치 좌표 — 📍 내 주변순(내 위치·이 장소 기준) 활성 상태 → 날씨 칩 '내 위치'의 24시간 캐시
        · 위치를 허용한 적 없으면 null → 선택한 시·군·구/지역 이름으로 검색한다. */
     function martNearbyCoord() {
       if (nearbyActive()) return { lat: geo.lat, lng: geo.lng };
@@ -3500,7 +3505,7 @@
         var raw = window.localStorage && window.localStorage.getItem('yookaon_weather_geo_v1');
         if (raw) {
           var g = JSON.parse(raw);
-          if (g && g.t && Date.now() - g.t <= 30 * 60 * 1000 && isFinite(g.lat) && isFinite(g.lng)) {
+          if (g && g.t && Date.now() - g.t <= 24 * 60 * 60 * 1000 && isFinite(g.lat) && isFinite(g.lng)) {
             return { lat: Number(g.lat), lng: Number(g.lng) };
           }
         }
@@ -3679,11 +3684,25 @@
       if (id === 'hotel') return k === 'hotel' || k === 'both';
       return false;
     }
-    /* 기존 동물병원 조건 필터(반려동물·24시·농장동물) — 동물병원에만 적용된다. */
-    function petVetDetailMatch(id, item) {
+    /* 동물병원 지금 영업 상태 — 24시(h24) 병원은 항상 영업 중, 그 밖에는 네이버 플레이스에서
+       받아 둔 요일별 영업시간(schedule)으로 계산한다. schedule 이 없으면 표시하지 않는다(null). */
+    function vetOpenStatus(item, now) {
+      if (!item) return null;
+      if (item.h24) {
+        return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: '' };
+      }
+      if (item.schedule) return getOpenStatus(item, now || nowSeoul());
+      return null;
+    }
+    /* 기존 동물병원 조건 필터(반려동물·24시·농장동물 + 🟢 영업 중) — 동물병원에만 적용된다. */
+    function petVetDetailMatch(id, item, now) {
       if (!id || id === 'all') return true;
       if (petItemKind(item) !== 'vet') return false;
       if (id === '24시') return !!item.h24;
+      if (id === 'open') {
+        var st = vetOpenStatus(item, now || nowSeoul());
+        return !!(st && st.isOpen);
+      }
       return item.vkind === id;
     }
     function petQueryItems() {
@@ -3716,19 +3735,27 @@
       if (tabs.tour && tabs.festival && tabs.prices) data.counts.prices = priceAllRows(tabs.prices).length;
     }
     function vetHay(item) {
-      return normalize([item.name, '동물병원', item.vkind === '가축' ? '농장동물 가축' : item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone].join(' '));
+      return normalize([item.name, '동물병원', item.vkind === '가축' ? '농장동물 가축' : item.vkind, item.h24 ? '24시' : '', item.district, item.address, item.phone, item.hours || ''].join(' '));
     }
-    function vetCardHtml(item) {
+    function vetCardHtml(item, now) {
       var badges = '<span class="data-badge is-real">' + (item.vkind === '가축' ? '농장동물 진료' : '반려동물') + '</span>' +
         (item.h24 ? '<span class="data-badge is-24">24시</span>' : '');
-      var desc = item.h24
-        ? '24시간 운영 추정 · 방문 전 확인'
-        : (item.vkind === '가축' ? '농장동물 진료 동물병원' : '반려동물 진료 동물병원');
+      var desc = item.vkind === '가축' ? '농장동물 진료 동물병원' : '반려동물 진료 동물병원';
       var saveRow = cardSaveRow('vet', item, '동물병원');
-      /* 접힌 카드: 위치(24시면 주의 문구 함께) 한 줄. 펼치면 소개·후기·문의·주변 주차장.
-         넘길 상세가 없으면 '더보기' 없이 둔다. */
-      var vetSummary = cardSummaryHtml(item.h24 ? esc(desc) : '', item.address, '', reviewSummaryHtml(item));
-      var vetOther =
+      /* 접힌 카드: 지금 영업 상태 한 줄 + 후기 한 줄 + 위치. 펼치면 요일별 영업시간표·소개·문의·주변 주차장.
+         영업시간을 모르는 곳은 상태 줄 없이 두고, 넘길 상세가 없으면 '더보기' 없이 둔다. */
+      var vst = vetOpenStatus(item, now);
+      var vetMain = '';
+      if (vst) {
+        vetMain = '<span class="open-status ' + esc(vst.cls) + '">' + esc(vst.label) + '</span>' +
+          (vst.detail ? ' <span class="card-summary-sub">' + esc(vst.detail) + '</span>' : '');
+      }
+      var vetSummary = cardSummaryHtml(vetMain, item.address, '', reviewSummaryHtml(item));
+      /* 24시 병원은 항상 '24시간 영업'으로 보여 주고, 네이버 시간표가 24시간과 다르면 표를 넣지 않는다. */
+      var vetHours = (item.schedule && (!item.h24 || item.schedule.is24h))
+        ? '<div class="hours-box" role="group" aria-label="운영 시간">' + formatGroupedSchedule(item.schedule) + '</div>'
+        : '';
+      var vetOther = vetHours +
         (item.phone ? '<dl class="info-list">' + factRowsHtml([['문의', item.phone]]) + '</dl>' : '') +
         nearbyParkingHtml(item);
       var vetDetail = vetOther
@@ -3798,10 +3825,11 @@
     }
     function renderVet(tabDef, q) {
       var tab = data.tabs.vet || {};
+      var vnow = nowSeoul();
       var items = petAllItems().filter(function (item) {
         if (!districtMatch(item)) return false;
         if (!petCategoryMatch(state.vetKind, item)) return false;
-        if (!petVetDetailMatch(state.vetSub, item)) return false;
+        if (!petVetDetailMatch(state.vetSub, item, vnow)) return false;
         return matchHay(petHay(item), q);
       });
       items = orderByNear(items);
@@ -3812,7 +3840,7 @@
         return;
       }
       resultArea.innerHTML =
-        listGridHtml(items, function (it) { return petItemKind(it) === 'vet' ? vetCardHtml(it) : petCardHtml(it); }, '곳');
+        listGridHtml(items, function (it) { return petItemKind(it) === 'vet' ? vetCardHtml(it, vnow) : petCardHtml(it); }, '곳');
     }
 
     /* ----- 📸 사진관 탭 (전국 사진관 · 셀프사진관 · 베이비·가족) ----- */
