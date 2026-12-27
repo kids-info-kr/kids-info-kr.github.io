@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔥 요즘 뜨는 검색어·이슈 — 실시간 검색어·한국 주요 뉴스·Google 트렌드 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="실시간 검색어, 한국 주요 뉴스 헤드라인, Google 트렌드 급상승 검색어를 한눈에. 검색어·기사마다 관련 링크와 구글·네이버 검색 바로가기를 함께 모았어요.">
+  <title>🔥 요즘 뜨는 이슈·생활 정보 — 실시간 검색어·한국 주요 뉴스·Google 트렌드 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="실시간 검색어, 한국 주요 뉴스 헤드라인, Google 트렌드 급상승 검색어와 2027년 바뀌는 제도 36가지를 한눈에. 검색어·기사마다 관련 링크와 구글·네이버 검색 바로가기를 함께 모았어요.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +31,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
-  <meta property="og:title" content="🔥 요즘 뜨는 검색어·이슈 — 오늘 뭐하고 놀지?">
-  <meta property="og:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드 급상승 검색어 한눈에">
+  <meta property="og:title" content="🔥 요즘 뜨는 이슈·생활 정보 — 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드와 2027년 바뀌는 제도 36 한눈에">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -42,14 +42,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="🔥 요즘 뜨는 검색어·이슈 — 오늘 뭐하고 놀지?">
-  <meta name="twitter:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드 급상승 검색어 한눈에">
+  <meta name="twitter:title" content="🔥 요즘 뜨는 이슈·생활 정보 — 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="실시간 검색어·한국 주요 뉴스·Google 트렌드와 2027년 바뀌는 제도 36 한눈에">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
   <style>
-    /* 🔥 요즘 뜨는 검색어·이슈 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 그대로, 강조색은 불꽃 주황) */
+    /* 🔥 요즘 뜨는 이슈·생활 정보 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 그대로, 강조색은 불꽃 주황) */
     .tr-main {
       --tr-deep: #B23C12;
       --tr-mid: #E2582B;
@@ -75,6 +75,65 @@
       color: var(--muted);
       letter-spacing: -0.01em;
       line-height: 1.4;
+    }
+
+    /* 📋 2027년 바뀌는 제도 36 — 검색·분류 칩 바로 위 가로 전체 폭 슬림 1줄 바로가기 (2026-12-28) */
+    .tr-policy-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      height: 36px;
+      min-width: 0;
+      margin-top: 10px;
+      padding: 0 11px;
+      background: linear-gradient(90deg, #EEF4FF 0%, #F3EFFF 100%);
+      border: 1px solid #C9D3F5;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(84, 76, 160, 0.08);
+      color: #3A3475;
+      font-size: clamp(10.5px, 2.95vw, 12.6px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+    }
+    .tr-policy-btn:hover,
+    .tr-policy-btn:focus-visible {
+      filter: brightness(0.985);
+      box-shadow: 0 3px 8px rgba(84, 76, 160, 0.15);
+      color: #3A3475;
+    }
+    .tr-policy-btn:active { transform: translateY(1px); }
+    .tr-policy-btn .tp-ico { flex-shrink: 0; font-size: 1.04em; line-height: 1; letter-spacing: 0; }
+    .tr-policy-btn .tp-title { flex-shrink: 0; white-space: nowrap; }
+    .tr-policy-btn .tp-title b { color: #4A3EC4; font-weight: 900; letter-spacing: -0.01em; }
+    .tr-policy-btn .tp-dot { margin-left: auto; flex-shrink: 0; color: #8D88BF; font-weight: 900; letter-spacing: 0; }
+    .tr-policy-btn .tp-sub {
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      font-size: clamp(9.5px, 2.62vw, 10.8px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #6A66A6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tr-policy-btn .tp-arrow {
+      flex-shrink: 0;
+      font-size: 1.08em;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      color: #584FC2;
+    }
+    @media (max-width: 349px) {
+      .tr-policy-btn { height: 33px; padding: 0 9px; gap: 3px; font-size: 10.2px; }
+      .tr-policy-btn .tp-sub { font-size: 9.4px; }
     }
 
     /* 분류 칩 — 2×2 대칭 그리드: 전체 · 📈 실시간 / 📰 주요 뉴스 · 🔥 Google */
@@ -421,9 +480,12 @@
   <main id="main" class="tr-main">
     <section class="tr-hero" aria-labelledby="trTitle">
       <div class="wrap">
-        <p class="eyebrow">실시간 인기 검색어</p>
-        <h1 id="trTitle">🔥 요즘 뜨는 검색어·이슈</h1>
+        <p class="eyebrow">실시간 인기 검색어·생활 정보</p>
+        <h1 id="trTitle">🔥 요즘 뜨는 이슈·생활 정보</h1>
         <p class="tr-base" id="trBase">기준 불러오는 중…</p>
+
+        <!-- 📋 2027년 바뀌는 제도 36 — 검색·분류 칩 바로 위 가로 전체 폭 슬림 1줄 바로가기 (2026-12-28) -->
+        <a class="tr-policy-btn" href="../policy2027/" aria-label="2027년 바뀌는 제도 36 — 12월 31일 마감·육아·세금 정리 보기"><span class="tp-ico" aria-hidden="true">📋</span><span class="tp-title">2027년 바뀌는 제도 <b>36</b></span><span class="tp-dot" aria-hidden="true">·</span><span class="tp-sub" aria-hidden="true">12/31 마감·육아·세금</span><span class="tp-arrow" aria-hidden="true">→</span></a>
 
         <div class="tr-chips" id="trChips" role="group" aria-label="검색어 출처 선택" hidden></div>
 
@@ -436,7 +498,7 @@
       </div>
     </section>
 
-    <section class="tr-body" aria-label="요즘 뜨는 검색어 목록">
+    <section class="tr-body" aria-label="요즘 뜨는 이슈·생활 정보 목록">
       <div class="wrap">
         <div class="tr-list" id="trList"></div>
         <p class="tr-empty" id="trEmpty" hidden></p>
