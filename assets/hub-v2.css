@@ -23,7 +23,7 @@
 
 @media (max-width: 640px) {
   .site-header .header-inner { min-height: 46px; padding-block: 2px; }
-  .hero.hub-v2 { padding: 3px 0 6px; }
+  .hero.hub-v2 { padding: 3px 0 5px; }
 }
 
 /* ---------- 2. 검색창: 흰 알약 + 주황 알약 '검색' ---------- */
@@ -100,6 +100,10 @@
   margin-top: 8px;
 }
 
+@media (max-width: 640px) {
+  .hub-quick { margin-top: 6px; }
+}
+
 .hub-quick-btn {
   display: flex;
   align-items: center;
@@ -147,9 +151,89 @@
 
 .hub-quick-btn:active { transform: translateY(1px); }
 
+/* ---------- 3-1. 📋 2027년 바뀌는 제도 36 — 가로 전체 폭 슬림 1줄 버튼 (2026-12-28 · polbtn) ---------- */
+.hub-quick .hub-policy-btn {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 33px;
+  min-width: 0;
+  padding: 0 12px;
+  background: linear-gradient(90deg, #EEF4FF 0%, #F3EFFF 100%);
+  border: 1px solid #C9D3F5;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(84, 76, 160, 0.08);
+  color: #3A3475;
+  font-size: clamp(11px, 3.12vw, 12.6px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+}
+
+.hub-quick .hub-policy-btn:hover,
+.hub-quick .hub-policy-btn:focus-visible {
+  filter: brightness(0.985);
+  box-shadow: 0 3px 8px rgba(84, 76, 160, 0.15);
+  color: #3A3475;
+}
+
+.hub-quick .hub-policy-btn:active { transform: translateY(1px); }
+
+.hub-quick .hub-policy-btn .hp-ico {
+  flex-shrink: 0;
+  font-size: 1.04em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.hub-quick .hub-policy-btn .hp-title {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hub-quick .hub-policy-btn .hp-title b {
+  color: #4A3EC4;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.hub-quick .hub-policy-btn .hp-sub {
+  margin-left: auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(10px, 2.75vw, 10.8px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #6A66A6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-quick .hub-policy-btn .hp-arrow {
+  flex-shrink: 0;
+  font-size: 1.08em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #584FC2;
+}
+
 @media (max-width: 349px) {
   .hub-quick { gap: 5px; }
   .hub-quick-btn { height: 31px; padding: 0 2px; gap: 2px; font-size: 10px; }
+  .hub-quick .hub-policy-btn { height: 31px; padding: 0 10px; gap: 4px; font-size: 11px; }
+  .hub-quick .hub-policy-btn .hp-sub { font-size: 10px; }
+}
+
+@media (min-width: 700px) {
+  .hub-quick .hub-policy-btn { height: 38px; padding: 0 16px; font-size: 13.4px; }
+  .hub-quick .hub-policy-btn .hp-sub { font-size: 11px; }
 }
 
 /* ---------- 4. 섹션 제목 ('우리 동네 카테고리') + 📍 내 지역 칩 ---------- */
@@ -168,6 +252,10 @@
   justify-content: space-between;
   gap: 8px;
   margin: 13px 0 7px;
+}
+
+@media (max-width: 640px) {
+  .hub-cats-head { margin: 11px 0 6px; }
 }
 
 .hub-cats-head .hub-sec-title {
@@ -206,7 +294,7 @@
 }
 
 @media (max-width: 349px) {
-  .hub-cats-head { gap: 6px; }
+  .hub-cats-head { gap: 6px; margin: 8px 0 5px; }
   .hub-region-chip { height: 28px; padding: 0 21px 0 8px; background-position: right 7px center; }
 }
 
@@ -216,6 +304,10 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px 0;
   margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .hub-v2 .hero-cats { gap: 8px 0; }
 }
 
 .hub-v2 .hero-cats li {
@@ -342,6 +434,10 @@
   overflow: hidden;
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+@media (max-width: 640px) {
+  .hub-events-card { margin-top: 11px; }
 }
 
 /* 은은한 원형 광택 */
@@ -473,6 +569,10 @@
   padding: 10px 0 0;
 }
 
+@media (max-width: 640px) {
+  .goldbox-wrap { padding-top: 8px; }
+}
+
 .goldbox-disclosure {
   margin-top: 5px;
   white-space: nowrap;
@@ -517,22 +617,23 @@
 }
 
 @media (max-width: 640px) {
-  .rocketfresh-banner { min-height: 40px; margin-top: 5px; padding: 5px 7px 5px 11px; }
+  .rocketfresh-banner { min-height: 40px; margin-top: 4px; padding: 5px 7px 5px 11px; }
 }
 
 /* 320 좁은 화면(320×700): 첫 화면 안에 골드박스 + 로켓프레시가 떠 있는 '기능·장소 요청' 버튼 위까지 올라오도록
    색·모양은 그대로 두고 세로 여백만 살짝 줄인다 (hub4) */
 @media (max-width: 349px) {
-  .hub-cats-head { margin: 10px 0 6px; }
-  .hub-v2 .hero-cats { gap: 7px 0; }
-  .hub-events-card { margin-top: 10px; min-height: 58px; }
-  .goldbox-wrap { padding-top: 6px; }
-  .goldbox-banner { padding: 9px 11px; gap: 5px 8px; }
+  .hero.hub-v2 { padding-bottom: 4px; }
+  .hub-cats-head { margin: 8px 0 5px; }
+  .hub-v2 .hero-cats { gap: 3px 0; margin-top: 0; }
+  .hub-events-card { margin-top: 8px; min-height: 52px; }
+  .goldbox-wrap { padding-top: 4px; }
+  .goldbox-banner { padding: 6px 10px; gap: 5px 8px; }
   .goldbox-copy { gap: 3px; }
   .goldbox-time { padding: 2px 3px 1px; }
   .goldbox-time small { font-size: 0.5rem; line-height: 1; }
   .goldbox-side { gap: 4px; }
-  .rocketfresh-banner { margin-top: 4px; }
+  .rocketfresh-banner { margin-top: 3px; }
 }
 
 /* ---------- 8. 내 저장 · 앱 설치 · 친구에게 추천 도구 줄 (골드박스 아래) ---------- */
