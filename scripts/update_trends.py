@@ -13,14 +13,17 @@
      https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko
      · 순위 1~20 · 제목(끝에 붙는 " - 언론사" 접미사는 분리해 sourceName 배지로)
      · 원문 링크(link) · pubDate → KST · 한글 제목만 채택
-  3) Google 트렌드 한국 「Daily Search Trends」 RSS (내려주는 만큼 — 보통 10개)
+  3) Google 트렌드 한국 「Daily Search Trends」 RSS (한국어만 최대 10개)
      https://trends.google.com/trending/rss?geo=KR
      · 순위(item 순서) · 검색어(title) · 대략 검색량(ht:approx_traffic) · 시각(pubDate → KST)
      · 대표 썸네일(ht:picture) · 관련 뉴스(ht:news_item 1~3건)
      · Google 이 가끔 검색어와 무관한 뉴스(예: 풀럼 대 브라이턴 아래 일본 방위비 기사)를
        붙여 주므로, 뉴스 제목에 검색어 토큰이 하나도 걸리지 않으면 그 기사는 버린다.
+     · 검색어·뉴스 제목에 한글(가-힣)이 최소 1자 있으면서 한자(一-龥)·일본어 가나(ぁ-ヿ)·
+       태국어(฀-๿)·아랍어(؀-ۿ)·키릴(Ѐ-ӿ)·확장 라틴(À-ỹ 등 베트남어 성조 문자)이
+       하나라도 섞여 있으면 즉시 제외한다(순수 한국어 항목만 최대 10건).
 
-각 소스는 실제로 내려주는 만큼 최대 TOP_N(20)개까지 저장한다.
+각 소스는 실제로 내려주는 만큼 최대 TOP_N(20)개까지 저장한다(Google 트렌드는 최대 10개).
 각 소스는 개별 실패해도 나머지 소스는 그대로 저장한다(세 소스 모두 비면 종료코드 1).
 
 모든 카드에는 구글 검색(`https://www.google.com/search?q=...`) · 네이버 검색
@@ -67,14 +70,24 @@ SIGNAL_PAGE = "https://signal.bz/"
 NEWS_RSS = "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"
 NEWS_PAGE = "https://news.google.com/?hl=ko&gl=KR&ceid=KR:ko"
 
-HEADER = "/* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국) 급상승 검색어 (소스별 최대 20개) */"
+HEADER = "/* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국·순수 한국어 최대 10개) 급상승 검색어 */"
 NS = {"ht": "https://trends.google.com/trending/rss"}
 
 TOP_N = 20                 # 소스별 최대 항목 수 (실제 내려주는 만큼만 저장)
+GOOGLE_KEEP_MAX = 10       # Google 트렌드는 순수 한국어 항목만 최대 10건
 NEWS_KEEP_MAX = 3          # 저장해 두는 관련 기사 최대 수 (화면에는 2줄까지 보여 준다)
 STOP_TOKENS = {"vs", "v", "and", "the", "of", "in", "on", "for", "to", "a", "an", "대"}
 WORD_RE = re.compile(r"[^0-9a-z가-힣]+")
 HANGUL_RE = re.compile(r"[가-힣]")
+# 한국어 전용 필터: 한글·기본 ASCII 외 외국어 문자가 하나라도 있으면 제외
+FOREIGN_SCRIPT_RES = (
+    re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]"),              # 한자(중국어)
+    re.compile(r"[\u3041-\u30ff]"),                           # 일본어 히라가나·가타카나
+    re.compile(r"[\u0e00-\u0e7f]"),                           # 태국어
+    re.compile(r"[\u0600-\u06ff\u0750-\u077f]"),             # 아랍어
+    re.compile(r"[\u0400-\u04ff]"),                           # 키릴 문자
+    re.compile(r"[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u1e00-\u1eff]"),  # 확장 라틴(베트남어 성조 등)
+)
 PRESS_SUFFIX_RE = re.compile(r"\s+-\s+([^-]{1,40})$")
 
 # 저장 순서 고정: signal → news → google
@@ -150,6 +163,17 @@ def make_time_label(dt_kst, now_kst):
     if dt_kst.date() == now_kst.date():
         return dt_kst.strftime("%H:%M")
     return dt_kst.strftime("%m/%d %H:%M")
+
+
+def has_foreign_script(s):
+    """한자·일본어 가나·태국어·아랍어·키릴·확장 라틴 문자가 하나라도 있으면 True."""
+    return any(rx.search(s or "") for rx in FOREIGN_SCRIPT_RES)
+
+
+def is_pure_korean(s):
+    """한글이 최소 1자 있고 외국어 문자가 섞여 있지 않은 순수 한국어인지."""
+    s = clean_text(s)
+    return bool(s) and bool(HANGUL_RE.search(s)) and not has_foreign_script(s)
 
 
 def google_search_url(q):
@@ -311,6 +335,8 @@ def parse_google(xml_bytes, now_kst):
         keyword = clean_text(it.findtext("title"))
         if not keyword:
             continue
+        if not is_pure_korean(keyword):
+            continue  # 한글 없는 외국어 검색어(天气·天気·태국어·베트남어 등)는 제외
         traffic = format_traffic(it.findtext("ht:approx_traffic", namespaces=NS))
         dt = parse_pubdate(it.findtext("pubDate"), now_kst) or now_kst
 
@@ -321,6 +347,8 @@ def parse_google(xml_bytes, now_kst):
             ns_ = clean_text(ni.findtext("ht:news_item_source", namespaces=NS))
             if not nt or not nu.startswith("http"):
                 continue
+            if not is_pure_korean(nt):
+                continue  # 외국어 뉴스 제목은 제외
             if not news_relevant(keyword, nt):
                 continue
             news.append({"title": nt, "url": nu, "source": ns_ or urllib.parse.urlparse(nu).netloc})
@@ -342,7 +370,7 @@ def parse_google(xml_bytes, now_kst):
             item["image"] = pic
         item.update(search_links(keyword))
         items.append(item)
-        if len(items) >= TOP_N:
+        if len(items) >= GOOGLE_KEEP_MAX:
             break
     return items
 
