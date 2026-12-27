@@ -6,7 +6,7 @@
    · 빠른 바로가기 1줄 4칸 컴팩트 그리드 (가로 스크롤 없음 · hub3)
    · '우리 동네 카테고리' + 📍 내 지역 칩 · 4열×3줄 파스텔 원형 아이콘 12개 (.hero-cats 그대로 사용)
    · '오늘의 할인·행사' 진한 코랄~주황 강조 배너 + 흰 알약 '보기 →' (hub3 · 중복 알약 제거)
-   · 골드박스 · 하루 특가 (크림 카드) / 로켓프레시 / 공시문
+   · 골드박스 · 하루 특가 (style.css 원본 진한 노랑 복원) / 로켓프레시 라인 카드 / 공시문
    style.css · app.js · home-region.js 는 건드리지 않는다.
    ========================================================================== */
 
@@ -133,10 +133,16 @@
   white-space: nowrap;
 }
 
+/* ③ 연한 파스텔 틴트 포인트 (hub4 · 글자색은 진회갈색 유지) */
+.hub-quick-btn.is-trends { background: #FFF2EE; border-color: #F8CFC4; }
+.hub-quick-btn.is-forest { background: #EEF8F0; border-color: #C8E6CD; }
+.hub-quick-btn.is-market { background: #FFF8E6; border-color: #F2DDA8; }
+.hub-quick-btn.is-babyfree { background: #EEF6FF; border-color: #C6DEF7; }
+
 .hub-quick-btn:hover,
 .hub-quick-btn:focus-visible {
-  border-color: #F4B39E;
-  background: #FFFBF7;
+  filter: brightness(0.975);
+  box-shadow: 0 3px 8px rgba(104, 66, 36, 0.10);
 }
 
 .hub-quick-btn:active { transform: translateY(1px); }
@@ -243,10 +249,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  font-size: 25px;
+  font-size: 27px;
   line-height: 1;
   flex-shrink: 0;
   transition: transform 0.15s;
@@ -279,27 +285,27 @@
   border-radius: 14px;
 }
 
-/* 시안의 은은한 파스텔 배색 (하늘·연살구·연두·연보라·연분홍·연노랑) */
-.hub-v2 .hero-cats li:nth-child(1) .hc-emoji { background: #D8EBFA; }
-.hub-v2 .hero-cats li:nth-child(2) .hc-emoji { background: #FCE2CB; }
-.hub-v2 .hero-cats li:nth-child(3) .hc-emoji { background: #D4F4DF; }
-.hub-v2 .hero-cats li:nth-child(4) .hc-emoji { background: #EFDFFA; }
-.hub-v2 .hero-cats li:nth-child(5) .hc-emoji { background: #FDDFDF; }
-.hub-v2 .hero-cats li:nth-child(6) .hc-emoji { background: #DDE5FA; }
-.hub-v2 .hero-cats li:nth-child(7) .hc-emoji { background: #D8EFF5; }
-.hub-v2 .hero-cats li:nth-child(8) .hc-emoji { background: #FDEEC3; }
-.hub-v2 .hero-cats li:nth-child(9) .hc-emoji { background: #EFE1FB; }
-.hub-v2 .hero-cats li:nth-child(10) .hc-emoji { background: #DBF4D6; }
-.hub-v2 .hero-cats li:nth-child(11) .hc-emoji { background: #FEE0DE; }
-.hub-v2 .hero-cats li:nth-child(12) .hc-emoji { background: #DBE8F9; }
+/* ② 파스텔 원형 배경 톤 통일 (hub4 · 채도 68% · 밝기 90% 한 톤으로 정돈 · 색상환은 기존 순서 유지) */
+.hub-v2 .hero-cats li:nth-child(1) .hc-emoji { background: #D4E7F7; }
+.hub-v2 .hero-cats li:nth-child(2) .hc-emoji { background: #F7E4D4; }
+.hub-v2 .hero-cats li:nth-child(3) .hc-emoji { background: #D4F7E0; }
+.hub-v2 .hero-cats li:nth-child(4) .hc-emoji { background: #E7D4F7; }
+.hub-v2 .hero-cats li:nth-child(5) .hc-emoji { background: #F7D4D9; }
+.hub-v2 .hero-cats li:nth-child(6) .hc-emoji { background: #D4DBF7; }
+.hub-v2 .hero-cats li:nth-child(7) .hc-emoji { background: #D4F1F7; }
+.hub-v2 .hero-cats li:nth-child(8) .hc-emoji { background: #F7EED4; }
+.hub-v2 .hero-cats li:nth-child(9) .hc-emoji { background: #EFD4F7; }
+.hub-v2 .hero-cats li:nth-child(10) .hc-emoji { background: #DAF7D4; }
+.hub-v2 .hero-cats li:nth-child(11) .hc-emoji { background: #F7D9D4; }
+.hub-v2 .hero-cats li:nth-child(12) .hc-emoji { background: #D4E2F7; }
 
 @media (max-width: 349px) {
   .hub-v2 .hero-cats { gap: 8px 0; }
-  .hub-v2 .hero-cats .hc-emoji { width: 46px; height: 46px; font-size: 23px; }
+  .hub-v2 .hero-cats .hc-emoji { width: 48px; height: 48px; font-size: 25px; }
 }
 
 @media (min-width: 700px) {
-  .hub-v2 .hero-cats .hc-emoji { width: 54px; height: 54px; font-size: 27px; }
+  .hub-v2 .hero-cats .hc-emoji { width: 56px; height: 56px; font-size: 28px; }
   .hub-v2 .hero-cats a { font-size: 13.5px; gap: 6px; }
   /* 넓은 화면에서는 히어로·골드박스·도구 줄을 같은 폭(720px)으로 가운데 정렬해 4×3 원형 아이콘이 흩어져 보이지 않게 한다 */
   .hero.hub-v2 .wrap,
@@ -451,133 +457,11 @@
   .hub-events-card .heb-cta { padding: 7px 9px; font-size: 0.72rem; }
 }
 
-/* ---------- 7. 골드박스 · 하루 특가 (크림 카드) ---------- */
+/* ---------- 7. 🟡 골드박스 · 하루 특가 (style.css 원본 진한 노랑 복원 · hub4) ---------- */
+/* hub2의 크림 카드 덮어쓰기를 제거했다 — 배경(#FFE600→#FFD400)·진갈색 배지(#3A2A14 / #FFE445)·
+   흰 타이머 박스·진갈색 CTA·공시문까지 모두 style.css 원본 규칙을 그대로 쓴다. */
 .goldbox-wrap {
   padding: 10px 0 0;
-}
-
-.goldbox-banner {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  gap: 7px;
-  padding: 11px 12px 12px 13px;
-  border: 1.5px solid #F4E3A6;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #FFFBE8 0%, #FFF4D2 100%);
-  color: var(--ink);
-  box-shadow: 0 5px 14px rgba(170, 128, 0, 0.10);
-}
-
-.goldbox-banner:hover {
-  box-shadow: 0 7px 18px rgba(170, 128, 0, 0.16);
-}
-
-.goldbox-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.goldbox-ico {
-  flex-shrink: 0;
-  font-size: 25px;
-  line-height: 1;
-}
-
-.goldbox-badge {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: block;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #2A211B;
-  font-size: clamp(0.88rem, 4.1vw, 1.06rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.goldbox-cta {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: #2A211B;
-  color: #FFFFFF;
-  font-size: clamp(0.68rem, 3.05vw, 0.78rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.goldbox-sub {
-  display: block;
-  max-width: 100%;
-  font-size: clamp(0.66rem, 2.95vw, 0.78rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  color: #6E5F4D;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.goldbox-timer {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 12px 5px 10px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  box-shadow: inset 0 -2px 0 rgba(58, 42, 20, 0.07), 0 1px 3px rgba(90, 60, 20, 0.06);
-}
-
-.goldbox-timer::before {
-  content: "⏱";
-  margin-right: 3px;
-  font-size: 0.96rem;
-  line-height: 1;
-}
-
-.goldbox-time {
-  flex-direction: row;
-  min-width: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.goldbox-time b {
-  font-size: clamp(1.02rem, 4.6vw, 1.22rem);
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  line-height: 1.1;
-  color: #2A1B06;
-  font-variant-numeric: tabular-nums;
-}
-
-.goldbox-time small { display: none; }
-
-.goldbox-colon {
-  margin-top: 0;
-  font-size: clamp(0.95rem, 4.2vw, 1.1rem);
-  font-weight: 900;
-  line-height: 1;
-  color: #2A1B06;
 }
 
 .goldbox-disclosure {
@@ -585,17 +469,46 @@
   white-space: nowrap;
 }
 
-@media (max-width: 349px) {
-  .goldbox-banner { padding: 10px 10px 11px 11px; gap: 6px; }
-  .goldbox-top { gap: 6px; }
-  .goldbox-ico { font-size: 22px; }
-  .goldbox-badge { font-size: 0.84rem; }
-  .goldbox-cta { padding: 7px 10px; font-size: 0.66rem; }
-  .rocketfresh-banner { min-height: 44px; margin-top: 6px; padding: 7px 10px 7px 12px; }
+/* 🚀 로켓프레시 — 얇고 깔끔한 라인 카드 (① 배너 색 대비 강약 조절 · hub4)
+   오늘의 할인·행사(진한 코랄) + 골드박스(진한 노랑)와 시선이 싸우지 않도록 과한 배경 채우기를 빼고
+   흰 바탕 + 얇은 테두리만 남긴다. */
+.rocketfresh-banner {
+  min-height: 42px;
+  margin-top: 6px;
+  padding: 6px 8px 6px 13px;
+  border: 1px solid #E3DCD3;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: #3B3129;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rocketfresh-banner:hover {
+  transform: none;
+  border-color: #D6CCC1;
+  box-shadow: 0 3px 10px rgba(104, 66, 36, 0.08);
+}
+
+.rocketfresh-brand {
+  color: #2E8B57;
+  font-size: clamp(0.84rem, 3.7vw, 0.96rem);
+}
+
+.rocketfresh-sub {
+  color: #7C6F63;
+  font-weight: 600;
+}
+
+.rocketfresh-cta {
+  padding: 5px 10px;
+  background: #EEF4FF;
+  color: #2563C9;
+  font-size: 0.7rem;
 }
 
 @media (max-width: 640px) {
-  .rocketfresh-banner { min-height: 44px; margin-top: 6px; padding: 7px 10px 7px 12px; }
+  .rocketfresh-banner { min-height: 40px; margin-top: 5px; padding: 5px 7px 5px 11px; }
 }
 
 /* ---------- 8. 내 저장 · 앱 설치 · 친구에게 추천 도구 줄 (골드박스 아래) ---------- */
