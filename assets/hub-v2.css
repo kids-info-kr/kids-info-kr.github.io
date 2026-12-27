@@ -511,6 +511,21 @@
   .rocketfresh-banner { min-height: 40px; margin-top: 5px; padding: 5px 7px 5px 11px; }
 }
 
+/* 320 좁은 화면(320×700): 첫 화면 안에 골드박스 + 로켓프레시가 떠 있는 '기능·장소 요청' 버튼 위까지 올라오도록
+   색·모양은 그대로 두고 세로 여백만 살짝 줄인다 (hub4) */
+@media (max-width: 349px) {
+  .hub-cats-head { margin: 10px 0 6px; }
+  .hub-v2 .hero-cats { gap: 7px 0; }
+  .hub-events-card { margin-top: 10px; min-height: 58px; }
+  .goldbox-wrap { padding-top: 6px; }
+  .goldbox-banner { padding: 9px 11px; gap: 5px 8px; }
+  .goldbox-copy { gap: 3px; }
+  .goldbox-time { padding: 2px 3px 1px; }
+  .goldbox-time small { font-size: 0.5rem; line-height: 1; }
+  .goldbox-side { gap: 4px; }
+  .rocketfresh-banner { margin-top: 4px; }
+}
+
 /* ---------- 8. 내 저장 · 앱 설치 · 친구에게 추천 도구 줄 (골드박스 아래) ---------- */
 .hub-tools {
   padding: 10px 0 0;
