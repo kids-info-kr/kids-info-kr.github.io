@@ -1,5 +1,5 @@
 /* ==========================================================================
-   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-27 KST 확인)
+   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-28 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
    · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership) · title
@@ -9,33 +9,9 @@
      updatedAt 을 바꾸고, 끝난 행사는 지우지 말고 새 행사를 더한다(자동 숨김).
    ========================================================================== */
 window.EVENTS_TODAY = {
-  updatedAt: '2026-12-27',
+  updatedAt: '2026-12-28',
   items: [
     /* ── ☕ 카페·디저트 ───────────────────────────────────────────── */
-    {
-      id: 'br-xmas-cake-40',
-      brand: '배스킨라빈스',
-      cat: 'bakery',
-      title: '크리스마스 케이크 최대 40% 혜택',
-      condition: '현장 23,000원↑ + 해피앱 15% + 카카오·네이버페이 30% 중복 · 일부 매장 제외 · 소진 시 종료',
-      startDate: '2026-12-18',
-      endDate: '2026-12-27',
-      where: "🏪 매장 현장 · 해피앱 바코드 · 카카오페이 · 네이버페이",
-      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=680',
-      source: '배스킨라빈스 공식'
-    },
-    {
-      id: 'br-barra-week',
-      brand: '배스킨라빈스',
-      cat: 'bakery',
-      title: '12월 Super 배라위크 — 레디팩 2+2·아메리카노 1+1',
-      condition: '레디팩 2개→1개 추가(네이버페이 QR 전액 결제 시 2+2, 4개 23,800원) · 아메리카노 R/L 1+1 · 오가닉·미니·캐릭터컵 제외 · 일부 매장 제외',
-      startDate: '2026-12-21',
-      endDate: '2026-12-27',
-      where: "🏪 매장 현장 · 네이버페이 QR(레디팩 2+2)",
-      url: 'https://baskinrobbins.co.kr/play/event/view.php?category=A&seq=677',
-      source: '배스킨라빈스 공식'
-    },
     {
       id: 'starbucks-npay',
       brand: '스타벅스',
@@ -97,18 +73,6 @@ window.EVENTS_TODAY = {
       source: '컴포즈커피 공식'
     },
     {
-      id: 'tourles-coupang-cake',
-      brand: '뚜레쥬르',
-      cat: 'bakery',
-      title: '쿠팡이츠 케이크 22종 최대 1만원 할인',
-      condition: '쿠팡이츠 와우회원 · 케이크 22종 최대 1만원 할인 · 쿠팡이츠 앱 뚜레쥬르 매장 주문 · 무료배달',
-      startDate: '2026-12-21',
-      endDate: '2026-12-27',
-      where: "🛵 쿠팡이츠 앱 (와우회원)",
-      url: 'https://news.coupang.com/archives/69732/',
-      source: '쿠팡이츠·뚜레쥬르'
-    },
-    {
       id: 'br-31day-preorder',
       brand: '배스킨라빈스',
       cat: 'bakery',
@@ -120,38 +84,50 @@ window.EVENTS_TODAY = {
       url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=684',
       source: '배스킨라빈스 공식'
     },
+    {
+      id: 'br-diy-mochi',
+      brand: '배스킨라빈스',
+      cat: 'bakery',
+      title: 'DIY 모찌 플레이 파티 사전예약 5천원 OFF',
+      condition: '정가 28,000원→사전예약 23,000원 · 싱글레귤러 2+주니어 2스쿱·모찌피 4장·카다이프·팝핑캔디·데코펜 구성 · 픽업 12/31~1/3 · 결제금액 1% 해피포인트 · 타 할인 중복 불가 · 일부 점포 제외',
+      startDate: '2026-12-23',
+      endDate: '2026-12-30',
+      where: "📱 해피오더·배스킨라빈스 앱 사전예약 → 매장 픽업",
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=681',
+      source: '배스킨라빈스 공식'
+    },
+    {
+      id: 'starbucks-sweet-delights',
+      brand: '스타벅스',
+      cat: 'bakery',
+      title: '스위트 딜라이츠 — 앱 온라인 스토어 푸드 10~15% 할인',
+      condition: '베이컨 치즈 프렌치 토스트·바비큐 치킨 치즈 치아바타 10% · 파베 초콜릿 세트 15% · 티라미수 롤케이크 10% · 2만원↑ 6% 장바구니 쿠폰(최대 3천원) · 앱 온라인 스토어만(매장 카운터 제외)',
+      startDate: '2026-12-17',
+      endDate: '2026-12-31',
+      where: "📱 스타벅스 앱 온라인 스토어",
+      url: 'https://www.shinsegaegroupnewsroom.com/sweet-delights-special-exhibition/',
+      source: '스타벅스 공식'
+    },
 
     /* ── 🍔 외식 ──────────────────────────────────────────────────── */
     {
-      id: 'mcd-truffle-burger',
+      id: 'mcd-lucky-burger',
       brand: '맥도날드',
       cat: 'food',
-      title: '크리스마스 트러플 치즈 버거 2종 출시',
-      condition: '트러플 치즈 버거 2종 + 트러플 후라이(+700원) · 맥런치 10:30~14:00 · 양주휴게소 제외',
-      startDate: '2026-11-26',
-      endDate: '2026-12-27',
-      where: "🏪 매장 방문 (맥런치 10:30~14:00)",
-      url: 'https://mcdonalds.co.kr/kor/promotion/list',
+      title: '행운버거 골드·골드 스페셜 출시 (+컬리 후라이·골드 맥피즈)',
+      condition: '행운버거 골드(갈릭 소스)·골드 스페셜(해시브라운 추가) · 1개당 100원 기부 · 골드 스페셜팩(카리나 포토카드 3종) 12/28 10:30~소진 시 · 버거 10:30~새벽 4시 · 골드 맥피즈 24시간 · 양주휴게소 제외 · 종료일 미정(매장별 소진 시)',
+      startDate: '2026-12-28',
+      endDate: '2027-01-31',
+      where: "🏪 매장 카운터·키오스크·맥드라이브 · 📱 M오더·딜리버리(스페셜팩 제외)",
+      url: 'https://www.mcdonalds.co.kr/kor/promotion/detail/5BC9C7',
       source: '맥도날드 공식'
-    },
-    {
-      id: 'bk-awards-2026',
-      brand: '버거킹',
-      cat: 'food',
-      title: '2026 버거킹 어워즈 수상 메뉴 최대 40%',
-      condition: '공식 앱 쿠폰 6종 — 와퍼 세트 9,700원 · 롱치킨버거 세트 7,000원 · 킹오더·매장 키오스크 바코드 · 일부 매장 제외',
-      startDate: '2026-12-21',
-      endDate: '2026-12-27',
-      where: "📱 버거킹 공식 앱 쿠폰 · 킹오더·매장 키오스크",
-      url: 'https://www.burgerking.co.kr/event/ongoing/',
-      source: '버거킹 공식'
     },
     {
       id: 'bk-2for-6000',
       brand: '버거킹',
       cat: 'food',
       title: '햄버거 2개 6,000원 · 7,000원 (2FOR)',
-      condition: '와퍼주니어·불고기 2개 6,000원 / 콰트로치즈·롱치킨 2개 7,000원 · 1인 5개 · 배달·45개 매장 제외',
+      condition: '와퍼주니어·불고기와퍼주니어 2개 6,000원 / 콰트로치즈와퍼주니어·롱치킨버거 2개 7,000원 · 세트 +3,000원 · 1인 5개 · 배달·예약·45개 매장 제외',
       startDate: '2026-12-21',
       endDate: '2027-01-05',
       where: "🏪 매장 방문 주문 전용",
@@ -169,18 +145,6 @@ window.EVENTS_TODAY = {
       where: "💬 카카오톡 선물하기",
       url: 'https://www.segye.com/newsView/20261226501452',
       source: '버거킹·세계일보'
-    },
-    {
-      id: 'bk-delivery-4000',
-      brand: '버거킹',
-      cat: 'food',
-      title: '딜리버리 21,000원↑ 주문 시 4,000원 할인',
-      condition: '버거킹 공식 앱 딜리버리(배달)만 · 21,000원 이상 주문 시 주문당 4,000원 할인 · 매장 주문 불가 · 타 쿠폰·프로모션 중복 불가 · 서울역·공항·휴게소 등 28개 매장 제외',
-      startDate: '2026-12-21',
-      endDate: '2026-12-27',
-      where: "📱 버거킹 공식 앱 딜리버리(배달)",
-      url: 'https://www.burgerking.co.kr/event/ongoing/',
-      source: '버거킹 공식'
     },
     {
       id: 'lotteria-dec-coupon',
@@ -234,8 +198,8 @@ window.EVENTS_TODAY = {
       id: 'baemin-bbajjang',
       brand: '배달의민족',
       cat: 'food',
-      title: '12월 배짱할인 반값딜',
-      condition: '맥도날드 더블불고기버거·처갓집 반반치킨·노랑통닭 후라이드·노모어피자 50% · 배민 앱 선착순',
+      title: '12월 배짱할인 — 반값딜·2,026원 딜',
+      condition: '맥도날드 더블불고기버거·처갓집 반반치킨·노랑통닭 후라이드·노모어피자 50%(~12/31) · 12/28~30 노브랜드버거 그릴드 불고기 버거 세트 2,026원(선착순) · 매일 오늘의 핫딜 최대 30% · 배민 앱 선착순',
       startDate: '2026-12-14',
       endDate: '2026-12-31',
       where: "📱 배민 앱 선착순",
@@ -253,30 +217,6 @@ window.EVENTS_TODAY = {
       where: "🛵 쿠팡이츠 앱 (와우회원)",
       url: 'https://news.coupang.com/archives/69732/',
       source: '쿠팡이츠 공식'
-    },
-    {
-      id: 'momstouch-baemin-9000',
-      brand: '맘스터치',
-      cat: 'food',
-      title: '배달의민족 최대 9,000원 할인 (2만원↑)',
-      condition: '배달의민족 2만원 이상 주문 시 선착순 최대 9,000원 할인 · 계정·회원별 혜택 상이',
-      startDate: '2026-12-25',
-      endDate: '2026-12-27',
-      where: "🛵 배달의민족 앱",
-      url: 'https://deal.modunow.com/e/003576db43/',
-      source: '맘스터치 공식·모두의혜택'
-    },
-    {
-      id: 'momstouch-tteonggyeo-3000',
-      brand: '맘스터치',
-      cat: 'food',
-      title: '땡겨요 3,000원 할인 (첫 주문 최대 8,000원)',
-      condition: '18,400원 이상 주문 시 기본 3,000원 · 첫 주문 최대 8,000원',
-      startDate: '2026-12-14',
-      endDate: '2026-12-27',
-      where: "🛵 땡겨요 앱",
-      url: 'https://deal.modunow.com/e/b3dc18c36b/',
-      source: '모두의혜택'
     },
     {
       id: 'momstouch-peachset-5000',
@@ -389,6 +329,18 @@ window.EVENTS_TODAY = {
       source: '세븐일레븐 발표'
     },
     {
+      id: 'seven-wine-festival',
+      brand: '세븐일레븐',
+      cat: 'mart',
+      title: '스몰 럭셔리 와인대전 — 와인·위스키 173종 최대 40%',
+      condition: '산타리타 트리플C 리미티드·글렌모렌지 12년(350ml) 2종 40%(45,500·49,900원) · 나머지 171종 20~30% · 지정 결제수단 · 하나카드 와인·샴페인 100종 최대 30% 즉시할인 별도',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🏪 세븐일레븐 매장 · 토스페이 · 네이버페이 · 삼성·하나·우리·농협카드",
+      url: 'https://www.etnews.com/20261216000080',
+      source: '세븐일레븐·전자신문'
+    },
+    {
       id: 'emart-33rd-2',
       brand: '이마트',
       cat: 'mart',
@@ -413,16 +365,16 @@ window.EVENTS_TODAY = {
       source: '롯데마트 발표'
     },
     {
-      id: 'homeplus-express-3000',
+      id: 'homeplus-express-merry-berry',
       brand: '홈플러스 익스프레스',
       cat: 'mart',
-      title: '3만원↑ 구매 시 3,000원 할인쿠폰 (선착순 10만)',
-      condition: '전 점포 구매 고객 선착순 10만 명 지급(~27일) · 3만원 이상 결제 시 사용(12/24~2027/1/3) · 홈플러스 대형마트 67곳은 임시휴업 중',
-      startDate: '2026-12-18',
-      endDate: '2026-12-27',
-      where: "🏪 홈플러스 익스프레스 매장",
-      url: 'https://www.etnews.com/20261218000098',
-      source: '홈플러스 익스프레스 발표'
+      title: '메리 베리 홈파티 — 보리 먹인 돼지 삼겹살 1kg 반값 12,450원',
+      condition: '캐나다산 보리 먹인 삼겹살·목심 1kg 24,900→12,450원(마이홈플러스 멤버특가) · 12Brix 맛난이사과 5~9입 8,900원 · 12/28 하루특가 사과 2kg 7,950원 · 대형마트 67곳은 임시휴업 중',
+      startDate: '2026-12-23',
+      endDate: '2026-12-29',
+      where: "🏪 홈플러스 익스프레스 매장 · 📱 마이홈플러스 멤버",
+      url: 'https://my.homeplus.co.kr/leaflet',
+      source: '홈플러스 익스프레스 전단'
     },
 
     /* ── ⛽ 주유 ──────────────────────────────────────────────────── */
@@ -511,6 +463,18 @@ window.EVENTS_TODAY = {
       where: "📱 T멤버십 앱 (VIP)",
       url: 'https://news.sktelecom.com/234089',
       source: 'SKT T멤버십'
+    },
+    {
+      id: 'skt-vip-pick-baskin-quota',
+      brand: 'SKT T멤버십',
+      cat: 'membership',
+      title: 'VIP PICK — 배스킨라빈스 쿼터 7,000원 할인',
+      condition: 'VIP 고객 선착순 3만 명 쿠폰 · T 멤버십 앱 > VIP PICK > 배스킨라빈스 쿠폰 다운로드 · 매장 현장 쿼터 구매 시 7,000원 할인 · 다른 VIP PICK 혜택 선택 시 불가 · 타 할인 중복 불가 · 일부 점포 제외',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "📱 T멤버십 앱 VIP PICK · 🏪 배스킨라빈스 매장",
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=661',
+      source: '배스킨라빈스·SKT T멤버십'
     },
     {
       id: 'lguplus-gongcha',
