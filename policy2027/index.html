@@ -105,6 +105,15 @@
     }
     .po-deadline .dl-emoji { flex: 0 0 auto; line-height: 1.4; }
     .po-deadline b { color: #8F5A12; font-weight: 900; }
+    .po-deadline .dl-more {
+      display: inline-block;
+      margin-left: 2px;
+      color: #8F5A12;
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
 
     /* 검색창 */
     .po-search { position: relative; display: block; margin-top: 9px; }
@@ -393,6 +402,129 @@
       font-weight: 900;
     }
 
+    /* 💰 연말 금융 체크: 기존 ISA vs 2027 생산적금융 ISA */
+    .po-isa { border-color: #BFD9EE; background: linear-gradient(180deg, #F7FBFF 0%, #FFFFFF 46%); }
+    .po-isa h2 { align-items: flex-start; }
+    .po-isa-h {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin: 9px 0 0;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .po-isa-when {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--po-honey-soft);
+      color: var(--po-honey);
+      font-size: 0.63rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .po-isa-why { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .po-isa-why li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-isa-why li > span { flex: 1 1 auto; min-width: 0; }
+    .po-isa-why li::before {
+      content: '';
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: var(--po-blue);
+    }
+    .po-isa-why li b { color: var(--po-blue-dark); font-weight: 900; }
+    .po-isa .po-check-list li > span { flex: 1 1 auto; min-width: 0; }
+    .po-isa .po-check-list li b { color: var(--po-mint); font-weight: 900; }
+    .po-isa-tbl-wrap {
+      margin-top: 6px;
+      border: 1px solid var(--po-line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .po-isa-tbl {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .po-isa-tbl thead th {
+      padding: 5px 6px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-align: left;
+      word-break: keep-all;
+    }
+    .po-isa-tbl thead th.is-new { background: var(--po-blue-soft); color: var(--po-blue-dark); }
+    .po-isa-tbl tbody td {
+      padding: 5px 6px;
+      vertical-align: top;
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink-soft);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-isa-tbl tbody td + td { border-left: 1px solid var(--po-line); }
+    .po-isa-tbl tbody td.is-new { background: #F7FBFF; color: var(--po-blue-dark); font-weight: 800; }
+    .po-isa-tbl tbody td b { color: var(--po-blue-dark); font-weight: 900; }
+    .po-isa-tbl tr.po-isa-row th {
+      padding: 3px 6px;
+      border-top: 1px solid var(--po-line);
+      background: #F2F8FD;
+      color: var(--po-blue-dark);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      text-align: left;
+      line-height: 1.4;
+    }
+    .po-isa-tbl td.po-isa-both { color: var(--ink-soft); }
+    .po-isa-tbl td.po-isa-both b {
+      display: inline-block;
+      margin-right: 3px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: var(--po-mint-soft);
+      color: var(--po-mint);
+      font-weight: 900;
+      line-height: 1.5;
+    }
+    .po-isa-note {
+      margin: 8px 1px 0;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     .po-foot {
       margin: 12px 2px 0;
       font-size: 0.69rem;
@@ -415,6 +547,12 @@
       .po-name { font-size: 0.9rem; }
       .po-note { font-size: 0.75rem; }
       .po-hol-name { width: 44px; font-size: 0.7rem; }
+      .po-isa-h { font-size: 0.77rem; }
+      .po-isa-why li { font-size: 0.74rem; }
+      .po-isa-tbl { font-size: 0.68rem; }
+      .po-isa-tbl thead th { font-size: 0.68rem; }
+      .po-isa-tbl thead th, .po-isa-tbl tbody td { padding: 5px 5px; }
+      .po-isa-when { font-size: 0.6rem; }
     }
   </style>
 </head>
@@ -464,6 +602,7 @@
         <p class="po-empty" id="poEmpty" hidden></p>
         <p class="po-foot" id="poFoot"></p>
 
+        <section class="po-bonus po-isa" aria-labelledby="poIsaTitle" id="poIsa"></section>
         <section class="po-bonus" aria-labelledby="poHolidayTitle" id="poHolidays"></section>
         <section class="po-bonus" aria-labelledby="poCheckTitle" id="poChecklist"></section>
 
@@ -503,7 +642,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/policy_2027.js?v=20261228pol1"></script>
+  <script src="../assets/data/policy_2027.js?v=20261228isa1"></script>
   <script src="../assets/weather.js?v=20261226w3"></script>
   <script>
     (function () {
@@ -530,6 +669,7 @@
       var searchEl = document.getElementById('poSearch');
       var deadlinesEl = document.getElementById('poDeadlines');
       var footEl = document.getElementById('poFoot');
+      var isaEl = document.getElementById('poIsa');
       var holidaysEl = document.getElementById('poHolidays');
       var checklistEl = document.getElementById('poChecklist');
 
@@ -538,6 +678,10 @@
           return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
         });
       }
+      /* **굵게** 마크업만 허용 (이스케이프 후 <b>로 변환) */
+      function emph(s) {
+        return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      }
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
       /* ⏰ 12/31 마감 임박 */
@@ -545,9 +689,46 @@
       var DL = DATA.deadlines || [];
       for (var di = 0; di < DL.length; di++) {
         dlHtml += '<p class="po-deadline"><span class="dl-emoji" aria-hidden="true">' + esc(DL[di].emoji) + '</span>' +
-          '<span><b>' + esc(DL[di].title) + '</b> · ' + esc(DL[di].desc) + '</span></p>';
+          '<span><b>' + esc(DL[di].title) + '</b> · ' + emph(DL[di].desc) +
+          (DL[di].more ? ' <a class="dl-more" href="' + esc(DL[di].more.href) + '">' + esc(DL[di].more.label) + '</a>' : '') +
+          '</span></p>';
       }
       deadlinesEl.innerHTML = dlHtml;
+
+      /* 💰 연말 금융 체크: 기존 ISA vs 2027 생산적금융 ISA */
+      var ISA = DATA.isaCard;
+      if (ISA && isaEl) {
+        var ih = '<h2 id="poIsaTitle"><span aria-hidden="true">💰</span> <span>' + esc(ISA.title) + '</span></h2>';
+        if (ISA.why && ISA.why.length) {
+          ih += '<p class="po-isa-h">' + esc(ISA.whyTitle) + '</p><ul class="po-isa-why">';
+          for (var wi = 0; wi < ISA.why.length; wi++) ih += '<li><span>' + emph(ISA.why[wi]) + '</span></li>';
+          ih += '</ul>';
+        }
+        if (ISA.rows && ISA.rows.length) {
+          ih += '<p class="po-isa-h">' + esc(ISA.newTitle) + ' <span class="po-isa-when">' + esc(ISA.newWhen) + '</span></p>';
+          ih += '<div class="po-isa-tbl-wrap"><table class="po-isa-tbl"><thead><tr>' +
+            '<th scope="col">' + esc(ISA.colOld) + '</th>' +
+            '<th scope="col" class="is-new">' + esc(ISA.colNew) + '</th>' +
+            '</tr></thead><tbody>';
+          for (var ri = 0; ri < ISA.rows.length; ri++) {
+            var row = ISA.rows[ri];
+            ih += '<tr class="po-isa-row"><th colspan="2" scope="rowgroup">' + esc(row.label) + '</th></tr>' +
+              '<tr><td>' + emph(row.old) + '</td><td class="is-new">' + emph(row.new) + '</td></tr>';
+          }
+          if (ISA.overlap) {
+            ih += '<tr class="po-isa-row"><th colspan="2" scope="rowgroup">' + esc(ISA.overlap.label) + '</th></tr>' +
+              '<tr><td colspan="2" class="po-isa-both"><b>' + esc(ISA.overlap.badge) + '</b> ' + emph(ISA.overlap.detail) + '</td></tr>';
+          }
+          ih += '</tbody></table></div>';
+        }
+        if (ISA.checks && ISA.checks.length) {
+          ih += '<p class="po-isa-h">' + esc(ISA.checkTitle) + '</p><ol class="po-check-list">';
+          for (var qi = 0; qi < ISA.checks.length; qi++) ih += '<li><span>' + emph(ISA.checks[qi]) + '</span></li>';
+          ih += '</ol>';
+        }
+        if (ISA.note) ih += '<p class="po-isa-note">※ ' + esc(ISA.note) + '</p>';
+        isaEl.innerHTML = ih;
+      }
 
       /* 면책 1줄 */
       footEl.textContent = '※ ' + (DATA.disclaimer || '');
