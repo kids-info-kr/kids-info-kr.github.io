@@ -49,7 +49,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="assets/style.css?v=20261227w4">
-  <link rel="stylesheet" href="assets/hub-v2.css?v=20261227hub2">
+  <link rel="stylesheet" href="assets/hub-v2.css?v=20261227hub3">
 </head>
 <body data-page="hub">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -84,18 +84,24 @@
           <button type="submit" class="btn btn-primary">검색</button>
         </form>
 
-        <!-- 빠른 바로가기 — 2×2 대칭 그리드 (가로 스크롤 없음) -->
+        <!-- 빠른 바로가기 — 1줄 4칸 컴팩트 그리드 (가로 스크롤 없음 · 2026-12-27 hub3) -->
         <nav class="hub-quick" aria-label="빠른 바로가기">
-          <a class="hub-quick-btn is-trends" href="trends/"><span class="hq-ico" aria-hidden="true">🔥</span><span class="hq-label">요즘 뜨는 이슈</span></a>
-          <a class="hub-quick-btn is-forest" href="forest/"><span class="hq-ico" aria-hidden="true">🌲</span><span class="hq-label">휴양림 오픈런</span></a>
-          <a class="hub-quick-btn is-market" href="market/"><span class="hq-ico" aria-hidden="true">🏷️</span><span class="hq-label">농축수산·꽃 시세</span></a>
-          <a class="hub-quick-btn is-babyfree" href="babyfree/"><span class="hq-ico" aria-hidden="true">👶</span><span class="hq-label">24·36개월 무료</span></a>
+          <a class="hub-quick-btn is-trends" href="trends/" aria-label="요즘 뜨는 이슈"><span class="hq-ico" aria-hidden="true">🔥</span><span class="hq-label">뜨는이슈</span></a>
+          <a class="hub-quick-btn is-forest" href="forest/" aria-label="휴양림 오픈런"><span class="hq-ico" aria-hidden="true">🌲</span><span class="hq-label">휴양림</span></a>
+          <a class="hub-quick-btn is-market" href="market/" aria-label="농축수산·꽃 시세"><span class="hq-ico" aria-hidden="true">🏷️</span><span class="hq-label">꽃·시세</span></a>
+          <a class="hub-quick-btn is-babyfree" href="babyfree/" aria-label="24·36개월 미만 무료 입장"><span class="hq-ico" aria-hidden="true">👶</span><span class="hq-label">무료입장</span></a>
         </nav>
 
         <!-- 우리 동네 카테고리 — 4열×3줄 파스텔 원형 아이콘 12개 (지역 페이지 탭과 같은 순서·이름)
              data-hub-tab: 내 지역이 정해져 있으면 home-region.js 가 region/index.html?id=<지역>#<탭> 직행 링크로 바꾸고,
              아직 정하지 않았으면 기본 href(#cat-<탭>)대로 아래 해당 카테고리 카드로 부드럽게 이동한다. -->
-        <h2 class="hub-sec-title">우리 동네 카테고리</h2>
+        <div class="hub-cats-head">
+          <h2 class="hub-sec-title" id="hubCatsTitle">우리 동네 카테고리</h2>
+          <!-- 📍 내 지역 칩 — home-region.js 와 같은 키(yookaon_home_region_v1)를 읽고 쓴다 -->
+          <select class="hub-region-chip" id="hubRegionChip" aria-label="내 지역 선택 — 고르면 12개 카테고리가 그 지역으로 바로 이동합니다">
+            <option value="">📍 내 지역 선택</option>
+          </select>
+        </div>
         <ul class="hero-cats" aria-label="주요 카테고리">
           <li><a href="#cat-play-all" data-hub-tab="play-all"><span class="hc-emoji" aria-hidden="true">🛝</span><span class="hc-label">놀이터·키즈카페</span></a></li>
           <li><a href="#cat-food" data-hub-tab="food"><span class="hc-emoji" aria-hidden="true">☕</span><span class="hc-label">맛집·카페</span></a></li>
@@ -111,21 +117,15 @@
           <li><a href="#cat-parking" data-hub-tab="parking"><span class="hc-emoji" aria-hidden="true">🅿️</span><span class="hc-label">주차장</span></a></li>
         </ul>
 
-        <!-- 🎁 오늘의 혜택 & 행사 — 연살구 카드 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
-        <h2 class="hub-sec-title">오늘의 혜택 &amp; 행사</h2>
-        <div class="hub-events-card">
-          <a class="hub-events-main" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
-            <span class="heb-gift" aria-hidden="true">🎁</span>
-            <span class="heb-copy">
-              <span class="heb-title">오늘의 할인·행사</span>
-              <span class="heb-count" id="hubEventsCount" data-events-count>카페·외식·마트·주유·멤버십 매일 갱신</span>
-            </span>
-            <span class="heb-cta">더보기 <span aria-hidden="true">›</span></span>
-          </a>
-          <div class="hub-events-pills">
-            <a class="hub-events-pill" href="babyfree/"><span aria-hidden="true">👶</span> 24·36개월 미만 무료 입장 <span aria-hidden="true">🎟️</span></a>
-          </div>
-        </div>
+        <!-- 🎁 오늘의 할인·행사 — 진한 코랄~주황 강조 배너 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
+        <a class="hub-events-card" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
+          <span class="heb-gift" aria-hidden="true">🎁</span>
+          <span class="heb-copy">
+            <span class="heb-title">오늘의 할인·행사</span>
+            <span class="heb-count" id="hubEventsCount" data-events-count>카페·외식·마트·주유·멤버십 매일 갱신</span>
+          </span>
+          <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
+        </a>
       </div>
       <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
       <div class="hero-blob hero-blob-b" aria-hidden="true"></div>
@@ -686,6 +686,80 @@
       if (!live.length) { el.textContent = '지금 진행 중인 할인·행사가 없어요'; return; }
       el.innerHTML = '진행 중 <b>' + live.length + '</b>건' +
         (ending ? ' · <span class="heb-today">🔥 오늘 마감 ' + ending + '건</span>' : ' · 매일 아침 갱신');
+    })();
+  </script>
+  <script>
+    /* 📍 '우리 동네 카테고리' 오른쪽 내 지역 칩 — home-region.js(yookaon_home_region_v1)와 같은 저장 키를 읽고 쓴다.
+       home-region.js(defer)가 먼저 실행된 뒤(DOMContentLoaded) 이어서 동기화한다. */
+    (function () {
+      var KEY = 'yookaon_home_region_v1';
+      function init() {
+        var sel = document.getElementById('hubRegionChip');
+        if (!sel) return;
+        function regions() { var l = window.YOOKAON_REGIONS; return (l && l.length) ? l : []; }
+        function find(id) { var l = regions(); for (var i = 0; i < l.length; i++) { if (l[i].id === id) return l[i]; } return null; }
+        function read() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+        function save(id) { try { if (id) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch (e) {} }
+
+        /* 17개 시·도 옵션 */
+        var l = regions(), i;
+        sel.innerHTML = '';
+        var ph = document.createElement('option');
+        ph.value = ''; ph.textContent = '📍 내 지역 선택';
+        sel.appendChild(ph);
+        for (i = 0; i < l.length; i++) {
+          var o = document.createElement('option');
+          o.value = l[i].id; o.textContent = '📍 내 지역: ' + l[i].name;
+          sel.appendChild(o);
+        }
+
+        /* 내 지역이 정해지면 히어로 12칸 칩·카테고리 카드를 그 지역 탭으로 (home-region.js applyRegion 과 같은 규칙) */
+        function apply(id) {
+          var reg = id ? find(id) : null;
+          var base = reg ? 'region/index.html?id=' + encodeURIComponent(reg.id) : '';
+          var chips = document.querySelectorAll('.hero-cats a[data-hub-tab]');
+          for (var c = 0; c < chips.length; c++) {
+            var tab = chips[c].getAttribute('data-hub-tab');
+            chips[c].setAttribute('href', reg ? (base + '#' + tab) : ('#cat-' + tab));
+          }
+          var links = document.querySelectorAll('#categories a.category-link');
+          for (var k = 0; k < links.length; k++) {
+            var lk = links[k];
+            var oh = lk.getAttribute('data-orig-href') || '';
+            var ot = lk.getAttribute('data-orig-text') || '';
+            if (reg) {
+              var at = oh.indexOf('#');
+              lk.setAttribute('href', base + (at >= 0 ? oh.slice(at) : ''));
+              lk.textContent = reg.name + '에서 보기 →';
+            } else if (oh) {
+              lk.setAttribute('href', oh);
+              if (ot) lk.textContent = ot;
+            }
+          }
+          var other = document.getElementById('homeRegionSelect');
+          if (other && other.value !== (reg ? reg.id : '')) other.value = reg ? reg.id : '';
+        }
+
+        function sync() {
+          var id = read();
+          if (!find(id)) id = '';
+          sel.value = id;
+          apply(id);
+        }
+
+        sync();
+        sel.addEventListener('change', function () {
+          var id = find(sel.value) ? sel.value : '';
+          save(id);
+          apply(id);
+        });
+        /* 아래 '지역 페이지에서 볼 수 있는 12가지' 속 기존 내 지역 선택과 칩을 서로 맞춘다 */
+        var other = document.getElementById('homeRegionSelect');
+        if (other) other.addEventListener('change', function () { setTimeout(sync, 0); });
+        window.addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
     })();
   </script>
   <script>

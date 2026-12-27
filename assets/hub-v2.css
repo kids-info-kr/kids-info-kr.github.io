@@ -3,21 +3,27 @@
    --------------------------------------------------------------------------
    index.html (허브) 에서만 불러오는 허브 전용 덮어쓰기 스타일.
    · 흰 알약 검색창 + 주황 '검색' 알약
-   · 빠른 바로가기 2×2 대칭 그리드 (가로 스크롤 없음)
-   · '우리 동네 카테고리' 4열×3줄 파스텔 원형 아이콘 12개 (.hero-cats 그대로 사용)
-   · '오늘의 혜택 & 행사' 연살구 카드 + 👶 24·36개월 미만 무료 입장 알약
+   · 빠른 바로가기 1줄 4칸 컴팩트 그리드 (가로 스크롤 없음 · hub3)
+   · '우리 동네 카테고리' + 📍 내 지역 칩 · 4열×3줄 파스텔 원형 아이콘 12개 (.hero-cats 그대로 사용)
+   · '오늘의 할인·행사' 진한 코랄~주황 강조 배너 + 흰 알약 '보기 →' (hub3 · 중복 알약 제거)
    · 골드박스 · 하루 특가 (크림 카드) / 로켓프레시 / 공시문
    style.css · app.js · home-region.js 는 건드리지 않는다.
    ========================================================================== */
 
-/* ---------- 1. 히어로 ---------- */
+/* ---------- 1. 히어로 · 헤더↔검색창 여백 축소 (hub3) ---------- */
+.site-header .header-inner {
+  min-height: 50px;
+  padding-block: 4px;
+}
+
 .hero.hub-v2 {
-  padding: 10px 0 8px;
+  padding: 5px 0 8px;
   background: linear-gradient(180deg, #FFF4EA 0%, var(--bg) 100%);
 }
 
 @media (max-width: 640px) {
-  .hero.hub-v2 { padding: 8px 0 6px; }
+  .site-header .header-inner { min-height: 46px; padding-block: 2px; }
+  .hero.hub-v2 { padding: 3px 0 6px; }
 }
 
 /* ---------- 2. 검색창: 흰 알약 + 주황 알약 '검색' ---------- */
@@ -86,30 +92,30 @@
   .hub-v2 .hub-search .btn { padding: 0 14px; font-size: 0.84rem; }
 }
 
-/* ---------- 3. 빠른 바로가기 2×2 ---------- */
+/* ---------- 3. 빠른 바로가기 1줄 4칸 (hub3) ---------- */
 .hub-quick {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px 8px;
-  margin-top: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .hub-quick-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 37px;
+  gap: 3px;
+  height: 33px;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 4px;
   background: #FFFFFF;
   border: 1px solid #EAE2DA;
   border-radius: 999px;
   box-shadow: 0 2px 6px rgba(104, 66, 36, 0.05);
   color: #3B3129;
-  font-size: clamp(11.2px, 3.15vw, 13px);
+  font-size: clamp(10px, 2.95vw, 12.2px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   line-height: 1;
   white-space: nowrap;
   transition: transform 0.15s, border-color 0.15s, background 0.15s;
@@ -117,8 +123,9 @@
 
 .hub-quick-btn .hq-ico {
   flex-shrink: 0;
-  font-size: 1.08em;
+  font-size: 1.02em;
   line-height: 1;
+  letter-spacing: 0;
 }
 
 .hub-quick-btn .hq-label {
@@ -134,7 +141,12 @@
 
 .hub-quick-btn:active { transform: translateY(1px); }
 
-/* ---------- 4. 섹션 제목 ('우리 동네 카테고리' · '오늘의 혜택 & 행사') ---------- */
+@media (max-width: 349px) {
+  .hub-quick { gap: 5px; }
+  .hub-quick-btn { height: 31px; padding: 0 2px; gap: 2px; font-size: 10px; }
+}
+
+/* ---------- 4. 섹션 제목 ('우리 동네 카테고리') + 📍 내 지역 칩 ---------- */
 .hub-sec-title {
   margin: 15px 0 7px;
   font-size: clamp(1rem, 4.6vw, 1.16rem);
@@ -142,6 +154,54 @@
   letter-spacing: -0.03em;
   line-height: 1.3;
   color: var(--ink);
+}
+
+.hub-cats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 13px 0 7px;
+}
+
+.hub-cats-head .hub-sec-title {
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hub-region-chip {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  max-width: 56%;
+  height: 30px;
+  margin: 0;
+  padding: 0 24px 0 10px;
+  border: 1px solid #FFC8B0;
+  border-radius: 999px;
+  background: #FFF1E7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23C2451F' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center / 9px 6px;
+  color: #C2451F;
+  font: inherit;
+  font-size: clamp(10.5px, 3.05vw, 12px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(217, 85, 58, 0.08);
+  cursor: pointer;
+}
+
+.hub-region-chip:focus-visible {
+  outline: 2px solid #F26B4E;
+  outline-offset: 2px;
+}
+
+@media (max-width: 349px) {
+  .hub-cats-head { gap: 6px; }
+  .hub-region-chip { height: 28px; padding: 0 21px 0 8px; background-position: right 7px center; }
 }
 
 /* ---------- 5. 우리 동네 카테고리 — 4열×3줄 파스텔 원형 아이콘 12개 ---------- */
@@ -248,142 +308,148 @@
   .hub-quick-btn { height: 40px; font-size: 13.5px; }
 }
 
-/* ---------- 6. 오늘의 혜택 & 행사 (연살구 카드) ---------- */
+/* ---------- 6. 오늘의 할인·행사 — 진한 코랄~주황 강조 배너 (hub3 · ea5a138 스타일 복원) ---------- */
 .hub-events-card {
-  margin-top: 2px;
-  padding: 11px 12px 12px;
-  border: 1px solid #FFD9C7;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #FFE5D8 0%, #FFEFE7 62%, #FFF4EE 100%);
-  box-shadow: 0 5px 16px rgba(217, 85, 58, 0.10);
-}
-
-.hub-events-main {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 0;
+  margin-top: 13px;
+  min-height: 64px;
+  padding: 10px 10px 10px 12px;
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(105deg, #E24A22 0%, #FA8034 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(217, 78, 40, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
 }
 
-.hub-events-main .heb-gift {
+/* 은은한 원형 광택 */
+.hub-events-card::after {
+  content: "";
+  position: absolute;
+  right: -26px;
+  top: -38px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  pointer-events: none;
+}
+
+.hub-events-card:hover,
+.hub-events-card:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(217, 78, 40, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+.hub-events-card:focus-visible {
+  outline: 3px solid rgba(226, 74, 34, 0.45);
+  outline-offset: 2px;
+}
+
+.hub-events-card .heb-gift {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  font-size: 31px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  font-size: 26px;
   line-height: 1;
 }
 
-.hub-events-main .heb-copy {
+.hub-events-card .heb-copy {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0;
+  gap: 1px;
 }
 
-.hub-events-main .heb-title {
-  font-size: clamp(0.94rem, 4.3vw, 1.06rem);
+.hub-events-card .heb-title {
+  font-size: clamp(1rem, 4.6vw, 1.14rem);
   font-weight: 900;
   letter-spacing: -0.03em;
-  line-height: 1.3;
-  color: #2A211B;
+  line-height: 1.22;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(120, 34, 10, 0.28);
   white-space: nowrap;
 }
 
-.hub-events-main .heb-count {
+.hub-events-card .heb-count {
   max-width: 100%;
-  font-size: clamp(0.64rem, 2.9vw, 0.78rem);
-  font-weight: 700;
+  font-size: clamp(0.68rem, 3vw, 0.78rem);
+  font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.42;
-  color: #6E5A4C;
+  line-height: 1.34;
+  color: #FFF1E2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.hub-events-main .heb-count b {
+.hub-events-card .heb-count b {
   font-weight: 900;
-  font-size: 1.16em;
-  color: #D9553A;
+  font-size: 1.12em;
+  color: #FFE66D;
   font-variant-numeric: tabular-nums;
 }
 
-.hub-events-main .heb-count .heb-today {
-  display: inline;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: #D9553A;
-  font-weight: 800;
+.hub-events-card .heb-count .heb-today {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(122, 28, 6, 0.34);
+  color: #FFFFFF;
+  font-weight: 900;
+  line-height: 1.42;
   white-space: nowrap;
 }
 
-.hub-events-main .heb-cta {
+.hub-events-card .heb-cta {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 1px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #B8532F;
-  font-size: clamp(0.72rem, 3.1vw, 0.84rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #C13E1D;
+  font-size: clamp(0.72rem, 3.1vw, 0.82rem);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
   white-space: nowrap;
-  box-shadow: none;
+  box-shadow: 0 3px 8px rgba(120, 34, 10, 0.22);
 }
 
-.hub-events-main .heb-cta span[aria-hidden] {
-  font-size: 1.1em;
+.hub-events-card .heb-cta span[aria-hidden] {
+  font-size: 1.12em;
   line-height: 1;
 }
 
-.hub-events-main:hover .heb-cta,
-.hub-events-main:focus-visible .heb-cta {
-  color: #9A3F1D;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@media (max-width: 349px) {
+  .hub-events-card { gap: 7px; padding: 8px 8px 8px 9px; min-height: 60px; }
+  .hub-events-card .heb-gift { width: 36px; height: 36px; font-size: 22px; }
+  .hub-events-card .heb-cta { padding: 7px 9px; font-size: 0.72rem; }
 }
-
-.hub-events-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.hub-events-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 29px;
-  padding: 4px 11px 4px 10px;
-  border: 1px solid #FFE1D2;
-  border-radius: 999px;
-  background: #FFFDFB;
-  box-shadow: 0 1px 3px rgba(217, 85, 58, 0.06);
-  color: #4A372B;
-  font-size: clamp(0.66rem, 2.95vw, 0.78rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
-}
-
-.hub-events-pill:hover,
-.hub-events-pill:focus-visible {
-  border-color: #F6B69F;
-  background: #FFFFFF;
-}
-
-.hub-events-pill:active { transform: translateY(1px); }
 
 /* ---------- 7. 골드박스 · 하루 특가 (크림 카드) ---------- */
 .goldbox-wrap {
