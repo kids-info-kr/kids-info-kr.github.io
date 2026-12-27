@@ -49,95 +49,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="assets/style.css?v=20261227w4">
-  <style>
-    /* 2026-12-27 허브 첫 화면 압축: 히어로 제목 1줄 · 검색창 슬림(≈40px) · 농축수산·꽃 시세/휴양림 반반 2열(33px) + 무료 입장 1줄 + 요즘 뜨는 검색어·이슈 1줄 · 360×800 첫 화면에 골드박스+로켓프레시까지 노출 */
-    #hero-title {
-      font-size: clamp(1.24rem, 7.6vw, 2.25rem);
-      white-space: nowrap;
-    }
-    #heroSearchForm {
-      margin-top: 8px;
-      padding: 3px 3px 3px 13px;
-    }
-    #heroSearchForm input {
-      padding: 4px 4px;
-      font-size: 0.92rem;
-    }
-    #heroSearchForm .btn {
-      padding: 7px 14px;
-      font-size: 0.84rem;
-    }
-    .hub-slim-links {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 5px;
-    }
-    .hub-slim-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 6px;
-    }
-    .hub-slim {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 33px;
-      padding: 0 8px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      white-space: nowrap;
-      text-decoration: none;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s, filter 0.15s;
-    }
-    .hub-slim:active { transform: translateY(1px); }
-    .hub-slim .hs-ico { font-size: 1.05em; line-height: 1; }
-    .hub-slim .hs-arrow { font-weight: 900; }
-    .hub-slim.is-market {
-      border: 1px solid #CBE4F6;
-      background: linear-gradient(105deg, #E7F3FC 0%, #F6FBFF 100%);
-      color: #1F5F8B;
-    }
-    .hub-slim.is-market .hs-arrow { color: #2C6B9B; }
-    .hub-slim.is-forest {
-      border: 1px solid #BFE3CC;
-      background: linear-gradient(105deg, #E6F3EA 0%, #F7FCF9 100%);
-      color: #1E6B45;
-    }
-    .hub-slim.is-forest .hs-arrow { color: #2E8B57; }
-    .hub-slim.is-babyfree {
-      border: 1px solid #F0CCE0;
-      background: linear-gradient(105deg, #FCEAF3 0%, #F6F0FD 100%);
-      color: #A63A6C;
-    }
-    .hub-slim.is-babyfree .hs-arrow { color: #B0479A; }
-    .hub-slim.is-trends {
-      border: 1px solid #F7C6AE;
-      background: linear-gradient(105deg, #FFE8DC 0%, #FFF6EF 100%);
-      color: #A83A14;
-    }
-    .hub-slim.is-trends .hs-arrow { color: #D2551F; }
-    @media (max-width: 349px) {
-      .hub-slim { font-size: 12px; padding: 0 5px; gap: 3px; }
-    }
-    /* 2026-12-27 모바일 첫 화면 압축: 간격·패딩만 조금씩 줄여 로켓프레시(+공시문)까지 한 화면에 (터치 영역 32px+ 유지) */
-    @media (max-width: 640px) {
-      .hero { padding-bottom: 8px; }
-      .hero-events-bar { margin-top: 8px; min-height: 60px; padding: 8px 10px 8px 11px; }
-      .hero-cats { margin-top: 6px; gap: 4px; }
-      .hero-cats a { min-height: 32px; padding: 4px 2px; }
-      .hero-saved-row { margin-top: 8px; }
-      .goldbox-wrap { padding: 8px 0 4px; }
-      .goldbox-banner { padding: 9px 12px; gap: 5px 10px; }
-      .rocketfresh-banner { min-height: 44px; margin-top: 6px; padding: 7px 10px 7px 12px; }
-      .goldbox-disclosure { margin-top: 4px; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/hub-v2.css?v=20261227hub2">
 </head>
 <body data-page="hub">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -160,48 +72,38 @@
   </header>
 
   <main id="main">
-    <!-- 히어로 -->
-    <section class="hero" aria-labelledby="hero-title">
+    <!-- 히어로 (2026-12-27 파스텔 4×3 리뉴얼) -->
+    <section class="hero hub-v2" aria-labelledby="hero-title">
       <div class="wrap">
-        <p class="eyebrow">전국 17개 시·도 · 나들이 생활정보</p>
-        <h1 id="hero-title">우리 동네 <em>생활정보</em> 한곳에</h1>
+        <h1 id="hero-title" class="sr-only">오늘 뭐하고 놀지? — 우리 동네 카테고리</h1>
 
-        <form class="hero-search" id="heroSearchForm" role="search">
-          <span class="hero-search-icon" aria-hidden="true">🔍</span>
+        <form class="hero-search hub-search" id="heroSearchForm" role="search">
+          <span class="hero-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#8C7D72" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.6" y1="15.6" x2="21" y2="21"></line></svg></span>
           <label class="sr-only" for="heroSearch">지역 이름으로 찾기</label>
-          <input id="heroSearch" type="search" placeholder="지역·시군구 검색 (예: 부산, 해운대, 서산)" autocomplete="off">
-          <button type="submit" class="btn btn-primary">지역 찾기</button>
+          <input id="heroSearch" type="search" placeholder="어디로 떠나볼까요? 지역, 시·군·구 검색" autocomplete="off">
+          <button type="submit" class="btn btn-primary">검색</button>
         </form>
-        <!-- 🎁 오늘의 할인·행사 — 검색창 바로 밑에 두어 잘 보이게 강조하는 배너 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
-        <a class="hero-events-bar" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
-          <span class="heb-gift" aria-hidden="true">🎁</span>
-          <span class="heb-copy">
-            <span class="heb-title">오늘의 할인·행사</span>
-            <span class="heb-count" id="hubEventsCount" data-events-count>카페·외식·마트·주유·멤버십 매일 갱신</span>
-          </span>
-          <span class="heb-cta">보기 <span aria-hidden="true">→</span></span>
-        </a>
-        <!-- 🏷️ 농축수산·꽃 시세 / 🌲 휴양림 오픈런 — 할인·행사 배너 바로 아래 슬림 진입 버튼: 반반 2열 1줄 + 👶 무료 입장 1줄 + 🔥 요즘 뜨는 검색어·이슈 1줄 (33px·카테고리 타일 높이) -->
-        <div class="hub-slim-links">
-          <div class="hub-slim-row">
-            <a class="hub-slim is-market" href="market/" aria-label="🏷️ 오늘의 농축수산·꽃 시세 보기"><span aria-hidden="true" class="hs-ico">🏷️</span><span>농축수산·꽃 시세</span><span aria-hidden="true" class="hs-arrow">→</span></a>
-            <a class="hub-slim is-forest" href="forest/" aria-label="🌲 휴양림 오픈런 달력 보기"><span aria-hidden="true" class="hs-ico">🌲</span><span>휴양림 오픈런</span><span aria-hidden="true" class="hs-arrow">→</span></a>
-          </div>
-          <a class="hub-slim is-babyfree" href="babyfree/" aria-label="👶 24·36개월 미만 무료 입장 보기"><span aria-hidden="true" class="hs-ico">👶</span><span>24·36개월 미만 무료 입장</span><span aria-hidden="true" class="hs-arrow">→</span></a>
-          <a class="hub-slim is-trends" href="trends/" aria-label="🔥 요즘 뜨는 검색어·이슈 보기"><span aria-hidden="true" class="hs-ico">🔥</span><span>요즘 뜨는 검색어·이슈</span><span aria-hidden="true" class="hs-arrow">→</span></a>
-        </div>
 
-        <!-- 12개 카테고리 — 지역 페이지 탭과 같은 순서·이름(이모지 포함) · 3열×4줄 컴팩트 그리드
+        <!-- 빠른 바로가기 — 2×2 대칭 그리드 (가로 스크롤 없음) -->
+        <nav class="hub-quick" aria-label="빠른 바로가기">
+          <a class="hub-quick-btn is-trends" href="trends/"><span class="hq-ico" aria-hidden="true">🔥</span><span class="hq-label">요즘 뜨는 이슈</span></a>
+          <a class="hub-quick-btn is-forest" href="forest/"><span class="hq-ico" aria-hidden="true">🌲</span><span class="hq-label">휴양림 오픈런</span></a>
+          <a class="hub-quick-btn is-market" href="market/"><span class="hq-ico" aria-hidden="true">🏷️</span><span class="hq-label">농축수산·꽃 시세</span></a>
+          <a class="hub-quick-btn is-babyfree" href="babyfree/"><span class="hq-ico" aria-hidden="true">👶</span><span class="hq-label">24·36개월 무료</span></a>
+        </nav>
+
+        <!-- 우리 동네 카테고리 — 4열×3줄 파스텔 원형 아이콘 12개 (지역 페이지 탭과 같은 순서·이름)
              data-hub-tab: 내 지역이 정해져 있으면 home-region.js 가 region/index.html?id=<지역>#<탭> 직행 링크로 바꾸고,
              아직 정하지 않았으면 기본 href(#cat-<탭>)대로 아래 해당 카테고리 카드로 부드럽게 이동한다. -->
+        <h2 class="hub-sec-title">우리 동네 카테고리</h2>
         <ul class="hero-cats" aria-label="주요 카테고리">
           <li><a href="#cat-play-all" data-hub-tab="play-all"><span class="hc-emoji" aria-hidden="true">🛝</span><span class="hc-label">놀이터·키즈카페</span></a></li>
-          <li><a href="#cat-food" data-hub-tab="food"><span class="hc-emoji" aria-hidden="true">🍽️</span><span class="hc-label">맛집·카페</span></a></li>
+          <li><a href="#cat-food" data-hub-tab="food"><span class="hc-emoji" aria-hidden="true">☕</span><span class="hc-label">맛집·카페</span></a></li>
           <li><a href="#cat-tour" data-hub-tab="tour"><span class="hc-emoji" aria-hidden="true">🎡</span><span class="hc-label">관광지</span></a></li>
-          <li><a href="#cat-festival" data-hub-tab="festival"><span class="hc-emoji" aria-hidden="true">🎉</span><span class="hc-label">축제·공연</span></a></li>
-          <li><a href="#cat-studio" data-hub-tab="studio"><span class="hc-emoji" aria-hidden="true">📸</span><span class="hc-label">사진관</span></a></li>
+          <li><a href="#cat-festival" data-hub-tab="festival"><span class="hc-emoji" aria-hidden="true">🎟️</span><span class="hc-label">축제·공연</span></a></li>
+          <li><a href="#cat-studio" data-hub-tab="studio"><span class="hc-emoji" aria-hidden="true">📷</span><span class="hc-label">사진관</span></a></li>
           <li><a href="#cat-prices" data-hub-tab="prices"><span class="hc-emoji" aria-hidden="true">📊</span><span class="hc-label">요금비교</span></a></li>
-          <li><a href="#cat-medical" data-hub-tab="medical"><span class="hc-emoji" aria-hidden="true">🩺</span><span class="hc-label">병원·약국</span></a></li>
+          <li><a href="#cat-medical" data-hub-tab="medical"><span class="hc-emoji" aria-hidden="true">🏥</span><span class="hc-label">병원·약국</span></a></li>
           <li><a href="#cat-vet" data-hub-tab="vet"><span class="hc-emoji" aria-hidden="true">🐾</span><span class="hc-label">반려동물</span></a></li>
           <li><a href="#cat-mart" data-hub-tab="mart"><span class="hc-emoji" aria-hidden="true">🛒</span><span class="hc-label">복합몰·마트</span></a></li>
           <li><a href="#cat-park" data-hub-tab="park"><span class="hc-emoji" aria-hidden="true">🌳</span><span class="hc-label">공원</span></a></li>
@@ -209,10 +111,20 @@
           <li><a href="#cat-parking" data-hub-tab="parking"><span class="hc-emoji" aria-hidden="true">🅿️</span><span class="hc-label">주차장</span></a></li>
         </ul>
 
-        <div class="hero-saved-row">
-          <button type="button" class="saved-open-btn" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
-          <button type="button" class="install-app-btn" data-install-app>📲 앱 설치</button>
-          <button type="button" class="share-app-btn" data-share-app>📤 친구에게 추천</button>
+        <!-- 🎁 오늘의 혜택 & 행사 — 연살구 카드 (진행·오늘 마감 건수는 events_today.js에서 계산) -->
+        <h2 class="hub-sec-title">오늘의 혜택 &amp; 행사</h2>
+        <div class="hub-events-card">
+          <a class="hub-events-main" href="events/" aria-label="🎁 오늘의 할인·행사 보기">
+            <span class="heb-gift" aria-hidden="true">🎁</span>
+            <span class="heb-copy">
+              <span class="heb-title">오늘의 할인·행사</span>
+              <span class="heb-count" id="hubEventsCount" data-events-count>카페·외식·마트·주유·멤버십 매일 갱신</span>
+            </span>
+            <span class="heb-cta">더보기 <span aria-hidden="true">›</span></span>
+          </a>
+          <div class="hub-events-pills">
+            <a class="hub-events-pill" href="babyfree/"><span aria-hidden="true">👶</span> 24·36개월 미만 무료 입장 <span aria-hidden="true">🎟️</span></a>
+          </div>
         </div>
       </div>
       <div class="hero-blob hero-blob-a" aria-hidden="true"></div>
@@ -223,19 +135,18 @@
     <div class="goldbox-wrap">
       <div class="wrap">
         <a class="goldbox-banner" href="https://link.coupang.com/a/jGaSpOOB6O" aria-label="쿠팡 골드박스 오늘의 특가 보러 가기">
-          <span class="goldbox-copy">
+          <span class="goldbox-top">
+            <span class="goldbox-ico" aria-hidden="true">📦</span>
             <span class="goldbox-badge">골드박스 · 하루 특가</span>
-            <span class="goldbox-sub">매일 아침 7시에 시작하는 와우 회원 특가</span>
+            <span class="goldbox-cta">특가 상품 보기 <span aria-hidden="true">→</span></span>
           </span>
-          <span class="goldbox-side">
-            <span class="goldbox-timer" role="timer" aria-label="다음 7시 특가까지 남은 시간">
-              <span class="goldbox-time"><b data-gb="h">00</b><small>시간</small></span>
-              <span class="goldbox-colon" aria-hidden="true">:</span>
-              <span class="goldbox-time"><b data-gb="m">00</b><small>분</small></span>
-              <span class="goldbox-colon" aria-hidden="true">:</span>
-              <span class="goldbox-time"><b data-gb="s">00</b><small>초</small></span>
-            </span>
-            <span class="goldbox-cta">오늘의 특가 보기 →</span>
+          <span class="goldbox-sub">매일 아침 7시에 시작하는 와우 회원 특가</span>
+          <span class="goldbox-timer" role="timer" aria-label="다음 7시 특가까지 남은 시간">
+            <span class="goldbox-time"><b data-gb="h">00</b><small>시간</small></span>
+            <span class="goldbox-colon" aria-hidden="true">:</span>
+            <span class="goldbox-time"><b data-gb="m">00</b><small>분</small></span>
+            <span class="goldbox-colon" aria-hidden="true">:</span>
+            <span class="goldbox-time"><b data-gb="s">00</b><small>초</small></span>
           </span>
         </a>
         <a class="rocketfresh-banner" href="https://link.coupang.com/a/jGVSJ0y6wK" target="_blank" rel="noopener sponsored" aria-label="쿠팡 로켓프레시 신선식품 새벽배송 보러 가기">
@@ -246,6 +157,15 @@
           <span class="rocketfresh-cta">바로가기 ›</span>
         </a>
         <p class="goldbox-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </div>
+
+    <!-- ⭐ 내 저장 · 📲 앱 설치 · 📤 친구에게 추천 (골드박스 아래 도구 줄) -->
+    <div class="wrap hub-tools">
+      <div class="hero-saved-row">
+        <button type="button" class="saved-open-btn" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
+        <button type="button" class="install-app-btn" data-install-app>📲 앱 설치</button>
+        <button type="button" class="share-app-btn" data-share-app>📤 친구에게 추천</button>
       </div>
     </div>
 
