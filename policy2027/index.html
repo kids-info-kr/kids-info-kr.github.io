@@ -525,6 +525,81 @@
       overflow-wrap: anywhere;
     }
 
+    /* 💰 12/31 마감 · 연말 절세 4종 */
+    .po-ye { border-color: #F0D59E; background: linear-gradient(180deg, #FFF9EC 0%, #FFFFFF 46%); }
+    .po-ye h2 { align-items: flex-start; }
+    .po-ye-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .po-ye-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 8px 8px;
+      border: 1px solid #F3E2C1;
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    .po-ye-no {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--po-honey-soft);
+      color: var(--po-honey);
+      font-size: 0.64rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .po-ye-body { flex: 1 1 auto; min-width: 0; }
+    .po-ye-name {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-ye-desc {
+      margin: 2px 0 0;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-ye-desc b { color: var(--po-honey); font-weight: 900; }
+    .po-ye-warn {
+      margin: 4px 0 0;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: #FFF6E2;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #8F5A12;
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-ye-warn b { font-weight: 900; }
+    .po-ye-note {
+      margin: 8px 1px 0;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     .po-foot {
       margin: 12px 2px 0;
       font-size: 0.69rem;
@@ -553,6 +628,9 @@
       .po-isa-tbl thead th { font-size: 0.68rem; }
       .po-isa-tbl thead th, .po-isa-tbl tbody td { padding: 5px 5px; }
       .po-isa-when { font-size: 0.6rem; }
+      .po-ye-name { font-size: 0.79rem; }
+      .po-ye-desc { font-size: 0.74rem; }
+      .po-ye-warn { font-size: 0.68rem; }
     }
   </style>
 </head>
@@ -603,6 +681,7 @@
         <p class="po-foot" id="poFoot"></p>
 
         <section class="po-bonus po-isa" aria-labelledby="poIsaTitle" id="poIsa"></section>
+        <section class="po-bonus po-ye" aria-labelledby="poYearEndTitle" id="poYearEnd"></section>
         <section class="po-bonus" aria-labelledby="poHolidayTitle" id="poHolidays"></section>
         <section class="po-bonus" aria-labelledby="poCheckTitle" id="poChecklist"></section>
 
@@ -642,7 +721,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/policy_2027.js?v=20261228isa1"></script>
+  <script src="../assets/data/policy_2027.js?v=20261228ye1"></script>
   <script src="../assets/weather.js?v=20261226w3"></script>
   <script>
     (function () {
@@ -670,6 +749,7 @@
       var deadlinesEl = document.getElementById('poDeadlines');
       var footEl = document.getElementById('poFoot');
       var isaEl = document.getElementById('poIsa');
+      var yeEl = document.getElementById('poYearEnd');
       var holidaysEl = document.getElementById('poHolidays');
       var checklistEl = document.getElementById('poChecklist');
 
@@ -728,6 +808,28 @@
         }
         if (ISA.note) ih += '<p class="po-isa-note">※ ' + esc(ISA.note) + '</p>';
         isaEl.innerHTML = ih;
+      }
+
+      /* 💰 12/31 마감 · 연말 절세 4종 */
+      var YE = DATA.yearEndCard;
+      if (YE && yeEl) {
+        var yh = '<h2 id="poYearEndTitle"><span aria-hidden="true">💰</span> <span>' + esc(YE.title) + '</span></h2>';
+        var YI = YE.items || [];
+        if (YI.length) {
+          yh += '<ol class="po-ye-list">';
+          for (var yi = 0; yi < YI.length; yi++) {
+            yh += '<li class="po-ye-item">' +
+              '<span class="po-ye-no" aria-hidden="true">' + (yi + 1) + '</span>' +
+              '<div class="po-ye-body">' +
+                '<p class="po-ye-name">' + esc(YI[yi].title) + '</p>' +
+                '<p class="po-ye-desc">' + emph(YI[yi].desc) + '</p>' +
+                (YI[yi].warn ? '<p class="po-ye-warn">' + emph(YI[yi].warn) + '</p>' : '') +
+              '</div></li>';
+          }
+          yh += '</ol>';
+        }
+        if (YE.note) yh += '<p class="po-ye-note">※ ' + esc(YE.note) + '</p>';
+        yeEl.innerHTML = yh;
       }
 
       /* 면책 1줄 */
