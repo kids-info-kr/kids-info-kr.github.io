@@ -225,7 +225,7 @@
 }
 
 @media (max-width: 349px) {
-  .hub-quick { gap: 5px; }
+  .hub-quick { gap: 5px; margin-top: 5px; }
   .hub-quick-btn { height: 31px; padding: 0 2px; gap: 2px; font-size: 10px; }
   .hub-quick .hub-policy-btn { height: 31px; padding: 0 10px; gap: 4px; font-size: 11px; }
   .hub-quick .hub-policy-btn .hp-sub { font-size: 10px; }
@@ -623,16 +623,17 @@
 /* 320 좁은 화면(320×700): 첫 화면 안에 골드박스 + 로켓프레시가 떠 있는 '기능·장소 요청' 버튼 위까지 올라오도록
    색·모양은 그대로 두고 세로 여백만 살짝 줄인다 (hub4) */
 @media (max-width: 349px) {
-  .hero.hub-v2 { padding-bottom: 4px; }
+  .hero.hub-v2 { padding: 2px 0 3px; }
   .hub-cats-head { margin: 8px 0 5px; }
-  .hub-v2 .hero-cats { gap: 3px 0; margin-top: 0; }
-  .hub-events-card { margin-top: 8px; min-height: 52px; }
+  .hub-v2 .hero-cats { gap: 2px 0; margin-top: 0; }
+  .hub-events-card { margin-top: 8px; padding: 6px 8px 6px 9px; min-height: 48px; }
   .goldbox-wrap { padding-top: 4px; }
-  .goldbox-banner { padding: 6px 10px; gap: 5px 8px; }
-  .goldbox-copy { gap: 3px; }
+  .goldbox-banner { padding: 5px 10px; gap: 5px 8px; }
+  .goldbox-copy { gap: 2px; }
   .goldbox-time { padding: 2px 3px 1px; }
   .goldbox-time small { font-size: 0.5rem; line-height: 1; }
   .goldbox-side { gap: 4px; }
+  .goldbox-disclosure { margin-top: 4px; }
   .rocketfresh-banner { margin-top: 3px; }
 }
 
