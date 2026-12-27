@@ -594,7 +594,33 @@
 
     .mk-main .bottom-aff-wrap { margin-top: 16px; }
 
+    /* 🏮 전국 전통시장·5일장 슬림 이동 배지 (1줄) — 제목 상단 */
+    .mk-slim-market {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      margin: 0 0 9px;
+      padding: 0 11px;
+      border: 1px solid #F3C9AE;
+      border-radius: 999px;
+      background: linear-gradient(105deg, #FFF3E8 0%, #FFE8D5 100%);
+      color: #B4491A;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(180, 73, 26, 0.08);
+    }
+    .mk-slim-market .mk-slim-ico { flex: 0 0 auto; font-size: 1.02em; line-height: 1; }
+    .mk-slim-market .mk-slim-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .mk-slim-market .mk-slim-go { flex: 0 0 auto; color: #D9531E; }
+    .mk-slim-market:active { transform: translateY(1px); }
+
     @media (max-width: 335px) {
+      .mk-slim-market { height: 32px; font-size: 0.76rem; padding: 0 9px; letter-spacing: -0.04em; }
       .mk-chip { font-size: 0.73rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
       .mk-lf-chip { font-size: 0.77rem; }
       .mk-tg { font-size: 0.82rem; letter-spacing: -0.045em; }
@@ -634,6 +660,7 @@
   <main id="main" class="mk-main">
     <section class="mk-hero" aria-labelledby="mkTitle">
       <div class="wrap">
+        <a class="mk-slim-market" href="../markets/index.html" aria-label="전국 전통시장·5일장 오늘 장날 보기"><span class="mk-slim-ico" aria-hidden="true">🏮</span><span class="mk-slim-txt">전국 전통시장 · 오늘 장날</span><span class="mk-slim-go">보기 →</span></a>
         <p class="eyebrow">전국 농축수산·꽃 시세</p>
         <h1 id="mkTitle">🏷️ 오늘의 농축수산·꽃 시세</h1>
         <p class="mk-updated" id="mkUpdated">조사일 불러오는 중… · 한국농수산식품유통공사</p>
