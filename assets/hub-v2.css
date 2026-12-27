@@ -267,6 +267,15 @@
   letter-spacing: inherit;
 }
 
+/* 🏬 '복합몰·마트·시장' — 10자가 360·320px 한 줄에 잘림 없이 들어가도록 이 라벨만 살짝 작게 */
+.hub-v2 .hero-cats .hc-label-long {
+  font-size: clamp(8.7px, 2.72vw, 10.8px);
+  letter-spacing: -0.06em;
+}
+@media (min-width: 700px) {
+  .hub-v2 .hero-cats .hc-label-long { font-size: inherit; letter-spacing: inherit; }
+}
+
 .hub-v2 .hero-cats a:hover,
 .hub-v2 .hero-cats a:focus-visible {
   transform: none;
