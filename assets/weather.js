@@ -1387,12 +1387,12 @@
     var g = uvGrade(uv);
     if (!rise && !set && !g) { ui.sun.hidden = true; ui.sun.innerHTML = ''; return; }
     var parts = [];
-    if (rise) parts.push('<span class="wp-sun-item" aria-label="일출 ' + rise + '"><span class="wp-sun-ic" aria-hidden="true">🌅</span><b>' + rise + '</b></span>');
-    if (set) parts.push('<span class="wp-sun-item" aria-label="일몰 ' + set + '"><span class="wp-sun-ic" aria-hidden="true">🌇</span><b>' + set + '</b></span>');
+    if (rise) parts.push('<span class="wp-sun-item" aria-label="일출 ' + rise + '"><span class="wp-sun-lbl">일출</span><b>' + rise + '</b></span>');
+    if (set) parts.push('<span class="wp-sun-item" aria-label="일몰 ' + set + '"><span class="wp-sun-lbl">일몰</span><b>' + set + '</b></span>');
     if (g) {
       var uvTxt = Number(uv).toFixed(1);
       parts.push('<span class="wp-sun-item wp-uv" aria-label="자외선 최대 ' + uvTxt + ' ' + g.label + '">' +
-        '<span class="wp-sun-ic" aria-hidden="true">☀️</span>자외선 <b>' + uvTxt + '</b>' +
+        '<span class="wp-sun-lbl">자외선</span> <b>' + uvTxt + '</b>' +
         '<span class="wp-uv-b is-' + g.key + '">' + g.label + '</span></span>');
     }
     ui.sun.innerHTML = parts.join('<span class="wp-sun-sep" aria-hidden="true">·</span>');
@@ -1877,7 +1877,6 @@
       '.wp-sun[hidden] { display: none; }' +
       '.wp-sun-item { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }' +
       '.wp-sun-item b { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }' +
-      '.wp-sun-ic { font-size: 0.82rem; line-height: 1; }' +
       '.wp-sun-sep { flex-shrink: 0; color: var(--muted); }' +
       '.wp-uv-b {' +
         'display: inline-block; padding: 1px 6px; border-radius: 999px;' +
@@ -1890,7 +1889,6 @@
       '.wp-uv-b.is-ext { background: var(--brand-soft); color: var(--brand-dark); }' +
       '@media (max-width: 339px) {' +
         '.wp-sun { gap: 0 4px; font-size: 0.64rem; }' +
-        '.wp-sun-ic { font-size: 0.76rem; }' +
         '.wp-uv-b { padding: 1px 5px; font-size: 0.6rem; }' +
       '}' +
       /* GPS '내 위치' 팝오버 제목 — 시·도명 앞에 작은 📍 아이콘 */
