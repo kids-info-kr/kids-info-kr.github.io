@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌲 전국 자연휴양림 오픈런 달력 — 국립·공립 숙박 예약 오픈일·주말 추첨 일정 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="숲나들e 예약정책안내와 전국휴양림표준데이터로 전국 국립·공립·사립 자연휴양림 185곳의 선착순 오픈일(매주 수요일 09:00·매월 1일 09:00 등)과 국립 주말 추첨 일정을 오늘부터 30일 달력으로 보여 드려요. 객실·야영장·대기 여부와 숙소 대안까지 한눈에.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <meta property="og:title" content="🌲 전국 자연휴양림 오픈런 달력 — 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="전국 자연휴양림 185곳의 선착순 오픈일과 국립 주말 추첨 일정을 앞으로 30일 달력으로">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🌲 전국 자연휴양림 오픈런 달력 — 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="전국 자연휴양림 185곳의 선착순 오픈일과 국립 주말 추첨 일정을 앞으로 30일 달력으로">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <style>
+    /* 🌲 전국 자연휴양림 오픈런 달력 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 그대로) */
+    .fr-main {
+      --fr-deep: #1E6B45;
+      --fr-mid: #2E8B57;
+      --fr-soft: #E6F2EA;
+      --fr-line: #C4E0CE;
+      padding-bottom: 28px;
+    }
+
+    .fr-hero { padding: 14px 0 6px; }
+    .fr-hero .eyebrow { margin: 0 0 2px; }
+    .fr-hero h1 {
+      margin: 0;
+      font-size: clamp(1.22rem, 5.4vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .fr-src {
+      margin: 4px 0 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* 다가오는 일정 / 전체 휴양림 — 1줄 큰 알약 전환 토글 */
+    .fr-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-top: 10px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .fr-tg {
+      height: 40px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .fr-tg.is-active {
+      background: linear-gradient(105deg, #1E6B45 0%, #3E9B67 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(30, 107, 69, 0.28);
+    }
+    .fr-tg:active { transform: translateY(1px); }
+
+    .fr-summary {
+      margin: 10px 2px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+      line-height: 1.45;
+    }
+    .fr-summary b { color: var(--fr-deep); font-weight: 900; }
+
+    /* 날짜별 그룹 */
+    .fr-group { margin-top: 14px; }
+    .fr-ghead {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 0 2px;
+    }
+    .fr-gdate {
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .fr-gdate small { font-size: 0.8em; font-weight: 800; color: var(--ink-soft); }
+    .fr-gtag {
+      flex: 0 0 auto;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.32;
+      white-space: nowrap;
+      background: var(--fr-soft);
+      color: var(--fr-deep);
+    }
+    .fr-gtag.is-lot { background: var(--honey-soft); color: var(--honey-deep); }
+    .fr-gcount {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .fr-glist { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .fr-gmore {
+      width: 100%;
+      min-height: 34px;
+      margin-top: 2px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .fr-gmore:active { transform: translateY(1px); }
+
+    /* 휴양림 카드 */
+    .fr-card {
+      min-width: 0;
+      padding: 8px 11px 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .fr-card.is-lot {
+      border-color: #EAD39A;
+      background: linear-gradient(105deg, #FFF8E8 0%, #FFFDF7 100%);
+    }
+    .fr-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+    .fr-name {
+      margin: 0 1px 0 0;
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .fr-badge {
+      flex: 0 0 auto;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.32;
+      white-space: nowrap;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+    }
+    .fr-badge.is-guk { background: #DCEFE3; color: #1B6B43; }
+    .fr-badge.is-gong { background: var(--sky-soft); color: var(--sky-deep); }
+    .fr-badge.is-sa { background: var(--honey-soft); color: var(--honey-deep); }
+    .fr-loc {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .fr-mins { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+    .fr-mini {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+    }
+    .fr-mini.is-on { background: var(--mint-soft); color: var(--mint-deep); }
+    .fr-mini.is-off { background: #F5EFE9; color: #B9AA9C; text-decoration: line-through; }
+    .fr-mini.is-lot { background: var(--honey-soft); color: var(--honey-deep); }
+
+    .fr-rule {
+      margin: 4px 0 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+    .fr-rule b { color: var(--ink); font-weight: 900; }
+    .fr-tagline {
+      margin: 2px 0 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.45;
+    }
+    .fr-next {
+      margin: 3px 0 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+    }
+    .fr-next b { color: var(--fr-deep); font-weight: 900; }
+    .fr-meta {
+      margin: 3px 0 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fr-meta a { color: var(--sky-deep); font-weight: 800; text-decoration: none; }
+
+    .fr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      min-width: 0;
+    }
+    .fr-go {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--fr-deep);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .fr-stay {
+      flex: 0 1 auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .fr-go:active, .fr-stay:active { transform: translateY(1px); }
+
+    /* 전체 휴양림 뷰 도구 */
+    .fr-tools { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .fr-search { position: relative; flex: 1 1 auto; min-width: 0; }
+    .fr-search > span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .fr-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px 0 32px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .fr-search input::placeholder { color: var(--muted); font-weight: 500; }
+    .fr-search input:focus { border-color: var(--fr-mid); box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.14); }
+    .fr-select, .fr-sort {
+      flex: 0 0 auto;
+      height: 42px;
+      padding: 0 4px 0 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-soft);
+    }
+    .fr-select { max-width: 44%; }
+
+    .fr-chips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .fr-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .fr-chip b { font-size: 0.86em; font-weight: 800; opacity: 0.72; }
+    .fr-chip.is-active {
+      background: var(--fr-deep);
+      border-color: var(--fr-deep);
+      color: #FFFFFF;
+    }
+    .fr-chip.is-active b { opacity: 0.9; }
+    .fr-chip:active { transform: translateY(1px); }
+
+    .fr-countrow { margin-top: 8px; }
+    .fr-count {
+      flex: 1 1 auto;
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+    }
+    .fr-count b { color: var(--fr-deep); font-weight: 900; }
+    .fr-sort { height: 36px; font-size: 0.76rem; }
+
+    .fr-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .fr-more {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      margin-top: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .fr-more:active { transform: translateY(1px); }
+
+    .fr-empty {
+      margin: 16px 0 4px;
+      padding: 22px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .fr-note {
+      margin: 12px 2px 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .fr-main .bottom-aff-wrap { margin-top: 16px; }
+
+    @media (max-width: 335px) {
+      .fr-tg { font-size: 0.88rem; }
+      .fr-select { font-size: 0.72rem; padding: 0 2px 0 6px; }
+      .fr-sort { font-size: 0.72rem; padding: 0 2px 0 6px; }
+      .fr-search input { font-size: 0.8rem; padding: 0 8px 0 29px; }
+      .fr-search > span { left: 8px; font-size: 0.8rem; }
+      .fr-chip { font-size: 0.73rem; padding: 7px 2px; gap: 2px; letter-spacing: -0.04em; }
+      .fr-name { font-size: 0.9rem; }
+      .fr-go { padding: 0 8px; font-size: 0.7rem; }
+      .fr-stay { padding: 0 6px; font-size: 0.66rem; }
+      .fr-gdate { font-size: 0.92rem; }
+    }
+  </style>
+</head>
+<body data-page="forest">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="fr-main">
+    <section class="fr-hero" aria-labelledby="frTitle">
+      <div class="wrap">
+        <p class="eyebrow">국공립 숙박 오픈런</p>
+        <h1 id="frTitle">🌲 휴양림 오픈런 달력</h1>
+        <p class="fr-src">출처: 숲나들e · 전국휴양림표준데이터</p>
+
+        <div class="fr-toggle" id="frToggle" role="group" aria-label="보기 전환">
+          <button type="button" class="fr-tg is-active" data-view="upcoming" aria-pressed="true">다가오는 일정</button>
+          <button type="button" class="fr-tg" data-view="all" aria-pressed="false">전체 휴양림</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fr-body" aria-label="휴양림 오픈런 정보">
+      <div class="wrap">
+        <!-- 다가오는 일정 뷰 -->
+        <div id="frUpcomingView">
+          <p class="fr-summary" id="frSummary"></p>
+          <div class="fr-groups" id="frGroups"></div>
+          <p class="fr-empty" id="frUpEmpty" hidden></p>
+          <p class="fr-note">※ 오늘(KST) 기준 앞으로 30일 안에 열리는 일정만 표시해요 · 공립 월추첨·지역주민 추첨 일정은 각 휴양림 공지에 따라 달라요.</p>
+        </div>
+
+        <!-- 전체 휴양림 뷰 -->
+        <div id="frAllView" hidden>
+          <div class="fr-tools">
+            <label class="fr-search">
+              <span aria-hidden="true">🔍</span>
+              <input id="frSearch" type="search" placeholder="휴양림명·지역 검색" autocomplete="off" aria-label="휴양림 검색 (예: 수락산, 문수산, 안면도)">
+            </label>
+            <select id="frRegion" class="fr-select" aria-label="권역 선택"></select>
+          </div>
+          <div class="fr-chips" id="frChips" role="group" aria-label="휴양림 분류"></div>
+          <div class="fr-tools fr-countrow">
+            <p class="fr-count" id="frCount" aria-live="polite"></p>
+            <select id="frSort" class="fr-sort" aria-label="정렬">
+              <option value="name">이름순</option>
+              <option value="soon">오픈 임박순</option>
+            </select>
+          </div>
+          <div class="fr-list" id="frList"></div>
+          <p class="fr-empty" id="frAllEmpty" hidden></p>
+          <button type="button" class="fr-more" id="frMore" hidden>더 보기</button>
+          <p class="fr-note">※ 오픈 규칙은 숲나들e 「휴양림별 예약정책안내」 표 그대로 · 휴양림 사정에 따라 안내 없이 바뀔 수 있어요.</p>
+        </div>
+
+        <!-- 🧳 하단 슬림 여행 제휴 바 (지역·할인·시세 페이지와 같은 승인 링크·문구) -->
+        <div class="bottom-aff-wrap">
+          <div class="bottom-aff" data-bottom-affiliate="1">
+            <div class="bottom-aff-row">
+              <span class="bottom-aff-label">🧳 여행·숙소 특가</span>
+              <span class="bottom-aff-actions">
+                <a class="bottom-aff-btn is-mrt" href="https://myrealt.rip/1K6Xw1e" target="_blank" rel="noopener noreferrer sponsored" aria-label="마이리얼트립 여행·체험 특가 확인 (새 창)">마이리얼트립 특가 →</a>
+                <a class="bottom-aff-btn is-stay" data-stay-partner="trip" href="https://www.trip.com/t/SR7EB2rFhX2" target="_blank" rel="noopener noreferrer sponsored" aria-label="트립닷컴 숙소·호텔 최저가 확인 (새 창)">트립닷컴 숙소 →</a>
+              </span>
+            </div>
+            <p class="bottom-aff-note">※ 마이리얼트립·트립닷컴 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <div>
+          <strong>오늘 뭐하고 놀지?</strong>
+          <p>전국 17개 시·도 육아 생활정보</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="../index.html#regions">지역별</a>
+        <a href="../index.html#categories">카테고리</a>
+        <a href="../events/index.html">할인·행사</a>
+        <a href="../market/index.html">농축수산·꽃 시세</a>
+      </nav>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지?</p>
+    </div>
+  </footer>
+
+  <script src="../assets/data/forest_openrun.js?v=20261227fr"></script>
+  <script src="../assets/weather.js?v=20261228wl1"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DATA = window.FOREST_OPENRUN || { forests: [], regions: [], lottery: {} };
+      var FORESTS = DATA.forests || [];
+      var REGIONS = DATA.regions || [];
+      var LOT = DATA.lottery || {};
+      var TRIP_URL = 'https://www.trip.com/t/SR7EB2rFhX2';
+      var UP_DAYS = 30;
+      var PAGE = 40;
+      var GROUP_CAP = 3;
+      var WD = ['일', '월', '화', '수', '목', '금', '토'];
+      var KIND_CLS = { '국립': 'is-guk', '공립': 'is-gong', '사립': 'is-sa' };
+      var REGION_LABEL = {};
+      for (var ri = 0; ri < REGIONS.length; ri++) REGION_LABEL[REGIONS[ri].id] = REGIONS[ri].label;
+
+      var state = { view: 'upcoming', q: '', region: 'all', cat: 'all', sort: 'name', limit: PAGE, expanded: {} };
+
+      var upView = document.getElementById('frUpcomingView');
+      var allView = document.getElementById('frAllView');
+      var toggleEl = document.getElementById('frToggle');
+      var summaryEl = document.getElementById('frSummary');
+      var groupsEl = document.getElementById('frGroups');
+      var upEmptyEl = document.getElementById('frUpEmpty');
+      var searchEl = document.getElementById('frSearch');
+      var regionEl = document.getElementById('frRegion');
+      var chipsEl = document.getElementById('frChips');
+      var countEl = document.getElementById('frCount');
+      var sortEl = document.getElementById('frSort');
+      var listEl = document.getElementById('frList');
+      var allEmptyEl = document.getElementById('frAllEmpty');
+      var moreEl = document.getElementById('frMore');
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+      /* 브라우저 시간대와 상관없이 한국시간(KST) 기준 '지금'을 만든다 */
+      function kstNow() {
+        var n = new Date();
+        return new Date(n.getTime() + n.getTimezoneOffset() * 60000 + 9 * 3600000);
+      }
+      function fmtDate(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+      function fmtHM(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+      function fmtDay(d) { return fmtDate(d) + ' (' + WD[d.getDay()] + ')'; }
+      function fmtWhen(d) { return fmtDay(d) + ' ' + fmtHM(d); }
+      function keyOf(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + fmtHM(d);
+      }
+      function addDays(d, n) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
+      }
+
+      /* 매주 규칙: from 이후(포함) 첫 오픈 시각 */
+      function nextWeekly(f, from) {
+        for (var i = 0; i < 8; i++) {
+          var c = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, f.hour, f.minute || 0);
+          if (c.getDay() === f.weekday && c.getTime() >= from.getTime()) return c;
+        }
+        return null;
+      }
+      /* 매월 N일 규칙: from 이후(포함) 첫 오픈 시각 */
+      function nextMonthly(f, from) {
+        for (var k = 0; k < 4; k++) {
+          var mo = from.getMonth() + k;
+          var y = from.getFullYear() + Math.floor(mo / 12);
+          mo = ((mo % 12) + 12) % 12;
+          var c = new Date(y, mo, f.monthDay, f.hour, f.minute || 0);
+          if (c.getDate() !== f.monthDay) continue;  /* 그 달에 없는 날(예: 2/31)은 건너뜀 */
+          if (c.getTime() >= from.getTime()) return c;
+        }
+        return null;
+      }
+      function nextOpen(f, from) {
+        return f.ruleType === 'weekly' ? nextWeekly(f, from) : nextMonthly(f, from);
+      }
+
+      /* 국립 주말 추첨 일정: 매월 4일 09:00 신청 시작 · 9일 18:00 마감 · 10일 16:00 발표 · 15일 09:00 잔여 선착순 */
+      var LOT_KINDS = [
+        { key: 'applyStart', tail: ' · 신청 시작' },
+        { key: 'applyEnd', tail: ' · 신청 마감' },
+        { key: 'announce', tail: ' · 발표' },
+        { key: 'leftover', tail: ' · 잔여 선착순' }
+      ];
+      function lotteryEvents(from, limit) {
+        var wk = LOT.weekend;
+        var out = [];
+        if (!wk) return out;
+        for (var k = 0; k < 3; k++) {
+          var mo = from.getMonth() + k;
+          var y = from.getFullYear() + Math.floor(mo / 12);
+          mo = ((mo % 12) + 12) % 12;
+          for (var i = 0; i < LOT_KINDS.length; i++) {
+            var kind = LOT_KINDS[i];
+            var def = wk[kind.key];
+            if (!def) continue;
+            var t = new Date(y, mo, def.day, def.hour, 0);
+            if (t.getTime() >= from.getTime() && t.getTime() <= limit.getTime()) {
+              out.push({ t: t, kind: kind.key, tail: kind.tail, label: def.label || '' });
+            }
+          }
+        }
+        return out;
+      }
+
+      function kindOrder(k) { return k === '국립' ? 0 : (k === '공립' ? 1 : 2); }
+      function cmpName(a, b) {
+        var c = String(a.name).localeCompare(String(b.name), 'ko');
+        if (c) return c;
+        return kindOrder(a.kind) - kindOrder(b.kind);
+      }
+      function cmpKindName(a, b) {
+        var d = kindOrder(a.kind) - kindOrder(b.kind);
+        if (d) return d;
+        return cmpName(a, b);
+      }
+
+      /* ---------------- 다가오는 일정 ---------------- */
+
+      function buildGroups(now) {
+        var limit = new Date(now.getTime() + UP_DAYS * 86400000);
+        var map = {};
+        function slot(t) {
+          var k = keyOf(t);
+          if (!map[k]) map[k] = { key: k, t: t, forests: [], lottery: [] };
+          return map[k];
+        }
+        for (var i = 0; i < FORESTS.length; i++) {
+          var f = FORESTS[i];
+          if (f.ruleType === 'weekly') {
+            var c = nextWeekly(f, now);
+            while (c && c.getTime() <= limit.getTime()) {
+              slot(c).forests.push(f);
+              c = addDays(c, 7);
+            }
+          } else {
+            var c2 = nextMonthly(f, now);
+            while (c2 && c2.getTime() <= limit.getTime()) {
+              slot(c2).forests.push(f);
+              c2 = nextMonthly(f, addDays(c2, 1));
+            }
+          }
+        }
+        var levs = lotteryEvents(now, limit);
+        for (var j = 0; j < levs.length; j++) slot(levs[j].t).lottery.push(levs[j]);
+        var arr = [];
+        for (var key in map) if (Object.prototype.hasOwnProperty.call(map, key)) arr.push(map[key]);
+        arr.sort(function (a, b) { return a.t.getTime() - b.t.getTime(); });
+        for (var g in arr) arr[g].forests.sort(cmpKindName);
+        return arr;
+      }
+
+      function lotteryCardHtml(ev) {
+        var wk = LOT.weekend || {};
+        var t = ev.t;
+        var targetMonth = ((t.getMonth() + 1) % 12) + 1;  /* 신청·발표 달의 '다음 달' 숙박분 */
+        var title = '국립 주말 추첨' + ev.tail;
+        var desc, hint;
+        if (ev.kind === 'applyStart') {
+          desc = '<b>' + targetMonth + '월분</b> 금요일·토요일·법정 공휴일 전날 숙박분 · 국립 47곳 (아세안휴양림 제외)';
+          hint = '4일 09:00 ~ 9일 18:00 신청 · 10일 16:00 발표 · 15일 09:00 잔여 선착순';
+        } else if (ev.kind === 'applyEnd') {
+          desc = '<b>' + targetMonth + '월분</b> 추첨 신청 오늘 18:00 마감 · 국립 47곳';
+          hint = '10일 16:00 발표 · 15일 09:00 미당첨·미결제분 선착순';
+        } else if (ev.kind === 'announce') {
+          desc = '<b>' + targetMonth + '월분</b> 당첨 발표 16:00 · 숲나들e 마이페이지에서 직접 확인';
+          hint = '15일 09:00 미당첨·미결제분 선착순 개시';
+        } else {
+          desc = '<b>' + targetMonth + '월분</b> 미당첨·미결제분 — 6주 예약정책으로 선착순 오픈 · 국립 47곳';
+          hint = '추첨 이용안내: 숲나들e 「추첨 이용안내」 기준';
+        }
+        return '<article class="fr-card is-lot">' +
+          '<div class="fr-top"><h3 class="fr-name">' + esc(title) + '</h3>' +
+          '<span class="fr-badge is-guk">국립</span>' +
+          '<span class="fr-loc">주말 추첨</span></div>' +
+          '<p class="fr-rule">' + desc + '</p>' +
+          '<p class="fr-tagline">' + esc(hint) + '</p>' +
+          '<div class="fr-actions">' +
+            '<a class="fr-go" href="' + esc(wk.url || '#') + '" target="_blank" rel="noopener">숲나들e 주말 추첨 →</a>' +
+            '<a class="fr-stay" href="' + TRIP_URL + '" target="_blank" rel="noopener noreferrer sponsored">근처 숙소(트립닷컴) →</a>' +
+          '</div></article>';
+      }
+
+      function forestCardHtml(f, opts) {
+        opts = opts || {};
+        var mins = '';
+        mins += '<span class="fr-mini ' + (f.room ? 'is-on' : 'is-off') + '">객실</span>';
+        mins += '<span class="fr-mini ' + (f.camp ? 'is-on' : 'is-off') + '">야영장</span>';
+        mins += '<span class="fr-mini ' + (f.wait ? 'is-on' : 'is-off') + '">대기</span>';
+        if (f.lottery) mins += '<span class="fr-mini is-lot">추첨</span>';
+
+        var tags = '';
+        var tagBits = [];
+        if (f.lotteryTags && f.lotteryTags.length) tagBits.push('추첨 ' + f.lotteryTags.join('·'));
+        if (f.priorityTags && f.priorityTags.length) tagBits.push('우선예약 ' + f.priorityTags.join('·'));
+        if (tagBits.length) tags = '<p class="fr-tagline">' + esc(tagBits.join(' · ')) + '</p>';
+
+        var next = '';
+        if (opts.showNext) {
+          var n = nextOpen(f, opts.now);
+          if (n) next = '<p class="fr-next">다음 오픈 <b>' + esc(fmtWhen(n)) + '</b></p>';
+        }
+
+        var loc = (f.sido ? f.sido + ' ' : '') + (f.district || '');
+        var meta = '';
+        if (f.phone || f.addr) {
+          meta = '<p class="fr-meta">' +
+            (f.phone ? '<a href="tel:' + esc(String(f.phone).replace(/[^0-9+]/g, '')) + '">☎ ' + esc(f.phone) + '</a>' : '') +
+            (f.phone && f.addr ? ' · ' : '') + (f.addr ? esc(f.addr) : '') + '</p>';
+        }
+
+        return '<article class="fr-card">' +
+          '<div class="fr-top"><h3 class="fr-name">' + esc(f.name) + '</h3>' +
+          '<span class="fr-badge ' + (KIND_CLS[f.kind] || '') + '">' + esc(f.kind) + '</span>' +
+          '<span class="fr-loc">' + esc(loc) + '</span></div>' +
+          '<div class="fr-mins">' + mins + '</div>' +
+          '<p class="fr-rule">' + esc(f.openRuleText) + '</p>' + tags + next + meta +
+          '<div class="fr-actions">' +
+            '<a class="fr-go" href="' + esc(f.url) + '" target="_blank" rel="noopener">숲나들e 예약 →</a>' +
+            '<a class="fr-stay" href="' + TRIP_URL + '" target="_blank" rel="noopener noreferrer sponsored">근처 숙소(트립닷컴) →</a>' +
+          '</div></article>';
+      }
+
+      function renderUpcoming() {
+        var now = kstNow();
+        var limit = new Date(now.getTime() + UP_DAYS * 86400000);
+        var groups = buildGroups(now);
+        var html = '';
+        var totalForests = 0, totalLot = 0;
+        for (var i = 0; i < groups.length; i++) {
+          var g = groups[i];
+          var fc = g.forests.length, lc = g.lottery.length;
+          totalForests += fc;
+          totalLot += lc;
+          var tag = fc ? '<span class="fr-gtag">선착순</span>' : '';
+          if (lc) tag += '<span class="fr-gtag is-lot">국립 주말 추첨</span>';
+          var countTxt = fc ? fc + '곳' + (lc ? ' · 추첨' : '') : (lc ? '국립 47곳' : '');
+          var body = '';
+          for (var j = 0; j < lc; j++) body += lotteryCardHtml(g.lottery[j]);
+          var expanded = !!state.expanded[g.key];
+          var showN = expanded ? fc : Math.min(fc, GROUP_CAP);
+          for (var k = 0; k < showN; k++) body += forestCardHtml(g.forests[k], { showNext: false, now: now });
+          if (fc > showN) {
+            body += '<button type="button" class="fr-gmore" data-gkey="' + esc(g.key) + '">▼ ' + (fc - showN) + '곳 더 보기</button>';
+          }
+          html += '<section class="fr-group" data-gkey="' + esc(g.key) + '">' +
+            '<div class="fr-ghead"><span class="fr-gdate">' + esc(fmtDate(g.t)) + ' <small>(' + WD[g.t.getDay()] + ')</small> · ' + esc(fmtHM(g.t)) + '</span>' +
+            tag + '<span class="fr-gcount">' + countTxt + '</span></div>' +
+            '<div class="fr-glist">' + body + '</div></section>';
+        }
+        groupsEl.innerHTML = html;
+        summaryEl.innerHTML = '오늘 <b>' + esc(fmtDay(now)) + '</b> 기준 · 앞으로 30일 (<b>' + esc(fmtDate(limit)) + '</b>까지) · 일정 <b>' + groups.length + '</b>개' +
+          (totalForests ? ' · 선착순 <b>' + totalForests + '</b>건' : '') +
+          (totalLot ? ' · 주말 추첨 <b>' + totalLot + '</b>건' : '');
+        if (!groups.length) {
+          upEmptyEl.hidden = false;
+          upEmptyEl.textContent = '앞으로 30일 안에 예정된 오픈 일정이 없어요.';
+        } else {
+          upEmptyEl.hidden = true;
+        }
+      }
+
+      groupsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.fr-gmore') : null;
+        if (!btn) return;
+        var k = btn.getAttribute('data-gkey');
+        if (!k) return;
+        state.expanded[k] = true;
+        renderUpcoming();
+      });
+
+      /* ---------------- 전체 휴양림 ---------------- */
+
+      var CHIPS = [
+        { id: 'all', label: '전체' },
+        { id: '국립', label: '국립' },
+        { id: '공립', label: '공립' },
+        { id: '선착순', label: '선착순', title: '선착순만 (추첨제 없음)' },
+        { id: '추첨', label: '추첨', title: '추첨제 운영' },
+        { id: '야영장', label: '야영장', title: '야영장 운영' }
+      ];
+
+      function catMatch(f, cat) {
+        if (cat === 'all') return true;
+        if (cat === '국립') return f.kind === '국립';
+        if (cat === '공립') return f.kind === '공립';
+        if (cat === '선착순') return !f.lottery;
+        if (cat === '추첨') return !!f.lottery;
+        if (cat === '야영장') return !!f.camp;
+        return true;
+      }
+
+      function regionPool() {
+        if (state.region === 'all') return FORESTS;
+        return FORESTS.filter(function (f) { return f.region === state.region; });
+      }
+
+      function renderRegionSelect() {
+        var counts = {};
+        for (var i = 0; i < FORESTS.length; i++) counts[FORESTS[i].region] = (counts[FORESTS[i].region] || 0) + 1;
+        var html = '<option value="all">전체 권역 (' + FORESTS.length + ')</option>';
+        for (var j = 0; j < REGIONS.length; j++) {
+          var r = REGIONS[j];
+          html += '<option value="' + esc(r.id) + '">' + esc(r.label) + ' (' + (counts[r.id] || 0) + ')</option>';
+        }
+        regionEl.innerHTML = html;
+        regionEl.value = state.region;
+      }
+
+      function renderChips(pool) {
+        var html = '';
+        for (var i = 0; i < CHIPS.length; i++) {
+          var c = CHIPS[i];
+          var n = 0;
+          for (var j = 0; j < pool.length; j++) if (catMatch(pool[j], c.id)) n++;
+          var on = state.cat === c.id;
+          html += '<button type="button" class="fr-chip' + (on ? ' is-active' : '') + '" data-cat="' + esc(c.id) + '"' +
+            (c.title ? ' title="' + esc(c.title) + '"' : '') +
+            ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + ' <b>' + n + '</b></button>';
+        }
+        chipsEl.innerHTML = html;
+      }
+
+      function renderAll() {
+        var now = kstNow();
+        var pool = regionPool();
+        renderChips(pool);
+
+        var qRaw = (state.q || '').replace(/^\s+|\s+$/g, '');
+        var toks = qRaw ? qRaw.toLowerCase().split(/\s+/) : [];
+        var list = pool.filter(function (f) {
+          if (!catMatch(f, state.cat)) return false;
+          if (!toks.length) return true;
+          var hay = [f.name, f.district || '', f.sido || '', REGION_LABEL[f.region] || '', f.addr || '', f.lottery || ''].join(' ').toLowerCase();
+          for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
+          return true;
+        });
+
+        if (state.sort === 'soon') {
+          list.sort(function (a, b) {
+            var ta = nextOpen(a, now), tb = nextOpen(b, now);
+            var va = ta ? ta.getTime() : Infinity, vb = tb ? tb.getTime() : Infinity;
+            if (va !== vb) return va - vb;
+            return cmpName(a, b);
+          });
+        } else {
+          list.sort(cmpName);
+        }
+
+        var shown = list.slice(0, state.limit);
+        var html = '';
+        for (var i = 0; i < shown.length; i++) html += forestCardHtml(shown[i], { showNext: true, now: now });
+        listEl.innerHTML = html;
+
+        var chip = null;
+        for (var c = 0; c < CHIPS.length; c++) if (CHIPS[c].id === state.cat) chip = CHIPS[c];
+        if (toks.length) {
+          countEl.innerHTML = '🔍 <b>' + esc(qRaw) + '</b> 검색 <b>' + list.length + '</b>곳';
+        } else {
+          countEl.innerHTML = esc((chip ? chip.label : '전체')) + ' <b>' + list.length + '</b>곳' +
+            (state.region !== 'all' ? ' · ' + esc(REGION_LABEL[state.region] || '') : '');
+        }
+
+        if (!list.length) {
+          allEmptyEl.hidden = false;
+          allEmptyEl.textContent = qRaw
+            ? '“' + qRaw + '”에 맞는 휴양림이 없어요. 다른 이름(예: 수락산, 문수산, 안면도)이나 권역으로 찾아보세요.'
+            : '이 조건에 맞는 휴양림이 없어요. 다른 분류나 권역을 골라 보세요.';
+        } else {
+          allEmptyEl.hidden = true;
+        }
+
+        if (list.length > state.limit) {
+          moreEl.hidden = false;
+          moreEl.textContent = '▼ 더 보기 (' + (list.length - state.limit) + '곳 남음)';
+        } else {
+          moreEl.hidden = true;
+        }
+      }
+
+      chipsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.fr-chip') : null;
+        if (!btn) return;
+        var cat = btn.getAttribute('data-cat');
+        if (!cat || cat === state.cat) return;
+        state.cat = cat;
+        state.limit = PAGE;
+        renderAll();
+      });
+
+      searchEl.addEventListener('input', function () {
+        state.q = searchEl.value || '';
+        state.limit = PAGE;
+        renderAll();
+      });
+
+      regionEl.addEventListener('change', function () {
+        state.region = regionEl.value || 'all';
+        state.limit = PAGE;
+        renderAll();
+      });
+
+      sortEl.addEventListener('change', function () {
+        state.sort = sortEl.value || 'name';
+        state.limit = PAGE;
+        renderAll();
+      });
+
+      moreEl.addEventListener('click', function () {
+        state.limit += PAGE;
+        renderAll();
+      });
+
+      /* ---------------- 보기 전환 ---------------- */
+
+      function setView(v) {
+        state.view = v === 'all' ? 'all' : 'upcoming';
+        var btns = toggleEl.querySelectorAll('.fr-tg');
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-view') === state.view;
+          btns[i].classList.toggle('is-active', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        upView.hidden = state.view !== 'upcoming';
+        allView.hidden = state.view !== 'all';
+        if (state.view === 'upcoming') renderUpcoming(); else renderAll();
+      }
+
+      toggleEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.fr-tg') : null;
+        if (!btn) return;
+        var v = btn.getAttribute('data-view');
+        if (v === state.view) return;
+        setView(v);
+      });
+
+      renderRegionSelect();
+      renderUpcoming();
+      renderAll();
+      setView('upcoming');
+    })();
+  </script>
+  <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+  <script src="../assets/ga-events.js?v=20261228ga1" defer></script>
+</body>
+</html>

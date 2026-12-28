@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👶 24·36개월 미만 무료 입장 — 아기랑 0원 나들이 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="에버랜드·롯데월드·서울랜드·아쿠아리움·워터파크·온천·전망대·케이블카·수목원까지, 24개월·36개월 미만 아기는 무료 입장인 전국 명소를 공식 홈페이지 요금 기준으로 모았어요. 어린이 정상가와 증빙서류까지 한눈에.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <meta property="og:title" content="👶 24·36개월 미만 무료 입장 — 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="36개월 전에 안 가면 손해! 아기랑 0원 나들이 전국 명소 모음">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="👶 24·36개월 미만 무료 입장 — 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="36개월 전에 안 가면 손해! 아기랑 0원 나들이 전국 명소 모음">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <style>
+    /* 👶 24·36개월 미만 무료 입장 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 그대로, 강조색은 연분홍·연보라) */
+    :root {
+      --bf-rose: #E0568A;
+      --bf-rose-dark: #BE3C6F;
+      --bf-rose-soft: #FDEEF4;
+      --bf-violet: #8A63D2;
+      --bf-violet-soft: #F1EBFB;
+      --bf-line: #F4D6E4;
+    }
+    .bf-main { padding-bottom: 28px; }
+
+    .bf-hero { padding: 16px 0 8px; }
+    .bf-hero .eyebrow { margin: 0 0 2px; color: var(--bf-rose-dark); }
+    .bf-hero h1 {
+      margin: 0;
+      font-size: clamp(1.22rem, 5.4vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .bf-tip {
+      margin: 5px 0 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--bf-rose-dark);
+      letter-spacing: -0.01em;
+    }
+
+    /* 전체 / 36개월 미만 / 24개월 미만 — 1줄 큰 알약 전환 토글 */
+    .bf-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 10px;
+      padding: 4px;
+      border: 1px solid var(--bf-line);
+      border-radius: 999px;
+      background: var(--bf-rose-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .bf-tg {
+      min-width: 0;
+      height: 40px;
+      padding: 0 2px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--ink-soft);
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .bf-tg.is-active {
+      background: linear-gradient(105deg, #E0568A 0%, #A267DD 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(224, 86, 138, 0.28);
+    }
+    .bf-tg:active { transform: translateY(1px); }
+
+    /* 카테고리 칩 6개 — 3×2 균일 격자 */
+    .bf-chips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .bf-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 3px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .bf-chip-ico { font-size: 0.9em; line-height: 1; }
+    .bf-chip b { font-size: 0.82em; font-weight: 800; opacity: 0.72; }
+    .bf-chip.is-active {
+      background: var(--bf-rose);
+      border-color: var(--bf-rose);
+      color: #FFFFFF;
+    }
+    .bf-chip.is-active b { opacity: 0.9; }
+    .bf-chip:active { transform: translateY(1px); }
+
+    /* 지역 + 정렬 한 줄, 검색 한 줄 */
+    .bf-tools { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .bf-region-sel, .bf-sort {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 42px;
+      padding: 0 4px 0 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-soft);
+    }
+    .bf-search { position: relative; display: block; margin-top: 6px; }
+    .bf-search > span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .bf-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px 0 32px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .bf-search input::placeholder { color: var(--muted); font-weight: 500; }
+    .bf-search input:focus { border-color: var(--bf-rose); box-shadow: 0 0 0 3px rgba(224, 86, 138, 0.12); }
+
+    .bf-count {
+      margin: 9px 0 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+    }
+    .bf-count b { color: var(--bf-rose-dark); font-weight: 900; }
+
+    .bf-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+    .bf-card {
+      min-width: 0;
+      padding: 9px 12px 8px;
+      border: 1px solid var(--bf-line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .bf-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+    .bf-name {
+      margin: 0 2px 0 0;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+    .bf-badge {
+      flex: 0 0 auto;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.34;
+      white-space: nowrap;
+      color: #FFFFFF;
+    }
+    .bf-badge.b36 { background: linear-gradient(105deg, #E0568A 0%, #EE7DA5 100%); }
+    .bf-badge.b24 { background: linear-gradient(105deg, #8A63D2 0%, #A98BE4 100%); }
+    .bf-region {
+      flex: 0 0 auto;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.34;
+      white-space: nowrap;
+    }
+
+    .bf-save {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      margin-top: 3px;
+    }
+    .bf-old {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .bf-old b { color: var(--ink-soft); font-weight: 900; text-decoration: line-through; text-decoration-color: rgba(224, 86, 138, 0.55); text-decoration-thickness: 1.5px; font-variant-numeric: tabular-nums; }
+    .bf-zero {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--bf-rose-soft);
+      color: var(--bf-rose-dark);
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .bf-zero small { font-size: 0.72em; font-weight: 800; margin-left: 3px; color: var(--bf-rose); }
+
+    .bf-note {
+      margin: 4px 0 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    .bf-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .bf-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .bf-src { background: var(--bf-rose-soft); color: var(--bf-rose-dark); border: 1px solid var(--bf-line); }
+    .bf-map { background: var(--mint-soft); color: var(--mint-deep); border: 1px solid #CFEBDA; }
+    .bf-src:active, .bf-map:active { transform: translateY(1px); }
+
+    .bf-empty {
+      margin: 18px 0 4px;
+      padding: 22px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .bf-note-foot {
+      margin: 10px 2px 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .bf-main .bottom-aff-wrap { margin-top: 16px; }
+
+    @media (max-width: 335px) {
+      .bf-chip { font-size: 0.72rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
+      .bf-tg { font-size: 0.8rem; letter-spacing: -0.04em; }
+      .bf-region-sel, .bf-sort { font-size: 0.74rem; padding: 0 2px 0 6px; }
+      .bf-search input { font-size: 0.8rem; padding: 0 8px 0 29px; }
+      .bf-search > span { left: 8px; font-size: 0.8rem; }
+      .bf-badge { font-size: 0.64rem; padding: 1.5px 6px; }
+      .bf-zero { font-size: 0.84rem; }
+    }
+  </style>
+</head>
+<body data-page="babyfree">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="bf-main">
+    <section class="bf-hero" aria-labelledby="bfTitle">
+      <div class="wrap">
+        <p class="eyebrow">아기랑 0원 나들이</p>
+        <h1 id="bfTitle">👶 24·36개월 미만 무료 입장</h1>
+        <p class="bf-tip">증빙서류(등본·건강보험증) 꼭 챙기세요!</p>
+
+        <div class="bf-toggle" id="bfToggle" role="group" aria-label="무료 기준 선택">
+          <button type="button" class="bf-tg is-active" data-age="all" aria-pressed="true">전체</button>
+          <button type="button" class="bf-tg" data-age="36" aria-pressed="false">36개월 미만</button>
+          <button type="button" class="bf-tg" data-age="24" aria-pressed="false">24개월 미만</button>
+        </div>
+
+        <div class="bf-chips" id="bfChips" role="group" aria-label="카테고리 선택"></div>
+
+        <div class="bf-tools">
+          <select id="bfRegion" class="bf-region-sel" aria-label="지역 선택">
+            <option value="all">전국</option>
+          </select>
+          <select id="bfSort" class="bf-sort" aria-label="정렬">
+            <option value="saving">아끼는 금액 순</option>
+            <option value="name">이름순</option>
+          </select>
+        </div>
+
+        <label class="bf-search">
+          <span aria-hidden="true">🔍</span>
+          <input id="bfSearch" type="search" placeholder="시설명·지역 검색 (예: 에버랜드, 제주)" autocomplete="off" aria-label="시설 검색">
+        </label>
+
+        <p class="bf-count" id="bfCount" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="bf-body" aria-label="무료 입장 명소 목록">
+      <div class="wrap">
+        <div class="bf-list" id="bfList"></div>
+        <p class="bf-empty" id="bfEmpty" hidden></p>
+        <p class="bf-note-foot">※ 2026-12-27 공식 홈페이지 요금 기준 · 증빙서류 미지참 시 무료 적용 불가 · 방문 전 공식 요금 재확인</p>
+
+        <!-- 🧳 하단 슬림 여행 제휴 바 (지역·할인 페이지와 같은 승인 링크·문구) -->
+        <div class="bottom-aff-wrap">
+          <div class="bottom-aff" data-bottom-affiliate="1">
+            <div class="bottom-aff-row">
+              <span class="bottom-aff-label">🧳 여행·숙소 특가</span>
+              <span class="bottom-aff-actions">
+                <a class="bottom-aff-btn is-mrt" href="https://myrealt.rip/1K6Xw1e" target="_blank" rel="noopener noreferrer sponsored" aria-label="마이리얼트립 여행·체험 특가 확인 (새 창)">마이리얼트립 특가 →</a>
+                <a class="bottom-aff-btn is-stay" data-stay-partner="trip" href="https://www.trip.com/t/SR7EB2rFhX2" target="_blank" rel="noopener noreferrer sponsored" aria-label="트립닷컴 숙소·호텔 최저가 확인 (새 창)">트립닷컴 숙소 →</a>
+              </span>
+            </div>
+            <p class="bottom-aff-note">※ 마이리얼트립·트립닷컴 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <div>
+          <strong>오늘 뭐하고 놀지?</strong>
+          <p>전국 17개 시·도 육아 생활정보</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="../index.html#regions">지역별</a>
+        <a href="../index.html#categories">카테고리</a>
+        <a href="../events/index.html">할인·행사</a>
+        <a href="../market/index.html">농축수산·꽃 시세</a>
+      </nav>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지?</p>
+    </div>
+  </footer>
+
+  <script src="../assets/data/babyfree.js?v=20261227a"></script>
+  <script src="../assets/weather.js?v=20261228wl1"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DATA = window.BABYFREE_DATA || { cats: [], regions: [], items: [] };
+      var ITEMS = DATA.items || [];
+      var CATS = DATA.cats || [];
+      var REGIONS = DATA.regions || [];
+      var CAT_LABEL = {}, CAT_EMOJI = {};
+      for (var ci = 0; ci < CATS.length; ci++) { CAT_LABEL[CATS[ci].id] = CATS[ci].label; CAT_EMOJI[CATS[ci].id] = CATS[ci].emoji; }
+
+      var state = { age: 'all', cat: 'all', region: 'all', q: '', sort: 'saving' };
+
+      var chipsEl = document.getElementById('bfChips');
+      var listEl = document.getElementById('bfList');
+      var countEl = document.getElementById('bfCount');
+      var emptyEl = document.getElementById('bfEmpty');
+      var searchEl = document.getElementById('bfSearch');
+      var sortEl = document.getElementById('bfSort');
+      var toggleEl = document.getElementById('bfToggle');
+      var regionEl = document.getElementById('bfRegion');
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function won(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+      /* 지역 드롭다운 채우기 */
+      var regHtml = '<option value="all">전국</option>';
+      for (var ri = 0; ri < REGIONS.length; ri++) regHtml += '<option value="' + esc(REGIONS[ri]) + '">' + esc(REGIONS[ri]) + '</option>';
+      regionEl.innerHTML = regHtml;
+
+      /* 네이버 지도: 안드로이드는 네이버 지도 앱(intent://)으로 바로, 없으면 웹으로 */
+      function naverMapUrl(it) {
+        var q = it.mapQuery || (it.name.indexOf(it.region) >= 0 ? it.name : (it.name + ' ' + it.region));
+        return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
+      }
+      function naverMapIntentUrl(href) {
+        if (!/Android/i.test(navigator.userAgent || '')) return '';
+        if (!/^https:\/\/m\.map\.naver\.com\//.test(href)) return '';
+        var q = href.match(/[?&]query=([^&#]*)/);
+        if (!q) return '';
+        return 'intent://search?query=' + q[1] +
+          '&appname=kids-info-kr.github.io#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+          encodeURIComponent(href) + ';end';
+      }
+      document.addEventListener('click', function (event) {
+        var link = event.target && event.target.closest ? event.target.closest('a.bf-map') : null;
+        if (!link) return;
+        var intent = naverMapIntentUrl(link.getAttribute('href'));
+        if (intent) { event.preventDefault(); location.href = intent; }
+      });
+
+      function passAge(it) {
+        /* 전체 / 36개월 미만 무료 명소 / 24개월 미만 무료 명소 */
+        if (state.age === 'all') return true;
+        return Number(it.ageFree) === Number(state.age);
+      }
+      function pool() {
+        return ITEMS.filter(function (it) {
+          if (!passAge(it)) return false;
+          if (state.region !== 'all' && it.region !== state.region) return false;
+          return true;
+        });
+      }
+      function countCat(cat, p) {
+        if (cat === 'all') return p.length;
+        var n = 0;
+        for (var i = 0; i < p.length; i++) if (p[i].cat === cat) n++;
+        return n;
+      }
+      function renderChips(p) {
+        var html = '';
+        for (var i = 0; i < CATS.length; i++) {
+          var c = CATS[i];
+          var on = state.cat === c.id;
+          html += '<button type="button" class="bf-chip' + (on ? ' is-active' : '') + '" data-cat="' + c.id +
+            '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="bf-chip-ico" aria-hidden="true">' + c.emoji +
+            '</span><span class="bf-chip-txt">' + esc(c.label) + ' <b>' + countCat(c.id, p) + '</b></span></button>';
+        }
+        chipsEl.innerHTML = html;
+      }
+
+      function cmpName(a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); }
+      function sortList(list) {
+        if (state.sort === 'name') return list.sort(cmpName);
+        return list.sort(function (a, b) {
+          var sa = Number(a.childPrice) || 0, sb = Number(b.childPrice) || 0;
+          if (sb !== sa) return sb - sa;
+          return cmpName(a, b);
+        });
+      }
+
+      function cardHtml(it) {
+        var bCls = Number(it.ageFree) >= 36 ? 'b36' : 'b24';
+        var badgeTxt = (Number(it.ageFree) >= 36 ? '36개월 미만' : '24개월 미만') + ' 0원';
+        var cp = Number(it.childPrice) || 0;
+        var ap = Number(it.adultPrice) || 0;
+        var priceHtml = '';
+        if (cp > 0) {
+          var lab = (ap && ap !== cp && ap < cp) ? '어린이 정상가' : '정상가';
+          priceHtml = '<div class="bf-save"><span class="bf-old">' + lab + ' <b>' + won(cp) + '원</b></span>' +
+            '<span class="bf-zero">0원<small>절약 ' + won(cp) + '원</small></span></div>';
+        } else {
+          priceHtml = '<div class="bf-save"><span class="bf-zero">0원</span></div>';
+        }
+        var mapHref = naverMapUrl(it);
+        return '<article class="bf-card" data-cat="' + esc(it.cat) + '">' +
+          '<div class="bf-top"><h2 class="bf-name">' + esc(it.name) + '</h2>' +
+          '<span class="bf-badge ' + bCls + '">' + badgeTxt + '</span>' +
+          '<span class="bf-region">' + esc(it.region) + '</span></div>' +
+          priceHtml +
+          (it.note ? '<p class="bf-note">' + esc(it.note) + '</p>' : '') +
+          '<div class="bf-links">' +
+          '<a class="bf-src" href="' + esc(it.sourceUrl) + '" target="_blank" rel="noopener noreferrer">공식 요금 보기 →</a>' +
+          '<a class="bf-map" href="' + mapHref + '" target="_blank" rel="noopener noreferrer">📍 네이버 지도</a>' +
+          '</div></article>';
+      }
+
+      function render() {
+        var p = pool();
+        renderChips(p);
+
+        var qRaw = state.q.replace(/^\s+|\s+$/g, '');
+        var q = qRaw.toLowerCase();
+        var list;
+        if (q) {
+          var toks = q.split(/\s+/);
+          list = p.filter(function (it) {
+            var hay = [it.name, it.region, CAT_LABEL[it.cat] || '', CAT_EMOJI[it.cat] || '', it.note || '', it.ageLabel || ''].join(' ').toLowerCase();
+            for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
+            return true;
+          });
+        } else if (state.cat === 'all') {
+          list = p.slice();
+        } else {
+          list = p.filter(function (it) { return it.cat === state.cat; });
+        }
+        list = sortList(list);
+
+        var html = '';
+        for (var i = 0; i < list.length; i++) html += cardHtml(list[i]);
+        listEl.innerHTML = html;
+
+        var ageTxt = state.age === '36' ? '36개월 미만' : (state.age === '24' ? '24개월 미만' : '전체');
+        if (q) {
+          countEl.innerHTML = '🔍 <b>' + esc(qRaw) + '</b> 검색 <b>' + list.length + '</b>곳';
+        } else {
+          countEl.innerHTML = '👶 ' + ageTxt + ' 무료 <b>' + list.length + '</b>곳' +
+            (state.cat !== 'all' ? ' · ' + esc(CAT_EMOJI[state.cat] + ' ' + CAT_LABEL[state.cat]) : '');
+        }
+
+        if (!list.length) {
+          emptyEl.hidden = false;
+          emptyEl.textContent = q
+            ? '“' + qRaw + '”에 맞는 시설이 없어요. 다른 이름(예: 에버랜드, 아쿠아, 제주)으로 검색해 보세요.'
+            : '이 조건에 맞는 시설이 없어요. 필터를 줄여 보세요.';
+        } else {
+          emptyEl.hidden = true;
+        }
+      }
+
+      chipsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.bf-chip') : null;
+        if (!btn) return;
+        var cat = btn.getAttribute('data-cat');
+        if (!CAT_LABEL[cat]) return;
+        state.cat = (state.cat === cat) ? 'all' : cat;
+        if (state.q) { state.q = ''; searchEl.value = ''; }
+        render();
+      });
+
+      toggleEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.bf-tg') : null;
+        if (!btn) return;
+        var age = btn.getAttribute('data-age');
+        if (age === state.age) return;
+        state.age = age;
+        var btns = toggleEl.querySelectorAll('.bf-tg');
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-age') === age;
+          btns[i].classList.toggle('is-active', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        render();
+      });
+
+      regionEl.addEventListener('change', function () {
+        state.region = regionEl.value || 'all';
+        render();
+      });
+
+      searchEl.addEventListener('input', function () {
+        state.q = searchEl.value || '';
+        render();
+      });
+
+      sortEl.addEventListener('change', function () {
+        state.sort = sortEl.value;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+  <script src="../assets/ga-events.js?v=20261228ga1" defer></script>
+</body>
+</html>
