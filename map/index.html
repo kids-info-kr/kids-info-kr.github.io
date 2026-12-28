@@ -49,7 +49,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="../assets/map.css?v=20261228map">
+  <link rel="stylesheet" href="../assets/map.css?v=20261229m2">
 </head>
 <body data-page="map">
   <a class="skip-link" href="#mpMap">지도로 바로가기</a>
@@ -72,12 +72,15 @@
 
   <main id="main" class="mp-main">
     <section class="mp-controls" aria-label="지도 검색과 분류">
-      <div class="mp-row">
-        <select id="mpRegion" class="mp-region" aria-label="시·도 선택"></select>
-        <label class="mp-search">
-          <span aria-hidden="true">🔍</span>
-          <input id="mpSearch" type="search" placeholder="장소·동네 검색" autocomplete="off" enterkeyhint="search" aria-label="장소·동네 검색">
-        </label>
+      <div class="mp-rowwrap">
+        <div class="mp-row">
+          <select id="mpRegion" class="mp-region" aria-label="시·도 선택"></select>
+          <div class="mp-search">
+            <button type="button" id="mpSearchBtn" class="mp-search-go" aria-label="검색">🔍</button>
+            <input id="mpSearch" type="search" placeholder="장소·동네 검색" autocomplete="off" enterkeyhint="search" aria-label="장소·동네 검색" aria-controls="mpSearchList" aria-autocomplete="list">
+          </div>
+        </div>
+        <div id="mpSearchList" class="mp-result-list" role="listbox" aria-label="검색 결과" hidden></div>
       </div>
       <div class="mp-chips" id="mpChips" role="group" aria-label="카테고리 필터"></div>
     </section>
@@ -137,7 +140,7 @@
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="../assets/map.js?v=20261228map2"></script>
+  <script src="../assets/map.js?v=20261229m2"></script>
   <script src="../assets/ga-events.js?v=20261228ga1" defer></script>
 </body>
 </html>
