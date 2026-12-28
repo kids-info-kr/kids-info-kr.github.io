@@ -1217,7 +1217,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261224a') : (DATA_BASE + regionId + '_clinics.js?v=20261224a');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_clinics.js?v=20261229er19') : (DATA_BASE + regionId + '_clinics.js?v=20261229er19');
     s.async = true;
     s.onload = function () { finish(!!(window.YOOKAON_CLINICS && window.YOOKAON_CLINICS[regionId])); };
     s.onerror = function () { finish(false); };
@@ -1490,6 +1490,8 @@
         };
         if (r[9] != null && r[10] != null) { it.lat = r[9]; it.lng = r[10]; }
         if (r[11]) { it.pediDent = r[11]; }
+        /* 응급의료기관(공식 E-Gen 현황) 행: r[12]=응급실 24시간·외래 … 문구 — type·features·hours 보강 */
+        if (r[12]) { it.type = it.type + ' · 응급실'; it.hours = r[12]; it.features = ['응급실 운영(24시간)']; }
         if (!sch) { it.hoursUnknown = true; it.hours = '운영시간 확인 필요 (낮 진료)'; }
         pile.push(it);
       }
