@@ -1192,14 +1192,14 @@ img {
   color: var(--mint-deep);
 }
 
-/* 2026-12-28: '영업 중인 병원·약국' 오른쪽 '지도·내 코스' 알약 (1줄 · 320px까지 안 넘치게) */
+/* 2026-12-28: '영업 중인 병원·약국' 오른쪽 '지도·내 코스' 알약 (1줄 · 320px까지 안 넘치게)
+   2026-12-29 (rh4): 폰트 크기·굵기는 옆 '영업 중인 병원·약국'(.stat-chip)과 똑같이 상속 — 별도 font-size를 두지 않는다. */
 .stat-chip.stat-chip-map {
   background: var(--surface);
   border-color: var(--line);
   color: var(--ink-soft);
   align-items: center;
   padding: 7px 10px;
-  font-size: 0.76rem;
 }
 .stat-chip.stat-chip-map:hover,
 .stat-chip.stat-chip-map:focus-visible {
@@ -1207,50 +1207,60 @@ img {
   color: var(--brand-dark);
 }
 /* 2026-12-29 (rh3): '📲 앱 설치' 알약이 #statChips 세 번째 알약이 된다 —
-   세 알약(영업 중인 병원·약국 · 지도·내 코스 · 앱 설치)이 360·320px 모두에서 1줄에 들어가게 폭별로 컴팩트하게. */
+   세 알약(영업 중인 병원·약국 · 지도·내 코스 · 앱 설치)이 360·320px 모두에서 1줄에 들어가게 폭별로 컴팩트하게.
+   rh4: 폰트 크기·굵기를 .stat-chip 기준(.stat-chip-opennow 0.78rem/700)과 똑같이 맞춘다(.install-app-btn의 0.82rem/800을 덮어씀). */
 .stat-chips .install-app-btn {
   align-items: center;
   gap: 5px;
   padding: 7px 10px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   letter-spacing: 0;
 }
 .stat-chips .install-app-btn[hidden] { display: none; }
+/* 앱 설치가 hidden(이미 설치된 PWA standalone)일 때 빈 li가 폭을 차지하지 않도록 li째로 숨긴다 */
+.stat-chips li:has(> [hidden]) { display: none; }
 @media (max-width: 430px) {
-  .stat-chips { gap: 5px; }
+  .stat-chips { gap: 4px; }
   .stat-chip {
-    padding: 7px 9px;
+    padding: 7px 7px;
     font-size: 0.72rem;
     gap: 4px;
     letter-spacing: -0.02em;
   }
   .stat-chips strong { font-size: 0.84rem; }
-  .stat-chip.stat-chip-map { padding: 7px 8px; font-size: 0.71rem; }
-  .stat-chips .install-app-btn { padding: 7px 8px; font-size: 0.71rem; letter-spacing: -0.02em; }
+  .stat-chip.stat-chip-map { padding: 7px 7px; }
+  .stat-chips .install-app-btn { padding: 7px 7px; font-size: 0.72rem; gap: 4px; letter-spacing: -0.02em; }
 }
 @media (max-width: 359px) {
-  .stat-chips { gap: 4px; }
+  .stat-chips { gap: 3px; }
   .stat-chip {
-    padding: 7px 7px;
-    font-size: 0.67rem;
+    padding: 7px 6px;
+    font-size: 0.66rem;
     gap: 3px;
     letter-spacing: -0.035em;
   }
-  .stat-chips strong { font-size: 0.78rem; }
-  .stat-chip.stat-chip-map { padding: 7px 6px; font-size: 0.66rem; }
-  .stat-chips .install-app-btn { padding: 7px 6px; font-size: 0.66rem; gap: 3px; letter-spacing: -0.035em; }
+  .stat-chips strong { font-size: 0.76rem; }
+  .stat-chip.stat-chip-map { padding: 7px 5px; }
+  .stat-chips .install-app-btn { padding: 7px 5px; font-size: 0.66rem; gap: 3px; letter-spacing: -0.035em; }
 }
 @media (max-width: 319px) {
-  .stat-chips { gap: 3px; }
+  .stat-chips { gap: 2px; }
   .stat-chip {
-    padding: 6px 5px;
+    padding: 6px 4px;
     font-size: 0.6rem;
     gap: 2px;
     letter-spacing: -0.045em;
   }
-  .stat-chips strong { font-size: 0.7rem; }
-  .stat-chip.stat-chip-map { padding: 6px 5px; font-size: 0.6rem; }
-  .stat-chips .install-app-btn { padding: 6px 5px; font-size: 0.6rem; gap: 2px; letter-spacing: -0.045em; }
+  .stat-chips strong { font-size: 0.68rem; }
+  .stat-chip.stat-chip-map { padding: 6px 4px; }
+  .stat-chips .install-app-btn { padding: 6px 4px; font-size: 0.6rem; gap: 2px; letter-spacing: -0.045em; }
+}
+/* 2026-12-29 (rh4): 세 알약이 한 줄에서 오른쪽 빈 공간 없이 가로를 꽉 채우도록(≤600px) 남는 폭을 셋이 똑같이 나눠 갖는다.
+   내용 폭은 줄이지 않아(flex-shrink 0) 글자가 잘리거나 줄바꿈되지 않는다. */
+@media (max-width: 600px) {
+  .stat-chips li { flex: 1 0 auto; }
+  .stat-chips li > .stat-chip { flex: 1 1 auto; justify-content: center; }
 }
 
 /* 탭 바 — 6열 2줄 컴팩트 그리드 (12개 탭, 가로 스크롤 없음) */
