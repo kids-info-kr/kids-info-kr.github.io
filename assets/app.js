@@ -966,7 +966,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    var extraVer = regionId === 'jeju' ? '20261228fj' : '20261227tr23';
+    var extraVer = regionId === 'jeju' ? '20261227tr23' : '20261227tr23';
     s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=' + extraVer) : (DATA_BASE + regionId + '_extra.js?v=' + extraVer);
     s.async = true;
     s.onload = function () {
