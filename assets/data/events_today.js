@@ -97,6 +97,18 @@ window.EVENTS_TODAY = {
       source: '배스킨라빈스 공식'
     },
     {
+      id: 'br-adieu-2026-50',
+      brand: '배스킨라빈스',
+      cat: 'bakery',
+      title: '아듀 2026! 전제품 50% OFF',
+      condition: '해피포인트 앱 매일 오전 10시 선착순 쿠폰 발급 · ID당 기간 내 1회 · 매장 구매 시 전제품 50% OFF(1만원 이상 구매 시 최대 1만원 할인) · 쿠폰 사용 기한 12/30(수) · 해당 일 쿠폰 소진 시 발급 종료',
+      startDate: '2026-12-28',
+      endDate: '2026-12-29',
+      where: "📱 해피포인트 앱 쿠폰 → 🏪 매장 구매",
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?seq=685',
+      source: '배스킨라빈스 공식'
+    },
+    {
       id: 'starbucks-sweet-delights',
       brand: '스타벅스',
       cat: 'bakery',
