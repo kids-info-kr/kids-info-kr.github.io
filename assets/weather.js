@@ -15,6 +15,8 @@
      '오늘' 줄을 누르면 오늘(현재)로 돌아온다
    · 미세·초미세는 Air Quality hourly(5일)로 날짜별 하루 평균을 내 보여 주고,
      예보 범위 밖(5일째 이후)은 '예보 범위 밖' 한 줄만 남긴다
+   · 같은 요청의 daily(sunrise·sunset·uv_index_max)로 선택한 날짜의 일출·일몰(HH:MM)과
+     자외선 최댓값·등급(낮음/보통/높음/매우 높음/위험)을 요약 카드 맨 아래 1줄로 보여 준다
    · 팝오버 아래 '📍 내 위치' 버튼 옆 한 줄에 '네이버 →' · '기상청 →' 바로가기(새 탭)
      — 네이버는 지금 보고 있는 지역명+날씨 검색 (예: 대구 → '대구 날씨')
    · 헤더 칩은 '🌤 6° · 7일 ▾' 한 줄 — 320px에서도 줄바꿈·가로 넘침 없이 표시
@@ -22,6 +24,10 @@
        ① 최근 24시간 내 저장된 '내 위치' GPS 캐시(yookaon_weather_geo_v1)
        ② 없으면 '📍 내 지역'(yookaon_home_region_v1, 예: chungnam → 충남)
        ③ 둘 다 없을 때만 서울
+   · GPS '내 위치'는 무료 역지오코딩(BigDataCloud, 키 없음 · CORS)으로 실제 시·군·구명을 구해
+     캐시에 { lat, lng, t, district }로 함께 저장하고, 제목을 '📍 충남 · 서산시'로 보여 주며
+     네이버 날씨 검색어는 '_시·군·구 이름_'만으로 좁힌다(예: '서산시 날씨' — '충남 날씨'는
+     도청 인근으로 열리는 문제 방지). 실패하면 시·도명('충남')으로 안전하게 폴백
    · 양방향 연동: 허브 '📍 내 지역'을 바꾸면 GPS 캐시를 해제하고 그 지역 날씨로 즉시 전환
      (yookaon:home-region-change) · '📍 내 위치' 성공 시 가장 가까운 시·도를
      계산해 팝오버·알약에는 그 시·도명(예: 대구)을 📍 아이콘과 함께 보여 주고,
@@ -39,7 +45,7 @@
   var AIR_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
   var API_TTL = 15 * 60 * 1000;   /* 날씨 응답 캐시 15분 */
   var GEO_TTL = 24 * 60 * 60 * 1000;   /* 내 위치 캐시 24시간 */
-  var API_KEY = 'yookaon_weather_v5_';   /* v5: 날짜별 hourly·체감 최저/최고(apparent min/max) 포함 — v4 캐시 무효화 */
+  var API_KEY = 'yookaon_weather_v6_';   /* v6: 일출·일몰(sunrise/sunset)·자외선(uv_index_max) 포함 — v5 캐시 무효화 */
   var AIR_KEY = 'yookaon_air_v2_';        /* v2: 날짜별(5일) PM10·PM2.5 hourly 포함 — 15분 캐시 */
   var GEO_KEY = 'yookaon_weather_geo_v1';
   var HOME_REGION_KEY = 'yookaon_home_region_v1';   /* home-region.js '내 지역' (예: 'chungnam') */
@@ -588,6 +594,26 @@
     return parts.join('<span class="wp-air-sep" aria-hidden="true"> · </span>');
   }
 
+  /* ---------- 자외선(UV) 등급 (WHO 기준) · 일출·일몰 ---------- */
+  function uvGrade(v) {
+    var n = Number(v);
+    if (v == null || !isFinite(n)) return null;
+    if (n < 3) return { key: 'low', label: '낮음' };
+    if (n < 6) return { key: 'mod', label: '보통' };
+    if (n < 8) return { key: 'high', label: '높음' };
+    if (n < 11) return { key: 'vhigh', label: '매우 높음' };
+    return { key: 'ext', label: '위험' };
+  }
+  /* Open-Meteo daily.sunrise/sunset 'YYYY-MM-DDTHH:MM' → 'HH:MM' (timezone=Asia/Seoul) */
+  function hhmm(v) {
+    var m = /T(\d{2}:\d{2})/.exec(String(v || ''));
+    return m ? m[1] : '';
+  }
+  function round1(v) {
+    var n = rawNum(v);
+    return n == null ? null : Math.round(n * 10) / 10;
+  }
+
   /* ---------- 요일 (daily.time 'YYYY-MM-DD' → 한국 날짜 기준 요일) ---------- */
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   function weekdayOf(timeStr) {
@@ -643,11 +669,13 @@
       var obj = JSON.parse(raw);
       if (!obj || !isFinite(obj.lat) || !isFinite(obj.lng)) return null;
       if (!obj.t || Date.now() - obj.t > GEO_TTL) return null;
-      return { lat: Number(obj.lat), lng: Number(obj.lng) };
+      return { lat: Number(obj.lat), lng: Number(obj.lng), district: obj.district ? String(obj.district) : '' };
     } catch (e) { return null; }
   }
-  function writeGeo(lat, lng) {
-    try { window.localStorage.setItem(GEO_KEY, JSON.stringify({ lat: lat, lng: lng, t: Date.now() })); } catch (e) { /* noop */ }
+  function writeGeo(lat, lng, district) {
+    try {
+      window.localStorage.setItem(GEO_KEY, JSON.stringify({ lat: lat, lng: lng, t: Date.now(), district: district ? String(district) : '' }));
+    } catch (e) { /* noop */ }
   }
   /* '📍 내 지역' — REGIONS 에 있는 시·도 id 일 때만 인정한다 */
   function readHomeRegion() {
@@ -678,19 +706,106 @@
   }
 
   /* 좌표 → '내 위치' 위치 객체 — 팝오버·알약에는 가장 가까운 시·도명(예: 대구)을 보여 주고,
-     GPS 기준임은 gps: true 로 표시한다(작은 📍 아이콘) */
-  function geoLocation(lat, lng) {
+     GPS 기준임은 gps: true 로 표시한다(작은 📍 아이콘). 역지오코딩으로 받은 시·군·구명
+     (district, 예: 서산시)이 있으면 '충남 · 서산시'로 제목을 좁힌다 */
+  function geoLocation(lat, lng, district) {
     var nearId = nearestRegionId(lat, lng);
     var reg = nearId ? REGIONS[nearId] : null;
+    var d = district ? String(district).trim() : '';
     return {
       key: 'geo',
       regionId: nearId || '',
-      district: '',
-      label: reg ? reg.name : '내 위치',
+      district: d,
+      label: reg ? (reg.name + (d ? ' · ' + d : '')) : (d || '내 위치'),
       gps: true,
       lat: lat,
       lng: lng
     };
+  }
+
+  /* ---------- GPS 좌표 → 시·군·구명 (무료 클라이언트 역지오코딩 · BigDataCloud) ---------- */
+  var GEO_REV_API = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
+  function looksDistrict(s) {
+    var v = String(s || '').trim();
+    return /^[가-힣]{1,6}(시|군|구)$/.test(v) ? v : '';
+  }
+  /* 응답 → 시·군·구명 (city → administrative(adminLevel 6) → 목록 순) */
+  function districtFromGeoJson(json) {
+    if (!json || typeof json !== 'object') return '';
+    var d = looksDistrict(json.city);
+    if (d) return d;
+    var list = json.localityInfo && json.localityInfo.administrative ? json.localityInfo.administrative : [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (!list[i]) continue;
+      if (Number(list[i].adminLevel) === 6 || Number(list[i].order) === 6) {
+        d = looksDistrict(list[i].name);
+        if (d) return d;
+      }
+    }
+    for (i = 0; i < list.length; i++) {
+      d = list[i] ? looksDistrict(list[i].name) : '';
+      if (d) return d;
+    }
+    return '';
+  }
+  /* 실패·오프라인 대비: 등록된 시·군·구 중심 좌표 중 30km 안 가장 가까운 곳 */
+  function nearestDistrictName(lat, lng, regionId) {
+    var best = '', bestD = 30;
+    var ids = regionId && DISTRICTS[regionId] ? [regionId] : Object.keys(DISTRICTS);
+    for (var i = 0; i < ids.length; i++) {
+      var map = DISTRICTS[ids[i]];
+      if (!map) continue;
+      for (var k in map) {
+        if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+        var dd = haversineKm(lat, lng, map[k][0], map[k][1]);
+        if (dd < bestD) { bestD = dd; best = k; }
+      }
+    }
+    return best;
+  }
+  function fetchGeoDistrict(lat, lng, regionId, done) {
+    var finished = false;
+    function finish(name) {
+      if (finished) return;
+      finished = true;
+      done(name || '');
+    }
+    if (typeof window.fetch !== 'function') { finish(nearestDistrictName(lat, lng, regionId)); return; }
+    var timer = setTimeout(function () { finish(nearestDistrictName(lat, lng, regionId)); }, 4000);
+    try {
+      window.fetch(GEO_REV_API + '?latitude=' + Number(lat).toFixed(4) + '&longitude=' + Number(lng).toFixed(4) + '&localityLanguage=ko', { mode: 'cors' })
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '?'));
+          return res.json();
+        })
+        .then(function (json) {
+          clearTimeout(timer);
+          finish(districtFromGeoJson(json) || nearestDistrictName(lat, lng, regionId));
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          finish(nearestDistrictName(lat, lng, regionId));
+        });
+    } catch (e) {
+      clearTimeout(timer);
+      finish(nearestDistrictName(lat, lng, regionId));
+    }
+  }
+  /* GPS 위치의 시·군·구명을 받아 제목('충남 · 서산시')·네이버 검색어('서산시 날씨')를 좁히고
+    24시간 캐시에 함께 저장한다. 실패하면 시·도명만 유지 */
+  function refineGeoDistrict(lat, lng, regionIdHint) {
+    fetchGeoDistrict(lat, lng, regionIdHint || (state.loc ? state.loc.regionId : ''), function (district) {
+      if (!district) return;
+      /* 그 사이 다른 위치로 옮겼으면 무시 */
+      if (!state.loc || state.loc.key !== 'geo') return;
+      if (Math.abs(Number(state.loc.lat) - Number(lat)) > 0.0005 || Math.abs(Number(state.loc.lng) - Number(lng)) > 0.0005) return;
+      if (state.loc.district === district) return;
+      writeGeo(lat, lng, district);
+      state.loc = geoLocation(lat, lng, district);
+      state.kma = pickKma(state.loc);
+      render();
+    });
   }
 
   /* ---------- 현재 페이지의 지역·시군구 → 위치 ---------- */
@@ -742,7 +857,7 @@
     }
     /* 허브·할인행사: ① 최근 24시간 '내 위치' GPS → ② '내 지역' → ③ 서울 */
     var geo = readGeo();
-    if (geo) return geoLocation(geo.lat, geo.lng);
+    if (geo) return geoLocation(geo.lat, geo.lng, geo.district);
     var homeId = readHomeRegion();
     if (homeId) return homeLocation(homeId);
     return homeLocation('seoul');
@@ -761,6 +876,9 @@
     var aMin = day.apparent_temperature_min || [];
     var pops = day.precipitation_probability_max || [];
     var codes = day.weather_code || [];
+    var rises = day.sunrise || [];
+    var sets = day.sunset || [];
+    var uvs = day.uv_index_max || [];
     var todayCode = numCode(cur.weather_code, numCode(codes[0], 0));
     var halfMap = summarizeHalves(json);
     var hourMap = hoursByDate(json);
@@ -780,6 +898,10 @@
         feelsMin: numInt(aMin[i]),
         feelsMax: numInt(aMax[i]),
         pop: dayPop,
+        /* 그날 일출·일몰(HH:MM)과 자외선 최댓값(소수 1자리) */
+        sunrise: hhmm(rises[i]),
+        sunset: hhmm(sets[i]),
+        uv: round1(uvs[i]),
         /* 그날 00~23시 시간별 weather_code·강수확률 (연속 눈/비 구간 요약용) */
         hours: hourMap[times[i]] || [],
         /* hourly가 없으면 일별 예보로 대신 채운다 */
@@ -827,7 +949,7 @@
     if (typeof window.fetch !== 'function') { done('no-fetch'); return; }
     var url = API + '?latitude=' + rlat + '&longitude=' + rlng +
       '&current=temperature_2m,apparent_temperature,weather_code' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
       '&hourly=weather_code,precipitation_probability' +
       '&timezone=Asia%2FSeoul&forecast_days=7';
 
@@ -982,6 +1104,7 @@
           '</div>' +
           '<p class="wp-obs" data-wp-obs hidden></p>' +
           '<p class="wp-precip" data-wp-precip hidden><span class="wp-precip-ic" data-wp-precip-ic aria-hidden="true">🌧️</span><span class="wp-precip-txt" data-wp-precip-txt></span></p>' +
+          '<p class="wp-sun" data-wp-sun hidden></p>' +
         '</div>' +
         '<div class="wp-tmrw" aria-label="내일 날씨">' +
           '<span class="wp-tmrw-tag">내일</span>' +
@@ -1027,6 +1150,7 @@
     ui.precip = q('[data-wp-precip]');
     ui.precipIc = q('[data-wp-precip-ic]');
     ui.precipTxt = q('[data-wp-precip-txt]');
+    ui.sun = q('[data-wp-sun]');
     ui.todayPop = q('[data-wp-today-pop]');
     ui.tmrwIco = q('[data-wp-tmrw-ico]');
     ui.tmrwDesc = q('[data-wp-tmrw-desc]');
@@ -1180,6 +1304,32 @@
     }
   }
 
+  /* 네이버 날씨 검색어 — 시·도 안에서 이름이 겹치지 않는 시·군·구(예: 서산시)는 그 이름만으로
+     '서산시 날씨'. 중구·서구·남구처럼 여러 시·도에 같은 이름이 있거나 '광주시'(경기)처럼
+     시·도 이름과 헷갈리는 이름은 시·도명을 붙인다('서울 중구 날씨' · '경기 광주시 날씨') */
+  function districtIsUnique(name, ownRegionId) {
+    var count = 0;
+    for (var rid in DISTRICTS) {
+      if (!Object.prototype.hasOwnProperty.call(DISTRICTS, rid)) continue;
+      if (Object.prototype.hasOwnProperty.call(DISTRICTS[rid], name)) count++;
+    }
+    if (count !== 1) return false;
+    var stem = String(name).replace(/(시|군|구)$/, '');
+    for (var id in REGIONS) {
+      if (!Object.prototype.hasOwnProperty.call(REGIONS, id)) continue;
+      if (REGIONS[id].name === stem && id !== ownRegionId) return false;
+    }
+    return true;
+  }
+  function naverLocName(loc) {
+    if (!loc) return '';
+    var label = loc.label ? String(loc.label) : '';
+    var d = loc.district ? String(loc.district).trim() : '';
+    if (d && districtIsUnique(d, loc.regionId)) return d;
+    if (!label || label === '내 위치') return '';
+    return label.replace(/\s*·\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   function isQuickActive(q) {
     var loc = state.loc;
     if (!loc) return false;
@@ -1225,6 +1375,28 @@
       ui.precip.hidden = true;
       ui.precipTxt.innerHTML = '';
     }
+  }
+
+  /* 선택한 날짜의 일출·일몰·자외선(최댓값) — 요약 카드 맨 아래 1줄 슬림 행 (값이 없으면 [hidden]) */
+  function fillSun(day) {
+    if (!ui.sun) return;
+    if (!day) { ui.sun.hidden = true; ui.sun.innerHTML = ''; return; }
+    var rise = day.sunrise || '';
+    var set = day.sunset || '';
+    var uv = day.uv;
+    var g = uvGrade(uv);
+    if (!rise && !set && !g) { ui.sun.hidden = true; ui.sun.innerHTML = ''; return; }
+    var parts = [];
+    if (rise) parts.push('<span class="wp-sun-item" aria-label="일출 ' + rise + '"><span class="wp-sun-ic" aria-hidden="true">🌅</span><b>' + rise + '</b></span>');
+    if (set) parts.push('<span class="wp-sun-item" aria-label="일몰 ' + set + '"><span class="wp-sun-ic" aria-hidden="true">🌇</span><b>' + set + '</b></span>');
+    if (g) {
+      var uvTxt = Number(uv).toFixed(1);
+      parts.push('<span class="wp-sun-item wp-uv" aria-label="자외선 최대 ' + uvTxt + ' ' + g.label + '">' +
+        '<span class="wp-sun-ic" aria-hidden="true">☀️</span>자외선 <b>' + uvTxt + '</b>' +
+        '<span class="wp-uv-b is-' + g.key + '">' + g.label + '</span></span>');
+    }
+    ui.sun.innerHTML = parts.join('<span class="wp-sun-sep" aria-hidden="true">·</span>');
+    ui.sun.hidden = false;
   }
 
   /* 기상청 실황 부가 정보 — 습도·풍속·1시간 강수량 (실황이 없으면 줄 숨김) */
@@ -1331,6 +1503,7 @@
         fillObs(null);
         txt(ui.todayPop, popStr(day.pop));
       }
+      fillSun(days[sel] || null);
       renderTmrw(d);
     } else {
       var kk = kmaCurrent();
@@ -1353,6 +1526,7 @@
         }
         if (ui.air) { ui.air.hidden = true; ui.air.innerHTML = ''; }
         fillObs(kk.entry);
+        fillSun(null);
         if (ui.precip) ui.precip.hidden = true;
         txt(ui.todayPop, '-');
         txt(ui.tmrwIco, '⛅');
@@ -1372,6 +1546,7 @@
         if (ui.feels) ui.feels.hidden = true;
         if (ui.air) { ui.air.hidden = true; ui.air.innerHTML = ''; }
         fillObs(null);
+        fillSun(null);
         if (ui.precip) ui.precip.hidden = true;
         txt(ui.todayPop, '-');
         txt(ui.tmrwIco, '⛅');
@@ -1391,6 +1566,7 @@
         if (ui.feels) ui.feels.hidden = true;
         if (ui.air) { ui.air.hidden = true; ui.air.innerHTML = ''; }
         fillObs(null);
+        fillSun(null);
         if (ui.precip) ui.precip.hidden = true;
         txt(ui.todayPop, '-');
         txt(ui.tmrwIco, '⛅');
@@ -1446,9 +1622,9 @@
     }
 
     if (ui.naver) {
-      /* 지금 보고 있는 지역명으로 네이버 날씨 검색 (예: '충남 · 서산시' → '충남 서산시 날씨', GPS 대구 → '대구 날씨') */
-      var locLabel = state.loc && state.loc.label ? String(state.loc.label) : '서울';
-      var locName = locLabel === '내 위치' ? '' : locLabel.replace(/\s*·\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      /* 지금 보고 있는 지역명으로 네이버 날씨 검색 — 시·군·구명이 겹치지 않는 곳(예: 서산시)은
+         '서산시 날씨'로 좁히고, 없거나 '중구·서구'처럼 겹치면 '충남 서산시 날씨'·'서울 중구 날씨'처럼 시·도명을 붙인다 */
+      var locName = naverLocName(state.loc);
       ui.naver.href = 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(locName ? locName + ' 날씨' : '날씨');
     }
 
@@ -1496,6 +1672,8 @@
       state.air = (!err && air) ? air : null;
       updatePopover();
     });
+    /* GPS '내 위치'인데 시·군·구명이 아직 없으면(또는 예전 캐시면) 역지오코딩으로 좁힌다 */
+    if (loc.key === 'geo' && !loc.district) refineGeoDistrict(loc.lat, loc.lng, loc.regionId);
   }
 
   function retry() {
@@ -1526,10 +1704,10 @@
         updatePopover();
         return;
       }
-      writeGeo(lat, lng);
+      writeGeo(lat, lng, '');
       /* 📍 내 위치 → 가장 가까운 시·도를 '내 지역'(yookaon_home_region_v1)에도 저장하고
          home-region.js(#hubRegionChip·12개 카테고리 링크)가 즉시 따라오게 알린다 */
-      var geoLoc = geoLocation(lat, lng);
+      var geoLoc = geoLocation(lat, lng, '');
       var nearId = geoLoc.regionId;
       if (nearId) {
         try { window.localStorage.setItem(HOME_REGION_KEY, nearId); } catch (e) { /* noop */ }
@@ -1690,6 +1868,31 @@
       '.wp-obs[hidden] { display: none; }' +
       '.wp-obs b { font-weight: 800; color: var(--ink); }' +
       '.wp-obs-sep { color: var(--muted); }' +
+      /* 일출·일몰·자외선 1줄 슬림 행 (360·320 가로 넘침 0 · 줄바꿈 0) */
+      '.wp-sun {' +
+        'display: flex; align-items: center; flex-wrap: nowrap; justify-content: center; gap: 0 6px;' +
+        'margin: 8px 0 0; padding-top: 7px; border-top: 1px dashed var(--line-strong);' +
+        'font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); line-height: 1.35; white-space: nowrap;' +
+      '}' +
+      '.wp-sun[hidden] { display: none; }' +
+      '.wp-sun-item { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }' +
+      '.wp-sun-item b { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }' +
+      '.wp-sun-ic { font-size: 0.82rem; line-height: 1; }' +
+      '.wp-sun-sep { flex-shrink: 0; color: var(--muted); }' +
+      '.wp-uv-b {' +
+        'display: inline-block; padding: 1px 6px; border-radius: 999px;' +
+        'font-size: 0.66rem; font-weight: 800; line-height: 1.3; white-space: nowrap;' +
+      '}' +
+      '.wp-uv-b.is-low { background: var(--mint-soft); color: var(--mint-deep); }' +
+      '.wp-uv-b.is-mod { background: var(--sky-soft); color: var(--sky-deep); }' +
+      '.wp-uv-b.is-high { background: var(--honey-soft); color: var(--honey-deep); }' +
+      '.wp-uv-b.is-vhigh { background: #FFE4D2; color: #C24A1E; }' +
+      '.wp-uv-b.is-ext { background: var(--brand-soft); color: var(--brand-dark); }' +
+      '@media (max-width: 339px) {' +
+        '.wp-sun { gap: 0 4px; font-size: 0.64rem; }' +
+        '.wp-sun-ic { font-size: 0.76rem; }' +
+        '.wp-uv-b { padding: 1px 5px; font-size: 0.6rem; }' +
+      '}' +
       /* GPS '내 위치' 팝오버 제목 — 시·도명 앞에 작은 📍 아이콘 */
       '.wp-loc[data-gps="1"]::before { content: "📍"; margin-right: 3px; font-size: 0.74em; vertical-align: 0.06em; }' +
       /* 내 위치 버튼 옆 한 줄 바로가기 (네이버 → · 기상청 →) — 320px에서도 1줄, 넘침 없음 */
