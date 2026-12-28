@@ -21,6 +21,9 @@
        ① 최근 24시간 내 저장된 '내 위치' GPS 캐시(yookaon_weather_geo_v1)
        ② 없으면 '📍 내 지역'(yookaon_home_region_v1, 예: chungnam → 충남)
        ③ 둘 다 없을 때만 서울
+   · 양방향 연동: 허브 '📍 내 지역'을 바꾸면 GPS 캐시를 해제하고 그 지역 날씨로 즉시 전환
+     (yookaon:home-region-change) · '📍 내 위치로 보기' 성공 시 가장 가까운 시·도를
+     계산해 '내 지역'(yookaon_home_region_v1)에 저장하고 알린다 (yookaon:geo-region-change)
    · 지역(region/index.html): 주소의 id·district 로 지역/시군구 중심 좌표를 자동 선택
      ('📍 내 위치로 보기'를 누르면 그 위치로 전환하고 24시간 캐시에 저장)
    · 날씨 응답은 반올림한 좌표별 sessionStorage 에 15분 캐시
@@ -659,6 +662,17 @@
     }
     var reg = REGIONS[id];
     return { key: 'home-region', regionId: id, district: '', label: reg.name, lat: reg.lat, lng: reg.lng };
+  }
+  /* 좌표 → 17개 시·도(REGIONS) 중 가장 가까운 id (하버사인) — '내 위치'를 '내 지역'으로 자동 연동 */
+  function nearestRegionId(lat, lng) {
+    var bestId = '', bestD = Infinity;
+    for (var id in REGIONS) {
+      if (!Object.prototype.hasOwnProperty.call(REGIONS, id)) continue;
+      var r = REGIONS[id];
+      var d = haversineKm(lat, lng, Number(r.lat), Number(r.lng));
+      if (d < bestD) { bestD = d; bestId = id; }
+    }
+    return bestId;
   }
 
   /* ---------- 현재 페이지의 지역·시군구 → 위치 ---------- */
@@ -1490,6 +1504,17 @@
         return;
       }
       writeGeo(lat, lng);
+      /* 📍 내 위치 → 가장 가까운 시·도를 '내 지역'(yookaon_home_region_v1)에도 저장하고
+         home-region.js(#hubRegionChip·12개 카테고리 링크)가 즉시 따라오게 알린다 */
+      var nearId = nearestRegionId(lat, lng);
+      if (nearId) {
+        try { window.localStorage.setItem(HOME_REGION_KEY, nearId); } catch (e) { /* noop */ }
+        try {
+          window.dispatchEvent(new CustomEvent('yookaon:geo-region-change', {
+            detail: { regionId: nearId, lat: lat, lng: lng }
+          }));
+        } catch (e2) { /* noop */ }
+      }
       loadLocation({ key: 'geo', label: '내 위치', lat: lat, lng: lng });
     }
 
@@ -1559,8 +1584,15 @@
     else openPop();
   });
 
-  /* 허브·할인행사에서 '내 지역'(home-region.js #homeRegionSelect)을 바꾸면
-     지금 날씨가 '내 지역'(또는 기본 서울) 기준일 때만 따라간다.
+  /* 허브 '📍 내 지역'(#hubRegionChip · home-region.js #homeRegionSelect)을 바꾸면
+     24시간 GPS 캐시를 해제하고 **즉시** 그 지역 날씨로 전환한다 (index.html·home-region.js 가 보냄). */
+  window.addEventListener('yookaon:home-region-change', function (e) {
+    var rid = e && e.detail ? String(e.detail.regionId || '').trim().toLowerCase() : '';
+    try { window.localStorage.removeItem(GEO_KEY); } catch (e2) { /* noop */ }
+    state.geoBusy = false;
+    loadLocation(REGIONS[rid] ? homeLocation(rid) : homeLocation('seoul'));
+  });
+  /* 다른 탭에서 '내 지역'을 바꾸면 — 지금 날씨가 '내 지역'(또는 기본 서울) 기준일 때만 따라간다.
      '내 위치'(key 'geo')·빠른 지역 칩을 직접 고른 상태는 건드리지 않는다. */
   function syncHomeRegion(id) {
     if (!state.loc) return;
@@ -1569,11 +1601,6 @@
     var rid = String(id || '').trim().toLowerCase();
     loadLocation(REGIONS[rid] ? homeLocation(rid) : homeLocation('seoul'));
   }
-  document.addEventListener('change', function (e) {
-    var sel = e && e.target;
-    if (!sel || sel.id !== 'homeRegionSelect') return;
-    syncHomeRegion(sel.value || '');
-  });
   window.addEventListener('storage', function (e) {
     if (e && e.key === HOME_REGION_KEY) syncHomeRegion(e.newValue || '');
   });

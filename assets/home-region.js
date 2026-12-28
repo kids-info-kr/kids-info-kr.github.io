@@ -17,6 +17,9 @@
   'use strict';
 
   var KEY = 'yookaon_home_region_v1';
+  var GEO_KEY = 'yookaon_weather_geo_v1';   /* weather.js 24시간 GPS 캐시 — '내 지역'을 고르면 해제 */
+  var EV_HOME = 'yookaon:home-region-change';
+  var EV_GEO = 'yookaon:geo-region-change';
   var BASE = 'region/index.html?id=';
 
   /* common.js(YOOKAON_REGIONS)가 없을 때를 위한 17개 시·도 대체 목록 */
@@ -38,6 +41,14 @@
       if (id) window.localStorage.setItem(KEY, id);
       else window.localStorage.removeItem(KEY);
     } catch (e) { /* 저장 못 해도 화면 전환은 계속 */ }
+  }
+
+  function clearGeoCache() {
+    try { window.localStorage.removeItem(GEO_KEY); } catch (e) { /* noop */ }
+  }
+
+  function emit(name, detail) {
+    try { window.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); } catch (e) { /* noop */ }
   }
 
   function getRegions() {
@@ -129,6 +140,17 @@
       if (!tab) continue;
       chip.setAttribute('href', region ? (base + '#' + tab) : ('#cat-' + tab));
     }
+
+    /* 메인홈 상단 '📍 내 지역' 칩(#hubRegionChip, index.html 인라인)도 같은 선택값으로 맞춘다 */
+    var hubChip = document.getElementById('hubRegionChip');
+    if (hubChip) {
+      var want = region ? region.id : '';
+      var hasOpt = false;
+      for (i = 0; i < hubChip.options.length; i++) {
+        if (hubChip.options[i].value === want) { hasOpt = true; break; }
+      }
+      if (hasOpt && hubChip.value !== want) hubChip.value = want;
+    }
   }
 
   /* ---------- 허브: '📍 내 지역' 드롭다운 ---------- */
@@ -194,7 +216,25 @@
     select.addEventListener('change', function () {
       var id = findRegion(regions, select.value) ? select.value : '';
       save(id);
+      clearGeoCache();
       applyRegion(regions, id);
+      emit(EV_HOME, { regionId: id });
+    });
+
+    /* 상단 '📍 내 지역' 칩(#hubRegionChip)을 바꿨을 때 — 선택값·12칸 링크를 이어서 맞춘다 */
+    window.addEventListener(EV_HOME, function (e) {
+      var id = e && e.detail ? e.detail.regionId : readSaved();
+      var valid = findRegion(regions, id) ? id : '';
+      if (select.value !== valid) select.value = valid;
+      applyRegion(regions, valid);
+    });
+
+    /* 날씨 '📍 내 위치로 보기' — 날씨가 고른 가장 가까운 시·도로 칩·12칸 링크를 즉시 맞춘다 */
+    window.addEventListener(EV_GEO, function (e) {
+      var id = e && e.detail ? e.detail.regionId : '';
+      var valid = findRegion(regions, id) ? id : '';
+      if (select.value !== valid) select.value = valid;
+      applyRegion(regions, valid);
     });
 
     /* 다른 탭에서 지역을 바꾸거나 지역 페이지를 열었을 때 맞춰 갱신 */

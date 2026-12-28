@@ -665,8 +665,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/data/common.js?v=20261228pk10"></script>
   <script src="assets/app.js?v=20261228pk10"></script>
-  <script src="assets/weather.js?v=20261228wl1"></script>
-  <script src="assets/home-region.js?v=20261225zi" defer></script>
+  <script src="assets/weather.js?v=20261228sync1"></script>
+  <script src="assets/home-region.js?v=20261228sync1" defer></script>
   <script src="assets/data/events_today.js?v=20261226g1"></script>
   <script>
     /* 🎁 오늘의 할인·행사 배너: events_today.js(window.EVENTS_TODAY)에서 KST 오늘 기준 진행·오늘 마감 건수 계산 */
@@ -749,6 +749,9 @@
         sel.addEventListener('change', function () {
           var id = find(sel.value) ? sel.value : '';
           save(id);
+          /* 24시간 GPS 캐시를 해제하고 날씨를 새 '내 지역'으로 즉시 전환 */
+          try { localStorage.removeItem('yookaon_weather_geo_v1'); } catch (e) {}
+          try { window.dispatchEvent(new CustomEvent('yookaon:home-region-change', { detail: { regionId: id } })); } catch (e) {}
           apply(id);
         });
         /* 아래 '지역 페이지에서 볼 수 있는 12가지' 속 기존 내 지역 선택과 칩을 서로 맞춘다 */
