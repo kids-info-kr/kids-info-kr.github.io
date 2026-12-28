@@ -1,1 +1,49 @@
+name: 🌦️ 기상청 날씨 실황 갱신 (30분)
 
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-kma
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch KMA ultra-short observations & forecast (18 stations)
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -z "$DATA_GO_KR_KEY" ]; then
+            echo "::error::DATA_GO_KR_KEY secret 이 비어 있습니다."
+            exit 1
+          fi
+          python3 scripts/update_weather_kma.py --site .
+
+      - name: Commit & push weather_kma.js if changed
+        run: |
+          if git diff --quiet -- assets/data/weather_kma.js; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/weather_kma.js
+          git commit -m "🌦️ 기상청 초단기실황·초단기예보 자동 갱신 ($(TZ=Asia/Seoul date '+%m-%d %H:%M'))"
+          git pull --rebase origin main
+          git push origin HEAD:main
