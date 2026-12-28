@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💰 금융·혜택 — 신용카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장 금리 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 128장 경로별 실수령, 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부 위기브·신한 SOL페이·웰로 추가 혜택(12/31 23:30 마감), 파킹통장 TOP 10 실효금리를 한 화면에.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <meta property="og:title" content="💰 금융·혜택 4칸 비교 — 카드·자동차·기부·금리">
+  <meta property="og:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장 실효금리 TOP 10">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="💰 금융·혜택 4칸 비교 — 카드·자동차·기부·금리">
+  <meta name="twitter:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장 실효금리 TOP 10">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <style>
+    /* 💰 금융·혜택 4칸 허브 (/money/) 전용 스타일 — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
+    .cd-main { padding-bottom: 28px; }
+
+    .cd-hero { padding: 12px 0 4px; }
+    .cd-crumb { margin: 0 0 5px; font-size: 0.74rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+    .cd-crumb a { color: var(--brand-dark); text-decoration: none; }
+    .cd-crumb a:hover, .cd-crumb a:focus-visible { text-decoration: underline; }
+    .cd-hero .eyebrow { margin: 0 0 2px; }
+    .cd-hero h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 5.3vw, 1.48rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .cd-hero h1 b { color: var(--brand-dark); font-weight: 900; }
+    .cd-sub {
+      margin: 4px 0 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+
+    /* 상단 4칸 탭 — 💳 카드 | 🚗 자동차 | 🎁 기부·절세 | 🏦 금리 (360·320px 1줄 고정) */
+    .cd-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 10px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg-soft);
+    }
+    .cd-tab {
+      min-width: 0;
+      min-height: 38px;
+      padding: 6px 0;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: clamp(0.68rem, 3.35vw, 0.82rem);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: center;
+      cursor: pointer;
+    }
+    .cd-tab.is-active {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--brand-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .cd-tab:active { transform: translateY(1px); }
+
+    /* 🚗 자동차 서브 토글 — 🔍 보험료 조회 포인트 | 🚘 신차 오토캐시백 */
+    .mn-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 9px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--bg-soft);
+    }
+    .mn-subtab {
+      min-width: 0;
+      min-height: 34px;
+      padding: 5px 2px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: clamp(0.66rem, 3.2vw, 0.78rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mn-subtab.is-active {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--brand-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .mn-subtab:active { transform: translateY(1px); }
+
+    /* ⚠️ 신청 전 필수 체크 3줄 · 자동차보험 주의 4줄 공용 */
+    .cd-checks {
+      margin-top: 9px;
+      padding: 8px 10px 7px;
+      border: 1px solid #F0D59E;
+      border-radius: 13px;
+      background: linear-gradient(105deg, #FFF8E8 0%, #FFFDF7 100%);
+    }
+    .cd-checks-title {
+      margin: 0 0 3px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: #8F5A12;
+    }
+    .cd-checks-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.44;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+    .cd-checks-list li + li { margin-top: 1px; }
+    .cd-checks-list b { color: #8F5A12; font-weight: 900; }
+    .cd-checks-warn {
+      margin: 5px 0 0;
+      padding-top: 5px;
+      border-top: 1px dashed #EBCB93;
+      font-size: 0.71rem;
+      font-weight: 600;
+      line-height: 1.42;
+      color: #7C5A2A;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+    .cd-checks-warn b { color: #8F5A12; font-weight: 900; }
+
+    /* 검색창 */
+    .cd-search { position: relative; display: block; margin-top: 9px; }
+    .cd-search > span {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cd-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px 0 32px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .cd-search input::placeholder { color: var(--muted); font-weight: 500; }
+    .cd-search input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(242, 107, 78, 0.14); }
+
+    /* 필터 칩 — 카드사 4×2 · 신청 경로 3×3 격자(옆으로 밀지 않는다) */
+    .cd-filter { margin-top: 8px; }
+    .cd-filter + .cd-filter { margin-top: 5px; }
+    .cd-chips { display: grid; gap: 5px; }
+    .cd-chips.is-issuer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cd-chips.is-channel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cd-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      min-height: 34px;
+      padding: 5px 2px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .cd-chip b { font-size: 0.86em; font-weight: 800; opacity: 0.7; }
+    .cd-chip.is-active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .cd-chip.is-active b { opacity: 0.92; }
+    .cd-chip:active { transform: translateY(1px); }
+    @media (max-width: 335px) {
+      .cd-chip { font-size: 0.69rem; padding: 5px 1px; letter-spacing: -0.04em; }
+    }
+
+    .cd-count {
+      margin: 8px 2px 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+    }
+    .cd-count b { color: var(--brand-dark); font-weight: 900; }
+
+    /* 카드 목록 */
+    .cd-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .cd-card {
+      min-width: 0;
+      padding: 8px 11px 8px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .cd-card.is-top {
+      border-color: #F5B9A2;
+      background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 55%);
+    }
+    .cd-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .cd-rank {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .cd-issuer {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .cd-net {
+      flex: 0 0 auto;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .cd-net small {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: -0.02em;
+    }
+    .cd-net b {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--brand-dark);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .cd-name {
+      margin: 3px 0 0;
+      font-size: 0.97rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .cd-mid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 6px;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    .cd-ch {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .cd-formula {
+      min-width: 0;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .cd-formula b { font-weight: 800; color: var(--ink); }
+
+    /* 경로별 실수령 비교 (접이식 2줄 칩) */
+    .cd-paths {
+      margin: 6px 0 0;
+      padding-top: 5px;
+      border-top: 1px dashed var(--line);
+    }
+    .cd-paths > summary {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .cd-paths > summary::-webkit-details-marker { display: none; }
+    .cd-paths > summary b { color: var(--brand-dark); font-weight: 900; }
+    .cd-caret { margin-left: auto; font-size: 0.66rem; color: var(--muted); transition: transform 0.15s; }
+    .cd-paths[open] .cd-caret { transform: rotate(180deg); }
+    .cd-pgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .cd-prow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      font-size: 0.68rem;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .cd-prow span {
+      min-width: 0;
+      color: var(--ink-soft);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cd-prow b { flex: 0 0 auto; color: var(--ink); font-weight: 900; }
+    .cd-prow.is-on { border-color: var(--brand); background: var(--brand-soft); }
+    .cd-prow.is-on span, .cd-prow.is-on b { color: var(--brand-dark); font-weight: 900; }
+
+    .cd-note {
+      margin: 4px 0 0;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: var(--honey-soft);
+      color: #8A4B00;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .cd-empty {
+      margin: 16px 0 4px;
+      padding: 20px 14px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 15px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cd-foot {
+      margin: 10px 2px 0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+    .cd-foot + .cd-foot { margin-top: 4px; }
+
+    /* 🚗 자동차보험 조회 포인트 */
+    .ins-card {
+      margin-top: 9px;
+      padding: 11px 10px 9px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .ins-kicker { margin: 0 0 2px; font-size: 0.68rem; font-weight: 800; color: var(--brand-dark); letter-spacing: -0.02em; line-height: 1.3; }
+    .ins-title { margin: 0; font-size: 1rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--ink); }
+    .ins-sub { margin: 3px 0 7px; font-size: 0.71rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; }
+    .ins-tablewrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .ins-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.72rem; }
+    .ins-table th, .ins-table td {
+      padding: 6px 2px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .ins-table tr:last-child th, .ins-table tr:last-child td { border-bottom: 0; }
+    .ins-table thead th { background: var(--bg-soft); font-size: 0.67rem; font-weight: 900; color: var(--ink-soft); }
+    .ins-table thead th:first-child { width: 31%; text-align: left; padding-left: 7px; }
+    .ins-table tbody th {
+      text-align: left;
+      padding-left: 7px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .ins-table tbody th small { display: block; font-size: 0.58rem; font-weight: 700; color: var(--muted); letter-spacing: -0.03em; }
+    .ins-table td { font-weight: 800; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .ins-table td.is-best { color: var(--brand-dark); font-weight: 900; }
+    .ins-table td.is-none { color: var(--muted); font-weight: 600; }
+    .ins-table td.is-wide { text-align: left; padding-left: 7px; font-size: 0.68rem; line-height: 1.35; }
+    .ins-table sup { font-size: 0.64em; font-weight: 900; color: var(--brand-dark); }
+    .ins-vary { display: block; font-size: 0.56rem; font-weight: 800; color: var(--brand-dark); line-height: 1.1; letter-spacing: -0.04em; }
+    .ins-legend {
+      margin: 6px 1px 0;
+      font-size: 0.66rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--muted);
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+    .ins-legend b { color: var(--ink-soft); font-weight: 800; }
+    .ins-footnote {
+      margin: 5px 1px 0;
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--brand-dark);
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .ins-tip {
+      margin-top: 8px;
+      padding: 8px 10px 7px;
+      border: 1px solid #F5B9A2;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 100%);
+    }
+    .ins-tip h3 { margin: 0 0 3px; font-size: 0.8rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.025em; line-height: 1.3; }
+    .ins-tip p { margin: 0; font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); line-height: 1.44; letter-spacing: -0.015em; word-break: keep-all; }
+    .ins-tip p + p { margin-top: 2px; }
+    .ins-tip b { color: var(--brand-dark); font-weight: 900; }
+    .ins-tip small { font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+
+    /* 🚘 신차 오토캐시백 */
+    .au-head { margin-top: 9px; padding: 10px 10px 9px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+    .au-kicker { margin: 0 0 2px; font-size: 0.68rem; font-weight: 800; color: var(--brand-dark); letter-spacing: -0.02em; line-height: 1.3; }
+    .au-title { margin: 0; font-size: 1rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--ink); }
+    .au-sub { margin: 3px 0 7px; font-size: 0.71rem; font-weight: 700; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; }
+    .au-prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .au-price {
+      min-width: 0;
+      min-height: 34px;
+      padding: 5px 1px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: clamp(0.66rem, 3.2vw, 0.78rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .au-price.is-active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+    .au-price:active { transform: translateY(1px); }
+
+    .au-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .au-card {
+      min-width: 0;
+      padding: 8px 11px 8px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .au-card.is-top { border-color: #F5B9A2; background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 55%); }
+    .au-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .au-rank {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.64rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .au-name { margin: 0; font-size: 0.95rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--ink); }
+    .au-best { margin-left: auto; display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+    .au-best small { font-size: 0.6rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; }
+    .au-best b { font-size: 0.98rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.04em; line-height: 1.1; }
+    .au-best strong { font-size: 0.9rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.04em; line-height: 1.1; }
+    .au-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 5px; }
+    .au-ch {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3px;
+      min-width: 0;
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      font-size: 0.66rem;
+      line-height: 1.3;
+      letter-spacing: -0.03em;
+    }
+    .au-ch span { min-width: 0; color: var(--ink-soft); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .au-ch small { font-size: 0.9em; font-weight: 800; color: var(--muted); }
+    .au-ch b { flex: 0 0 auto; color: var(--ink); font-weight: 900; }
+    .au-ch.is-on { border-color: var(--brand); background: var(--brand-soft); }
+    .au-ch.is-on span, .au-ch.is-on b, .au-ch.is-on small { color: var(--brand-dark); font-weight: 900; }
+
+    /* 🎁 기부·절세 */
+    .tx-deadline {
+      margin-top: 4px;
+      padding: 10px 11px 9px;
+      border: 1.5px solid #E8553C;
+      border-radius: 14px;
+      background: linear-gradient(105deg, #FFF1EC 0%, #FFF9F5 100%);
+    }
+    .tx-deadline h2 { margin: 0; font-size: 1rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.03em; line-height: 1.3; }
+    .tx-deadline h2 small { font-size: 0.72rem; font-weight: 800; }
+    .tx-deadline p { margin: 2px 0 0; font-size: 0.72rem; font-weight: 700; color: #7C4A36; line-height: 1.4; letter-spacing: -0.015em; word-break: keep-all; }
+
+    .tx-box {
+      margin-top: 9px;
+      padding: 9px 10px 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .tx-box h2 { margin: 0 0 6px; font-size: 0.86rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); line-height: 1.3; }
+    .tx-credit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .tx-credit-item { padding: 6px 3px 5px; border-radius: 10px; background: var(--bg-soft); text-align: center; }
+    .tx-credit-item small { display: block; font-size: 0.6rem; font-weight: 800; color: var(--muted); letter-spacing: -0.03em; line-height: 1.25; }
+    .tx-credit-item b { display: block; font-size: 0.86rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.04em; line-height: 1.3; }
+    .tx-credit-item span { display: block; font-size: 0.58rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.28; word-break: keep-all; }
+
+    .tx-plat {
+      margin-top: 9px;
+      padding: 10px 10px 9px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .tx-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; }
+    .tx-num {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.68rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .tx-name { margin: 0; font-size: 0.96rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); line-height: 1.3; }
+    .tx-sub { font-size: 0.68rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; line-height: 1.3; }
+    .tx-period {
+      margin-left: auto;
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--honey-soft);
+      color: var(--honey-deep);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .tx-tablewrap { margin-top: 7px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+    .tx-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.72rem; }
+    .tx-table th, .tx-table td {
+      padding: 6px 5px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: -0.025em;
+      line-height: 1.32;
+      word-break: keep-all;
+    }
+    .tx-table tr:last-child td { border-bottom: 0; }
+    .tx-table thead th { background: var(--bg-soft); font-size: 0.62rem; font-weight: 900; color: var(--ink-soft); }
+    .tx-table thead th:first-child { width: 40%; }
+    .tx-table td.tx-where { font-size: 0.7rem; font-weight: 800; color: var(--ink); }
+    .tx-table td.tx-benefit { font-weight: 700; color: var(--ink-soft); }
+    .tx-tag {
+      display: inline-block;
+      margin-right: 2px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
+    .tx-total {
+      display: inline-block;
+      margin-left: 2px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .tx-note {
+      margin: 6px 1px 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.42;
+      color: #8A4B00;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+    .tx-note b { font-weight: 900; }
+    .tx-link {
+      display: block;
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--brand);
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+    .tx-link:hover, .tx-link:focus-visible { background: var(--brand-dark); }
+    .tx-link:active { transform: translateY(1px); }
+
+    .tx-caution {
+      margin-top: 9px;
+      padding: 8px 10px 7px;
+      border: 1px solid #F0D59E;
+      border-radius: 13px;
+      background: linear-gradient(105deg, #FFF8E8 0%, #FFFDF7 100%);
+    }
+    .tx-caution p {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.44;
+      color: #7C5A2A;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+    .tx-caution p + p { margin-top: 2px; }
+    .tx-caution b { color: #8F5A12; font-weight: 900; }
+
+    /* 🏦 금리 */
+    .rt-trap {
+      margin-top: 4px;
+      padding: 10px 11px 9px;
+      border: 1.5px solid #E8B04A;
+      border-radius: 14px;
+      background: linear-gradient(105deg, #FFF7E4 0%, #FFFDF8 100%);
+    }
+    .rt-trap h2 { margin: 0; font-size: 0.86rem; font-weight: 900; color: #8F5A12; letter-spacing: -0.025em; line-height: 1.3; }
+    .rt-trap p { margin: 3px 0 0; font-size: 0.82rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.035em; line-height: 1.35; word-break: keep-all; }
+    .rt-trap small { display: block; margin-top: 3px; font-size: 0.67rem; font-weight: 600; color: #7C5A2A; letter-spacing: -0.015em; line-height: 1.42; word-break: keep-all; }
+
+    .rt-box {
+      margin-top: 9px;
+      padding: 9px 10px 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .rt-box h2 { margin: 0; font-size: 0.88rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); line-height: 1.3; }
+    .rt-sub { margin: 1px 0 6px; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.35; }
+    .rt-reco { display: flex; flex-direction: column; gap: 4px; }
+    .rt-reco-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .rt-amt { font-size: 0.72rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.03em; white-space: nowrap; }
+    .rt-pick { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .rt-pick b { font-size: 0.74rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rt-pick small { font-size: 0.58rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rt-yr { text-align: right; white-space: nowrap; line-height: 1.2; }
+    .rt-yr b { display: block; font-size: 0.8rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.04em; }
+    .rt-yr small { display: block; font-size: 0.6rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.02em; }
+    .rt-reco-note { margin: 6px 1px 0; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+
+    .rt-list-title {
+      margin: 12px 2px 0;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .rt-list-title small { font-size: 0.64rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
+    .rt-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .rt-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .rt-item.is-best { border-color: #F5B9A2; background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 60%); }
+    .rt-rank {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.64rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .rt-info { min-width: 0; flex: 1; }
+    .rt-bank { margin: 0; font-size: 0.6rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; line-height: 1.25; }
+    .rt-name { margin: 0; font-size: 0.84rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
+    .rt-badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+    .rt-badge.is-gold { background: var(--brand-soft); color: var(--brand-dark); font-weight: 900; }
+    .rt-cond { margin: 2px 0 0; font-size: 0.66rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.38; word-break: keep-all; }
+    .rt-cond b { color: var(--brand-dark); font-weight: 900; }
+    .rt-rate { flex: 0 0 auto; text-align: right; white-space: nowrap; line-height: 1.15; }
+    .rt-rate b { display: block; font-size: 1rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.045em; }
+    .rt-rate small { display: block; font-size: 0.55rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
+    .rt-disclaimer { margin: 9px 2px 0; font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; line-height: 1.5; word-break: keep-all; }
+  </style>
+</head>
+<body data-page="money">
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="cd-main">
+    <section class="cd-hero" aria-labelledby="mnTitle">
+      <div class="wrap">
+        <p class="cd-crumb"><a href="../events/index.html">← 오늘의 할인·행사</a></p>
+        <p class="eyebrow">2026년 12월 · 금융·혜택 한눈에</p>
+        <h1 id="mnTitle">💰 금융·혜택 <b>4칸 비교</b></h1>
+        <p class="cd-sub" id="mnUpdated">2026-12-28 기준 · 실수령(기본 혜택 − 연회비) 높은 순</p>
+
+        <div class="cd-tabs" role="tablist" aria-label="금융·혜택 항목 선택">
+          <button type="button" class="cd-tab is-active" role="tab" id="tab-card" aria-selected="true" aria-controls="panel-card" data-tab="card">💳 카드</button>
+          <button type="button" class="cd-tab" role="tab" id="tab-car" aria-selected="false" aria-controls="panel-car" data-tab="car" tabindex="-1">🚗 자동차</button>
+          <button type="button" class="cd-tab" role="tab" id="tab-tax" aria-selected="false" aria-controls="panel-tax" data-tab="tax" tabindex="-1">🎁 기부·절세</button>
+          <button type="button" class="cd-tab" role="tab" id="tab-rate" aria-selected="false" aria-controls="panel-rate" data-tab="rate" tabindex="-1">🏦 금리</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cd-panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card">
+      <div class="wrap">
+        <section class="cd-checks" aria-label="신청 전 필수 체크">
+          <h2 class="cd-checks-title">⚠️ 신청 전 필수 체크 3줄</h2>
+          <ol class="cd-checks-list">
+            <li><b>직전 6개월 무실적</b> — 해당 카드사 개인 신용카드 결제·탈회 이력이 없어야 해요</li>
+            <li><b>사전 응모 필수</b> — 응모하지 않고 카드만 쓰면 캐시백은 0원</li>
+            <li><b>12개월 내 해지·탈회 시 환수</b></li>
+          </ol>
+          <p class="cd-checks-warn">‘전체 105만 원’ 같은 큰 숫자는 해외 결제·생활요금 자동납부·리볼빙 등 추가 조건까지 모두 채워야 받는 금액이에요. 아래 <b>실수령</b>(주요 캐시백 − 연회비) 기준으로 비교하세요.</p>
+        </section>
+
+        <label class="cd-search">
+          <span aria-hidden="true">🔍</span>
+          <input id="cdSearch" type="search" placeholder="카드명·카드사·경로 검색" autocomplete="off" aria-label="카드 검색">
+        </label>
+
+        <div class="cd-filter">
+          <div class="cd-chips is-issuer" id="cdIssuers" role="group" aria-label="카드사 선택"></div>
+        </div>
+        <div class="cd-filter">
+          <div class="cd-chips is-channel" id="cdChannels" role="group" aria-label="신청 경로 선택"></div>
+        </div>
+
+        <p class="cd-count" id="cdCount" aria-live="polite"></p>
+
+        <div class="cd-list" id="cdList"></div>
+        <p class="cd-empty" id="cdEmpty" hidden>조건에 맞는 카드가 없어요.</p>
+
+        <p class="cd-foot">※ 2026년 12월 공개 자료(2026-12-28 기준) 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 최종 조건은 신청 전 각 공식 이벤트 페이지에서 확인하세요.</p>
+        <p class="cd-foot">※ 응모·신청은 각 카드사 또는 다이렉트·카카오페이·네이버페이·토스·뱅크샐러드·카드고릴라·카카오뱅크·케이뱅크 앱의 공식 이벤트 화면에서 진행하세요. 응모 마감(대부분 ~12/31)·이용 기간·이용금액 조건은 카드·경로별로 달라요.</p>
+      </div>
+    </section>
+
+    <section class="cd-panel" id="panel-car" role="tabpanel" aria-labelledby="tab-car" hidden>
+      <div class="wrap">
+        <div class="mn-subtabs" role="tablist" aria-label="자동차 비교 항목 선택">
+          <button type="button" class="mn-subtab is-active" role="tab" id="subtab-ins" aria-selected="true" aria-controls="sub-ins" data-subtab="ins">🔍 보험료 조회 포인트</button>
+          <button type="button" class="mn-subtab" role="tab" id="subtab-auto" aria-selected="false" aria-controls="sub-auto" data-subtab="auto" tabindex="-1">🚘 신차 오토캐시백</button>
+        </div>
+
+        <div id="sub-ins" role="tabpanel" aria-labelledby="subtab-ins">
+          <section class="ins-card" aria-label="2026년 12월 자동차보험 조회 포인트">
+            <p class="ins-kicker">2026년 12월 · 가입 없이 견적(조회)만</p>
+            <h2 class="ins-title">🚗 자동차보험료 조회 포인트 비교</h2>
+            <p class="ins-sub">보험료를 조회(산출)만 해도 주는 포인트 · 단위 원 · 12/01·12/20 교차 확인</p>
+
+            <div class="ins-tablewrap">
+              <table class="ins-table">
+                <thead>
+                  <tr>
+                    <th scope="col">조회처</th>
+                    <th scope="col">삼성</th>
+                    <th scope="col">KB</th>
+                    <th scope="col">DB</th>
+                    <th scope="col">현대</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">핀크<small>하나핀크</small></th>
+                    <td class="is-best">9,000</td>
+                    <td class="is-best">9,000</td>
+                    <td class="is-best">9,000</td>
+                    <td class="is-best">9,000<sup>*</sup><span class="ins-vary">(변동)</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">페이코</th>
+                    <td>8,000</td>
+                    <td class="is-none">–</td>
+                    <td>5,000</td>
+                    <td class="is-none">–</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">하나머니</th>
+                    <td>7,000</td>
+                    <td>7,000</td>
+                    <td>7,000</td>
+                    <td>7,000</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">네이버페이</th>
+                    <td>7,000</td>
+                    <td>7,000</td>
+                    <td>7,000</td>
+                    <td class="is-none">–</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">토스</th>
+                    <td>5,000</td>
+                    <td>5,000</td>
+                    <td>5,000</td>
+                    <td>3,000</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">카카오페이</th>
+                    <td colspan="4" class="is-none is-wide">조회 이벤트 없음 (가입 혜택 중심)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">OK캐시백</th>
+                    <td colspan="4" class="is-none is-wide">12월 확정 금액 없음 · 앱 내 이벤트 확인</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="ins-footnote">* 12/29 사용자 앱 노출 확인 · 물량 소진 시 노출 변동</p>
+            <p class="ins-legend"><b>받는 곳</b> · 핀크=핀크머니(익월 말) · 페이코=페이코 포인트 · 하나머니=현금화 가능(보험머니쌓기 → 더보기) · 네이버페이=앱 없이 웹 가능·쿠폰 문자 등록 · 토스=토스머니</p>
+          </section>
+
+          <section class="ins-tip" aria-label="최대 조합 꿀팁">
+            <h3>💡 최대 조합 꿀팁</h3>
+            <p>삼성·KB·DB·현대 → <b>핀크 각 9,000원 = 최대 36,000원</b></p>
+            <p>현대 물량 변동 시 하나머니 7,000원 = <b>34,000원</b> <small>· 현재 가입 보험사 1곳 제외 시 25,000~27,000원</small></p>
+          </section>
+
+          <section class="cd-checks" aria-label="자동차보험 조회 주의사항">
+            <h2 class="cd-checks-title">⚠️ 꼭 확인할 4가지</h2>
+            <ol class="cd-checks-list">
+              <li><b>‘여러 보험사 한 번에 조회’ 버튼은 금지</b> — 개별 적립 대상에서 빠져요</li>
+              <li><b>현재 가입 중인 보험사는 제외</b> — 타사 보험을 조회해야 적립</li>
+              <li><b>만기 30일 이내 · 최근 10~12개월 참여 이력 없음</b></li>
+              <li><b>보험업법상 연 3만 원 한도</b>(보험료 10% 중 적은 금액) — 가입 혜택과 중복 차감될 수 있어요</li>
+            </ol>
+          </section>
+
+          <p class="cd-foot">※ 2026년 12월 1일·20일 교차 확인 + 12/29 앱 노출 확인 기준 정보 제공용입니다. 이벤트는 물량이 차면 금액이 내려가거나 메뉴가 사라질 수 있어 참여 직전 앱 화면에서 확인하세요.</p>
+        </div>
+
+        <div id="sub-auto" role="tabpanel" aria-labelledby="subtab-auto" hidden>
+          <section class="au-head" aria-label="신차 오토캐시백 차값 선택">
+            <p class="au-kicker">2026-12-28 공개 비교 기준 · 카드사 7곳</p>
+            <h2 class="au-title">🚘 신차 오토캐시백 비교</h2>
+            <p class="au-sub" id="auSub">5,000만 원 일시불 기준 · 카드사 최고 캐시백</p>
+            <div class="au-prices" id="auPrices" role="group" aria-label="차값 선택">
+              <button type="button" class="au-price" data-price="3000">3,000만</button>
+              <button type="button" class="au-price" data-price="4000">4,000만</button>
+              <button type="button" class="au-price is-active" data-price="5000" aria-pressed="true">5,000만</button>
+              <button type="button" class="au-price" data-price="7000">7,000만</button>
+            </div>
+          </section>
+
+          <div class="au-list" id="auList"></div>
+
+          <section class="cd-checks" aria-label="신차 오토캐시백 주의사항">
+            <h2 class="cd-checks-title">⚠️ 꼭 확인할 3가지</h2>
+            <ol class="cd-checks-list" id="auCautions"></ol>
+          </section>
+
+          <p class="cd-foot" id="auDisclaimer"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cd-panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax" hidden>
+      <div class="wrap">
+        <section class="tx-deadline" aria-label="결제 마감 시한">
+          <h2 id="txDeadline">⏰ 12/31 23:30 결제 마감 <small>(자정 아님!)</small></h2>
+          <p id="txDeadlineNote">자정(24:00)이 아닌 23:30 결제 마감! 예산 소진 시 조기 종료될 수 있어요.</p>
+        </section>
+
+        <section class="tx-box" aria-label="2026 세액공제 요약">
+          <h2>2026 세액공제 한눈에</h2>
+          <div class="tx-credit" id="txCredit"></div>
+        </section>
+
+        <div id="txPlatforms"></div>
+
+        <section class="tx-caution" aria-label="참여 주의" id="txCaution"></section>
+
+        <p class="cd-foot">※ 2026-12-29 공개 자료 기준 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 기간·혜택은 조기 종료되거나 변경될 수 있어 참여 전 각 공식 페이지에서 확인하세요.</p>
+      </div>
+    </section>
+
+    <section class="cd-panel" id="panel-rate" role="tabpanel" aria-labelledby="tab-rate" hidden>
+      <div class="wrap">
+        <section class="rt-trap" aria-label="최고금리 함정 주의">
+          <h2>⚠️ 최고금리 함정 주의</h2>
+          <p id="rtTrap">“8%라도 한도 30만 원이면 1,000만 원 실효금리는 2.55%!”</p>
+          <small id="rtTrapDetail">한도까지는 최고금리, 한도 초과분은 기본금리 — 내가 넣을 금액 기준 실효금리로 비교하세요.</small>
+        </section>
+
+        <section class="rt-box" aria-label="예치금액별 추천 비교">
+          <h2>예치금액별 추천 비교</h2>
+          <p class="rt-sub">대표 파킹통장 10종 기준 · 세전 연이자 · 금액별 1순위</p>
+          <div class="rt-reco" id="rtReco"></div>
+          <p class="rt-reco-note" id="rtRecoNote"></p>
+        </section>
+
+        <h2 class="rt-list-title">대표 파킹통장 TOP 10 <small>세전 연이율 · 1,000만 원 실효금리</small></h2>
+        <ol class="rt-list" id="rtList"></ol>
+        <p class="rt-disclaimer" id="rtDisclaimer"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <div>
+          <strong>오늘 뭐하고 놀지?</strong>
+          <p>전국 17개 시·도 육아 생활정보</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="../index.html#regions">지역별</a>
+        <a href="../index.html#categories">카테고리</a>
+        <a href="../events/index.html">할인·행사</a>
+        <a href="../market/index.html">농축수산·꽃 시세</a>
+      </nav>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지?</p>
+    </div>
+  </footer>
+
+  <script src="../assets/data/card_events.js?v=20261229cards2"></script>
+  <script src="../assets/data/donation_tax.js?v=20261229money1"></script>
+  <script src="../assets/data/parking_rates.js?v=20261229money1"></script>
+  <script src="../assets/data/auto_cashback.js?v=20261229money1"></script>
+  <script src="../assets/weather.js?v=20261229sun2"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function won(n) {
+        n = Number(n) || 0;
+        if (n >= 10000 && n % 1000 === 0) {
+          var v = Math.round(n / 1000) / 10;
+          return String(v).replace(/\.0$/, '') + '만 원';
+        }
+        return n.toLocaleString('ko-KR') + '원';
+      }
+
+      /* ───────────── 탭 4칸: #card · #car · #tax · #rate ───────────── */
+      var TABS = ['card', 'car', 'tax', 'rate'];
+      var panelCard = document.getElementById('panel-card');
+      var panelCar = document.getElementById('panel-car');
+      var panelTax = document.getElementById('panel-tax');
+      var panelRate = document.getElementById('panel-rate');
+      var PANELS = { card: panelCard, car: panelCar, tax: panelTax, rate: panelRate };
+      var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.cd-tab'));
+      var updEl = document.getElementById('mnUpdated');
+      var CARD_UPDATED = (window.CARD_EVENTS && window.CARD_EVENTS.updatedAt) || '2026-12-28';
+      var UPDATE_TEXT = {
+        card: CARD_UPDATED + ' 기준 · 실수령(기본 혜택 − 연회비) 높은 순',
+        car: '2026-12-29 확인 기준 · 보험료 조회 포인트 · 신차 오토캐시백 2026-12-28 기준',
+        tax: '2026-12-29 기준 · 12/31 23:30 결제 마감(자정 아님)',
+        rate: '2026-12-28 공개 공시 기준 · 세전 연이율'
+      };
+      var state = { tab: 'card' };
+
+      function hashTab() {
+        var h = String(location.hash || '').replace('#', '').toLowerCase();
+        return TABS.indexOf(h) >= 0 ? h : 'card';
+      }
+      function setTab(tab, fromHash) {
+        if (TABS.indexOf(tab) < 0) tab = 'card';
+        state.tab = tab;
+        for (var i = 0; i < tabBtns.length; i++) {
+          var b = tabBtns[i];
+          var on = b.getAttribute('data-tab') === tab;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        }
+        for (var k = 0; k < TABS.length; k++) {
+          PANELS[TABS[k]].hidden = TABS[k] !== tab;
+        }
+        if (updEl) updEl.textContent = UPDATE_TEXT[tab] || '';
+        if (!fromHash) {
+          try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+        }
+      }
+      for (var ti = 0; ti < tabBtns.length; ti++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setTab(btn.getAttribute('data-tab'), false); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            var idx = TABS.indexOf(state.tab);
+            var next = TABS[(idx + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+            setTab(next, false);
+            var nb = document.getElementById('tab-' + next);
+            if (nb) nb.focus();
+          });
+        })(tabBtns[ti]);
+      }
+      window.addEventListener('hashchange', function () { setTab(hashTab(), true); });
+
+      /* ───────────── 💳 카드 캐시백 (card_events.js) ───────────── */
+      var DATA = window.CARD_EVENTS || { items: [], channels: [] };
+      var ITEMS = (DATA.items || []).slice();
+      var CH = {};
+      (DATA.channels || []).forEach(function (c) { CH[c.id] = c; });
+      var CH_FILTER = (DATA.channels || []).filter(function (c) { return c.filter; });
+
+      var ISSUERS = [
+        { id: 'all', label: '전체' },
+        { id: 'samsung', label: '삼성' },
+        { id: 'shinhan', label: '신한' },
+        { id: 'hyundai', label: '현대' },
+        { id: 'kb', label: 'KB국민' },
+        { id: 'lotte', label: '롯데' },
+        { id: 'hana', label: '하나' }
+      ];
+      var CHANNELS = [{ id: 'all', label: '전체' }].concat(CH_FILTER.map(function (c) {
+        return { id: c.id, label: c.short || c.label };
+      }));
+      var cardState = { issuer: 'all', channel: 'all', q: '' };
+
+      var listEl = document.getElementById('cdList');
+      var emptyEl = document.getElementById('cdEmpty');
+      var countEl = document.getElementById('cdCount');
+      var issuersEl = document.getElementById('cdIssuers');
+      var channelsEl = document.getElementById('cdChannels');
+      var searchEl = document.getElementById('cdSearch');
+
+      function chOf(it, id) {
+        if (!it.channels) return null;
+        for (var i = 0; i < it.channels.length; i++) {
+          if (it.channels[i].id === id) return it.channels[i];
+        }
+        return null;
+      }
+      function hasChannel(it, id) { return !!chOf(it, id); }
+      function displayChannel(it) {
+        if (cardState.channel !== 'all') {
+          var cur = chOf(it, cardState.channel);
+          if (cur) return cur;
+        }
+        return chOf(it, it.bestId) || it.channels[0];
+      }
+      function displayNet(it) {
+        var c = displayChannel(it);
+        return c ? c.net : 0;
+      }
+      function issuerCount(id) {
+        return ITEMS.filter(function (it) {
+          if (cardState.channel !== 'all' && !hasChannel(it, cardState.channel)) return false;
+          return id === 'all' || it.issuerId === id;
+        }).length;
+      }
+      function channelCount(id) {
+        return ITEMS.filter(function (it) {
+          if (cardState.issuer !== 'all' && it.issuerId !== cardState.issuer) return false;
+          return id === 'all' || hasChannel(it, id);
+        }).length;
+      }
+      function chipsHtml(defs, active, attr, counter) {
+        var html = '';
+        for (var i = 0; i < defs.length; i++) {
+          var d = defs[i];
+          var on = active === d.id;
+          var n = counter(d.id);
+          html += '<button type="button" class="cd-chip' + (on ? ' is-active' : '') + '" data-' + attr + '="' + d.id +
+            '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(d.label) + ' <b>' + n + '</b></button>';
+        }
+        return html;
+      }
+      function renderChips() {
+        issuersEl.innerHTML = chipsHtml(ISSUERS, cardState.issuer, 'issuer', issuerCount);
+        channelsEl.innerHTML = chipsHtml(CHANNELS, cardState.channel, 'channel', channelCount);
+      }
+      function matches(it) {
+        if (cardState.issuer !== 'all' && it.issuerId !== cardState.issuer) return false;
+        if (cardState.channel !== 'all' && !hasChannel(it, cardState.channel)) return false;
+        if (cardState.q) {
+          var hay = [it.issuer, it.name, it.note || ''].join(' ') + ' ';
+          for (var ci = 0; ci < it.channels.length; ci++) {
+            var d = CH[it.channels[ci].id];
+            hay += (d ? (d.short || '') + ' ' + (d.label || '') + ' ' + (d.full || '') : it.channels[ci].id) + ' ';
+          }
+          hay = hay.toLowerCase();
+          var terms = cardState.q.toLowerCase().split(/\s+/).filter(Boolean);
+          for (var i = 0; i < terms.length; i++) {
+            if (hay.indexOf(terms[i]) < 0) return false;
+          }
+        }
+        return true;
+      }
+      function cardHtml(it, rank) {
+        var dc = displayChannel(it);
+        var def = CH[dc.id] || { label: dc.id, full: dc.id };
+        var isTop = rank === 1;
+        var feeLabel = it.fee > 0 ? won(it.fee) : '없음';
+        var paths = '';
+        for (var i = 0; i < it.channels.length; i++) {
+          var c = it.channels[i];
+          var d = CH[c.id] || { label: c.id, full: c.id };
+          var label = d.short || d.label || c.id;
+          paths += '<div class="cd-prow' + (c.id === dc.id ? ' is-on' : '') + '" title="' + esc((d.full || d.label || c.id) + ' · 주요 ' + won(c.main) + ' · 전체 최대 ' + won(c.total)) + '">' +
+            '<span>' + esc(label) + '</span><b>' + esc(won(c.net)) + '</b></div>';
+        }
+        return '<article class="cd-card' + (isTop ? ' is-top' : '') + '" data-id="' + esc(it.id) + '">' +
+          '<div class="cd-top">' +
+            '<span class="cd-rank">' + rank + '</span>' +
+            '<span class="cd-issuer">' + esc(it.issuer) + '</span>' +
+            '<span class="cd-net"><small>실수령</small><b>' + esc(won(dc.net)) + '</b></span>' +
+          '</div>' +
+          '<h2 class="cd-name">' + esc(it.name) + '</h2>' +
+          '<div class="cd-mid">' +
+            '<span class="cd-ch">' + esc(def.short || def.label || dc.id) + '</span>' +
+            '<span class="cd-formula">기본 <b>' + esc(won(dc.main)) + '</b> − 연회비 <b>' + esc(feeLabel) + '</b></span>' +
+          '</div>' +
+          '<details class="cd-paths">' +
+            '<summary>경로별 실수령 비교 <b>' + it.channels.length + '곳</b><span class="cd-caret" aria-hidden="true">▾</span></summary>' +
+            '<div class="cd-pgrid">' + paths + '</div>' +
+          '</details>' +
+          (it.note ? '<p class="cd-note">' + esc(it.note) + '</p>' : '') +
+        '</article>';
+      }
+      function renderList() {
+        var list = ITEMS.filter(matches);
+        list.sort(function (a, b) {
+          var d = displayNet(b) - displayNet(a);
+          if (d) return d;
+          if (b.bestNet !== a.bestNet) return b.bestNet - a.bestNet;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+        var html = '';
+        for (var i = 0; i < list.length; i++) html += cardHtml(list[i], i + 1);
+        listEl.innerHTML = html;
+
+        emptyEl.hidden = list.length > 0;
+        var filtered = cardState.issuer !== 'all' || cardState.channel !== 'all' || cardState.q;
+        var chLabel = cardState.channel !== 'all' ? (CH[cardState.channel] ? (CH[cardState.channel].short || CH[cardState.channel].label) + ' ' : '') : '';
+        countEl.innerHTML = chLabel + '실수령 높은 순 <b>' + list.length + '</b>개' +
+          (filtered ? ' <span style="font-weight:600;color:var(--muted)">/ 전체 ' + ITEMS.length + '개</span>' : ' <span style="font-weight:600;color:var(--muted)">· 카드사 6곳</span>');
+      }
+      issuersEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.cd-chip') : null;
+        if (!btn) return;
+        var id = btn.getAttribute('data-issuer');
+        if (!id || id === cardState.issuer) return;
+        cardState.issuer = id;
+        renderChips();
+        renderList();
+      });
+      channelsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.cd-chip') : null;
+        if (!btn) return;
+        var id = btn.getAttribute('data-channel');
+        if (!id || id === cardState.channel) return;
+        cardState.channel = id;
+        renderChips();
+        renderList();
+      });
+      searchEl.addEventListener('input', function () {
+        cardState.q = searchEl.value.trim();
+        renderList();
+      });
+
+      /* ───────────── 🚗 자동차 서브 토글 ───────────── */
+      var subBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab'));
+      var subIns = document.getElementById('sub-ins');
+      var subAuto = document.getElementById('sub-auto');
+      function setSub(sub, fromHash) {
+        sub = sub === 'auto' ? 'auto' : 'ins';
+        for (var i = 0; i < subBtns.length; i++) {
+          var b = subBtns[i];
+          var on = b.getAttribute('data-subtab') === sub;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        }
+        subIns.hidden = sub !== 'ins';
+        subAuto.hidden = sub !== 'auto';
+      }
+      for (var si = 0; si < subBtns.length; si++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setSub(btn.getAttribute('data-subtab'), false); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            var next = btn.getAttribute('data-subtab') === 'ins' ? 'auto' : 'ins';
+            setSub(next, false);
+            var nb = document.getElementById('subtab-' + next);
+            if (nb) nb.focus();
+          });
+        })(subBtns[si]);
+      }
+
+      /* ───────────── 🚘 신차 오토캐시백 (auto_cashback.js) ───────────── */
+      var AUTO = window.AUTO_CASHBACK || { prices: [], companies: [], cautions: [] };
+      var autoPrice = AUTO.defaultPrice || 5000;
+      var auPricesEl = document.getElementById('auPrices');
+      var auListEl = document.getElementById('auList');
+      var auSubEl = document.getElementById('auSub');
+      var auCautionsEl = document.getElementById('auCautions');
+      var auDisclaimerEl = document.getElementById('auDisclaimer');
+      var priceBtns = Array.prototype.slice.call(document.querySelectorAll('.au-price'));
+
+      function manWon(v) {
+        var r = Math.round(v * 10) / 10;
+        return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + '만';
+      }
+      function amountMan(priceMan, ratePct) { return priceMan * ratePct / 100; }
+      function companyMax(c) {
+        var m = 0;
+        for (var i = 0; i < c.channels.length; i++) {
+          if (c.channels[i].rate > m) m = c.channels[i].rate;
+        }
+        return m;
+      }
+      function renderAuto() {
+        for (var i = 0; i < priceBtns.length; i++) {
+          var on = Number(priceBtns[i].getAttribute('data-price')) === autoPrice;
+          priceBtns[i].classList.toggle('is-active', on);
+          priceBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        var label = autoPrice.toLocaleString('ko-KR') + '만 원';
+        if (auSubEl) auSubEl.textContent = label + ' 일시불 기준 · 카드사 최고 캐시백';
+
+        var html = '';
+        var comps = AUTO.companies || [];
+        for (var ci = 0; ci < comps.length; ci++) {
+          var c = comps[ci];
+          var max = companyMax(c);
+          var chHtml = '';
+          for (var k = 0; k < c.channels.length; k++) {
+            var ch = c.channels[k];
+            chHtml += '<div class="au-ch' + (ch.rate === max ? ' is-on' : '') + '">' +
+              '<span>' + esc(ch.name) + ' <small>' + ch.rate.toFixed(1) + '%</small></span>' +
+              '<b>' + esc(manWon(amountMan(autoPrice, ch.rate))) + '</b></div>';
+          }
+          html += '<article class="au-card' + (ci === 0 ? ' is-top' : '') + '" data-company="' + esc(c.id) + '">' +
+            '<div class="au-top">' +
+              '<span class="au-rank">' + (ci + 1) + '</span>' +
+              '<h3 class="au-name">' + esc(c.name) + '</h3>' +
+              '<span class="au-best"><small>최고</small><b>' + max.toFixed(1) + '%</b><strong>' + esc(manWon(amountMan(autoPrice, max))) + ' 원</strong></span>' +
+            '</div>' +
+            '<details class="cd-paths au-paths" open>' +
+              '<summary>경로별 <b>' + c.channels.length + '곳</b> 캐시백<span class="cd-caret" aria-hidden="true">▾</span></summary>' +
+              '<div class="au-grid">' + chHtml + '</div>' +
+            '</details>' +
+            (c.note ? '<p class="cd-note">' + esc(c.note) + '</p>' : '') +
+          '</article>';
+        }
+        auListEl.innerHTML = html;
+
+        var cs = '';
+        for (var ai = 0; ai < (AUTO.cautions || []).length; ai++) {
+          cs += '<li>' + esc(AUTO.cautions[ai]) + '</li>';
+        }
+        auCautionsEl.innerHTML = cs;
+        if (auDisclaimerEl) auDisclaimerEl.textContent = AUTO.disclaimer || '';
+      }
+      auPricesEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.au-price') : null;
+        if (!btn) return;
+        var p = Number(btn.getAttribute('data-price'));
+        if (!p || p === autoPrice) return;
+        autoPrice = p;
+        renderAuto();
+      });
+
+      /* ───────────── 🎁 기부·절세 (donation_tax.js) ───────────── */
+      function renderTax() {
+        var D = window.DONATION_TAX;
+        if (!D) return;
+        var dl = document.getElementById('txDeadline');
+        var dln = document.getElementById('txDeadlineNote');
+        if (dl) dl.innerHTML = '⏰ ' + esc(D.deadline) + ' 결제 마감 <small>(자정 아님!)</small>';
+        if (dln) dln.textContent = D.deadlineNote || '';
+
+        var creditEl = document.getElementById('txCredit');
+        if (creditEl) {
+          var ch = '';
+          for (var i = 0; i < (D.taxCredit || []).length; i++) {
+            var t = D.taxCredit[i];
+            ch += '<div class="tx-credit-item"><small>' + esc(t.amount) + '</small><b>' + esc(t.result) + '</b><span>' + esc(t.detail) + '</span></div>';
+          }
+          creditEl.innerHTML = ch;
+        }
+
+        var nums = ['①', '②', '③', '④', '⑤'];
+        var platHtml = '';
+        for (var pi = 0; pi < (D.platforms || []).length; pi++) {
+          var p = D.platforms[pi];
+          var rows = '';
+          for (var ri = 0; ri < (p.rows || []).length; ri++) {
+            var r = p.rows[ri];
+            var whereLines = esc(r.where).split('\n').join('<br>');
+            rows += '<tr>' +
+              '<td class="tx-where">' + whereLines + '</td>' +
+              '<td class="tx-benefit">' +
+                (r.tag ? '<span class="tx-tag">' + esc(r.tag) + '</span>' : '') +
+                esc(r.benefit) +
+                (r.total ? ' <span class="tx-total">' + esc(r.total) + '</span>' : '') +
+              '</td>' +
+            '</tr>';
+          }
+          platHtml += '<article class="tx-plat" data-plat="' + esc(p.id) + '">' +
+            '<div class="tx-head">' +
+              '<span class="tx-num" aria-hidden="true">' + nums[pi] + '</span>' +
+              '<h2 class="tx-name">' + esc(p.name) + '</h2>' +
+              '<span class="tx-sub">' + esc(p.sub) + '</span>' +
+              '<span class="tx-period">' + esc(p.period) + '</span>' +
+            '</div>' +
+            '<div class="tx-tablewrap">' +
+              '<table class="tx-table">' +
+                '<thead><tr><th scope="col">' + esc(p.col1) + '</th><th scope="col">' + esc(p.col2) + '</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+            (p.note ? '<p class="tx-note">' + p.note + '</p>' : '') +
+            '<a class="tx-link" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.name) + ' 공식 페이지로 이동 (새 창)">공식 페이지로 이동 →</a>' +
+          '</article>';
+        }
+        var platEl = document.getElementById('txPlatforms');
+        if (platEl) platEl.innerHTML = platHtml;
+
+        var cautEl = document.getElementById('txCaution');
+        if (cautEl) {
+          var cc = '';
+          for (var ci2 = 0; ci2 < (D.cautions || []).length; ci2++) cc += '<p>' + D.cautions[ci2] + '</p>';
+          cautEl.innerHTML = cc;
+          cautEl.hidden = !cc;
+        }
+      }
+
+      /* ───────────── 🏦 금리 (parking_rates.js) ───────────── */
+      function renderRates() {
+        var R = window.PARKING_RATES;
+        if (!R) return;
+        var trapEl = document.getElementById('rtTrap');
+        var trapDetailEl = document.getElementById('rtTrapDetail');
+        if (trapEl) trapEl.textContent = '“' + R.trap + '”';
+        if (trapDetailEl) trapDetailEl.textContent = R.trapDetail || '';
+
+        var recoEl = document.getElementById('rtReco');
+        if (recoEl) {
+          var rh = '';
+          for (var i = 0; i < (R.recommendations || []).length; i++) {
+            var r = R.recommendations[i];
+            rh += '<div class="rt-reco-row">' +
+              '<span class="rt-amt">' + esc(r.deposit) + '</span>' +
+              '<span class="rt-pick"><b>' + esc(r.name) + '</b><small>' + esc(r.bank) + '</small></span>' +
+              '<span class="rt-yr"><b>' + Number(r.rate).toFixed(2) + '%</b><small>' + esc(won(r.annual)) + '</small></span>' +
+            '</div>';
+          }
+          recoEl.innerHTML = rh;
+        }
+        var recoNoteEl = document.getElementById('rtRecoNote');
+        if (recoNoteEl) recoNoteEl.textContent = R.recoNote || '';
+
+        var listEl2 = document.getElementById('rtList');
+        if (listEl2) {
+          var lh = '';
+          for (var j = 0; j < (R.products || []).length; j++) {
+            var p = R.products[j];
+            var badges = '';
+            for (var k = 0; k < (p.tags || []).length; k++) {
+              badges += ' <span class="rt-badge' + (p.tags[k] === '실효 1위' ? ' is-gold' : '') + '">' + esc(p.tags[k]) + '</span>';
+            }
+            var eff = p.effective != null
+              ? ' · 1,000만 원 실효금리 <b>' + Number(p.effective).toFixed(2) + '%</b>'
+              : '';
+            lh += '<li class="rt-item' + (p.best ? ' is-best' : '') + '" data-product="' + esc(p.id) + '">' +
+              '<span class="rt-rank">' + (j + 1) + '</span>' +
+              '<div class="rt-info">' +
+                '<p class="rt-bank">' + esc(p.bank) + '</p>' +
+                '<p class="rt-name">' + esc(p.name) + badges + '</p>' +
+                '<p class="rt-cond">' + esc(p.condition) + eff + '</p>' +
+              '</div>' +
+              '<div class="rt-rate"><b>' + Number(p.maxRate).toFixed(2) + '%</b><small>최고 연이율</small></div>' +
+            '</li>';
+          }
+          listEl2.innerHTML = lh;
+        }
+        var disEl = document.getElementById('rtDisclaimer');
+        if (disEl) disEl.textContent = R.disclaimer || '';
+      }
+
+      /* 초기 렌더 */
+      renderChips();
+      renderList();
+      renderAuto();
+      renderTax();
+      renderRates();
+      setSub('ins', true);
+      setTab(hashTab(), true);
+    })();
+  </script>
+  <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+</body>
+</html>

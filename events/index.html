@@ -345,7 +345,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20261229cards1"></script>
+  <script src="../assets/data/events_today.js?v=20261229money1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -432,6 +432,7 @@
         var isToday = it.endDate === today;
         var n = dayDiff(today, it.endDate);
         var dday = isToday ? '🔥 오늘 마감' : ('D-' + n);
+        var isExt = /^https?:/i.test(it.url);
         return '<article class="ev-card' + (isToday ? ' is-today' : '') + '" data-cat="' + esc(it.cat) + '" data-id="' + esc(it.id) + '">' +
           '<div class="ev-top">' +
             '<span class="ev-brand">' + esc(it.brand) + '</span>' +
@@ -443,7 +444,7 @@
           (it.where ? '<p class="ev-where"><span class="ev-where-label">' + esc(it.where) + '</span></p>' : '') +
           '<div class="ev-foot">' +
             '<span class="ev-period">' + esc(periodText(it)) + '</span>' +
-            '<a class="ev-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.brand + ' ' + it.title + ' 자세히 보기 (새 창)') + '">' + esc(it.linkText || '자세히 보기 →') + '</a>' +
+            '<a class="ev-link" href="' + esc(it.url) + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + ' aria-label="' + esc(it.brand + ' ' + it.title + ' 자세히 보기' + (isExt ? ' (새 창)' : '')) + '">' + esc(it.linkText || '자세히 보기 →') + '</a>' +
           '</div>' +
         '</article>';
       }

@@ -604,11 +604,11 @@ window.EVENTS_TODAY = {
       brand: '신용카드 신규발급',
       cat: 'benefit',
       title: '12월 신용카드 신규발급 캐시백 최대 25만 원 (12/31 응모 마감)',
-      condition: '우리 사이트에서 한눈에 비교 · 실수령(기본 혜택−연회비) 높은 순 11종 · 직전 6개월 무실적·사전 응모 필수·12개월 내 해지 시 환수 · 삼성 BIZ iD SELECT 25만 · 모니모페이 24.5만 · iD SELECT UP 24.2만 · 신한 KaPick 23.1만',
+      condition: '우리 사이트에서 한눈에 비교 · 실수령(기본 혜택−연회비) 높은 순 128종·경로별 · 직전 6개월 무실적·사전 응모 필수·12개월 내 해지 시 환수 · 삼성 BIZ iD SELECT 25만 · 모니모페이 24.5만 · iD SELECT UP 24.2만 · 신한 KaPick 23.1만',
       startDate: '2026-12-01',
       endDate: '2026-12-31',
       where: "💳 우리 사이트에서 한눈에 비교",
-      url: '../cards/',
+      url: '../money/#card',
       linkText: '한눈에 비교 →',
       source: '각 카드사 공개 자료'
     },
@@ -620,8 +620,9 @@ window.EVENTS_TODAY = {
       condition: '12/31 23:30 결제 마감(자정 아님) · 10만→15만 원(N페이 2만 전원: 광산·동구·남구·영주·은평) · 위기브 이벤트 페이지 적용하기 후 결제 · 논산 1만·영월 +5천 · 세액공제 10만+답례품 3만 · 주민등록 주소지 제외 · 조기 종료 가능',
       startDate: '2026-12-22',
       endDate: '2026-12-31',
-      where: "📱 위기브 이벤트 페이지 · 적용하기 후 결제",
-      url: 'https://jg-dong.wegive.co.kr/wezine/detail/2511',
+      where: "💳 우리 사이트에서 한눈에 비교",
+      url: '../money/#tax',
+      linkText: '전 플랫폼 비교 →',
       source: '위기브'
     }
   ]
