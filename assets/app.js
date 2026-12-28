@@ -17,6 +17,8 @@
     SCRIPT_SRC = sc ? sc.src : '';
   }
   var DATA_BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/app\.js(\?.*)?$/, 'data/') : 'assets/data/';
+  /* 2026-12-29 좌표(lat/lng) 보강 — 수정된 지역 데이터 파일만 캐시버스터를 올린다(지역별 버전 맵). */
+  var REGION_DATA_VER = {"chungnam":"20261229geo1"};
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -966,7 +968,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    var extraVer = regionId === 'jeju' ? '20261228g18' : '20261228g18';
+    var extraVer = REGION_DATA_VER[regionId] || (regionId === 'jeju' ? '20261228g18' : '20261228g18');
     s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=' + extraVer) : (DATA_BASE + regionId + '_extra.js?v=' + extraVer);
     s.async = true;
     s.onload = function () {
@@ -1194,7 +1196,8 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261229er1') : (DATA_BASE + regionId + '.js?v=20261229er1');
+    var mainVer = REGION_DATA_VER[regionId] || '20261229er1';
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=' + mainVer) : (DATA_BASE + regionId + '.js?v=' + mainVer);
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
