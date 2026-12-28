@@ -1089,7 +1089,7 @@ img {
 
 /* ---------- 12. 지역 상세 페이지 ---------- */
 .region-hero {
-  padding: 10px 0 12px;
+  padding: 18px 0 16px;
   background: linear-gradient(180deg, #FFF1E2, var(--bg));
   border-bottom: 1px solid var(--line);
 }
@@ -1113,10 +1113,9 @@ img {
   text-decoration: underline;
 }
 
-/* 2026-12-29 (rh2): '서울 생활정보' 옆에 ⭐ 내 저장 · 📤 친구에게 추천이 한 줄에 들어가도록 폭에 따라 미세 축소 */
 .region-hero h1 {
-  font-size: clamp(1.15rem, 6.65vw, 2.5rem);
-  line-height: 1.18;
+  font-size: clamp(1.7rem, 4.6vw, 2.5rem);
+  line-height: 1.25;
   letter-spacing: -0.03em;
   font-weight: 800;
 }
@@ -4140,41 +4139,18 @@ body.modal-open { overflow: hidden; }
 /* ==========================================================================
    ⭐ 내 저장 (찜 · 가봤어요) — 카드 버튼 · 상단/플로팅 버튼 · 저장 모달
    ========================================================================== */
-/* 2026-12-29 (rh2): 지역 히어로 3줄 양쪽 정렬
-   1줄: 수도권 · 서울특별시(eyebrow) ↔ 전국 허브 › 서울 ▾(breadcrumb)
-   2줄: 서울 생활정보(h1) ↔ ⭐ 내 저장(N) · 📤 친구에게 추천(actions)
-   3줄: #statChips (기존 그대로) */
-.region-hero-row1 {
+.region-hero-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
-.region-hero-row1 .eyebrow {
-  margin: 0;
+.region-hero-top .breadcrumb {
+  margin-bottom: 0;
   min-width: 0;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.region-hero-row2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.region-hero-row2 h1 {
-  flex: 0 0 auto;
-  white-space: nowrap;
 }
 
 .hero-saved-row {
@@ -4189,10 +4165,8 @@ body.modal-open { overflow: hidden; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 6px;
-  flex: 0 1 auto;
-  min-width: 0;
+  flex-shrink: 0;
   max-width: 100%;
 }
 
@@ -4289,67 +4263,19 @@ body.modal-open { overflow: hidden; }
 
 .share-app-btn:active { transform: translateY(0); }
 
-/* 430px 이하: 허브 상단의 3개 필 버튼(⭐ 내 저장 · 📲 앱 설치 · 📤 친구에게 추천)이
+/* 430px 이하: 허브·지역 상단의 3개 필 버튼(⭐ 내 저장 · 📲 앱 설치 · 📤 친구에게 추천)이
    저장 개수 배지가 떠도 한 줄에 나란히 들어가도록 여백을 살짝 줄여요. */
 @media (max-width: 430px) {
   .hero-saved-row { gap: 6px; }
+  .region-hero-actions { gap: 5px; }
   .hero-saved-row .saved-open-btn,
   .hero-saved-row .install-app-btn,
-  .hero-saved-row .share-app-btn {
+  .hero-saved-row .share-app-btn,
+  .region-hero-actions .saved-open-btn,
+  .region-hero-actions .install-app-btn,
+  .region-hero-actions .share-app-btn {
     padding-left: 11px;
     padding-right: 11px;
-  }
-}
-
-/* 2026-12-29 (rh2): 지역 히어로 2줄 — '서울 생활정보' 오른쪽에 ⭐ 내 저장 · 📤 친구에게 추천이
-   같은 줄에 나란히 들어가도록 컴팩트 알약(600px 이하).
-   · 제목은 1줄째(알약 높이 28px)에 맞춰 세로 중앙을 맞춘다.
-   · 📲 앱 설치가 노출되면 3번째(맨 끝)로 보내 줄이 넘칠 때 2줄째로 자연스럽게 내려간다. */
-@media (max-width: 600px) {
-  .region-hero-row2 { align-items: flex-start; }
-  .region-hero-row2 h1 { line-height: 1.05; }
-  .region-hero-actions {
-    gap: 4px;
-    row-gap: 4px;
-    justify-content: flex-end;
-  }
-  .region-hero-actions .saved-open-btn { order: 1; }
-  .region-hero-actions .share-app-btn { order: 2; }
-  .region-hero-actions .install-app-btn { order: 3; }
-  .region-hero-actions .saved-open-btn,
-  .region-hero-actions .install-app-btn,
-  .region-hero-actions .share-app-btn {
-    min-height: 28px;
-    padding: 4px 8px;
-    gap: 3px;
-    font-size: 0.68rem;
-    letter-spacing: -0.02em;
-  }
-  .region-hero-actions .saved-count {
-    min-width: 15px;
-    height: 15px;
-    padding: 0 4px;
-    font-size: 0.6rem;
-  }
-}
-@media (max-width: 430px) {
-  .region-hero-row2 h1 { line-height: 28px; }
-}
-@media (max-width: 359px) {
-  .region-hero-actions { gap: 3px; row-gap: 4px; }
-  .region-hero-actions .saved-open-btn,
-  .region-hero-actions .install-app-btn,
-  .region-hero-actions .share-app-btn {
-    padding: 4px 6px;
-    gap: 2px;
-    font-size: 0.64rem;
-    letter-spacing: -0.03em;
-  }
-  .region-hero-actions .saved-count {
-    min-width: 14px;
-    height: 14px;
-    padding: 0 3px;
-    font-size: 0.56rem;
   }
 }
 
@@ -6032,30 +5958,26 @@ body.wp-open { overflow: hidden; }
 .site-nav a.nav-back:active { transform: scale(0.97); }
 .site-nav a.nav-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-/* 2026-12-29 (rh2): 히어로 1줄 오른쪽 '전국 허브 › 서울 ▾' — 슬림 알약(높이 30) */
-.region-hero-row1 .breadcrumb {
-  flex: 0 0 auto;
-  margin: 0;
-  gap: 4px;
-  font-size: 0.76rem;
+/* 히어로 위 '전국 허브 › 충남' — '전국 허브' 링크도 같은 결의 큰 알약으로 */
+.region-hero-top .breadcrumb {
+  gap: 6px;
+  font-size: 0.86rem;
   font-weight: 700;
-  line-height: 1;
   color: var(--ink-soft);
-  white-space: nowrap;
 }
-.region-hero-row1 .breadcrumb a {
+.region-hero-top .breadcrumb a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
-  padding: 0 9px;
-  border: 1.2px solid #E6B89C;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #E6B89C;
   border-radius: 999px;
   background: #FFF5EE;
   color: #9E3C16;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
   white-space: nowrap;
   text-decoration: none;
@@ -6063,51 +5985,57 @@ body.wp-open { overflow: hidden; }
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
 }
-.region-hero-row1 .breadcrumb a:hover,
-.region-hero-row1 .breadcrumb a:focus-visible {
+.region-hero-top .breadcrumb a:hover,
+.region-hero-top .breadcrumb a:focus-visible {
   background: #FFE3D0;
   border-color: #D18F63;
   color: #7A2B0D;
   text-decoration: none;
 }
-.region-hero-row1 .breadcrumb a:active { transform: scale(0.97); }
-.region-hero-row1 .breadcrumb a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.region-hero-row1 .breadcrumb #breadcrumbCurrent {
+.region-hero-top .breadcrumb a:active { transform: scale(0.97); }
+.region-hero-top .breadcrumb a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.region-hero-top .breadcrumb #breadcrumbCurrent {
   font-weight: 800;
   color: var(--ink-soft);
 }
 
+@media (min-width: 431px) {
+  .site-nav a.nav-back { padding: 0 13px; font-size: 0.88rem; }
+  .region-hero-top .breadcrumb a { padding: 0 16px; }
+}
 @media (max-width: 359px) {
   .site-nav a.nav-back { padding: 0 9px; font-size: 0.85rem; letter-spacing: -0.03em; }
-  .region-hero-row1 .breadcrumb { gap: 3px; font-size: 0.74rem; }
-  .region-hero-row1 .breadcrumb a { padding: 0 8px; font-size: 0.74rem; }
+  .region-hero-top .breadcrumb a { padding: 0 12px; font-size: 0.88rem; }
 }
 /* 320px 아래(갤럭시 폴드 커버 280px 등)에서도 '← 전국 허브' 알약이 한 줄에 들어오게 */
 @media (max-width: 319px) {
   .brand-text strong { font-size: 0.78rem; letter-spacing: -0.04em; }
   .weather-pill { padding: 0 3px; }
   .site-nav a.nav-back { min-height: 38px; padding: 0 7px; font-size: 0.8rem; letter-spacing: -0.04em; }
-  .region-hero-row1 .breadcrumb a { min-height: 28px; padding: 0 7px; font-size: 0.72rem; }
+  .region-hero-top .breadcrumb a { padding: 0 11px; font-size: 0.86rem; }
 }
 
 /* ==========================================================================
    🧭 2026-12-26 (r1): 지역 페이지 '전국 허브 › 충남 ▾' 17개 시·도 바로 전환
-   — 2026-12-29 (rh2): 1줄 오른쪽 슬림 알약(높이 30)으로 축소 */
-.region-hero-row1 .breadcrumb .region-switch-btn {
+   — 브레드크럼 현재 지역(#breadcrumbCurrent)을 '전국 허브' 알약과 같은 결의
+     선택 버튼(.region-switch-btn)으로 바꾸고, 누르면 4열 시·도 시트(.rs-*)가 열린다.
+     (region-switcher.js · region/index.html 에서만 사용 · 320/360px 한 줄 유지)
+   ========================================================================== */
+.region-hero-top .breadcrumb .region-switch-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 30px;
-  padding: 0 7px 0 9px;
-  border: 1.2px solid #E6B89C;
+  min-height: 40px;
+  padding: 0 11px 0 14px;
+  border: 1.5px solid #E6B89C;
   border-radius: 999px;
   background: #FFF5EE;
   color: #9E3C16;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
   white-space: nowrap;
   cursor: pointer;
@@ -6115,25 +6043,25 @@ body.wp-open { overflow: hidden; }
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
 }
-.region-hero-row1 .breadcrumb .region-switch-btn:hover,
-.region-hero-row1 .breadcrumb .region-switch-btn:focus-visible {
+.region-hero-top .breadcrumb .region-switch-btn:hover,
+.region-hero-top .breadcrumb .region-switch-btn:focus-visible {
   background: #FFE3D0;
   border-color: #D18F63;
   color: #7A2B0D;
 }
-.region-hero-row1 .breadcrumb .region-switch-btn:active { transform: scale(0.97); }
-.region-hero-row1 .breadcrumb .region-switch-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.region-hero-row1 .breadcrumb .region-switch-btn[aria-expanded="true"] {
+.region-hero-top .breadcrumb .region-switch-btn:active { transform: scale(0.97); }
+.region-hero-top .breadcrumb .region-switch-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.region-hero-top .breadcrumb .region-switch-btn[aria-expanded="true"] {
   background: #FFE3D0;
   border-color: #D18F63;
   color: #7A2B0D;
 }
 /* 기존 '#breadcrumbCurrent { color: var(--ink-soft) }' 를 버튼 색에 맞춘다 */
-.region-hero-row1 .breadcrumb .region-switch-btn #breadcrumbCurrent {
+.region-hero-top .breadcrumb .region-switch-btn #breadcrumbCurrent {
   font-weight: 800;
   color: inherit;
 }
-.region-hero-row1 .breadcrumb .region-switch-btn .rsb-caret {
+.region-hero-top .breadcrumb .region-switch-btn .rsb-caret {
   display: inline-block;
   margin-left: 1px;
   font-size: 0.8em;
@@ -6142,13 +6070,16 @@ body.wp-open { overflow: hidden; }
   transform: translateY(0.5px);
   transition: transform 0.15s;
 }
-.region-hero-row1 .breadcrumb .region-switch-btn[aria-expanded="true"] .rsb-caret { transform: rotate(180deg); }
+.region-hero-top .breadcrumb .region-switch-btn[aria-expanded="true"] .rsb-caret { transform: rotate(180deg); }
 
+@media (min-width: 431px) {
+  .region-hero-top .breadcrumb .region-switch-btn { padding: 0 13px 0 16px; }
+}
 @media (max-width: 359px) {
-  .region-hero-row1 .breadcrumb .region-switch-btn { padding: 0 6px 0 8px; font-size: 0.74rem; }
+  .region-hero-top .breadcrumb .region-switch-btn { padding: 0 10px 0 12px; font-size: 0.88rem; }
 }
 @media (max-width: 319px) {
-  .region-hero-row1 .breadcrumb .region-switch-btn { min-height: 28px; padding: 0 5px 0 7px; font-size: 0.72rem; }
+  .region-hero-top .breadcrumb .region-switch-btn { min-height: 38px; padding: 0 9px 0 11px; font-size: 0.86rem; }
 }
 
 /* ----- 17개 시·도 선택 시트 ----- */
