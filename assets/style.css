@@ -1122,13 +1122,17 @@ img {
 
 .stat-chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
   margin-top: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .stat-chips li {
   display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -1148,6 +1152,8 @@ img {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-soft);
+  white-space: nowrap;
+  text-decoration: none;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
@@ -1183,6 +1189,36 @@ img {
 .stat-chip.stat-chip-opennow:focus-visible {
   border-color: var(--mint);
   color: var(--mint-deep);
+}
+
+/* 2026-12-28: '영업 중인 병원·약국' 오른쪽 '지도·내 코스' 알약 (1줄 · 320px까지 안 넘치게) */
+.stat-chip.stat-chip-map {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-soft);
+  align-items: center;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+}
+.stat-chip.stat-chip-map:hover,
+.stat-chip.stat-chip-map:focus-visible {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+@media (max-width: 359px) {
+  .stat-chips { gap: 5px; }
+  .stat-chip {
+    padding: 7px 9px;
+    font-size: 0.73rem;
+    letter-spacing: -0.02em;
+  }
+  .stat-chips strong { font-size: 0.84rem; }
+  .stat-chip.stat-chip-map { padding: 7px 8px; font-size: 0.72rem; }
+}
+@media (max-width: 319px) {
+  .stat-chip { padding: 7px 7px; font-size: 0.69rem; }
+  .stat-chips strong { font-size: 0.78rem; }
+  .stat-chip.stat-chip-map { padding: 7px 6px; font-size: 0.68rem; }
 }
 
 /* 탭 바 — 6열 2줄 컴팩트 그리드 (12개 탭, 가로 스크롤 없음) */

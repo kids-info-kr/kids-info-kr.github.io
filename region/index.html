@@ -47,7 +47,7 @@
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261228g10">
+  <link rel="stylesheet" href="../assets/style.css?v=20261228sm1">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -124,6 +124,7 @@
         <!-- 상단 요약 알약은 아래 12칸 탭·필터와 중복되지 않는 '영업 중인 병원·약국' 한 개만 둔다 -->
         <ul class="stat-chips" id="statChips" aria-label="영업 중 안내 (누르면 병원·약국 탭으로 이동)">
           <li><button type="button" class="stat-chip stat-chip-opennow" data-stat-tab="medical" data-stat-open="1"><strong id="stat-opennow">0</strong> 🟢 영업 중인 병원·약국</button></li>
+          <li><a class="stat-chip stat-chip-map" id="statMapLink" href="../map/">🗺️ 지도·내 코스</a></li>
         </ul>
       </div>
     </section>
@@ -329,6 +330,17 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    /* 🗺️ '지도·내 코스' 알약 — 지금 보고 있는 지역(?id=, 없으면 data-region)을 그대로 /map/?id=<지역> 으로 넘긴다 */
+    (function () {
+      var m = /[?&]id=([^&#]*)/.exec(window.location.search || '');
+      var id = '';
+      if (m) { try { id = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { id = m[1]; } }
+      id = (id || document.body.getAttribute('data-region') || 'seoul').toLowerCase();
+      var a = document.getElementById('statMapLink');
+      if (a) a.setAttribute('href', '../map/?id=' + encodeURIComponent(id));
+    })();
+  </script>
   <script src="../assets/data/common.js?v=20261228pk8"></script>
   <script src="../assets/app.js?v=20261228pk8"></script>
   <script src="../assets/weather.js?v=20261228wl1"></script>
