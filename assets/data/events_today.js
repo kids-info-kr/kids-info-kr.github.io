@@ -109,6 +109,18 @@ window.EVENTS_TODAY = {
       source: '배스킨라빈스 공식'
     },
     {
+      id: 'br-npay-flavmvp',
+      brand: '배스킨라빈스',
+      cat: 'bakery',
+      title: 'N.Pay FlavMVP — 패밀리 6,000원 할인',
+      condition: '2026 베스트 플레이버 3종(길리안 헤이즐넛 프랄린·두바이에서 온 엄마는 외계인·민트초코봉봉) 중 1개 이상 담은 패밀리(27,900원) · 네이버페이 QR(머니·포인트·카드) 전액 결제 시 6,000원 할인 / 그 외 결제 2,000원 할인 · 계정당 기간 내 3회 · 복합결제·타 쿠폰·제휴할인 중복 불가 · 해당 맛 품절 시 적용 불가 · 일부 매장 제외 · 예산 소진 시 조기 마감',
+      startDate: '2026-12-28',
+      endDate: '2026-12-30',
+      where: "🏪 매장 현장결제 · 📱 네이버페이 QR(머니·포인트·카드)",
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=682',
+      source: '배스킨라빈스 공식'
+    },
+    {
       id: 'starbucks-sweet-delights',
       brand: '스타벅스',
       cat: 'bakery',
@@ -180,6 +192,18 @@ window.EVENTS_TODAY = {
       endDate: '2027-01-04',
       where: "🏪 매장 · 📱 징거벨오더(앱) · 딜리버리",
       url: 'https://www.kfckorea.com/promotion/promotionList/detail/1139',
+      source: 'KFC 공식'
+    },
+    {
+      id: 'kfc-members-chickenweek-dec',
+      brand: 'KFC',
+      cat: 'food',
+      title: '12월 멤버스 올데이 치킨위크 — 통다리 1+1',
+      condition: 'KFC 멤버십 회원 · 핫크리스피·갓양념·갓쏘이 통다리 1+1 · BEST 세트(1+1+에그타르트·버터비스켓·프렌치프라이M) · 소스 4종 할인 · 1회 메뉴당 20개 · 타 프로모션·쿠폰 중복 불가 · 배달비 4,000원 별도 · 일부 매장 제외',
+      startDate: '2026-12-28',
+      endDate: '2027-01-03',
+      where: "🏪 매장 키오스크(멤버십 인증) · 📱 징거벨 앱 · 🛵 딜리버리 · 홈페이지",
+      url: 'https://www.kfckorea.com/promotion/promotionList/detail/1145',
       source: 'KFC 공식'
     },
     {
@@ -351,6 +375,18 @@ window.EVENTS_TODAY = {
       where: "🏪 세븐일레븐 매장 · 토스페이 · 네이버페이 · 삼성·하나·우리·농협카드",
       url: 'https://www.etnews.com/20261216000080',
       source: '세븐일레븐·전자신문'
+    },
+    {
+      id: 'seven-strawberry-smoothie',
+      brand: '세븐일레븐',
+      cat: 'mart',
+      title: '딸기듬뿍스무디 출시 — 토스페이 40% 할인 1,800원',
+      condition: '세븐셀렉트 딸기듬뿍스무디 150g(딸기 과육 110g·73.3%, 77㎉) 3,000원 → 토스페이 머니·계좌 결제 시 40% 할인 1,800원 · 월간 스무디 구독권 30% 할인·통신사 제휴 할인 별도 · 일부 매장 제외',
+      startDate: '2026-12-28',
+      endDate: '2027-01-31',
+      where: "🏪 세븐일레븐 매장 · 📱 토스페이 머니·계좌 결제",
+      url: 'https://view.asiae.co.kr/article/distribution/2026122807445423005',
+      source: '세븐일레븐·아시아경제'
     },
     {
       id: 'emart-33rd-2',
