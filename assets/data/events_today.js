@@ -604,12 +604,13 @@ window.EVENTS_TODAY = {
       brand: '신용카드 신규발급',
       cat: 'benefit',
       title: '12월 신용카드 신규발급 캐시백 최대 25만 원 (12/31 응모 마감)',
-      condition: '직전 6개월 무실적·사전 응모 필수·12개월 내 해지 시 환수 · 카카오페이×신한 KaPick 33만 이용→25만 원 · 네이버페이×롯데 LOCA LIKIT 30만 이용→AMEX 23만P(기타 15만P) · 삼성 BIZ iD SELECT 실수령 25만 원 · 현대 ZERO Ed.3·KB ALL point·삼성 iD SELECT UP 23만 원',
+      condition: '우리 사이트에서 한눈에 비교 · 실수령(기본 혜택−연회비) 높은 순 11종 · 직전 6개월 무실적·사전 응모 필수·12개월 내 해지 시 환수 · 삼성 BIZ iD SELECT 25만 · 모니모페이 24.5만 · iD SELECT UP 24.2만 · 신한 KaPick 23.1만',
       startDate: '2026-12-01',
       endDate: '2026-12-31',
-      where: "💳 각 카드사·네이버페이·카카오페이·카드고릴라",
-      url: 'https://cardtyranno.com/issue',
-      source: '카드고릴라·각 카드사'
+      where: "💳 우리 사이트에서 한눈에 비교",
+      url: '../cards/',
+      linkText: '한눈에 비교 →',
+      source: '각 카드사 공개 자료'
     },
     {
       id: 'wegive-hometown-year-end',

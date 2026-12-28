@@ -345,7 +345,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20261229wg1"></script>
+  <script src="../assets/data/events_today.js?v=20261229cards1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -443,7 +443,7 @@
           (it.where ? '<p class="ev-where"><span class="ev-where-label">' + esc(it.where) + '</span></p>' : '') +
           '<div class="ev-foot">' +
             '<span class="ev-period">' + esc(periodText(it)) + '</span>' +
-            '<a class="ev-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.brand + ' ' + it.title + ' 자세히 보기 (새 창)') + '">자세히 보기 →</a>' +
+            '<a class="ev-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.brand + ' ' + it.title + ' 자세히 보기 (새 창)') + '">' + esc(it.linkText || '자세히 보기 →') + '</a>' +
           '</div>' +
         '</article>';
       }
