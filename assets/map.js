@@ -980,6 +980,33 @@
     closePlace();
     courseSheet.hidden = false;
     renderCourseSheet();
+    fitCourseView();
+  }
+
+  /* 내 코스를 열면 지도도 담은 곳 전체가 보이도록 맞춘다 (드로어에 가리지 않는 영역 기준) */
+  function fitCourseView() {
+    if (!map) return;
+    var pts = [];
+    for (var i = 0; i < course.length; i++) {
+      if (course[i].r === state.rid) pts.push([course[i].lat, course[i].lng]);
+    }
+    if (!pts.length) return;
+    var size = map.getSize();
+    var sheetH = courseSheet.offsetHeight || 230;
+    if (pts.length === 1) {
+      var target = map.containerPointToLatLng(L.point(size.x / 2, Math.max(60, (size.y - sheetH) * 0.5)));
+      map.setView(pts[0], Math.max(map.getZoom(), 14), { animate: true });
+      map.panTo(target, { animate: true, duration: 0.25 });
+      return;
+    }
+    var b = L.latLngBounds(pts[0], pts[0]);
+    for (var j = 1; j < pts.length; j++) b.extend(pts[j]);
+    map.fitBounds(b, {
+      paddingTopLeft: L.point(16, 44),
+      paddingBottomRight: L.point(16, Math.min(sheetH + 28, Math.max(40, size.y - 60))),
+      maxZoom: 15,
+      animate: true
+    });
   }
   function closeCourseSheet() {
     if (courseSheet.hidden) return;
