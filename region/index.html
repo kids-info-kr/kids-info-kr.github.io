@@ -47,7 +47,7 @@
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261228g16">
+  <link rel="stylesheet" href="../assets/style.css?v=20261229rh2">
 </head>
 <body data-page="region" data-region="seoul">
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -100,25 +100,27 @@
       </div>
     </div>
 
-    <!-- 지역 히어로 -->
+    <!-- 지역 히어로 (2026-12-29 rh2 · 3줄 양쪽 정렬) -->
     <section class="region-hero" aria-labelledby="regionTitle">
       <div class="wrap">
-        <div class="region-hero-top">
+        <!-- 1줄: 수도권 · 서울특별시 ↔ 전국 허브 › 서울 ▾ -->
+        <div class="region-hero-row1">
+          <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
           <nav class="breadcrumb" aria-label="위치 경로">
             <a href="../index.html">전국 허브</a>
             <span aria-hidden="true">›</span>
             <span id="breadcrumbCurrent" aria-current="page">서울</span>
           </nav>
+        </div>
+
+        <!-- 2줄: 서울 생활정보 ↔ ⭐ 내 저장 · 📤 친구에게 추천 (📲 앱 설치가 보이면 좁은 화면에서 2줄째) -->
+        <div class="region-hero-row2">
+          <h1 id="regionTitle">서울 생활정보</h1>
           <div class="region-hero-actions">
             <button type="button" class="saved-open-btn" data-open-saved aria-haspopup="dialog" aria-controls="savedModal">⭐ 내 저장 <span class="saved-count" data-saved-count hidden>0</span></button>
             <button type="button" class="install-app-btn" data-install-app>📲 앱 설치</button>
             <button type="button" class="share-app-btn" data-share-app>📤 친구에게 추천</button>
           </div>
-        </div>
-
-        <div class="region-hero-head">
-          <p class="eyebrow" id="regionEyebrow">수도권 · 서울특별시</p>
-          <h1 id="regionTitle">서울 생활정보</h1>
         </div>
 
         <!-- 상단 요약 알약은 아래 12칸 탭·필터와 중복되지 않는 '영업 중인 병원·약국' 한 개만 둔다 -->
