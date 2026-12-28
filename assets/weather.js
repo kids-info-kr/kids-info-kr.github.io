@@ -1002,7 +1002,7 @@
         '<div class="wp-acts">' +
           '<div class="wp-acts-row" role="group" aria-label="내 위치 · 날씨 바로가기">' +
             '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치</button>' +
-            '<a class="wp-link" data-wp-link="naver" href="https://search.naver.com/search.naver?query=' + encodeURIComponent('서울 날씨') + '" target="_blank" rel="noopener noreferrer" aria-label="네이버 날씨 바로가기">네이버 →</a>' +
+            '<a class="wp-link" data-wp-link="naver" href="https://m.search.naver.com/search.naver?query=' + encodeURIComponent('서울 날씨') + '" target="_blank" rel="noopener noreferrer" aria-label="네이버 날씨 바로가기">네이버 →</a>' +
             '<a class="wp-link" data-wp-link="kma" href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer" aria-label="기상청 날씨누리 바로가기">기상청 →</a>' +
           '</div>' +
           '<div class="wp-chips" role="group" aria-label="빠른 지역 선택">' + chips + '</div>' +
@@ -1449,7 +1449,7 @@
       /* 지금 보고 있는 지역명으로 네이버 날씨 검색 (예: '충남 · 서산시' → '충남 서산시 날씨', GPS 대구 → '대구 날씨') */
       var locLabel = state.loc && state.loc.label ? String(state.loc.label) : '서울';
       var locName = locLabel === '내 위치' ? '' : locLabel.replace(/\s*·\s*/g, ' ').replace(/\s+/g, ' ').trim();
-      ui.naver.href = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(locName ? locName + ' 날씨' : '날씨');
+      ui.naver.href = 'https://m.search.naver.com/search.naver?query=' + encodeURIComponent(locName ? locName + ' 날씨' : '날씨');
     }
 
     if (ui.src) {
