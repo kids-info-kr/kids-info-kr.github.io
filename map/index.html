@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🗺️ 전국 지도 보기 — 내 코스 담기 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="전국 17개 시·도의 놀이터·키즈카페, 맛집·카페, 관광지, 병원·약국, 반려동물, 전통시장, 주차장을 지도 한 장에서 보고 가고 싶은 곳을 내 코스로 담아 동선과 거리까지 확인하세요.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <meta property="og:title" content="🗺️ 전국 지도 보기 — 내 코스 담기 | 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="놀이터·맛집·관광지·병원·반려동물·전통시장·주차장을 지도에서 한눈에, 가고 싶은 곳은 내 코스로 담아 동선까지">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🗺️ 전국 지도 보기 — 내 코스 담기 | 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="놀이터·맛집·관광지·병원·반려동물·전통시장·주차장을 지도에서 한눈에, 가고 싶은 곳은 내 코스로 담아 동선까지">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../assets/map.css?v=20261228map">
+</head>
+<body data-page="map">
+  <a class="skip-link" href="#mpMap">지도로 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="mp-main">
+    <section class="mp-controls" aria-label="지도 검색과 분류">
+      <div class="mp-row">
+        <select id="mpRegion" class="mp-region" aria-label="시·도 선택"></select>
+        <label class="mp-search">
+          <span aria-hidden="true">🔍</span>
+          <input id="mpSearch" type="search" placeholder="장소·동네 검색" autocomplete="off" enterkeyhint="search" aria-label="장소·동네 검색">
+        </label>
+      </div>
+      <div class="mp-chips" id="mpChips" role="group" aria-label="카테고리 필터"></div>
+    </section>
+
+    <section class="mp-mapwrap" aria-label="지도">
+      <div id="mpMap" class="mp-map" role="application" aria-label="전국 생활정보 지도"></div>
+
+      <div class="mp-topbtns">
+        <button type="button" id="mpLocate" class="mp-locate" aria-label="내 위치로 이동">📍 내 위치</button>
+        <button type="button" id="mpCourseBtn" class="mp-coursebtn is-empty" aria-haspopup="dialog" aria-controls="mpCourseSheet">
+          📋 내 코스 <b id="mpCourseN">0</b>
+        </button>
+      </div>
+
+      <div id="mpLoading" class="mp-loading" hidden><span class="mp-spin" aria-hidden="true"></span><span id="mpLoadingText">불러오는 중…</span></div>
+      <div id="mpEmpty" class="mp-empty" role="status" hidden>검색 결과가 없어요</div>
+      <div id="mpToast" class="mp-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- 장소 상세 슬림 시트 -->
+      <section id="mpPlaceSheet" class="mp-sheet mp-place-sheet" role="dialog" aria-modal="false" aria-labelledby="mpPlaceName" hidden>
+        <div class="mp-sheet-top">
+          <span class="mp-badge" id="mpPlaceBadge"></span>
+          <span class="mp-sheet-region" id="mpPlaceReg"></span>
+          <button type="button" class="mp-sheet-x" id="mpPlaceClose" aria-label="장소 정보 닫기">✕</button>
+        </div>
+        <h2 class="mp-sheet-name" id="mpPlaceName"></h2>
+        <div class="mp-sheet-addr">
+          <span id="mpPlaceAddr"></span>
+          <button type="button" class="mp-mini" id="mpAddrCopy" aria-label="주소 복사" title="주소 복사">📋</button>
+        </div>
+        <div class="mp-sheet-meta" id="mpPlaceMeta" hidden></div>
+        <div class="mp-sheet-acts">
+          <button type="button" class="mp-btn mp-btn-add" id="mpAddBtn">+ 내 코스 담기</button>
+          <a class="mp-btn mp-btn-k" id="mpKakao" href="#" target="_blank" rel="noopener noreferrer">카카오맵</a>
+          <a class="mp-btn mp-btn-n" id="mpNaver" href="#" target="_blank" rel="noopener noreferrer">네이버지도</a>
+        </div>
+      </section>
+
+      <!-- 내 코스 드로어 -->
+      <section id="mpCourseSheet" class="mp-sheet mp-course-sheet" role="dialog" aria-modal="false" aria-labelledby="mpCourseTitle" hidden>
+        <div class="mp-cs-head">
+          <strong id="mpCourseTitle">📋 내 코스</strong>
+          <span class="mp-cs-count" id="mpCourseCount"></span>
+          <button type="button" class="mp-cs-clear" id="mpCourseClear">전체 비우기</button>
+          <button type="button" class="mp-sheet-x" id="mpCourseClose" aria-label="내 코스 닫기">✕</button>
+        </div>
+        <div class="mp-cs-list" id="mpCourseList"></div>
+        <div class="mp-cs-actions">
+          <button type="button" class="mp-btn mp-btn-a" id="mpCopyText">📋 코스 텍스트 복사</button>
+          <button type="button" class="mp-btn mp-btn-b" id="mpCopyUrl">🔗 코스 링크 복사</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="../assets/data/common.js?v=20261228map"></script>
+  <script src="../assets/weather.js?v=20261228wl1"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="../assets/map.js?v=20261228map"></script>
+  <script src="../assets/ga-events.js?v=20261228ga1" defer></script>
+</body>
+</html>

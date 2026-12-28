@@ -1,0 +1,1185 @@
+/* ==========================================================================
+   🗺️ 전국 지도 보기 + 📋 내 코스 담기 (/map/) — assets/map.js
+   --------------------------------------------------------------------------
+   · 지도: Leaflet 1.9.4 + leaflet.markercluster 1.5.3 + OpenStreetMap(CARTO Voyager) 타일
+     (API 키 0원)
+   · 데이터: 기존 assets/data/<region>.js · <region>_extra.js · traditional_markets.js 를
+     읽기만 해서 좌표(lat/lng)가 있는 장소를 마커로 표시한다 (기존 파일 수정 없음)
+   · 내 코스: localStorage 저장 · 순서 변경 · 삭제 · 지도 위 번호 마커 + 점선 경로
+     · 텍스트/링크 복사(URL ?course= 인코딩)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var DATA_BASE = '../assets/data/';
+  var LAST_KEY = 'yookaon_map_region_v1';
+  var COURSE_KEY = 'yookaon_map_course_v1';
+  var DEFAULT_RID = 'chungnam';
+
+  var REGIONS = window.YOOKAON_REGIONS || [];
+  var REGION_BY_ID = {};
+  for (var ri = 0; ri < REGIONS.length; ri++) REGION_BY_ID[REGIONS[ri].id] = REGIONS[ri];
+
+  /* 데이터가 비었거나 좌표가 없을 때만 쓰는 대략 중심 */
+  var CENTERS = {
+    seoul: [37.5665, 126.9780], busan: [35.1796, 129.0756], daegu: [35.8714, 128.6014],
+    incheon: [37.4563, 126.7052], gwangju: [35.1595, 126.8526], daejeon: [36.3504, 127.3845],
+    ulsan: [35.5384, 129.3114], sejong: [36.4800, 127.2890], gyeonggi: [37.4138, 127.5183],
+    gangwon: [37.8228, 128.1555], chungbuk: [36.6357, 127.4914], chungnam: [36.5184, 126.8000],
+    jeonbuk: [35.7175, 127.1530], jeonnam: [34.8679, 126.9910], gyeongbuk: [36.4919, 128.8889],
+    gyeongnam: [35.2377, 128.6919], jeju: [33.4890, 126.4983]
+  };
+
+  var CATS = [
+    { id: 'all', emoji: '', chip: '전체', label: '전체' },
+    { id: 'play', emoji: '🛝', chip: '놀이터', label: '놀이터·키즈카페' },
+    { id: 'food', emoji: '🍽️', chip: '맛집·카페', label: '맛집·카페' },
+    { id: 'tour', emoji: '🎡', chip: '관광지', label: '관광지' },
+    { id: 'medical', emoji: '🏥', chip: '병원·약국', label: '병원·약국' },
+    { id: 'pet', emoji: '🐾', chip: '반려동물', label: '반려동물' },
+    { id: 'market', emoji: '🏮', chip: '전통시장', label: '전통시장' },
+    { id: 'parking', emoji: '🅿️', chip: '주차장', label: '주차장' }
+  ];
+  var CAT_BY_ID = {};
+  for (var ci = 0; ci < CATS.length; ci++) CAT_BY_ID[CATS[ci].id] = CATS[ci];
+
+  /* ---------------- DOM ---------------- */
+  function $(id) { return document.getElementById(id); }
+  var mapEl = $('mpMap');
+  var regionSel = $('mpRegion');
+  var searchEl = $('mpSearch');
+  var chipsEl = $('mpChips');
+  var locateBtn = $('mpLocate');
+  var courseBtn = $('mpCourseBtn');
+  var courseNEl = $('mpCourseN');
+  var loadingEl = $('mpLoading');
+  var loadingTextEl = $('mpLoadingText');
+  var emptyEl = $('mpEmpty');
+  var toastEl = $('mpToast');
+  var placeSheet = $('mpPlaceSheet');
+  var placeBadge = $('mpPlaceBadge');
+  var placeReg = $('mpPlaceReg');
+  var placeClose = $('mpPlaceClose');
+  var placeName = $('mpPlaceName');
+  var placeAddr = $('mpPlaceAddr');
+  var addrCopyBtn = $('mpAddrCopy');
+  var placeMeta = $('mpPlaceMeta');
+  var addBtn = $('mpAddBtn');
+  var kakaoLink = $('mpKakao');
+  var naverLink = $('mpNaver');
+  var courseSheet = $('mpCourseSheet');
+  var courseCount = $('mpCourseCount');
+  var courseClearBtn = $('mpCourseClear');
+  var courseClose = $('mpCourseClose');
+  var courseList = $('mpCourseList');
+  var copyTextBtn = $('mpCopyText');
+  var copyUrlBtn = $('mpCopyUrl');
+
+  /* ---------------- 상태 ---------------- */
+  var state = {
+    rid: '',
+    cat: 'all',
+    q: '',
+    items: [],
+    itemByKey: {},
+    shown: [],
+    sel: null,
+    baseLoading: false,
+    clearArmed: false
+  };
+  var regionCache = {}; /* rid -> { baseItems, extraItems, marketItems, baseLoaded, extraLoaded, marketLoaded, _loadingExtra, _loadingMarket } */
+  var loadToken = 0;
+  var renderSeq = 0;
+
+  var map = null, cluster = null, courseLayer = null, routeLine = null, meMarker = null;
+  var course = [];
+  var iconCache = {}, numIcons = {};
+  var searchTimer = null, toastTimer = null, clearTimer = null;
+
+  /* ---------------- 유틸 ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtNum(n) {
+    var v = +n || 0;
+    return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function regionName(rid) {
+    var m = REGION_BY_ID[rid];
+    return m ? m.name : rid;
+  }
+  function regionFull(rid) {
+    var m = REGION_BY_ID[rid];
+    return m ? (m.fullName || m.name) : rid;
+  }
+  function catLabel(cid) {
+    var c = CAT_BY_ID[cid];
+    return c ? c.label : cid;
+  }
+  function catBadgeText(cid) {
+    var c = CAT_BY_ID[cid];
+    if (!c) return '';
+    return (c.emoji ? c.emoji + ' ' : '') + c.label;
+  }
+  function validLL(lat, lng) {
+    return lat >= 33 && lat <= 39.3 && lng >= 124 && lng <= 132;
+  }
+  function pidOf(raw) {
+    var x = raw.naverPlaceId || raw.placeId || '';
+    if (!x && raw.placeUrl) {
+      var m = String(raw.placeUrl).match(/place\/(\d+)/);
+      if (m) x = m[1];
+    }
+    return String(x || '').replace(/[^0-9]/g, '');
+  }
+
+  /* ---------------- 저장소 ---------------- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  function loadLastRegion() {
+    var v = lsGet(LAST_KEY);
+    return v && REGION_BY_ID[v] ? v : '';
+  }
+  function saveLastRegion(rid) { lsSet(LAST_KEY, rid); }
+
+  function placeKey(r, c, lat, lng, name) {
+    return r + '|' + c + '|' + (+lat).toFixed(5) + '|' + (+lng).toFixed(5) + '|' + name;
+  }
+
+  function loadCourse() {
+    var raw = lsGet(COURSE_KEY);
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) {
+        return x && x.r && x.c && x.n && isFinite(x.lat) && isFinite(x.lng);
+      }).map(function (x) {
+        x.key = x.key || placeKey(x.r, x.c, x.lat, x.lng, x.n);
+        x.rn = x.rn || regionName(x.r);
+        return x;
+      });
+    } catch (e) { return []; }
+  }
+  function saveCourse() { lsSet(COURSE_KEY, JSON.stringify(course)); }
+
+  /* ---------------- 내 코스 URL 인코딩 ---------------- */
+  function b64enc(str) {
+    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64dec(str) {
+    var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function courseCode() {
+    var arr = course.map(function (c) {
+      return [c.r, c.c, c.lat, c.lng, c.n, c.a || '', c.d || ''];
+    });
+    return b64enc(JSON.stringify(arr));
+  }
+  function parseCourseParam(v) {
+    if (!v) return null;
+    try {
+      var arr = JSON.parse(b64dec(v));
+      if (!Array.isArray(arr)) return null;
+      var out = [];
+      for (var i = 0; i < arr.length && out.length < 60; i++) {
+        var a = arr[i];
+        if (!a || a.length < 5) continue;
+        var lat = +a[2], lng = +a[3];
+        if (!isFinite(lat) || !isFinite(lng) || !validLL(lat, lng)) continue;
+        var rid = String(a[0] || ''), cid = String(a[1] || ''), n = String(a[4] || '');
+        if (!rid || !cid || !n) continue;
+        out.push({
+          key: placeKey(rid, cid, lat, lng, n),
+          r: rid, rn: regionName(rid), c: cid, n: n,
+          a: String(a[5] || ''), d: String(a[6] || ''),
+          lat: lat, lng: lng
+        });
+      }
+      return out.length ? out : null;
+    } catch (e) { return null; }
+  }
+  function shareUrl() {
+    return location.origin + location.pathname + '?course=' + courseCode();
+  }
+  function getParam(name) {
+    var re = new RegExp('[?&]' + name + '=([^&#]*)');
+    var m = location.search.match(re);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  }
+  function updateUrl() {
+    try {
+      var q = '?id=' + encodeURIComponent(state.rid);
+      if (location.search !== q) history.replaceState(null, '', location.pathname + q);
+    } catch (e) {}
+  }
+
+  /* ---------------- 토스트 · 로딩 ---------------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2400);
+  }
+  function setLoading(msg) {
+    if (msg) loadingTextEl.textContent = msg;
+    loadingEl.hidden = false;
+  }
+  function hideLoading() { loadingEl.hidden = true; }
+
+  function updateLoading() {
+    var rc = regionCache[state.rid];
+    if (state.baseLoading || !rc || !rc.baseLoaded) {
+      setLoading('불러오는 중…');
+      emptyEl.hidden = true;
+      return;
+    }
+    var needExtra = (state.cat === 'all' || state.cat === 'tour' || state.cat === 'pet');
+    var needMkt = (state.cat === 'all' || state.cat === 'market');
+    var waitingExtra = needExtra && !rc.extraLoaded;
+    var waitingMkt = needMkt && !rc.marketLoaded;
+    if ((waitingExtra || waitingMkt) && state.shown.length === 0) {
+      var msg = state.cat === 'tour' ? '관광지 불러오는 중…'
+        : state.cat === 'pet' ? '반려동물 불러오는 중…'
+        : state.cat === 'market' ? '전통시장 불러오는 중…'
+        : '불러오는 중…';
+      setLoading(msg);
+      emptyEl.hidden = true;
+      return;
+    }
+    hideLoading();
+    var isEmpty = state.shown.length === 0;
+    if (isEmpty) {
+      emptyEl.textContent = state.q ? '“' + state.q + '” 검색 결과가 없어요' : '이 분류에는 표시할 장소가 없어요';
+    }
+    emptyEl.hidden = !isEmpty;
+  }
+
+  function copyText(text, okMsg) {
+    function ok() { toast(okMsg || '복사했어요'); }
+    function fail() { toast('복사가 안 돼요. 길게 눌러 복사해 주세요'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, function () {
+        if (legacyCopy(text)) ok(); else fail();
+      });
+    } else if (legacyCopy(text)) ok(); else fail();
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var r = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return r;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- 데이터 정규화 ---------------- */
+  function mkPlace(rid, cat, raw, o) {
+    o = o || {};
+    var lat = +raw.lat, lng = +raw.lng;
+    if (!isFinite(lat) || !isFinite(lng) || !validLL(lat, lng)) return null;
+    var name = String(raw.name || raw.n || '').trim();
+    if (!name) return null;
+    var fee = o.fee == null ? '' : String(o.fee);
+    if (fee.length > 34) fee = fee.slice(0, 33) + '…';
+    return {
+      r: rid, c: cat,
+      n: name,
+      a: String(raw.address || raw.a || '').trim(),
+      d: String(raw.district || raw.sg || '').trim(),
+      p: String(raw.phone || '').trim(),
+      lat: lat, lng: lng,
+      sub: o.sub || '',
+      hours: o.hours || '',
+      fee: fee,
+      rating: +o.rating || 0,
+      vr: +o.vr || 0,
+      br: +o.br || 0,
+      pid: o.pid || '',
+      extra: o.extra || '',
+      key: placeKey(rid, cat, lat, lng, name)
+    };
+  }
+
+  function buildBase(rid) {
+    var d = window.YOOKAON_DATA && window.YOOKAON_DATA[rid];
+    var out = [];
+    if (!d || !d.tabs) return out;
+    var i, list, it, p, t;
+
+    t = d.tabs.play;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        p = mkPlace(rid, 'play', it, {
+          sub: it.kind || '놀이터·키즈카페',
+          hours: it.hours || '',
+          fee: it.price || '',
+          rating: it.visitorScore, vr: it.visitorReviews, br: it.blogReviews,
+          pid: pidOf(it)
+        });
+        if (p) out.push(p);
+      }
+    }
+
+    t = d.tabs.food;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        var fsub = it.kind === 'cafe' ? '카페' : (it.type || '맛집');
+        if (it.noKidsZone) fsub += ' · 노키즈존';
+        p = mkPlace(rid, 'food', it, {
+          sub: fsub,
+          hours: it.hours || '',
+          rating: it.visitorScore, vr: it.visitorReviews, br: it.blogReviews,
+          pid: pidOf(it)
+        });
+        if (p) out.push(p);
+      }
+    }
+
+    t = d.tabs.medical;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        var mtype = String(it.type || '').split(' · ')[0];
+        var mfee = String(it.price || '');
+        if (mfee.length > 22) mfee = '';
+        p = mkPlace(rid, 'medical', it, {
+          sub: mtype || '병원·약국',
+          hours: it.hours || '',
+          fee: mfee
+        });
+        if (p) out.push(p);
+      }
+    }
+
+    t = d.tabs.parking;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        p = mkPlace(rid, 'parking', it, {
+          sub: [it.kind || '', it.ptype || ''].filter(Boolean).join(' ') || '주차장',
+          hours: it.hours || '',
+          fee: it.feeNote || it.fee || '',
+          extra: it.spaces ? '주차면 ' + fmtNum(it.spaces) + '면' : ''
+        });
+        if (p) out.push(p);
+      }
+    }
+
+    return out;
+  }
+
+  function buildExtra(rid) {
+    var d = window.YOOKAON_DATA && window.YOOKAON_DATA[rid];
+    var out = [];
+    if (!d || !d.tabs) return out;
+    var i, list, it, p, t;
+
+    t = d.tabs.vet;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        p = mkPlace(rid, 'pet', it, {
+          sub: '동물병원',
+          hours: it.hours || '',
+          rating: it.visitorScore, vr: it.visitorReviews, br: it.blogReviews,
+          pid: pidOf(it)
+        });
+        if (p) out.push(p);
+      }
+    }
+
+    t = d.tabs.tour;
+    if (t && t.items) {
+      list = t.items;
+      for (i = 0; i < list.length; i++) {
+        it = list[i];
+        if (it.dogcafe || it.doghotel) {
+          /* 애견카페·애견호텔은 🐾 반려동물로 모은다 */
+          var psub = it.dogcafe && it.doghotel ? '애견카페·호텔' : (it.dogcafe ? '애견카페' : '애견호텔');
+          if (it.sub && it.sub.indexOf('동물') >= 0) psub = it.sub;
+          p = mkPlace(rid, 'pet', it, {
+            sub: psub,
+            hours: it.hours || '',
+            rating: it.visitorScore, vr: it.visitorReviews, br: it.blogReviews,
+            pid: pidOf(it)
+          });
+        } else {
+          p = mkPlace(rid, 'tour', it, {
+            sub: it.sub || it.ttype || '관광지',
+            hours: it.hours || '',
+            fee: it.fee || '',
+            rating: it.visitorScore, vr: it.visitorReviews, br: it.blogReviews,
+            pid: pidOf(it)
+          });
+        }
+        if (p) out.push(p);
+      }
+    }
+
+    return out;
+  }
+
+  function buildMarkets(rid) {
+    var M = window.TRADITIONAL_MARKETS;
+    var out = [];
+    if (!M || !M.items) return out;
+    var list = M.items;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (it.r !== rid) continue;
+      var lat = +it.la, lng = +it.lo;
+      if (!isFinite(lat) || !isFinite(lng) || !validLL(lat, lng)) continue;
+      var name = String(it.n || '').trim();
+      if (!name) continue;
+      var extra = [];
+      if (it.s) extra.push('점포 ' + fmtNum(it.s) + '개');
+      if (it.p) extra.push(String(it.p).split('+').join('·'));
+      if (it.k) extra.push('주차 가능');
+      out.push({
+        r: rid, c: 'market',
+        n: name,
+        a: String(it.a || '').trim(),
+        d: String(it.sg || '').trim(),
+        p: '',
+        lat: lat, lng: lng,
+        sub: [it.t || '', it.c || ''].filter(Boolean).join(' · ') || '전통시장',
+        hours: '',
+        fee: '',
+        rating: 0, vr: 0, br: 0,
+        pid: '',
+        extra: extra.join(' · '),
+        key: placeKey(rid, 'market', lat, lng, name)
+      });
+    }
+    return out;
+  }
+
+  /* ---------------- 스크립트 로더 ---------------- */
+  function loadScript(src, cb) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    var done = false;
+    s.onload = function () { if (done) return; done = true; cb(true); };
+    s.onerror = function () { if (done) return; done = true; cb(false); };
+    document.head.appendChild(s);
+  }
+
+  /* ---------------- 지도 초기화 ---------------- */
+  function dotIcon(cat) {
+    if (!iconCache[cat]) {
+      iconCache[cat] = L.divIcon({
+        className: 'mp-dot-wrap',
+        html: '<span class="mp-dot cat-' + cat + '"></span>',
+        iconSize: [12, 12],
+        iconAnchor: [6, 6]
+      });
+    }
+    return iconCache[cat];
+  }
+  function numIcon(n) {
+    if (!numIcons[n]) {
+      numIcons[n] = L.divIcon({
+        className: 'mp-num-wrap',
+        html: '<span class="mp-num">' + n + '</span>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+    }
+    return numIcons[n];
+  }
+  function clusterIcon(clusterObj) {
+    var n = clusterObj.getChildCount();
+    var size = n < 10 ? 28 : n < 100 ? 34 : n < 1000 ? 40 : 46;
+    var cls = n < 100 ? '' : n < 1000 ? ' is-mid' : ' is-big';
+    var label;
+    if (n < 1000) label = String(n);
+    else if (n < 10000) label = (Math.round(n / 100) / 10) + '천';
+    else label = Math.round(n / 1000) + '천';
+    return L.divIcon({
+      html: '<div class="mp-cl' + cls + '" style="width:' + size + 'px;height:' + size + 'px;font-size:' + (n < 100 ? 11 : 12) + 'px">' + label + '</div>',
+      className: 'mp-cl-wrap',
+      iconSize: L.point(size, size)
+    });
+  }
+
+  function initMap() {
+    if (!window.L) {
+      mapEl.innerHTML = '<p class="mp-nolib">지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';
+      return false;
+    }
+    map = L.map(mapEl, {
+      zoomControl: true,
+      attributionControl: true,
+      minZoom: 6,
+      maxZoom: 19,
+      zoomSnap: 0.5
+    }).setView([36.3, 127.8], 7);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    if (L.markerClusterGroup) {
+      cluster = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        maxClusterRadius: 46,
+        iconCreateFunction: clusterIcon
+      });
+    } else {
+      cluster = L.layerGroup();
+    }
+    map.addLayer(cluster);
+
+    routeLine = L.polyline([], {
+      color: '#F26B4E', weight: 3, opacity: 0.85, dashArray: '7 7', lineCap: 'round', interactive: false
+    });
+    courseLayer = L.layerGroup().addTo(map);
+
+    map.on('click', function () { closePlace(); });
+    map.on('zoomend', function () { /* 코스 번호 마커는 고정 크기라 별도 처리 없음 */ });
+
+    setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 120);
+    return true;
+  }
+
+  /* ---------------- 렌더링 ---------------- */
+  function filterItems() {
+    var q = (state.q || '').trim().toLowerCase();
+    var toks = q ? q.split(/\s+/) : [];
+    var cat = state.cat;
+    var out = [];
+    var list = state.items;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (cat !== 'all' && p.c !== cat) continue;
+      if (toks.length) {
+        var hay = (p.n + ' ' + p.d + ' ' + p.a + ' ' + p.sub + ' ' + catLabel(p.c)).toLowerCase();
+        var ok = true;
+        for (var t = 0; t < toks.length; t++) {
+          if (hay.indexOf(toks[t]) < 0) { ok = false; break; }
+        }
+        if (!ok) continue;
+      }
+      out.push(p);
+    }
+    return out;
+  }
+
+  var BATCH = 400;
+  function renderAll(opts) {
+    opts = opts || {};
+    if (!map) return;
+    var seq = ++renderSeq;
+    var shown = filterItems();
+    state.shown = shown;
+    cluster.clearLayers();
+
+    var markers = [];
+    for (var i = 0; i < shown.length; i++) {
+      var p = shown[i];
+      if (!p._m) {
+        p._m = L.marker([p.lat, p.lng], { icon: dotIcon(p.c), keyboard: false, title: p.n });
+        p._m.on('click', (function (pl) {
+          return function () { openPlace(pl); };
+        })(p));
+      }
+      markers.push(p._m);
+    }
+    addInBatches(markers, seq, 0);
+
+    renderCourseOverlay();
+    updateCourseBtn();
+    updateLoading();
+    if (opts.refit) fitTo(shown);
+  }
+
+  function addInBatches(list, seq, start) {
+    if (seq !== renderSeq) return;
+    if (!list.length) return;
+    var end = Math.min(start + BATCH, list.length);
+    cluster.addLayers(list.slice(start, end));
+    if (end < list.length) {
+      setTimeout(function () { addInBatches(list, seq, end); }, 0);
+    }
+  }
+
+  function fitTo(list) {
+    if (!map) return;
+    if (!list || !list.length) {
+      var c = CENTERS[state.rid] || [36.3, 127.8];
+      map.setView(c, 9, { animate: false });
+      return;
+    }
+    var b = L.latLngBounds([list[0].lat, list[0].lng], [list[0].lat, list[0].lng]);
+    for (var i = 1; i < list.length; i++) b.extend([list[i].lat, list[i].lng]);
+    map.fitBounds(b, { padding: [16, 16], maxZoom: 12, animate: false });
+  }
+
+  function recomputeItems() {
+    var rc = regionCache[state.rid];
+    if (!rc) { state.items = []; state.itemByKey = {}; return; }
+    var next = [].concat(rc.baseItems || [], rc.extraItems || [], rc.marketItems || []);
+    var mapByKey = {};
+    for (var i = 0; i < next.length; i++) mapByKey[next[i].key] = next[i];
+    state.items = next;
+    state.itemByKey = mapByKey;
+  }
+
+  /* ---------------- 지역 불러오기 ---------------- */
+  function selectRegion(rid, opts) {
+    opts = opts || {};
+    if (!REGION_BY_ID[rid]) rid = DEFAULT_RID;
+    state.rid = rid;
+    saveLastRegion(rid);
+    updateUrl();
+    regionSel.value = rid;
+
+    var token = ++loadToken;
+    closePlace();
+    closeCourseSheet();
+    state.items = [];
+    state.itemByKey = {};
+    state.shown = [];
+    if (cluster) cluster.clearLayers();
+    renderCourseOverlay();
+    updateCourseBtn();
+
+    var rc = regionCache[rid];
+    if (rc && rc.baseLoaded) {
+      state.baseLoading = false;
+      recomputeItems();
+      renderAll({ refit: true });
+      ensureExtras(rid, token);
+      return;
+    }
+
+    state.baseLoading = true;
+    setLoading('불러오는 중…');
+    loadScript(DATA_BASE + rid + '.js', function (ok) {
+      if (token !== loadToken) return;
+      state.baseLoading = false;
+      var rcache = regionCache[rid] || (regionCache[rid] = {});
+      if (ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]) {
+        rcache.baseItems = buildBase(rid);
+        rcache.baseLoaded = true;
+        recomputeItems();
+        renderAll({ refit: true });
+        ensureExtras(rid, token);
+      } else {
+        rcache.baseLoaded = true;
+        rcache.extraLoaded = true;
+        rcache.marketLoaded = true;
+        rcache.baseItems = [];
+        hideLoading();
+        toast('지역 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      }
+    });
+  }
+
+  function ensureExtras(rid, token) {
+    var rc = regionCache[rid];
+    if (!rc) return;
+    var done = function () {
+      if (state.rid === rid && token === loadToken) {
+        updateLoading();
+      }
+    };
+
+    if (!rc.extraLoaded && !rc._loadingExtra) {
+      rc._loadingExtra = true;
+      loadScript(DATA_BASE + rid + '_extra.js', function (ok) {
+        rc._loadingExtra = false;
+        rc.extraLoaded = true;
+        rc.extraItems = (ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]) ? buildExtra(rid) : [];
+        if (state.rid === rid) {
+          recomputeItems();
+          renderAll({ refit: false });
+        }
+        done();
+      });
+    }
+
+    if (!rc.marketLoaded && !rc._loadingMarket) {
+      if (window.TRADITIONAL_MARKETS && window.TRADITIONAL_MARKETS.items) {
+        rc.marketLoaded = true;
+        rc.marketItems = buildMarkets(rid);
+        recomputeItems();
+        renderAll({ refit: false });
+      } else {
+        rc._loadingMarket = true;
+        loadScript(DATA_BASE + 'traditional_markets.js', function (ok) {
+          rc._loadingMarket = false;
+          rc.marketLoaded = true;
+          rc.marketItems = ok ? buildMarkets(rid) : [];
+          if (state.rid === rid) {
+            recomputeItems();
+            renderAll({ refit: false });
+          }
+          done();
+        });
+      }
+    }
+  }
+
+  /* ---------------- 장소 시트 ---------------- */
+  function placeQuery(p) {
+    if (p.a) return p.a;
+    return [regionFull(p.r), p.d, p.n].filter(Boolean).join(' ');
+  }
+  function naverHref(p) {
+    if (p.pid) return 'https://m.place.naver.com/place/' + p.pid + '/home';
+    return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(placeQuery(p));
+  }
+  function kakaoHref(p) {
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(placeQuery(p));
+  }
+
+  function metaHtml(p) {
+    var out = [];
+    if (p.rating) {
+      out.push('<span class="mp-m-star">⭐ ' + (+p.rating).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + '</span>');
+    }
+    if (p.vr) out.push('<span>방문자 리뷰 ' + fmtNum(p.vr) + '</span>');
+    if (p.br) out.push('<span>블로그 ' + fmtNum(p.br) + '</span>');
+    if (p.hours) out.push('<span class="mp-m-hours">🕒 ' + esc(p.hours) + '</span>');
+    if (p.fee) out.push('<span class="mp-m-fee">💰 ' + esc(p.fee) + '</span>');
+    if (p.extra) out.push('<span>' + esc(p.extra) + '</span>');
+    return out.join('');
+  }
+
+  function openPlace(p) {
+    if (!p) return;
+    state.sel = p;
+    closeCourseSheet();
+
+    var cat = CAT_BY_ID[p.c] || CAT_BY_ID.all;
+    placeBadge.className = 'mp-badge mp-cat-' + p.c;
+    placeBadge.textContent = catBadgeText(p.c);
+    var regParts = [regionName(p.r), p.d, p.sub].filter(Boolean);
+    placeReg.textContent = regParts.join(' · ');
+    placeName.textContent = p.n;
+    placeName.title = p.n;
+    placeAddr.textContent = p.a || '주소 정보 없음';
+    addrCopyBtn.hidden = !p.a;
+
+    var mh = metaHtml(p);
+    placeMeta.innerHTML = mh;
+    placeMeta.hidden = !mh;
+
+    kakaoLink.href = kakaoHref(p);
+    naverLink.href = naverHref(p);
+    updateAddBtn();
+
+    placeSheet.hidden = false;
+
+    if (map) {
+      var z = Math.max(map.getZoom(), 15);
+      map.setView([p.lat, p.lng], z, { animate: true });
+      setTimeout(function () { centerAboveSheet(p); }, 80);
+    }
+  }
+
+  function centerAboveSheet(p) {
+    if (!map || placeSheet.hidden) return;
+    var size = map.getSize();
+    var sh = placeSheet.offsetHeight || 170;
+    var targetY = Math.max(64, (size.y - sh) * 0.5);
+    var target = map.containerPointToLatLng(L.point(size.x / 2, targetY));
+    map.panTo(target, { animate: true, duration: 0.25 });
+  }
+
+  function closePlace() {
+    if (placeSheet.hidden) { state.sel = null; return; }
+    placeSheet.hidden = true;
+    state.sel = null;
+  }
+
+  function updateAddBtn() {
+    if (!state.sel) return;
+    var has = inCourse(state.sel.key);
+    addBtn.classList.toggle('is-in', has);
+    addBtn.textContent = has ? '✓ 코스에 담김' : '+ 내 코스 담기';
+    addBtn.setAttribute('aria-pressed', has ? 'true' : 'false');
+  }
+
+  /* ---------------- 내 코스 ---------------- */
+  function inCourse(key) {
+    for (var i = 0; i < course.length; i++) if (course[i].key === key) return true;
+    return false;
+  }
+  function compactOf(p) {
+    return {
+      key: p.key, r: p.r, rn: regionName(p.r), c: p.c, n: p.n,
+      a: p.a || '', d: p.d || '', lat: +p.lat, lng: +p.lng
+    };
+  }
+  function addToCourse(p) {
+    if (!p) return false;
+    if (inCourse(p.key)) { toast('이미 내 코스에 있어요'); return false; }
+    course.push(compactOf(p));
+    saveCourse();
+    afterCourseChange();
+    toast('내 코스에 담았어요 (' + course.length + '곳)');
+    return true;
+  }
+  function removeFromCourse(key) {
+    var next = [], removed = false;
+    for (var i = 0; i < course.length; i++) {
+      if (course[i].key === key) { removed = true; continue; }
+      next.push(course[i]);
+    }
+    if (!removed) return;
+    course = next;
+    saveCourse();
+    afterCourseChange();
+    toast('내 코스에서 뺐어요');
+  }
+  function moveCourse(i, dir) {
+    var j = i + dir;
+    if (i < 0 || j < 0 || i >= course.length || j >= course.length) return;
+    var t = course[i]; course[i] = course[j]; course[j] = t;
+    saveCourse();
+    afterCourseChange();
+  }
+  function clearCourse() {
+    if (!course.length) return;
+    course = [];
+    saveCourse();
+    afterCourseChange();
+    toast('내 코스를 비웠어요');
+  }
+  function afterCourseChange() {
+    renderCourseOverlay();
+    updateCourseBtn();
+    if (!courseSheet.hidden) renderCourseSheet();
+    if (state.sel) updateAddBtn();
+  }
+
+  function updateCourseBtn() {
+    courseNEl.textContent = String(course.length);
+    courseBtn.classList.toggle('is-empty', course.length === 0);
+  }
+
+  function fullOfCourse(c) {
+    return state.itemByKey[c.key] || {
+      key: c.key, r: c.r, c: c.c, n: c.n, a: c.a || '', d: c.d || '', p: '',
+      lat: c.lat, lng: c.lng, sub: '', hours: '', fee: '', rating: 0, vr: 0, br: 0,
+      pid: '', extra: ''
+    };
+  }
+
+  function renderCourseOverlay() {
+    if (!courseLayer || !routeLine) return;
+    courseLayer.clearLayers();
+    var pts = [];
+    for (var i = 0; i < course.length; i++) {
+      var c = course[i];
+      if (c.r !== state.rid) continue;
+      var m = L.marker([c.lat, c.lng], { icon: numIcon(i + 1), zIndexOffset: 1000, keyboard: false, title: c.n });
+      m.on('click', (function (cc) {
+        return function () { openPlace(fullOfCourse(cc)); };
+      })(c));
+      courseLayer.addLayer(m);
+      pts.push([c.lat, c.lng]);
+    }
+    routeLine.setLatLngs(pts.length > 1 ? pts : []);
+    if (pts.length > 1) {
+      if (!map.hasLayer(routeLine)) routeLine.addTo(map);
+    } else if (map.hasLayer(routeLine)) {
+      map.removeLayer(routeLine);
+    }
+  }
+
+  function haversine(a, b) {
+    var R = 6371;
+    var dLat = (b.lat - a.lat) * Math.PI / 180;
+    var dLng = (b.lng - a.lng) * Math.PI / 180;
+    var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function fmtKm(km) {
+    if (km < 1) return Math.max(1, Math.round(km * 1000)) + 'm';
+    return km.toFixed(1) + 'km';
+  }
+  function courseTotalKm() {
+    var t = 0;
+    for (var i = 0; i < course.length - 1; i++) t += haversine(course[i], course[i + 1]);
+    return t;
+  }
+
+  function renderCourseSheet() {
+    var n = course.length;
+    var total = n > 1 ? courseTotalKm() : 0;
+    courseCount.textContent = n ? (n + '곳' + (n > 1 ? ' · 직선 약 ' + fmtKm(total) : '')) : '';
+    clearArmed(false);
+
+    if (!n) {
+      courseList.innerHTML = '<p class="mp-cs-empty">아직 담은 곳이 없어요.<br>지도에서 마커를 눌러 <b>+ 내 코스 담기</b>로 추가해 보세요.</p>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < course.length; i++) {
+      var c = course[i];
+      var subParts = [catLabel(c.c), c.rn || regionName(c.r), c.d].filter(Boolean);
+      html += '<div class="mp-cs-item">' +
+        '<span class="mp-cs-num">' + (i + 1) + '</span>' +
+        '<div class="mp-cs-info">' +
+          '<button type="button" class="mp-cs-name" data-go="' + i + '" title="' + esc(c.n) + '">' + esc(c.n) + '</button>' +
+          '<span class="mp-cs-sub">' + esc(subParts.join(' · ')) + '</span>' +
+        '</div>' +
+        '<div class="mp-cs-ops">' +
+          '<button type="button" data-act="up" data-i="' + i + '" aria-label="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-act="down" data-i="' + i + '" aria-label="아래로"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="mp-del" data-act="del" data-i="' + i + '" aria-label="삭제">✕</button>' +
+        '</div>' +
+      '</div>';
+      if (i < n - 1) {
+        var km = haversine(c, course[i + 1]);
+        html += '<div class="mp-cs-dist">↘ 직선 약 ' + fmtKm(km) + '</div>';
+      }
+    }
+    courseList.innerHTML = html;
+  }
+
+  function clearArmed(on) {
+    state.clearArmed = !!on;
+    clearTimeout(clearTimer);
+    courseClearBtn.textContent = on ? '정말 비울까요?' : '전체 비우기';
+    if (on) {
+      clearTimer = setTimeout(function () { clearArmed(false); }, 3000);
+    }
+  }
+
+  function openCourseSheet() {
+    closePlace();
+    courseSheet.hidden = false;
+    renderCourseSheet();
+  }
+  function closeCourseSheet() {
+    if (courseSheet.hidden) return;
+    courseSheet.hidden = true;
+    clearArmed(false);
+  }
+
+  function courseText() {
+    var lines = ['📋 내 코스 (' + course.length + '곳)'];
+    for (var i = 0; i < course.length; i++) {
+      var c = course[i];
+      var where = [catLabel(c.c), c.rn || regionName(c.r), c.d].filter(Boolean).join(' · ');
+      lines.push((i + 1) + '. ' + c.n + ' (' + where + ')' + (c.a ? ' — ' + c.a : ''));
+    }
+    if (course.length > 1) lines.push('직선거리 합계 약 ' + fmtKm(courseTotalKm()));
+    lines.push('🗺️ ' + shareUrl());
+    return lines.join('\n');
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  function renderChips() {
+    var html = '';
+    for (var i = 0; i < CATS.length; i++) {
+      var c = CATS[i];
+      var on = c.id === state.cat;
+      html += '<button type="button" class="mp-chip' + (on ? ' is-active' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(c.label) + '">' +
+        (c.emoji ? '<span class="mp-chip-ic" aria-hidden="true">' + c.emoji + '</span>' : '') +
+        '<span class="mp-chip-tx">' + esc(c.chip) + '</span></button>';
+    }
+    chipsEl.innerHTML = html;
+  }
+  function setActiveChip() {
+    var btns = chipsEl.querySelectorAll('.mp-chip');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-cat') === state.cat;
+      btns[i].classList.toggle('is-active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function renderRegionSelect() {
+    var html = '';
+    for (var i = 0; i < REGIONS.length; i++) {
+      html += '<option value="' + esc(REGIONS[i].id) + '">' + esc(REGIONS[i].name) + '</option>';
+    }
+    regionSel.innerHTML = html;
+  }
+
+  function bindEvents() {
+    chipsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.mp-chip') : null;
+      if (!btn) return;
+      var cid = btn.getAttribute('data-cat');
+      if (!cid || cid === state.cat) return;
+      state.cat = cid;
+      setActiveChip();
+      renderAll({ refit: false });
+    });
+
+    regionSel.addEventListener('change', function () {
+      state.q = '';
+      searchEl.value = '';
+      closePlace();
+      selectRegion(regionSel.value);
+    });
+
+    searchEl.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        state.q = searchEl.value || '';
+        if (state.sel) closePlace();
+        renderAll({ refit: !!state.q.replace(/^\s+|\s+$/g, '') });
+      }, 140);
+    });
+
+    placeClose.addEventListener('click', closePlace);
+    addrCopyBtn.addEventListener('click', function () {
+      if (!state.sel) return;
+      copyText(state.sel.a, '주소를 복사했어요');
+    });
+    addBtn.addEventListener('click', function () {
+      if (!state.sel) return;
+      if (inCourse(state.sel.key)) removeFromCourse(state.sel.key);
+      else addToCourse(state.sel);
+    });
+
+    courseBtn.addEventListener('click', function () {
+      if (!courseSheet.hidden) closeCourseSheet();
+      else openCourseSheet();
+    });
+    courseClose.addEventListener('click', closeCourseSheet);
+
+    courseList.addEventListener('click', function (e) {
+      var t = e.target;
+      var go = t.closest ? t.closest('.mp-cs-name') : null;
+      if (go) {
+        var gi = +go.getAttribute('data-go');
+        if (course[gi]) {
+          openPlace(fullOfCourse(course[gi]));
+        }
+        return;
+      }
+      var actBtn = t.closest ? t.closest('button[data-act]') : null;
+      if (!actBtn) return;
+      var idx = +actBtn.getAttribute('data-i');
+      var act = actBtn.getAttribute('data-act');
+      if (act === 'up') moveCourse(idx, -1);
+      else if (act === 'down') moveCourse(idx, 1);
+      else if (act === 'del' && course[idx]) removeFromCourse(course[idx].key);
+    });
+
+    courseClearBtn.addEventListener('click', function () {
+      if (!course.length) return;
+      if (!state.clearArmed) { clearArmed(true); return; }
+      clearArmed(false);
+      clearCourse();
+    });
+
+    copyTextBtn.addEventListener('click', function () {
+      if (!course.length) { toast('담은 곳이 없어요'); return; }
+      copyText(courseText(), '코스 텍스트를 복사했어요');
+    });
+    copyUrlBtn.addEventListener('click', function () {
+      if (!course.length) { toast('담은 곳이 없어요'); return; }
+      var url = shareUrl();
+      try { history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(state.rid) + '&course=' + courseCode()); } catch (e) {}
+      copyText(url, '코스 링크를 복사했어요');
+    });
+
+    locateBtn.addEventListener('click', locateMe);
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) { toast('이 브라우저에서는 내 위치를 쓸 수 없어요'); return; }
+    var prev = locateBtn.textContent;
+    locateBtn.textContent = '📍 찾는 중…';
+    locateBtn.classList.add('is-busy');
+    function reset() {
+      locateBtn.textContent = prev;
+      locateBtn.classList.remove('is-busy');
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      reset();
+      var ll = [pos.coords.latitude, pos.coords.longitude];
+      if (!meMarker) {
+        meMarker = L.marker(ll, {
+          icon: L.divIcon({ className: 'mp-dot-wrap', html: '<span class="mp-me"></span>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+          interactive: false,
+          zIndexOffset: 900
+        });
+      } else {
+        meMarker.setLatLng(ll);
+      }
+      if (!map.hasLayer(meMarker)) meMarker.addTo(map);
+      closePlace();
+      map.setView(ll, 14, { animate: true });
+      toast('내 위치로 이동했어요');
+    }, function (err) {
+      reset();
+      if (err && err.code === 1) toast('위치 권한이 꺼져 있어요. 브라우저 설정에서 허용해 주세요');
+      else toast('내 위치를 확인하지 못했어요');
+    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+  }
+
+  /* ---------------- 시작 ---------------- */
+  function init() {
+    renderRegionSelect();
+
+    var urlId = getParam('id');
+    var shared = parseCourseParam(getParam('course'));
+
+    var rid = (urlId && REGION_BY_ID[urlId]) ? urlId : (loadLastRegion() || DEFAULT_RID);
+    var sharedMsg = '';
+
+    if (shared && shared.length) {
+      course = shared;
+      saveCourse();
+      sharedMsg = '공유된 코스 ' + shared.length + '곳을 불러왔어요';
+      if (!urlId && REGION_BY_ID[shared[0].r]) rid = shared[0].r;
+    } else {
+      course = loadCourse();
+    }
+
+    renderChips();
+    updateCourseBtn();
+    var okMap = initMap();
+    regionSel.value = rid;
+    bindEvents();
+
+    if (okMap) {
+      selectRegion(rid, { initial: true });
+    } else {
+      hideLoading();
+      regionSel.disabled = true;
+      searchEl.disabled = true;
+    }
+
+    if (sharedMsg) setTimeout(function () { toast(sharedMsg); }, 800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
