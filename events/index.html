@@ -107,6 +107,8 @@
       color: #FFFFFF;
     }
     .ev-chip.is-active b { opacity: 0.9; }
+    /* 7번째 분류 칩(💰 금융·혜택)은 마지막 줄 전체 폭으로 ── 3×2 격자를 깨지 않게 */
+    .ev-chip:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
     .ev-chip:active { transform: translateY(1px); }
     @media (max-width: 335px) {
       .ev-chip { font-size: 0.73rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
@@ -173,6 +175,7 @@
     .ev-cat[data-cat="mart"] { background: var(--mint-soft); color: var(--mint-deep); }
     .ev-cat[data-cat="fuel"] { background: var(--sky-soft); color: var(--sky-deep); }
     .ev-cat[data-cat="membership"] { background: var(--rose-soft); color: var(--rose-deep); }
+    .ev-cat[data-cat="benefit"] { background: var(--honey-soft); color: var(--honey-deep); }
 
     .ev-dday {
       flex: 0 0 auto;
@@ -342,7 +345,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20261228e1"></script>
+  <script src="../assets/data/events_today.js?v=20261229wg1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -355,7 +358,8 @@
         { id: 'food', label: '외식', emoji: '🍔' },
         { id: 'mart', label: '편의점·마트', emoji: '🏪' },
         { id: 'fuel', label: '주유', emoji: '⛽' },
-        { id: 'membership', label: '멤버십', emoji: '📱' }
+        { id: 'membership', label: '멤버십', emoji: '📱' },
+        { id: 'benefit', label: '금융·혜택', emoji: '💰' }
       ];
       var CAT_LABEL = {};
       for (var i = 0; i < CATS.length; i++) CAT_LABEL[CATS[i].id] = CATS[i].label;

@@ -1,15 +1,15 @@
 /* ==========================================================================
-   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-28 KST 확인)
+   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-29 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
-   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership) · title
+   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|benefit) · title
               condition(핵심 조건 1~2줄) · startDate · endDate(YYYY-MM-DD)
               where(참여 채널 강조: 앱·매장·홈페이지 등) · url(공식 또는 보도 출처) · source(출처 이름)
    · 기간·조건은 행사 진행처 사정으로 바뀔 수 있다. 새로 확인한 날짜는
      updatedAt 을 바꾸고, 끝난 행사는 지우지 말고 새 행사를 더한다(자동 숨김).
    ========================================================================== */
 window.EVENTS_TODAY = {
-  updatedAt: '2026-12-28',
+  updatedAt: '2026-12-29',
   items: [
     /* ── ☕ 카페·디저트 ───────────────────────────────────────────── */
     {
@@ -59,6 +59,30 @@ window.EVENTS_TODAY = {
       where: "📱 토스 앱 미니앱 '요기요 포장' · 토스페이",
       url: 'https://franchideal.com/events/mega-coffee-date-tbd-%EB%A9%94%EA%B0%80mgc%EC%BB%A4%ED%94%BC-x-%EC%9A%94%EA%B8%B0%EC%9A%94-ice-%EC%95%84%EB%A9%94%EB%A6%AC%EC%B9%B4%EB%85%B8-1-900%EC%9B%90-%ED%95%A0%EC%9D%B8-event',
       source: '메가MGC커피·요기요'
+    },
+    {
+      id: 'mega-kakaopay-first-100',
+      brand: '메가MGC커피',
+      cat: 'bakery',
+      title: '카카오페이 12월 첫 결제 100원 딜 (타겟)',
+      condition: '카카오페이로 12월 첫 결제 대상자 한정 · 100원 쿠폰 1장(메가·컴포즈·빽다방 중 1곳) · 카카오페이 앱 하단 결제 탭에서 대상 여부 확인 · 매장 결제 · 조기 종료 가능',
+      startDate: '2026-12-28',
+      endDate: '2026-12-31',
+      where: "📱 카카오페이 앱 결제 · 매장",
+      url: 'https://link.kakaopay.com/__/auWAjbm',
+      source: '카카오페이'
+    },
+    {
+      id: 'compose-kakaopay-first-100',
+      brand: '컴포즈커피',
+      cat: 'bakery',
+      title: '카카오페이 12월 첫 결제 100원 딜 (타겟)',
+      condition: '카카오페이로 12월 첫 결제 대상자 한정 · 100원 쿠폰 1장(메가·컴포즈·빽다방 중 1곳) · 카카오페이 앱 하단 결제 탭에서 대상 여부 확인 · 매장 결제 · 조기 종료 가능',
+      startDate: '2026-12-28',
+      endDate: '2026-12-31',
+      where: "📱 카카오페이 앱 결제 · 매장",
+      url: 'https://link.kakaopay.com/__/nqtoX2N',
+      source: '카카오페이'
     },
     {
       id: 'compose-yellow-holiday',
@@ -277,6 +301,19 @@ window.EVENTS_TODAY = {
       where: "🏪 매장 방문·포장 전용",
       url: 'https://www.wikitree.co.kr/articles/1185698',
       source: '위키트리'
+    },
+
+    {
+      id: 'baemin-pay-plus-coupon',
+      brand: '배달의민족',
+      cat: 'food',
+      title: '네이버페이·카카오페이·토스페이 더하기 할인 쿠폰',
+      condition: '결제수단별 타겟 랜덤 할인(예: Npay 1,000~7,000원) · 조기 종료 가능 · 네이버페이 pay.naver.com 혜택 페이지, 카카오페이·토스페이는 각 페이 앱에서 확인',
+      startDate: '2026-12-28',
+      endDate: '2026-12-31',
+      where: "📱 배민 앱 · 네이버페이/카카오페이/토스페이",
+      url: 'https://pay.naver.com/benefit/payment/list?firstCategory=SEASONAL',
+      source: '네이버페이·배달의민족'
     },
 
     /* ── 🛒 편의점·마트 ──────────────────────────────────────────── */
@@ -547,6 +584,44 @@ window.EVENTS_TODAY = {
       where: "📱 U+one 앱 쿠폰 (유플투쁠) · 🏪 배스킨라빈스 매장",
       url: 'https://baskinrobbins.co.kr/play/event/view.php?seq=678',
       source: '배스킨라빈스·LG U+'
+    },
+    {
+      id: 'kakao-membership-free-1m',
+      brand: '카카오 멤버십',
+      cat: 'membership',
+      title: '카카오 멤버십 1개월 무료 — 이모티콘 플러스·톡클라우드 택1',
+      condition: '⚠️ 가입 후 바로 해지하면 1개월 무료(해지 안 하면 1개월 뒤 유료) · 카카오톡 채널 쿠폰 받아 등록 · 이모티콘 플러스 1개월 또는 톡클라우드 130GB 택1 · 선착순·조기 종료 가능',
+      startDate: '2026-12-28',
+      endDate: '2026-12-31',
+      where: "💬 카카오톡 채널 쿠폰",
+      url: 'https://pf.kakao.com/_dsxmxad/coupons/1058959',
+      source: '카카오톡 채널'
+    },
+
+    /* ── 💰 금융·혜택 ────────────────────────────────────────────── */
+    {
+      id: 'dec-card-issuance-cashback',
+      brand: '신용카드 신규발급',
+      cat: 'benefit',
+      title: '12월 신용카드 신규발급 캐시백 최대 25만 원 (12/31 응모 마감)',
+      condition: '직전 6개월 무실적·사전 응모 필수·12개월 내 해지 시 환수 · 카카오페이×신한 KaPick 33만 이용→25만 원 · 네이버페이×롯데 LOCA LIKIT 30만 이용→AMEX 23만P(기타 15만P) · 삼성 BIZ iD SELECT 실수령 25만 원 · 현대 ZERO Ed.3·KB ALL point·삼성 iD SELECT UP 23만 원',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "💳 각 카드사·네이버페이·카카오페이·카드고릴라",
+      url: 'https://cardtyranno.com/issue',
+      source: '카드고릴라·각 카드사'
+    },
+    {
+      id: 'wegive-hometown-year-end',
+      brand: '위기브',
+      cat: 'benefit',
+      title: '고향사랑기부제 10만 원 → 최대 15만 원 혜택',
+      condition: '12/31 23:30 결제 마감(자정 아님) · 10만→15만 원(N페이 2만 전원: 광산·동구·남구·영주·은평) · 위기브 이벤트 페이지 적용하기 후 결제 · 논산 1만·영월 +5천 · 세액공제 10만+답례품 3만 · 주민등록 주소지 제외 · 조기 종료 가능',
+      startDate: '2026-12-22',
+      endDate: '2026-12-31',
+      where: "📱 위기브 이벤트 페이지 · 적용하기 후 결제",
+      url: 'https://jg-dong.wegive.co.kr/wezine/detail/2511',
+      source: '위기브'
     }
   ]
 };
