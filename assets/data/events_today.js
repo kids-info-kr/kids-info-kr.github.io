@@ -616,14 +616,53 @@ window.EVENTS_TODAY = {
       id: 'wegive-hometown-year-end',
       brand: '위기브',
       cat: 'benefit',
-      title: '고향사랑기부제 10만 원 → 최대 15만 원 혜택',
+      title: '고향사랑기부제 10만 원 → 최대 15만 원 혜택 (위기브·신한 SOL페이·웰로 3플랫폼 비교)',
       condition: '12/31 23:30 결제 마감(자정 아님) · 10만→15만 원(N페이 2만 전원: 광산·동구·남구·영주·은평) · 위기브 이벤트 페이지 적용하기 후 결제 · 논산 1만·영월 +5천 · 세액공제 10만+답례품 3만 · 주민등록 주소지 제외 · 조기 종료 가능',
       startDate: '2026-12-22',
       endDate: '2026-12-31',
       where: "💳 우리 사이트에서 한눈에 비교",
       url: '../money/#tax',
       linkText: '전 플랫폼 비교 →',
-      source: '위기브'
+      source: '위기브·신한 SOL페이·웰로'
+    },
+    {
+      id: 'car-insurance-points',
+      brand: '자동차보험료 조회',
+      cat: 'benefit',
+      title: '🚗 자동차보험료 조회 포인트 — 최대 36,000원',
+      condition: '가입 없이 보험료 조회(견적)만 · 핀크·하나머니·네이버페이·페이코·토스·카카오페이 비교 · 핀크 삼성·KB·DB·현대 각 9,000원 = 최대 36,000원 · 현재 가입 보험사 제외·만기 30일 이내',
+      startDate: '2026-12-01',
+      endDate: '2027-01-31',
+      where: "💳 우리 사이트에서 한눈에 비교",
+      url: '../money/#car',
+      linkText: '비교표 보기 →',
+      source: '각 조회처 공개 자료'
+    },
+    {
+      id: 'auto-cashback-compare',
+      brand: '신차 오토캐시백',
+      cat: 'benefit',
+      title: '🚘 신차 오토캐시백 비교 — 최대 2.1%',
+      condition: '5,000만 원 기준 최대 105만 원 · 롯데·KB·하나·우리·신한·NH·삼성카드 7곳 일시불 · 차값(3,000만·4,000만·5,000만·7,000만) 자동 계산 · 카드 발급 캐시백과 중복 불가',
+      startDate: '2026-12-28',
+      endDate: '2027-01-31',
+      where: "💳 우리 사이트에서 한눈에 비교",
+      url: '../money/#auto',
+      linkText: '차값 계산하기 →',
+      source: '각 카드사 공개 비교'
+    },
+    {
+      id: 'parking-account-top10',
+      brand: '파킹통장 금리',
+      cat: 'benefit',
+      title: '🏦 파킹통장 금리 TOP 10 — 최고 8.00%',
+      condition: 'KB팡팡mini 8.00%(30만 원 한도)·교보SBI 생활파킹통장 7.70%·HB하루플러스 4.20% 등 10종 · 예치금액별 실효금리 추천(30만·100만·500만·1,000만 원) · 한도 초과분은 기본금리 · 세전 연이율',
+      startDate: '2026-12-28',
+      endDate: '2027-01-31',
+      where: "💳 우리 사이트에서 한눈에 비교",
+      url: '../money/#rate',
+      linkText: '금리 비교표 →',
+      source: '각 은행 공시 기준'
     }
   ]
 };

@@ -1159,6 +1159,7 @@
 
       function hashTab() {
         var h = String(location.hash || '').replace('#', '').toLowerCase();
+        if (h === 'auto') return 'car'; /* #auto = 🚗 자동차 탭 + 🚘 신차 오토캐시백 서브 탭 */
         return TABS.indexOf(h) >= 0 ? h : 'card';
       }
       function setTab(tab, fromHash) {
@@ -1193,7 +1194,12 @@
           });
         })(tabBtns[ti]);
       }
-      window.addEventListener('hashchange', function () { setTab(hashTab(), true); });
+      window.addEventListener('hashchange', function () {
+        var h = String(location.hash || '').replace('#', '').toLowerCase();
+        setTab(hashTab(), true);
+        if (h === 'auto') setSub('auto', true);
+        else if (h === 'car') setSub('ins', true);
+      });
 
       /* ───────────── 💳 카드 캐시백 (card_events.js) ───────────── */
       var DATA = window.CARD_EVENTS || { items: [], channels: [] };
@@ -1586,7 +1592,7 @@
       renderAuto();
       renderTax();
       renderRates();
-      setSub('ins', true);
+      setSub(String(location.hash || '').replace('#', '').toLowerCase() === 'auto' ? 'auto' : 'ins', true);
       setTab(hashTab(), true);
     })();
   </script>
