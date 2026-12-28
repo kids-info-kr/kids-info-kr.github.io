@@ -1,0 +1,36 @@
+/* 자동 생성: scripts/update_finlife_rates.py — 금융감독원 금융상품한눈에 오픈API (finlife.fss.or.kr) */
+window.FINLIFE_RATES = {
+  fetchedAt: "2026-12-29",
+  generatedAt: "2026-12-29T06:29:49+09:00",
+  source: "금융감독원 금융상품한눈에 오픈API",
+  sourceUrl: "https://finlife.fss.or.kr/finlife/finlife01/List.do?bizType=1",
+  term: 12,
+  termLabel: "12개월",
+  groups: [{"code": "020000", "area": "은행"}, {"code": "030300", "area": "저축은행"}],
+  poolSize: {"deposit": 362, "saving": 354},
+  depositTop10: [
+    {"bank":"한국스탠다드차타드은행","product":"e-그린세이브예금","area":"은행","baseRate":4.05,"maxRate":4.25,"term":12,"condition":"1.SC제일은행 최초 거래 신규고객에 대하여 우대 이율을 제공함 (보너스이율0.2%) 2.만기일에 아래의 조건을 모두 충족하는 경우에 보너스이율을 제공함 -6~12개월제(만기일시지급식) 5천만원 이상 가입 -만기일 기준 전전월 마지막 영업일에 수익증권(펀드)*을 3천만원 이상 보유 시 (가입기간: 6개월~1년제/ 보너스이율:0.1% / 만기해약하는 경우에 한해 보너스이율을 적용함)","joinWay":"인터넷,스마트폰","dclsStartDay":"2026-12-21"},
+    {"bank":"조흥저축은행","product":"e-정기예금","area":"저축은행","baseRate":4.22,"maxRate":4.22,"term":12,"condition":"우대조건 없음","joinWay":"인터넷,스마트폰","dclsStartDay":"2026-12-21"},
+    {"bank":"평택저축은행","product":"+정기예금","area":"저축은행","baseRate":4.21,"maxRate":4.21,"term":12,"condition":"우대조건 없음","joinWay":"스마트폰","dclsStartDay":"2026-12-23"},
+    {"bank":"평택저축은행","product":"+회전정기예금","area":"저축은행","baseRate":4.21,"maxRate":4.21,"term":12,"condition":"우대조건 없음","joinWay":"스마트폰","dclsStartDay":"2026-12-23"},
+    {"bank":"OK저축은행","product":"OK e-안심앱플러스정기예금6 (변동금리)","area":"저축은행","baseRate":4.2,"maxRate":4.2,"term":12,"condition":"우대조건 없음","joinWay":"스마트폰","dclsStartDay":"2026-12-28"},
+    {"bank":"머스트삼일저축은행","product":"e-정기예금","area":"저축은행","baseRate":4.2,"maxRate":4.2,"term":12,"condition":"우대조건 없음","joinWay":"인터넷","dclsStartDay":"2026-12-28"},
+    {"bank":"머스트삼일저축은행","product":"비대면정기예금","area":"저축은행","baseRate":4.2,"maxRate":4.2,"term":12,"condition":"우대조건 없음","joinWay":"스마트폰","dclsStartDay":"2026-12-28"},
+    {"bank":"애큐온저축은행","product":"처음만난예금(모바일전용)","area":"저축은행","baseRate":3.8,"maxRate":4.2,"term":12,"condition":"최고우대금리 : 0.4% - 당행 정기예금 첫거래 고객 우대 : 0.3% (고시금리 포함) - 개인(신용)정보 마케팅(SMS)동의 유지 : 0.1% (고시금리 미포함)","joinWay":"스마트폰","dclsStartDay":"2026-12-22"},
+    {"bank":"전북은행","product":"JB 123 정기예금 (만기일시지급식)","area":"은행","baseRate":3.6,"maxRate":4.2,"term":12,"condition":"자동재예치 우대이율 1회차 0.1%, 2회차 0.2%, 3회차 0.3% (이벤트우대이율) 2026.5.28~12.31 까지 1)가입일직전 6개월 동안 당행 원화 정기예금 보유이력이 없는 경우 0.50% 2.개인(신용)정보 수집/이용 동의한 경우(단, 상품서비스 안내수단 전체 동의한 경우에 한함) 0.10%","joinWay":"인터넷,스마트폰","dclsStartDay":"2026-12-21"},
+    {"bank":"부산은행","product":"더(The) 특판 정기예금","area":"은행","baseRate":2.1,"maxRate":4.2,"term":12,"condition":"* 우대이율 (최대 2.10%p) 가. 모바일뱅킹 금융정보 및 혜택알림 동의 우대이율 : 0.10%p 나. 신규고객 또는 정기예금 중도해지고객 우대이율 1.40%p 다. 특판우대이율 : 0.60%","joinWay":"인터넷,스마트폰","dclsStartDay":"2026-12-21"},
+  ],
+  savingTop10: [
+    {"bank":"예가람저축은행","product":"핑크스파이더스 V6 적금","area":"저축은행","baseRate":4.0,"maxRate":15.0,"term":12,"condition":"* 정규시즌 승수 누적 적용 * 플레이오프 진출 * 챔피연결정전 진출 * 최종 우승","joinWay":"영업점,인터넷,스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"웰컴저축은행","product":"웰뱅 라이킷(LIKIT) 적금","area":"저축은행","baseRate":2.0,"maxRate":14.0,"term":12,"condition":"① 롯데카드 결제계좌를 당행 입출금통장으로 지정 및 납부실적 3개월 이상 (연 2.0%p) 롯데카드 우대조건 ② LOCA LIKIT 카드 누적 이용실적 50만원 이상 (연 7.0%p) ③ LOCA LIKIT 카드 자동이체 납부 실적 3개월 이상 (연 3.0%p)","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"자유적립식"},
+    {"bank":"예가람저축은행","product":"아이돌(iDoL) 적금","area":"저축은행","baseRate":3.0,"maxRate":10.0,"term":12,"condition":"* 임신 또는 당해연도 출산(임신: 본인에 한하여 적용, 출산: 부모 기준 적용) * 미취학 자녀수 에 따른 차등 적용(만 1세 이상 만 6세 미만, 최대 3명까지 인정) * 한부모가족 지원 대상자","joinWay":"영업점","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"애큐온저축은행","product":"처음만난적금","area":"저축은행","baseRate":6.5,"maxRate":8.0,"term":12,"condition":"최대 연5.0% 우대 금리 적용 ※우대금리 적용조건 ①첫거래 고객 우대 : 연 3.5%(고시금리 포함) ②장기미거래 고객 우대 : 연 2.0%(고시금리 미포함) ③당행 입출금 통장 자동이체 우대(6회이상) : 연 1.5%(고시금리 미포함) ※조건①,조건②의 우대금리는 중복 적용되지 않음","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"교보SBI저축은행","product":"마이홈 정기적금","area":"저축은행","baseRate":4.0,"maxRate":8.0,"term":12,"condition":"- 세대주 우대금리 : 연0.1% - 청년층 우대금리 : 연0.9% - 소득취약계층 우대금리 : 연 1.0% - 전세사기피해자 우대금리 : 연 2.0%","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"애큐온저축은행","product":"애(愛)랑해적금","area":"저축은행","baseRate":3.0,"maxRate":8.0,"term":12,"condition":"최대 연5.0% 우대금리 적용 ※ 우대금리 적용조건 ① 아이사랑우대(임신,출산,자녀)_1회만 인정 : 연3.5% ② 입출금통장 월 평잔(50만원) 3회이상 : 연1.5%","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"자유적립식"},
+    {"bank":"웰컴저축은행","product":"WELCOME 아이사랑 정기적금","area":"저축은행","baseRate":1.0,"maxRate":8.0,"term":12,"condition":"① 계약기간의 2/3회 이상 웰컴 입출금통장을 통한 자동이체로 납입 : 1.0%p ② 증빙서류 제출 시점 만 16세이하 가구원수에 따른 우대 - 1명 : 3.0%p - 2명 : 4.0%p - 3명 이상 : 6.0%p","joinWay":"영업점,인터넷,스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"웰컴저축은행","product":"웰뱅 워킹 적금","area":"저축은행","baseRate":1.0,"maxRate":8.0,"term":12,"condition":"① 연간 걸음수 달성여부에 따른 우대금리 지급 -1백만보 이상 1.0%p -2백만보 이상 2.0%p -3백만보 이상 3.0%p -4백만보 이상 6.0%p ② 6회 이상 당행 입출금 통장을 통한 자동이체로 적금 납입 시 연 1.0%p * 적금 신규일부터 계약상 만기일 전일까지의 웰뱅 워킹 서비스를 통해 기록된 걸음수로 실적 산정","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"교보SBI저축은행","product":"아이적금","area":"저축은행","baseRate":3.9,"maxRate":7.1,"term":12,"condition":"① 아이계좌서비스 우대금리 : 연 0.2% ② 만기 우대금리 : 연 0.5% ③ 형제자매 우대금리 : 연 2.5% (1인당 0.5%p 우대, 최대 5명까지 적용)","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"정액적립식"},
+    {"bank":"애큐온저축은행","product":"청년플랜적금","area":"저축은행","baseRate":3.5,"maxRate":7.0,"term":12,"condition":"최대 연3.5% 우대 금리 적용 ※우대금리 적용조건 ①목표금액 달성 우대: 연 2.5% ②모바일뱅킹 거래 실적 우대(3회이상) : 연 1.0%","joinWay":"스마트폰","dclsStartDay":"2026-12-21","reserveType":"자유적립식"},
+  ],
+  disclaimer: "※ 금융감독원 금융상품한눈에 공식 API 공시 기준 · 세전 연이율 · 최고우대금리는 우대조건 충족 시 적용 · 예금자보호 1인당 1억 원 한도(저축은행 포함)."
+};

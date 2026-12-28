@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>💰 금융·혜택 — 신용카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장 금리 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 128장 경로별 실수령, 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부 위기브·신한 SOL페이·웰로 추가 혜택(12/31 23:30 마감), 파킹통장 TOP 10 실효금리를 한 화면에.">
+  <title>💰 금융·혜택 — 신용카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장·정기예금·적금 금리 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 128장 경로별 실수령, 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부 위기브·신한 SOL페이·웰로 추가 혜택(12/31 23:30 마감), 파킹통장 TOP 10 실효금리와 금감원 금융상품한눈에 12개월 정기예금·적금 TOP 10을 한 화면에.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
   <meta property="og:title" content="💰 금융·혜택 4칸 비교 — 카드·자동차·기부·금리">
-  <meta property="og:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장 실효금리 TOP 10">
+  <meta property="og:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장·정기예금·적금 금리 TOP 10">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -43,7 +43,7 @@
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="💰 금융·혜택 4칸 비교 — 카드·자동차·기부·금리">
-  <meta name="twitter:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장 실효금리 TOP 10">
+  <meta name="twitter:description" content="카드 캐시백 128장 · 자동차보험 조회 포인트 + 신차 오토캐시백 · 고향사랑기부 3플랫폼 · 파킹통장·정기예금·적금 금리 TOP 10">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
@@ -145,6 +145,7 @@
       box-shadow: var(--shadow-sm);
     }
     .mn-subtab:active { transform: translateY(1px); }
+    .mn-subtabs.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     /* ⚠️ 신청 전 필수 체크 3줄 · 자동차보험 주의 4줄 공용 */
     .cd-checks {
@@ -863,6 +864,31 @@
     .rt-rate b { display: block; font-size: 1rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.045em; }
     .rt-rate small { display: block; font-size: 0.55rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
     .rt-disclaimer { margin: 9px 2px 0; font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; line-height: 1.5; word-break: keep-all; }
+
+    /* 📊 금감원 금융상품한눈에 — 정기예금·적금 TOP 10 */
+    .fl-title { margin-top: 8px; }
+    .fl-source { margin: 2px 2px 0; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+    .fl-item { display: block; padding: 0; }
+    .fl-det { display: block; flex: 1; min-width: 0; }
+    .fl-sum {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 7px 9px;
+      list-style: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fl-sum::-webkit-details-marker { display: none; }
+    .fl-sum::marker { content: ''; }
+    .fl-item[open] { border-color: var(--line-strong); }
+    .fl-chev { flex: 0 0 auto; color: var(--muted); font-size: 0.66rem; font-weight: 900; line-height: 1; transition: transform .15s ease; }
+    .fl-item[open] .fl-chev { transform: rotate(180deg); }
+    .fl-detail { padding: 7px 10px 8px; border-top: 1px dashed var(--line); }
+    .fl-detail p { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
+    .fl-detail p + p { margin-top: 3px; }
+    .fl-detail b { display: inline-block; margin-right: 4px; color: var(--brand-dark); font-weight: 900; }
   </style>
 </head>
 <body data-page="money">
@@ -1087,6 +1113,13 @@
 
     <section class="cd-panel" id="panel-rate" role="tabpanel" aria-labelledby="tab-rate" hidden>
       <div class="wrap">
+        <div class="mn-subtabs is-3" role="tablist" aria-label="금리 상품 선택">
+          <button type="button" class="mn-subtab is-active" role="tab" id="rsubtab-parking" aria-selected="true" aria-controls="rsub-parking" data-ratesub="parking">파킹통장</button>
+          <button type="button" class="mn-subtab" role="tab" id="rsubtab-deposit" aria-selected="false" aria-controls="rsub-deposit" data-ratesub="deposit" tabindex="-1">정기예금</button>
+          <button type="button" class="mn-subtab" role="tab" id="rsubtab-saving" aria-selected="false" aria-controls="rsub-saving" data-ratesub="saving" tabindex="-1">적금</button>
+        </div>
+
+        <div id="rsub-parking" role="tabpanel" aria-labelledby="rsubtab-parking">
         <section class="rt-trap" aria-label="최고금리 함정 주의">
           <h2>⚠️ 최고금리 함정 주의</h2>
           <p id="rtTrap">“8%라도 한도 30만 원이면 1,000만 원 실효금리는 2.55%!”</p>
@@ -1103,6 +1136,21 @@
         <h2 class="rt-list-title">대표 파킹통장 TOP 10 <small>세전 연이율 · 1,000만 원 실효금리</small></h2>
         <ol class="rt-list" id="rtList"></ol>
         <p class="rt-disclaimer" id="rtDisclaimer"></p>
+        </div>
+
+        <div id="rsub-deposit" role="tabpanel" aria-labelledby="rsubtab-deposit" hidden>
+          <h2 class="rt-list-title fl-title">정기예금 TOP 10 <small>12개월 · 최고우대금리 순</small></h2>
+          <p class="fl-source" id="flDepositSource">금융감독원 금융상품한눈에 공식 API · 12개월 기준</p>
+          <ol class="rt-list fl-list" id="flDepositList"></ol>
+          <p class="rt-disclaimer" id="flDepositDisclaimer"></p>
+        </div>
+
+        <div id="rsub-saving" role="tabpanel" aria-labelledby="rsubtab-saving" hidden>
+          <h2 class="rt-list-title fl-title">적금 TOP 10 <small>12개월 · 최고우대금리 순</small></h2>
+          <p class="fl-source" id="flSavingSource">금융감독원 금융상품한눈에 공식 API · 12개월 기준</p>
+          <ol class="rt-list fl-list" id="flSavingList"></ol>
+          <p class="rt-disclaimer" id="flSavingDisclaimer"></p>
+        </div>
       </div>
     </section>
   </main>
@@ -1129,6 +1177,7 @@
   <script src="../assets/data/card_events.js?v=20261229ok1"></script>
   <script src="../assets/data/donation_tax.js?v=20261229money1"></script>
   <script src="../assets/data/parking_rates.js?v=20261229money1"></script>
+  <script src="../assets/data/finlife_rates.js?v=20261229fss1"></script>
   <script src="../assets/data/auto_cashback.js?v=20261229money1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
@@ -1163,7 +1212,7 @@
         card: CARD_UPDATED + ' 기준 · 실수령(기본 혜택 − 연회비) 높은 순',
         car: '2026-12-29 확인 기준 · 보험료 조회 포인트 · 신차 오토캐시백 2026-12-28 기준',
         tax: '2026-12-29 기준 · 12/31 23:30 결제 마감(자정 아님)',
-        rate: '2026-12-28 공개 공시 기준 · 세전 연이율'
+        rate: '2026-12-29 기준 · 세전 연이율 · 파킹통장·정기예금·적금'
       };
       var state = { tab: 'card' };
 
@@ -1375,7 +1424,7 @@
       });
 
       /* ───────────── 🚗 자동차 서브 토글 ───────────── */
-      var subBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab'));
+      var subBtns = Array.prototype.slice.call(document.querySelectorAll('#panel-car .mn-subtab'));
       var subIns = document.getElementById('sub-ins');
       var subAuto = document.getElementById('sub-auto');
       function setSub(sub, fromHash) {
@@ -1596,12 +1645,97 @@
         if (disEl) disEl.textContent = R.disclaimer || '';
       }
 
+      /* ───────────── 🏦 정기예금·적금 (finlife_rates.js · 금감원 금융상품한눈에) ───────────── */
+      function flRate(v) { return (v == null || isNaN(Number(v))) ? '–' : Number(v).toFixed(2) + '%'; }
+      function flDay(s) {
+        s = String(s || '');
+        return /^\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : s;
+      }
+      function renderFlList(kind) {
+        var F = window.FINLIFE_RATES || null;
+        var pfx = kind === 'saving' ? 'flSaving' : 'flDeposit';
+        var listEl3 = document.getElementById(pfx + 'List');
+        var srcEl = document.getElementById(pfx + 'Source');
+        var disEl2 = document.getElementById(pfx + 'Disclaimer');
+        if (!listEl3) return;
+        if (srcEl) srcEl.textContent = '금융감독원 금융상품한눈에 공식 API · 12개월 기준 · ' + ((F && F.fetchedAt) || '');
+        var items = F ? (F[kind === 'saving' ? 'savingTop10' : 'depositTop10'] || []) : [];
+        if (!items.length) {
+          listEl3.innerHTML = '<li class="rt-item"><div class="rt-info"><p class="rt-cond">정기예금·적금 데이터를 불러오지 못했어요.</p></div></li>';
+          if (disEl2) disEl2.textContent = '';
+          return;
+        }
+        var h = '';
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var isBank = it.area === '은행';
+          var resBadge = it.reserveType ? ' <span class="rt-badge">' + esc(it.reserveType) + '</span>' : '';
+          var detail = '<p><b>우대조건</b> ' + esc(it.condition || '우대조건 없음') + '</p>';
+          if (it.reserveType) detail += '<p><b>적립유형</b> ' + esc(it.reserveType) + '</p>';
+          detail += '<p><b>가입방법</b> ' + esc(it.joinWay || '–') + '</p>';
+          if (it.dclsStartDay) detail += '<p><b>공시시작일</b> ' + esc(flDay(it.dclsStartDay)) + '</p>';
+          h += '<li class="rt-item fl-item' + (i === 0 ? ' is-best' : '') + '">' +
+            '<details class="fl-det">' +
+              '<summary class="fl-sum">' +
+                '<span class="rt-rank">' + (i + 1) + '</span>' +
+                '<div class="rt-info">' +
+                  '<p class="rt-bank">' + esc(it.bank) + ' <span class="rt-badge' + (isBank ? ' is-gold' : '') + '">' + esc(it.area) + '</span></p>' +
+                  '<p class="rt-name">' + esc(it.product) + resBadge + '</p>' +
+                '</div>' +
+                '<div class="rt-rate"><b>' + flRate(it.maxRate) + '</b><small>기본 ' + flRate(it.baseRate) + '</small></div>' +
+                '<span class="fl-chev" aria-hidden="true">▾</span>' +
+              '</summary>' +
+              '<div class="fl-detail">' + detail + '</div>' +
+            '</details>' +
+          '</li>';
+        }
+        listEl3.innerHTML = h;
+        if (disEl2) disEl2.textContent = F.disclaimer || '';
+      }
+
+      /* ───────────── 🏦 금리 서브 토글 — 파킹통장 | 정기예금 | 적금 ───────────── */
+      var rSubBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab[data-ratesub]'));
+      var RSUBS = {
+        parking: document.getElementById('rsub-parking'),
+        deposit: document.getElementById('rsub-deposit'),
+        saving: document.getElementById('rsub-saving')
+      };
+      function setRateSub(sub) {
+        if (!RSUBS[sub]) sub = 'parking';
+        for (var i = 0; i < rSubBtns.length; i++) {
+          var rb = rSubBtns[i];
+          var on = rb.getAttribute('data-ratesub') === sub;
+          rb.classList.toggle('is-active', on);
+          rb.setAttribute('aria-selected', on ? 'true' : 'false');
+          rb.tabIndex = on ? 0 : -1;
+        }
+        for (var k in RSUBS) if (RSUBS[k]) RSUBS[k].hidden = k !== sub;
+      }
+      for (var rsi = 0; rsi < rSubBtns.length; rsi++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setRateSub(btn.getAttribute('data-ratesub')); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            var order = ['parking', 'deposit', 'saving'];
+            var idx = order.indexOf(btn.getAttribute('data-ratesub'));
+            var next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+            setRateSub(next);
+            var nb = document.getElementById('rsubtab-' + next);
+            if (nb) nb.focus();
+          });
+        })(rSubBtns[rsi]);
+      }
+
       /* 초기 렌더 */
       renderChips();
       renderList();
       renderAuto();
       renderTax();
       renderRates();
+      renderFlList('deposit');
+      renderFlList('saving');
+      setRateSub('parking');
       setSub(String(location.hash || '').replace('#', '').toLowerCase() === 'auto' ? 'auto' : 'ins', true);
       setTab(hashTab(), true);
     })();
