@@ -15,17 +15,19 @@
      '오늘' 줄을 누르면 오늘(현재)로 돌아온다
    · 미세·초미세는 Air Quality hourly(5일)로 날짜별 하루 평균을 내 보여 주고,
      예보 범위 밖(5일째 이후)은 '예보 범위 밖' 한 줄만 남긴다
-   · 팝오버 맨 아래 '네이버 날씨 →' · '기상청 날씨누리 →' 바로가기 1줄 2칸(새 탭) — 네이버는 지금 보고 있는 지역명+날씨 검색
+   · 팝오버 아래 '📍 내 위치' 버튼 옆 한 줄에 '네이버 →' · '기상청 →' 바로가기(새 탭)
+     — 네이버는 지금 보고 있는 지역명+날씨 검색 (예: 대구 → '대구 날씨')
    · 헤더 칩은 '🌤 6° · 7일 ▾' 한 줄 — 320px에서도 줄바꿈·가로 넘침 없이 표시
    · 허브(index.html)·할인행사(events/index.html) 기본 위치 우선순위
        ① 최근 24시간 내 저장된 '내 위치' GPS 캐시(yookaon_weather_geo_v1)
        ② 없으면 '📍 내 지역'(yookaon_home_region_v1, 예: chungnam → 충남)
        ③ 둘 다 없을 때만 서울
    · 양방향 연동: 허브 '📍 내 지역'을 바꾸면 GPS 캐시를 해제하고 그 지역 날씨로 즉시 전환
-     (yookaon:home-region-change) · '📍 내 위치로 보기' 성공 시 가장 가까운 시·도를
-     계산해 '내 지역'(yookaon_home_region_v1)에 저장하고 알린다 (yookaon:geo-region-change)
+     (yookaon:home-region-change) · '📍 내 위치' 성공 시 가장 가까운 시·도를
+     계산해 팝오버·알약에는 그 시·도명(예: 대구)을 📍 아이콘과 함께 보여 주고,
+     '내 지역'(yookaon_home_region_v1)에 저장하고 알린다 (yookaon:geo-region-change)
    · 지역(region/index.html): 주소의 id·district 로 지역/시군구 중심 좌표를 자동 선택
-     ('📍 내 위치로 보기'를 누르면 그 위치로 전환하고 24시간 캐시에 저장)
+     ('📍 내 위치'를 누르면 그 위치로 전환하고 24시간 캐시에 저장)
    · 날씨 응답은 반올림한 좌표별 sessionStorage 에 15분 캐시
    · 위치는 localStorage 에 24시간 캐시 (GPS 권한 팝업은 버튼을 눌렀을 때만)
    · 네트워크 실패 시 조용히 짧은 안내만 표시하고 콘솔 오류를 내지 않는다
@@ -675,6 +677,22 @@
     return bestId;
   }
 
+  /* 좌표 → '내 위치' 위치 객체 — 팝오버·알약에는 가장 가까운 시·도명(예: 대구)을 보여 주고,
+     GPS 기준임은 gps: true 로 표시한다(작은 📍 아이콘) */
+  function geoLocation(lat, lng) {
+    var nearId = nearestRegionId(lat, lng);
+    var reg = nearId ? REGIONS[nearId] : null;
+    return {
+      key: 'geo',
+      regionId: nearId || '',
+      district: '',
+      label: reg ? reg.name : '내 위치',
+      gps: true,
+      lat: lat,
+      lng: lng
+    };
+  }
+
   /* ---------- 현재 페이지의 지역·시군구 → 위치 ---------- */
   function locateInRegion(id, district) {
     var reg = REGIONS[id] || REGIONS.seoul;
@@ -724,7 +742,7 @@
     }
     /* 허브·할인행사: ① 최근 24시간 '내 위치' GPS → ② '내 지역' → ③ 서울 */
     var geo = readGeo();
-    if (geo) return { key: 'geo', label: '내 위치', lat: geo.lat, lng: geo.lng };
+    if (geo) return geoLocation(geo.lat, geo.lng);
     var homeId = readHomeRegion();
     if (homeId) return homeLocation(homeId);
     return homeLocation('seoul');
@@ -982,13 +1000,13 @@
         '</div>' +
         '<p class="wp-msg" data-wp-msg role="status" hidden></p>' +
         '<div class="wp-acts">' +
-          '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치로 보기</button>' +
+          '<div class="wp-acts-row" role="group" aria-label="내 위치 · 날씨 바로가기">' +
+            '<button type="button" class="wp-geo" data-wp-geo>📍 내 위치</button>' +
+            '<a class="wp-link" data-wp-link="naver" href="https://search.naver.com/search.naver?query=' + encodeURIComponent('서울 날씨') + '" target="_blank" rel="noopener noreferrer" aria-label="네이버 날씨 바로가기">네이버 →</a>' +
+            '<a class="wp-link" data-wp-link="kma" href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer" aria-label="기상청 날씨누리 바로가기">기상청 →</a>' +
+          '</div>' +
           '<div class="wp-chips" role="group" aria-label="빠른 지역 선택">' + chips + '</div>' +
         '</div>' +
-        '<nav class="wp-links" aria-label="날씨 자세히 보기">' +
-          '<a data-wp-link="naver" href="https://search.naver.com/search.naver?query=' + encodeURIComponent('서울 날씨') + '" target="_blank" rel="noopener noreferrer">네이버 날씨 →</a>' +
-          '<a data-wp-link="kma" href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener noreferrer">기상청 날씨누리 →</a>' +
-        '</nav>' +
         '<p class="wp-src" id="wpSrc">날씨·미세먼지: Open-Meteo (실시간 · 한국시간)</p>' +
       '</div>';
 
@@ -1139,7 +1157,7 @@
       if (temp == null) temp = d.temp;
       txt(icEl, w[0]);
       txt(nowEl, temp == null ? '--°' : temp + '°');
-      var label = (state.loc ? state.loc.label : '');
+      var label = (state.loc ? ((state.loc.gps ? '📍 ' : '') + state.loc.label) : '');
       var desc = label + ' ' + (temp == null ? '' : temp + '도');
       if (d.tmrw && d.tmrw.min != null && d.tmrw.max != null) desc += ', 내일 ' + d.tmrw.min + '~' + d.tmrw.max + '도';
       pill.setAttribute('aria-label', '날씨: ' + desc.replace(/\s+/g, ' ').replace(/ ,/g, ',') + '. 오전·오후 7일 예보 보기');
@@ -1149,7 +1167,7 @@
       var kt = kmaTemp(kma.entry);
       txt(icEl, kw[0]);
       txt(nowEl, kt == null ? '--°' : kt + '°');
-      var kl = (state.loc ? state.loc.label : '');
+      var kl = (state.loc ? ((state.loc.gps ? '📍 ' : '') + state.loc.label) : '');
       pill.setAttribute('aria-label', '날씨: ' + (kl + ' ' + (kt == null ? '' : kt + '도')).replace(/\s+/g, ' ').trim() + '. 오전·오후 7일 예보 보기');
     } else if (state.status === 'error') {
       txt(icEl, '⛅');
@@ -1387,6 +1405,11 @@
   function updatePopover() {
     if (!backdrop) return;
     txt(ui.loc, state.loc ? state.loc.label : '서울');
+    if (ui.loc) {
+      /* GPS 로 찾은 위치면 시·도명 앞에 작은 📍 표시(::before) */
+      if (state.loc && state.loc.gps) ui.loc.setAttribute('data-gps', '1');
+      else ui.loc.removeAttribute('data-gps');
+    }
 
     if (ui.chips && ui.chips.length) {
       for (var i = 0; i < ui.chips.length; i++) {
@@ -1423,7 +1446,7 @@
     }
 
     if (ui.naver) {
-      /* 지금 보고 있는 지역명으로 네이버 날씨 검색 (예: '충남 · 서산시' → '충남 서산시 날씨', '내 위치' → '날씨') */
+      /* 지금 보고 있는 지역명으로 네이버 날씨 검색 (예: '충남 · 서산시' → '충남 서산시 날씨', GPS 대구 → '대구 날씨') */
       var locLabel = state.loc && state.loc.label ? String(state.loc.label) : '서울';
       var locName = locLabel === '내 위치' ? '' : locLabel.replace(/\s*·\s*/g, ' ').replace(/\s+/g, ' ').trim();
       ui.naver.href = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(locName ? locName + ' 날씨' : '날씨');
@@ -1436,7 +1459,7 @@
 
     if (ui.geo) {
       ui.geo.disabled = !!state.geoBusy;
-      ui.geo.textContent = state.geoBusy ? '📍 위치 확인 중…' : '📍 내 위치로 보기';
+      ui.geo.textContent = state.geoBusy ? '📍 확인 중…' : '📍 내 위치';
     }
   }
 
@@ -1506,7 +1529,8 @@
       writeGeo(lat, lng);
       /* 📍 내 위치 → 가장 가까운 시·도를 '내 지역'(yookaon_home_region_v1)에도 저장하고
          home-region.js(#hubRegionChip·12개 카테고리 링크)가 즉시 따라오게 알린다 */
-      var nearId = nearestRegionId(lat, lng);
+      var geoLoc = geoLocation(lat, lng);
+      var nearId = geoLoc.regionId;
       if (nearId) {
         try { window.localStorage.setItem(HOME_REGION_KEY, nearId); } catch (e) { /* noop */ }
         try {
@@ -1515,7 +1539,7 @@
           }));
         } catch (e2) { /* noop */ }
       }
-      loadLocation({ key: 'geo', label: '내 위치', lat: lat, lng: lng });
+      loadLocation(geoLoc);
     }
 
     function onGeoFail(err) {
@@ -1666,19 +1690,30 @@
       '.wp-obs[hidden] { display: none; }' +
       '.wp-obs b { font-weight: 800; color: var(--ink); }' +
       '.wp-obs-sep { color: var(--muted); }' +
-      /* 바로가기 1줄 2칸 (네이버 날씨 · 기상청 날씨누리) */
-      '.wp-links {' +
-        'display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px;' +
-        'margin-top: 8px;' +
+      /* GPS '내 위치' 팝오버 제목 — 시·도명 앞에 작은 📍 아이콘 */
+      '.wp-loc[data-gps="1"]::before { content: "📍"; margin-right: 3px; font-size: 0.74em; vertical-align: 0.06em; }' +
+      /* 내 위치 버튼 옆 한 줄 바로가기 (네이버 → · 기상청 →) — 320px에서도 1줄, 넘침 없음 */
+      '.wp-acts-row {' +
+        'display: flex; align-items: stretch; flex-wrap: nowrap; gap: 6px;' +
       '}' +
-      '.wp-links a {' +
-        'display: flex; align-items: center; justify-content: center;' +
-        'min-height: 32px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 999px;' +
+      '.wp-acts-row .wp-geo {' +
+        'flex: 0 0 auto; min-height: 36px; padding: 7px 11px;' +
+        'font-size: 0.78rem; white-space: nowrap;' +
+      '}' +
+      '.wp-acts-row .wp-link {' +
+        'flex: 1 1 0; min-width: 0;' +
+        'display: inline-flex; align-items: center; justify-content: center;' +
+        'min-height: 36px; padding: 5px 4px; border: 1px solid var(--line); border-radius: 999px;' +
         'background: var(--surface); color: var(--ink-soft); text-decoration: none;' +
         'font-size: 0.72rem; font-weight: 800; line-height: 1.2; white-space: nowrap;' +
         'transition: border-color 0.15s, background 0.15s, color 0.15s;' +
       '}' +
-      '.wp-links a:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }';
+      '.wp-acts-row .wp-link:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }' +
+      '@media (max-width: 339px) {' +
+        '.wp-acts-row { gap: 4px; }' +
+        '.wp-acts-row .wp-geo { padding: 7px 9px; font-size: 0.74rem; }' +
+        '.wp-acts-row .wp-link { padding: 5px 2px; font-size: 0.68rem; }' +
+      '}' +
     document.head.appendChild(st);
   }
 

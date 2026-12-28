@@ -12,7 +12,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'yookaon-pwa-v6';
+var CACHE_NAME = 'yookaon-pwa-v7';
 var CACHE_PREFIX = 'yookaon-';
 
 /* install 때 미리 받아 둘 핵심 파일 (실패해도 설치는 계속) */
