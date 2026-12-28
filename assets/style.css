@@ -2313,7 +2313,7 @@ img {
   min-width: 0;
 }
 .chip-group[data-chip-group="vetKind"] .chip-row:nth-child(1) {
-  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.02fr) minmax(0, 1.02fr) minmax(0, 1.16fr);
+  grid-template-columns: minmax(0, 0.70fr) minmax(0, 1.08fr) minmax(0, 1.01fr) minmax(0, 1.15fr);
 }
 .chip-group[data-chip-group="vetKind"] .chip-row:nth-child(2) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chip-group[data-chip-group="vetKind"] .chip {
