@@ -1206,20 +1206,51 @@ img {
   border-color: var(--brand);
   color: var(--brand-dark);
 }
-@media (max-width: 359px) {
+/* 2026-12-29 (rh3): '📲 앱 설치' 알약이 #statChips 세 번째 알약이 된다 —
+   세 알약(영업 중인 병원·약국 · 지도·내 코스 · 앱 설치)이 360·320px 모두에서 1줄에 들어가게 폭별로 컴팩트하게. */
+.stat-chips .install-app-btn {
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  letter-spacing: 0;
+}
+.stat-chips .install-app-btn[hidden] { display: none; }
+@media (max-width: 430px) {
   .stat-chips { gap: 5px; }
   .stat-chip {
     padding: 7px 9px;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
+    gap: 4px;
     letter-spacing: -0.02em;
   }
   .stat-chips strong { font-size: 0.84rem; }
-  .stat-chip.stat-chip-map { padding: 7px 8px; font-size: 0.72rem; }
+  .stat-chip.stat-chip-map { padding: 7px 8px; font-size: 0.71rem; }
+  .stat-chips .install-app-btn { padding: 7px 8px; font-size: 0.71rem; letter-spacing: -0.02em; }
+}
+@media (max-width: 359px) {
+  .stat-chips { gap: 4px; }
+  .stat-chip {
+    padding: 7px 7px;
+    font-size: 0.67rem;
+    gap: 3px;
+    letter-spacing: -0.035em;
+  }
+  .stat-chips strong { font-size: 0.78rem; }
+  .stat-chip.stat-chip-map { padding: 7px 6px; font-size: 0.66rem; }
+  .stat-chips .install-app-btn { padding: 7px 6px; font-size: 0.66rem; gap: 3px; letter-spacing: -0.035em; }
 }
 @media (max-width: 319px) {
-  .stat-chip { padding: 7px 7px; font-size: 0.69rem; }
-  .stat-chips strong { font-size: 0.78rem; }
-  .stat-chip.stat-chip-map { padding: 7px 6px; font-size: 0.68rem; }
+  .stat-chips { gap: 3px; }
+  .stat-chip {
+    padding: 6px 5px;
+    font-size: 0.6rem;
+    gap: 2px;
+    letter-spacing: -0.045em;
+  }
+  .stat-chips strong { font-size: 0.7rem; }
+  .stat-chip.stat-chip-map { padding: 6px 5px; font-size: 0.6rem; }
+  .stat-chips .install-app-btn { padding: 6px 5px; font-size: 0.6rem; gap: 2px; letter-spacing: -0.045em; }
 }
 
 /* 탭 바 — 6열 2줄 컴팩트 그리드 (12개 탭, 가로 스크롤 없음) */
@@ -4140,10 +4171,10 @@ body.modal-open { overflow: hidden; }
 /* ==========================================================================
    ⭐ 내 저장 (찜 · 가봤어요) — 카드 버튼 · 상단/플로팅 버튼 · 저장 모달
    ========================================================================== */
-/* 2026-12-29 (rh2): 지역 히어로 3줄 양쪽 정렬
+/* 2026-12-29 (rh2 → rh3): 지역 히어로 3줄 양쪽 정렬
    1줄: 수도권 · 서울특별시(eyebrow) ↔ 전국 허브 › 서울 ▾(breadcrumb)
    2줄: 서울 생활정보(h1) ↔ ⭐ 내 저장(N) · 📤 친구에게 추천(actions)
-   3줄: #statChips (기존 그대로) */
+   3줄: #statChips — 🟢 영업 중인 병원·약국 · 🗺️ 지도·내 코스 · 📲 앱 설치(install-app-btn, hidden이면 안 보임) */
 .region-hero-row1 {
   display: flex;
   align-items: center;
@@ -4301,10 +4332,10 @@ body.modal-open { overflow: hidden; }
   }
 }
 
-/* 2026-12-29 (rh2): 지역 히어로 2줄 — '서울 생활정보' 오른쪽에 ⭐ 내 저장 · 📤 친구에게 추천이
+/* 2026-12-29 (rh2 → rh3): 지역 히어로 2줄 — '서울 생활정보' 오른쪽에 ⭐ 내 저장 · 📤 친구에게 추천이
    같은 줄에 나란히 들어가도록 컴팩트 알약(600px 이하).
    · 제목은 1줄째(알약 높이 28px)에 맞춰 세로 중앙을 맞춘다.
-   · 📲 앱 설치가 노출되면 3번째(맨 끝)로 보내 줄이 넘칠 때 2줄째로 자연스럽게 내려간다. */
+   · rh3: 📲 앱 설치는 3줄 #statChips로 옮겨 2줄에는 두 알약만 남는다. */
 @media (max-width: 600px) {
   .region-hero-actions {
     gap: 4px;
@@ -4313,9 +4344,7 @@ body.modal-open { overflow: hidden; }
   }
   .region-hero-actions .saved-open-btn { order: 1; }
   .region-hero-actions .share-app-btn { order: 2; }
-  .region-hero-actions .install-app-btn { order: 3; }
   .region-hero-actions .saved-open-btn,
-  .region-hero-actions .install-app-btn,
   .region-hero-actions .share-app-btn {
     min-height: 28px;
     padding: 4px 8px;
@@ -4330,8 +4359,7 @@ body.modal-open { overflow: hidden; }
     font-size: 0.6rem;
   }
 }
-/* 465px 이하: 📲 앱 설치가 2줄째로 내려가므로 제목을 1줄째(알약 높이 28px)에 맞춘다.
-   466px 이상은 3개 버튼이 한 줄에 들어가므로 기본 세로 중앙 정렬을 쓴다. */
+/* 465px 이하: 제목을 알약 높이(28px)에 맞춘다(rh3: 2줄은 두 알약만 남아 항상 1줄). */
 @media (max-width: 465px) {
   .region-hero-row2 { align-items: flex-start; }
   .region-hero-row2 h1 { line-height: 28px; }
@@ -4339,7 +4367,6 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 359px) {
   .region-hero-actions { gap: 3px; row-gap: 4px; }
   .region-hero-actions .saved-open-btn,
-  .region-hero-actions .install-app-btn,
   .region-hero-actions .share-app-btn {
     padding: 4px 6px;
     gap: 2px;
@@ -4358,7 +4385,6 @@ body.modal-open { overflow: hidden; }
   .region-hero-row2 h1 { font-size: 1.05rem; }
   .region-hero-actions { gap: 2px; row-gap: 4px; }
   .region-hero-actions .saved-open-btn,
-  .region-hero-actions .install-app-btn,
   .region-hero-actions .share-app-btn {
     padding: 4px 5px;
     gap: 2px;
