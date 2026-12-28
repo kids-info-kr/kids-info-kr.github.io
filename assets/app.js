@@ -966,7 +966,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    var extraVer = regionId === 'jeju' ? '20261227tr23' : '20261228g14';
+    var extraVer = regionId === 'jeju' ? '20261227tr23' : '20261228g15';
     s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '_extra.js?v=' + extraVer) : (DATA_BASE + regionId + '_extra.js?v=' + extraVer);
     s.async = true;
     s.onload = function () {
@@ -1194,7 +1194,7 @@
       list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
     };
     var s = document.createElement('script');
-    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261228g14') : (DATA_BASE + regionId + '.js?v=20261228g14');
+    s.src = (window.YookaonData && window.YookaonData.dataBase) ? (window.YookaonData.dataBase + regionId + '.js?v=20261228g15') : (DATA_BASE + regionId + '.js?v=20261228g15');
     s.async = true;
     s.onload = function () { finish(!!(window.YookaonData && window.YookaonData.hasRegion(regionId))); };
     s.onerror = function () { finish(false); };
