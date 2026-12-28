@@ -868,6 +868,7 @@
     /* 📊 금감원 금융상품한눈에 — 정기예금·적금 TOP 10 */
     .fl-title { margin-top: 8px; }
     .fl-source { margin: 2px 2px 0; font-size: 0.66rem; font-weight: 700; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+    .fl-date { white-space: nowrap; }
     .fl-item { display: block; padding: 0; }
     .fl-det { display: block; flex: 1; min-width: 0; }
     .fl-sum {
@@ -1658,7 +1659,7 @@
         var srcEl = document.getElementById(pfx + 'Source');
         var disEl2 = document.getElementById(pfx + 'Disclaimer');
         if (!listEl3) return;
-        if (srcEl) srcEl.textContent = '금융감독원 금융상품한눈에 공식 API · 12개월 기준 · ' + ((F && F.fetchedAt) || '');
+        if (srcEl) srcEl.innerHTML = '금융감독원 금융상품한눈에 공식 API · 12개월 기준 · <span class="fl-date">' + esc((F && F.fetchedAt) || '') + '</span>';
         var items = F ? (F[kind === 'saving' ? 'savingTop10' : 'depositTop10'] || []) : [];
         if (!items.length) {
           listEl3.innerHTML = '<li class="rt-item"><div class="rt-info"><p class="rt-cond">정기예금·적금 데이터를 불러오지 못했어요.</p></div></li>';
