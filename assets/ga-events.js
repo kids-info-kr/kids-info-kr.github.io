@@ -6,7 +6,9 @@
    · document 에 click 캡처 리스너 하나만 위임으로 건다 — 기존 스크립트와 무관한
      독립 모듈.
    · 전송 페이로드: partner('coupang'|'trip'|'agoda'), link_url, link_text(80자),
-     page_path
+     page_path, transport_type: 'beacon'(새 탭·페이지 이탈 중에도 전송)
+   · 2026-12-29: target=_blank로 새 탭에서 열려도 GA4 요청이 끊기지 않게
+     transport_type: 'beacon' 추가 (v=20261229ga2)
    · ?noga=1 · navigator.webdriver 등으로 GA4가 꺼져 있으면(window.gtag 없음)
      아무것도 하지 않고 조용히 끝난다.
    ========================================================================== */
@@ -69,7 +71,8 @@
       partner: partner,
       link_url: href,
       link_text: text,
-      page_path: location.pathname
+      page_path: location.pathname,
+      transport_type: 'beacon'
     });
   }
 
