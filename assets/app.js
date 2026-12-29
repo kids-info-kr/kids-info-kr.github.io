@@ -3055,12 +3055,13 @@
     }
 
     /* ----- 🎡 관광지 탭 ----- */
-    /* 테마 칩 10종 — 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
+    /* 테마 칩 11종 — 🎡 놀이공원·테마파크 · 🌾 체험농장·목장 · 🐾 동물원·동물카페 · 🐬 아쿠아·워터파크 · 🌿 수목원·식물원 · 🏛 체험관 ·
        ⛺ 캠핑·글램핑 · 🎨 공방·원데이 · 🏛️ 전시·박물관 · 🎢 액티비티 · ♨️ 온천·스파·찜질방.
        🐶 애견카페 · 🏨 애견호텔은 🐾 반려동물 탭으로 옮겨 관광지 칩에서는 뺐다(2026-12-26).
        새 데이터는 zoo·water·botanical·expcenter·camp·craft·exhibit·activity·spa 플래그를 직접 쓰고, 예전 데이터(animal·garden 하나로 묶음)는
        이름·분류 글자로 나눠 같은 칩에 넣는다. 해당하는 항목이 한 곳이라도 있는 지역에서만 칩이 붙는다. */
     var TOUR_THEME_FILTERS = [
+      { id: 'themepark', label: '🎡 놀이공원·테마파크' },
       { id: 'farm', label: '🌾 체험농장·목장' },
       { id: 'zoo', label: '🐾 동물원·동물카페' },
       { id: 'water', label: '🐬 아쿠아·워터파크' },
@@ -3072,7 +3073,13 @@
       { id: 'activity', label: '🎢 액티비티' },
       { id: 'spa', label: '♨️ 온천·스파·찜질방' }
     ];
-    var TOUR_THEME_IDS = { farm: 1, zoo: 1, dogcafe: 1, doghotel: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
+    var TOUR_THEME_IDS = { themepark: 1, farm: 1, zoo: 1, dogcafe: 1, doghotel: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
+    /* 🎡 놀이공원·테마파크 — TourAPI의 sub '테마파크'에는 천문대·동물원·휴양림·농촌체험장까지 섞여 있어서 sub가 아니라 이름으로 판정한다(2026-12-29).
+       이름에 테마파크·놀이공원·놀이동산·어뮤즈먼트가 있거나 아래 주요 놀이공원 브랜드면 잡고,
+       다른 구분(스파·동물원·식물원·캠핑·눈썰매·박물관·체험관)이나 분점(~점)·카페·식당·숙박·주차장·키즈카페 이름은 뺀다. */
+    var TOUR_THEMEPARK_RE = /테마파크|놀이공원|놀이동산|어뮤즈먼트|서울랜드|에버랜드|롯데월드|레고랜드|이월드|경주월드|오월드|오-월드|패밀리랜드|로봇랜드|청주랜드|금오랜드|육림랜드|드림랜드|두리랜드|평화랜드|산정랜드|마이랜드|월미짱랜드|수성랜드|스파크랜드|파크\s*랜드|조이월드|새만금어린이랜드|태산패밀리파크|가야랜드|당항포랜드/;
+    var TOUR_THEMEPARK_EXCLUDE_RE = /점$|지점|몰점|선굴|오션플라잉|사격|모노레일|속리산|스피드웨이|83타워|타워|아이스|눈썰매|빙어|스노우|비치|카라반|캠핑|야영|글램핑|농원|농촌|농업|딸기|파머스마켓|스포츠|요가|반려동물|어린이체험관|어린이회관|회관|머드관|스케이트|안전|연꽃|무궁화|정원|수목원|식물원|동물원|사파리|곤충|분재|야생화|치킨|알로에|사과|휴양|솔바람|두루미|바다향기|에코팜|미디어|힐링|명상|피싱|카트|루지|레일바이크|국보|해양생물|신재생|에너지|무주|한방|초락당|별주부전|밀리터리|해상|고하도|서희|시아|아르티스|하이브|포시즌|포프|율암|온천|숯가마|사우나|찜질|목욕|워터|아쿠아|키즈|플레이|점프|트램폴린|클라이밍|방탈출|오락|게임|볼링|VR|카페|식당|베이커리|호텔|모텔|펜션|주차장|기념품|마트|편의점|병원|약국|미용|용품|유치원|애견|강아지|댕댕|반려|고양이|파충류|토끼|수달|미어캣|버드|알파카|목장|체험농장|원데이|공방|레저테마파크|책|도서관|스파랜드|스파월드/;
+    var TOUR_THEMEPARK_BADTYPE_RE = /^(문화·박물관|생활서비스)|찜질방|사우나|목욕탕|온천·스파|워터파크$|아쿠아리움|동물원$|식물원|수목원$|휴양림·공원|캠핑장$|글램핑|카라반|눈썰매|아이스링크|오락실|게임장|방탈출|볼링|레일바이크|루지$|짚라인|수상레저|전망대|등대$|공방·원데이|체험농장$|파충류|애견|고양이카페|승마|사격|낚시터|항공레저|스키$|모노레일|스포츠시설|전시관|미술관|박물관|문화센터|복지관|도서관|체육·청소년|전통체험관/;
     var TOUR_ZOO_RE = /동물원|동물카페|동물 카페|파충류|고양이|반려동물|먹이체험|동물체험/;
     var TOUR_WATER_RE = /아쿠아|워터파크|물놀이|스파|온천/;
     var TOUR_BOTANICAL_RE = /수목원|식물원|정원|화수목|숲속|생태원|식물/;
@@ -3090,6 +3097,14 @@
       /* 🐶 애견카페 · 🏨 애견호텔 — 새 플래그만 본다(기존 zoo·animal 분류는 건드리지 않음). */
       if (id === 'dogcafe') return it.dogcafe === true;
       if (id === 'doghotel') return it.doghotel === true;
+      /* 🎡 놀이공원·테마파크 — 이름으로만 판정한다(위 TOUR_THEMEPARK_* 주석 참고). */
+      if (id === 'themepark') {
+        var tpName = String(it.name || '').trim();
+        if (!TOUR_THEMEPARK_RE.test(tpName)) return false;
+        if (TOUR_THEMEPARK_EXCLUDE_RE.test(tpName)) return false;
+        if (TOUR_THEMEPARK_BADTYPE_RE.test(String(it.ttype || '') + '|' + String(it.sub || ''))) return false;
+        return true;
+      }
       var txt = tourThemeText(it);
       var explicitAnimal = (it.zoo === true || it.water === true);
       var explicitGarden = (it.botanical === true || it.expcenter === true);
@@ -3305,7 +3320,9 @@
       if (tourThemeMatch('dogcafe', item)) themeBadge += '<span class="data-badge is-dogcafe">🐶 애견카페</span>';
       if (tourThemeMatch('doghotel', item)) themeBadge += '<span class="data-badge is-doghotel">🏨 애견호텔</span>';
       if (!themeBadge) {
-        if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
+        /* 🎡 놀이공원·테마파크가 있으면 다른 테마 배지보다 먼저 보여 준다(에버랜드·오월드처럼 동물원 플래그가 같이 있는 곳도 🎡로). */
+        if (tourThemeMatch('themepark', item)) themeBadge = '<span class="data-badge is-activity">🎡 놀이공원·테마파크</span>';
+        else if (tourThemeMatch('farm', item)) themeBadge = '<span class="data-badge is-farm">🌾 체험농장·목장</span>';
         else if (tourThemeMatch('zoo', item)) themeBadge = '<span class="data-badge is-zoo">🐾 동물원·동물카페</span>';
         else if (tourThemeMatch('water', item)) themeBadge = '<span class="data-badge is-water">🐬 아쿠아·워터파크</span>';
         else if (tourThemeMatch('botanical', item)) themeBadge = '<span class="data-badge is-botanical">🌿 수목원·식물원</span>';
