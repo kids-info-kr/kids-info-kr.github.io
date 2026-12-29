@@ -835,9 +835,8 @@ body[data-page="map"] .site-header {
   text-overflow: ellipsis;
 }
 
-/* 방문 시간 선택 칩 — 글자는 24시간제 HH:MM(미설정 '🕒 시간'), 위에 투명한 native time input을 덮어 탭하면 바로 시간 선택 */
+/* 방문 시간 선택 칩 — 글자는 24시간제 HH:MM(미설정 '🕒 시간'), 탭하면 24시간 선택 시트가 열림 */
 .mp-cs-time {
-  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -848,6 +847,7 @@ body[data-page="map"] .site-header {
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
+  font-family: inherit;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -865,7 +865,8 @@ body[data-page="map"] .site-header {
   color: var(--brand-dark);
 }
 
-.mp-cs-time:focus-within {
+.mp-cs-time:focus-visible {
+  outline: none;
   box-shadow: 0 0 0 2px rgba(242, 107, 78, 0.22);
 }
 
@@ -877,19 +878,6 @@ body[data-page="map"] .site-header {
 .mp-cs-timeface b {
   font-weight: 900;
   letter-spacing: 0;
-}
-
-.mp-cs-timein {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px; /* iOS 입력 확대 방지 */
 }
 
 .mp-cs-timex {
@@ -984,6 +972,151 @@ body[data-page="map"] .site-header {
   background: var(--sky-soft);
   border-color: #C9E2F5;
   color: var(--sky-deep);
+}
+
+/* ---------- 24시간 방문 시간 선택 시트 (00~23시 / 00~55분) ---------- */
+.mp-time-back {
+  position: absolute;
+  inset: 0;
+  z-index: 890;
+  background: rgba(42, 33, 27, 0.34);
+}
+
+.mp-time-back[hidden] {
+  display: none !important;
+}
+
+.mp-time-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  padding: 9px 12px 10px;
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 28px rgba(104, 66, 36, 0.28);
+  animation: mp-sheet-up 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.mp-time-sheet[hidden] {
+  display: none !important;
+}
+
+.mp-tp-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mp-tp-head strong {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mp-tp-place {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-tp-preview {
+  flex: 0 0 auto;
+  min-width: 50px;
+  text-align: center;
+  padding: 3px 7px;
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mp-tp-preview.is-ready {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.mp-tp-lab {
+  margin: 6px 0 3px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.mp-tp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mp-tp-btn {
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-tp-btn.is-on {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #FFFFFF;
+  font-weight: 900;
+  box-shadow: 0 2px 6px rgba(242, 107, 78, 0.32);
+}
+
+.mp-tp-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(242, 107, 78, 0.35);
+}
+
+.mp-tp-foot {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.mp-tp-clear {
+  background: var(--bg-soft);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.mp-tp-apply[disabled] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ---------- 마커 · 클러스터 · 코스 번호 ---------- */
@@ -1100,6 +1233,9 @@ body[data-page="map"] .site-header {
   .mp-btn { font-size: 10.5px; height: 33px; }
   .mp-coursebtn { height: 30px; font-size: 11px; padding: 0 9px; }
   .mp-locate { height: 30px; font-size: 10.5px; padding: 0 8px; }
+  .mp-time-sheet { padding: 8px 10px 9px; }
+  .mp-tp-btn { height: 30px; font-size: 12px; border-radius: 8px; }
+  .mp-tp-grid { gap: 3px; }
 }
 
 @media (max-width: 330px) {
@@ -1110,6 +1246,8 @@ body[data-page="map"] .site-header {
   .mp-cs-ops button { width: 24px; height: 24px; }
   .mp-cs-time { height: 23px; padding: 0 6px; font-size: 9.5px; }
   .mp-cs-timex { width: 19px; height: 19px; }
+  .mp-tp-btn { height: 29px; font-size: 11.5px; }
+  .mp-tp-preview { min-width: 46px; font-size: 12px; }
 }
 
 @media (min-width: 720px) {

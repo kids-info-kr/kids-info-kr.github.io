@@ -49,7 +49,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="../assets/map.css?v=20261229m4">
+  <link rel="stylesheet" href="../assets/map.css?v=20261229m5">
 </head>
 <body data-page="map">
   <a class="skip-link" href="#mpMap">지도로 바로가기</a>
@@ -133,6 +133,25 @@
           <button type="button" class="mp-btn mp-btn-b" id="mpCopyUrl">🔗 코스 링크 복사</button>
         </div>
       </section>
+
+      <!-- 24시간 방문 시간 선택 시트 (00~23시 / 00~55분) -->
+      <div id="mpTimeBack" class="mp-time-back" hidden></div>
+      <section id="mpTimeSheet" class="mp-time-sheet" role="dialog" aria-modal="true" aria-labelledby="mpTimeTitle" hidden>
+        <div class="mp-tp-head">
+          <strong id="mpTimeTitle">🕒 방문 시간</strong>
+          <span class="mp-tp-place" id="mpTimePlace"></span>
+          <span class="mp-tp-preview" id="mpTimePreview" aria-live="polite">--:--</span>
+          <button type="button" class="mp-sheet-x" id="mpTimeClose" aria-label="시간 선택 닫기">✕</button>
+        </div>
+        <div class="mp-tp-lab" aria-hidden="true">시</div>
+        <div class="mp-tp-grid mp-tp-hours" id="mpTimeHours" role="group" aria-label="시 선택 (00시~23시)"></div>
+        <div class="mp-tp-lab" aria-hidden="true">분</div>
+        <div class="mp-tp-grid mp-tp-mins" id="mpTimeMins" role="group" aria-label="분 선택 (5분 단위, 00분~55분)"></div>
+        <div class="mp-tp-foot">
+          <button type="button" class="mp-btn mp-tp-clear" id="mpTimeClear">지우기</button>
+          <button type="button" class="mp-btn mp-btn-a mp-tp-apply" id="mpTimeApply" disabled>적용</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -140,7 +159,7 @@
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="../assets/map.js?v=20261229m4"></script>
+  <script src="../assets/map.js?v=20261229m5"></script>
   <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
 </body>
 </html>

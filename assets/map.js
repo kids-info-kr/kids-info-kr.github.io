@@ -85,6 +85,15 @@
   var courseList = $('mpCourseList');
   var copyTextBtn = $('mpCopyText');
   var copyUrlBtn = $('mpCopyUrl');
+  var timeBack = $('mpTimeBack');
+  var timeSheet = $('mpTimeSheet');
+  var timePlaceEl = $('mpTimePlace');
+  var timePreviewEl = $('mpTimePreview');
+  var timeClose = $('mpTimeClose');
+  var timeHoursEl = $('mpTimeHours');
+  var timeMinsEl = $('mpTimeMins');
+  var timeClearBtn = $('mpTimeClear');
+  var timeApplyBtn = $('mpTimeApply');
 
   /* ---------------- 상태 ---------------- */
   var state = {
@@ -102,6 +111,8 @@
     results: [],
     locateAfterLoad: null
   };
+  /* 24시간 시간 선택 시트 상태 — h/m은 0~23 / 0~59, 미선택은 -1 */
+  var timePick = { i: -1, h: -1, m: -1 };
   var regionCache = {}; /* rid -> { baseItems, extraItems, marketItems, baseLoaded, extraLoaded, marketLoaded, _loadingExtra, _loadingMarket } */
   var loadToken = 0;
   var renderSeq = 0;
@@ -1110,6 +1121,7 @@
     toast('내 코스를 비웠어요');
   }
   function afterCourseChange() {
+    closeTimePicker();
     renderCourseOverlay();
     updateCourseBtn();
     if (!courseSheet.hidden) renderCourseSheet();
@@ -1171,6 +1183,7 @@
   }
 
   function renderCourseSheet() {
+    closeTimePicker();
     var n = course.length;
     var total = n > 1 ? courseTotalKm() : 0;
     courseCount.textContent = n ? (n + '곳' + (n > 1 ? ' · 직선 약 ' + fmtKm(total) : '')) : '';
@@ -1191,10 +1204,9 @@
           '<button type="button" class="mp-cs-name" data-go="' + i + '" title="' + esc(c.n) + '">' + esc(c.n) + '</button>' +
           '<div class="mp-cs-subrow">' +
             '<span class="mp-cs-sub">' + esc(subParts.join(' · ')) + '</span>' +
-            '<label class="mp-cs-time' + (tt ? ' is-set' : '') + '" title="방문 시간 선택">' +
-              '<input type="time" class="mp-cs-timein" data-time="' + i + '" value="' + esc(tt) + '" aria-label="' + (i + 1) + '번 장소 방문 시간 선택">' +
+            '<button type="button" class="mp-cs-time' + (tt ? ' is-set' : '') + '" data-act="timepick" data-i="' + i + '" title="방문 시간 선택" aria-haspopup="dialog" aria-controls="mpTimeSheet" aria-label="' + (i + 1) + '번 장소 방문 시간 선택' + (tt ? ', 지금 ' + esc(tt) : '') + '">' +
               '<span class="mp-cs-timeface" aria-hidden="true">' + timeFace(tt) + '</span>' +
-            '</label>' +
+            '</button>' +
             '<button type="button" class="mp-cs-timex" data-act="timeclr" data-i="' + i + '" aria-label="방문 시간 지우기"' + (tt ? '' : ' hidden') + '>✕</button>' +
           '</div>' +
         '</div>' +
@@ -1223,14 +1235,81 @@
     var row = courseList.querySelector('.mp-cs-item[data-i="' + i + '"]');
     if (!row) return;
     var tt = normTime(c.time);
-    var lab = row.querySelector('.mp-cs-time');
+    var chip = row.querySelector('.mp-cs-time');
     var face = row.querySelector('.mp-cs-timeface');
-    var inp = row.querySelector('.mp-cs-timein');
     var xbtn = row.querySelector('.mp-cs-timex');
-    if (lab) lab.classList.toggle('is-set', !!tt);
+    if (chip) {
+      chip.classList.toggle('is-set', !!tt);
+      chip.setAttribute('aria-label', (i + 1) + '번 장소 방문 시간 선택' + (tt ? ', 지금 ' + tt : ''));
+    }
     if (face) face.innerHTML = timeFace(tt);
-    if (inp && inp.value !== tt) inp.value = tt;
     if (xbtn) xbtn.hidden = !tt;
+  }
+
+  /* ---------------- 24시간 방문 시간 선택 시트 (00~23시 / 00~55분) ---------------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function renderTimePicker() {
+    if (!timeSheet) return;
+    var hb = '', mb = '';
+    for (var h = 0; h < 24; h++) {
+      var hon = timePick.h === h;
+      hb += '<button type="button" class="mp-tp-btn' + (hon ? ' is-on' : '') + '" data-tp="h" data-v="' + h + '" aria-pressed="' + (hon ? 'true' : 'false') + '">' + pad2(h) + '</button>';
+    }
+    for (var mm = 0; mm < 60; mm += 5) {
+      var mon = timePick.m === mm;
+      mb += '<button type="button" class="mp-tp-btn' + (mon ? ' is-on' : '') + '" data-tp="m" data-v="' + mm + '" aria-pressed="' + (mon ? 'true' : 'false') + '">' + pad2(mm) + '</button>';
+    }
+    timeHoursEl.innerHTML = hb;
+    timeMinsEl.innerHTML = mb;
+    updateTimePreview();
+  }
+
+  function updateTimePreview() {
+    var ready = timePick.h >= 0 && timePick.m >= 0;
+    var txt = (timePick.h >= 0 ? pad2(timePick.h) : '--') + ':' + (timePick.m >= 0 ? pad2(timePick.m) : '--');
+    if (timePreviewEl) {
+      timePreviewEl.textContent = txt;
+      timePreviewEl.classList.toggle('is-ready', ready);
+    }
+    if (timeApplyBtn) timeApplyBtn.disabled = !ready;
+  }
+
+  function openTimePicker(i) {
+    var c = course[i];
+    if (!c || !timeSheet) return;
+    var tt = normTime(c.time);
+    timePick = { i: i, h: -1, m: -1 };
+    if (tt) {
+      timePick.h = +tt.slice(0, 2);
+      timePick.m = +tt.slice(3, 5); /* 5분 단위가 아닌 기존 값(예: 14:32)도 그대로 유지되고, 분 버튼을 누르면 바뀜 */
+    }
+    if (timePlaceEl) timePlaceEl.textContent = c.n || '';
+    timeBack.hidden = false;
+    timeSheet.hidden = false;
+    renderTimePicker();
+  }
+
+  function closeTimePicker() {
+    if (!timeSheet || timeSheet.hidden) { timePick.i = -1; return; }
+    timeSheet.hidden = true;
+    if (timeBack) timeBack.hidden = true;
+    timePick.i = -1;
+  }
+
+  function applyTimePicker() {
+    if (timePick.i < 0 || timePick.h < 0 || timePick.m < 0) return;
+    var i = timePick.i;
+    var v = pad2(timePick.h) + ':' + pad2(timePick.m);
+    setCourseTime(i, v);
+    closeTimePicker();
+  }
+
+  function clearTimePicker() {
+    if (timePick.i < 0) return;
+    var i = timePick.i;
+    setCourseTime(i, '');
+    closeTimePicker();
   }
 
   function clearArmed(on) {
@@ -1276,6 +1355,7 @@
     });
   }
   function closeCourseSheet() {
+    closeTimePicker();
     if (courseSheet.hidden) return;
     courseSheet.hidden = true;
     clearArmed(false);
@@ -1506,12 +1586,6 @@
 
     courseList.addEventListener('click', function (e) {
       var t = e.target;
-      if (t && t.classList && t.classList.contains('mp-cs-timein')) {
-        /* 마우스에서는 시계 아이콘을 누르지 않아도 바로 시간 선택창이 뜨게 */
-        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        if (!coarse && t.showPicker) { try { t.showPicker(); } catch (err) {} }
-        return;
-      }
       var go = t.closest ? t.closest('.mp-cs-name') : null;
       if (go) {
         var gi = +go.getAttribute('data-go');
@@ -1528,13 +1602,26 @@
       else if (act === 'down') moveCourse(idx, 1);
       else if (act === 'del' && course[idx]) removeFromCourse(course[idx].key);
       else if (act === 'timeclr' && course[idx]) setCourseTime(idx, '');
+      else if (act === 'timepick' && course[idx]) openTimePicker(idx);
     });
-    courseList.addEventListener('change', function (e) {
-      var t = e.target;
-      if (!t || !t.classList || !t.classList.contains('mp-cs-timein')) return;
-      var idx = +t.getAttribute('data-time');
-      if (course[idx]) setCourseTime(idx, t.value);
-    });
+    if (timeSheet) {
+      timeSheet.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.mp-tp-btn') : null;
+        if (!b) return;
+        var kind = b.getAttribute('data-tp');
+        var v = +b.getAttribute('data-v');
+        if (kind === 'h') timePick.h = v;
+        else if (kind === 'm') timePick.m = v;
+        renderTimePicker();
+      });
+      timeClose.addEventListener('click', closeTimePicker);
+      if (timeBack) timeBack.addEventListener('click', closeTimePicker);
+      timeApplyBtn.addEventListener('click', applyTimePicker);
+      timeClearBtn.addEventListener('click', clearTimePicker);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !timeSheet.hidden) closeTimePicker();
+      });
+    }
 
     courseClearBtn.addEventListener('click', function () {
       if (!course.length) return;
