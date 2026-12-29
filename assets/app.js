@@ -1754,6 +1754,12 @@
           return foodReviewMatch(state.foodReview, it);
         });
       } else if (kind === 'medical') {
+        /* 💉 비급여 검색 모드면 시·군·구 개수도 비급여 신고 병원 수로 센다. */
+        var npPlan = nonpayPlan();
+        if (npPlan && npPlan.kind !== 'pending') {
+          var npc = nonpayDistrictCounts(npPlan);
+          if (npc) return npc;
+        }
         var now = nowSeoul();
         collect(data.tabs.medical && data.tabs.medical.items, medHay, function (it) {
           return medFilterMatch(state.medical, it, now);
@@ -1870,6 +1876,8 @@
       }
       if (!TAB_MAP[tabId]) tabId = 'play-all';
       state.tab = tabId;
+      /* 병원·약국 탭을 다시 열면 비급여 데이터 로드 실패 상태를 풀어 다시 시도할 수 있게 한다. */
+      if (TAB_MAP[tabId] && TAB_MAP[tabId].kind === 'medical') nonpayFailed = false;
       state.tier = opts.tier || 'all';
       state.kind = opts.kind || 'all';
       state.medical = opts.medical || 'all';
@@ -2080,7 +2088,8 @@
     function renderDeptSelect() {
       if (!deptEl) return;
       var tabDef = TAB_MAP[state.tab];
-      if (!data || !tabDef || tabDef.kind !== 'medical') {
+      /* 💉 비급여 가격 검색 중에는 진료과 드롭다운을 숨긴다(비급여 항목 검색과 무관). */
+      if (!data || !tabDef || tabDef.kind !== 'medical' || nonpayPlan()) {
         deptEl.hidden = true;
         deptEl.innerHTML = '';
         return;
@@ -2134,6 +2143,7 @@
       var tabDef = TAB_MAP[state.tab];
       renderDeptSelect();
       updateMartModeToggle();
+      var npPlan = tabDef.kind === 'medical' ? nonpayPlan() : null;
       var html = '';
 
       if (tabDef.kind === 'play') {
@@ -2176,16 +2186,18 @@
         /* 첫 줄: 합산 1,000↑ · 합산 2,000↑ / 둘째 줄: ⭐ 블로그 단독 3,000↑ (따로 한 줄) */
         html += chipGroupHtml('후기', foodReviewFilters, 'foodReview', state.foodReview, foodReviewCounts, 2);
       } else if (tabDef.kind === 'medical') {
-        var now = nowSeoul();
-        var medBase = districtQueryItems('medical', medHay);
-        var medFilters = MED_FILTERS;
-        var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
-          return medFilterMatch(id, it, now);
-        }, function (it) {
-          return medDeptMatch(state.dept, it);
-        });
-        /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
-        html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
+        if (!npPlan) {
+          var now = nowSeoul();
+          var medBase = districtQueryItems('medical', medHay);
+          var medFilters = MED_FILTERS;
+          var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
+            return medFilterMatch(id, it, now);
+          }, function (it) {
+            return medDeptMatch(state.dept, it);
+          });
+          /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
+          html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
+        }
       } else if (tabDef.kind === 'parking') {
         var parkingBase = districtQueryItems('parking', parkingHay);
         var pt = data.tabs.parking || {};
@@ -2356,7 +2368,14 @@
         html += chipGroupHtml('테마', themeFilters, 'priceTheme', state.priceTheme, themeCounts);
       }
 
-      chipsEl.innerHTML = '<div class="chip-groups">' + html + '</div>';
+      if (tabDef.kind === 'medical' && npPlan) {
+        /* 💉 비급여 검색 중에는 병원 조건 칩 대신 결과 상단 요약 배너만 보여 준다. */
+        chipsEl.innerHTML = '';
+      } else if (tabDef.kind === 'medical') {
+        chipsEl.innerHTML = '<div class="chip-groups">' + html + '</div>' + nonpayCtaHtml();
+      } else {
+        chipsEl.innerHTML = '<div class="chip-groups">' + html + '</div>';
+      }
       /* 🐾 반려동물 탭 2줄 분류 그리드가 화면 너비를 가득 채우도록(칩 그룹은 원래 내용 너비만큼만 차지한다) */
       chipsEl.classList.toggle('is-vet-grid', tabDef.kind === 'vet');
     }
@@ -2803,6 +2822,456 @@
       return '<div class="card-grid">' +
         shown.map(cardFn).join('') +
         '</div>' + moreHtml;
+    }
+
+    /* ======================================================================
+       💉 비급여 가격 검색 (병원·약국 탭 인라인 연동 · 2026-12-29 np1)
+       ----------------------------------------------------------------------
+       · 평소에는 불러오지 않고, 병원·약국 탭 검색어가 비급여 항목 키워드
+         (대상포진·독감·MRI·도수치료·진단서 등)에 걸리거나 💉 비급여 칩을
+         누를 때만 assets/data/nonpay_prices.js 를 1회 지연 로드한다.
+       · 검색어가 비급여 항목과 무관하면(소아과·약국·천안 등) 기존 병원·약국
+         목록을 그대로 보여 준다.
+       ====================================================================== */
+    var NONPAY_VER = '20261229np1';
+    var NONPAY_SIDO_BY_REGION = {
+      seoul: '서울', busan: '부산', daegu: '대구', incheon: '인천', daejeon: '대전', ulsan: '울산',
+      sejong: '세종시', gyeonggi: '경기', gangwon: '강원', chungbuk: '충북', chungnam: '충남',
+      jeonbuk: '전북', jeonnam: '전남광주', gwangju: '전남광주', gyeongbuk: '경북', gyeongnam: '경남', jeju: '제주'
+    };
+    /* NONPAY_DATA 항목명·키워드에서 만든 토큰 목록(2026-12-29 데이터 기준).
+       데이터를 아직 불러오기 전에 '이 검색어는 비급여인가'를 빠르게 판단하는 seed.
+       병원·약국 일반 검색어(소아과·약국·치과·한방·재활·천안 등)는 여기서 걸리지 않는다. */
+    var NONPAY_SEED_WORDS = ['대상포진', '조스타', '스카이조스터', '싱그릭스', '예방접종', '독감(인플루엔자)', '독감', '인플루엔자',
+      'a형간염', '하브릭스', '박타', '아박심', 'b형간염', '헤파뮨', '유박스비', '폐렴구균', '프리베나', '신플로릭스', '프로디악스',
+      '박스뉴반스', 'hpv(가다실)', 'hpv', '사람유두종바이러스', '가다실', '서바릭스', 'mri', '뇌', '자기공명영상', '뇌혈관', '두통',
+      '경추(목)', '경추', '목', '디스크', '요천추(허리)', '요천추', '허리', '무릎(슬관절)', '무릎', '슬관절', '어깨(견관절)', '어깨',
+      '견관절', '회전근개', '초음파', '상복부', '복부', '간', '담낭', '췌장', '갑상선', '경부', '유방', '액와부', '도수치료', '체외충격파치료',
+      '체외충격파', '충격파', '증식치료', '프롤로', '사지관절', '척추', '일반진단서', '진단서', '제증명', '영문진단서', '상해진단서',
+      '3주', '채용신체검사서', '신체검사서', '채용', '진료기록사본', '진료기록', '임플란트', '크라운', '금니', '지르코니아', '추나요법', '추나'];
+    /* 비급여 항목 설명(q)에 들어 있지만 병원·약국 일반 검색에도 흔한 말은 매칭에서 뺀다(치과 검색→임플란트 가로채기 방지). */
+    var NONPAY_STOP_TOKENS = { '치과': 1, '한방': 1, '재활': 1, '물리치료': 1, '치료': 1, '근골격': 1, '주사': 1, '보철': 1, '백신': 1 };
+    var NONPAY_GROUP_ICON = { '예방접종': '💉', '검사·영상': '🧠', '재활·통증': '💪', '제증명': '📄', '치과·한방': '🦷' };
+    var NONPAY_CLS = ['np-cl-0', 'np-cl-1', 'np-cl-2', 'np-cl-3', 'np-cl-4', 'np-cl-5', 'np-cl-6'];
+    var nonpayLoading = false, nonpayFailed = false, nonpayWaiters = [], nonpayIndexCache = null, nonpayLimit = 50, nonpayPageSig = '';
+
+    function nonpayFmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+    function nonpayWon(n) { return nonpayFmt(n) + '원'; }
+    function nonpayDate(d) { d = String(d || 0); return d.length === 8 ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8) : ''; }
+    function npRowLo(r) { return r[2]; }
+    function npRowHi(r) { return r.length === 5 ? r[3] : r[2]; }
+    function npRowDate(r) { return r.length === 5 ? r[4] : r[3]; }
+
+    function ensureNonpayLoaded(cb) {
+      if (window.NONPAY_DATA && window.NONPAY_DATA.i) { if (cb) cb(true); return; }
+      if (nonpayFailed) { if (cb) cb(false); return; }
+      if (cb) nonpayWaiters.push(cb);
+      if (nonpayLoading) return;
+      nonpayLoading = true;
+      var s = document.createElement('script');
+      s.src = DATA_BASE + 'nonpay_prices.js?v=' + NONPAY_VER;
+      s.async = true;
+      var finish = function (ok) {
+        nonpayLoading = false;
+        if (!ok) nonpayFailed = true;
+        var list = nonpayWaiters; nonpayWaiters = [];
+        list.forEach(function (fn) { try { fn(!!(ok && window.NONPAY_DATA && window.NONPAY_DATA.i)); } catch (e) { /* noop */ } });
+      };
+      s.onload = function () { finish(!!(window.NONPAY_DATA && window.NONPAY_DATA.i)); };
+      s.onerror = function () { finish(false); };
+      document.head.appendChild(s);
+    }
+
+    /* 검색 토큰 t가 키워드 목록(words)의 한 토큰에 걸리는지:
+       · 정확히 같거나, t가 키워드의 앞부분('대상' → '대상포진')이거나,
+       · 키워드가 t의 앞부분('조스타박스' → '조스타')일 때 맞는다. */
+    function nonpayTokenHit(words, t) {
+      if (!t) return false;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (w === t) return true;
+        if (t.length >= 2 && w.indexOf(t) === 0) return true;
+        if (w.length >= 2 && t.indexOf(w) === 0) return true;
+      }
+      return false;
+    }
+    function nonpaySeedHit(toks) {
+      for (var i = 0; i < toks.length; i++) {
+        var t = toks[i];
+        if (t.length < 2) continue;
+        if (nonpayTokenHit(NONPAY_SEED_WORDS, t)) return true;
+      }
+      return false;
+    }
+
+    function nonpaySgguCandidates(dist, regionId) {
+      var d = String(dist || '').trim();
+      var compact = d.replace(/\s+/g, '');
+      var noSi = compact.replace(/^(.+?)시([가-힣]+[구군])$/, '$1$2');
+      var list = [d, compact, noSi];
+      var pre = regionId === 'gwangju' ? '광주' : (regionId === 'busan' ? '부산' : (regionId === 'daegu' ? '대구' :
+        (regionId === 'daejeon' ? '대전' : (regionId === 'ulsan' ? '울산' : (regionId === 'incheon' ? '인천' : '')))));
+      if (pre) { list.push(pre + compact); list.push(pre + noSi); }
+      var out = [];
+      list.forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+      return out;
+    }
+
+    /* NONPAY_DATA → 이 지역(시·도) 기준 인덱스.
+       · 심평원 2026 시·도 코드는 16개(전남·광주 통합 = '전남광주')라서
+         광주는 시·군·구가 '광주*'인 병원만, 전남은 나머지만 쓴다.
+       · 지역 페이지의 시·군·구 이름('천안시 서북구')과 심평원 시·군·구('천안서북구')를
+         공백·'시' 제거와 시·도 접두어로 맞춘다. */
+    function nonpayIndex() {
+      var D = window.NONPAY_DATA;
+      if (!D || !D.i || !D.h) return null;
+      var regionId = (meta && meta.id) || (data && data.id) || '';
+      var districts = (data && data.districts) || [];
+      var key = String(D.u || '') + '|' + regionId + '|' + districts.join(',');
+      if (nonpayIndexCache && nonpayIndexCache.key === key) return nonpayIndexCache;
+      var SIDO = D.s || [], SGGU = D.g || [], CL = D.k || [], DATES = D.d || [], CODES = D.c || [];
+      var sname = NONPAY_SIDO_BY_REGION[regionId] || '';
+      var si = SIDO.indexOf(sname);
+      var H = (D.h || []).map(function (h) {
+        return { n: h[0] || '', cli: h[1] || 0, cl: CL[h[1]] || '', si: h[2] || 0, gi: h[3] || 0,
+          sggu: SGGU[h[3]] || '', sido: SIDO[h[2]] || '', q: normalize((h[0] || '') + ' ' + (SIDO[h[2]] || '') + ' ' + (SGGU[h[3]] || '')) };
+      });
+      var inSido = {};
+      H.forEach(function (h) { if (h.si === si) inSido[h.gi] = 1; });
+      var sgguToDistrict = {};
+      if (si >= 0) {
+        districts.forEach(function (dist) {
+          var cands = nonpaySgguCandidates(dist, regionId);
+          var matched = [];
+          Object.keys(inSido).forEach(function (gi) {
+            gi = +gi;
+            if (cands.indexOf(SGGU[gi] || '') >= 0) matched.push(gi);
+          });
+          if (!matched.length) {
+            var compact = String(dist || '').replace(/\s+/g, '');
+            if (/시$/.test(compact)) {
+              var stem = compact.replace(/시$/, '');
+              if (stem.length >= 2) {
+                Object.keys(inSido).forEach(function (gi) { gi = +gi; if ((SGGU[gi] || '').indexOf(stem) === 0) matched.push(gi); });
+              }
+            }
+          }
+          matched.forEach(function (gi) { if (sgguToDistrict[gi] == null) sgguToDistrict[gi] = dist; });
+        });
+      }
+      var items = (D.i || []).map(function (it, idx) {
+        var raw = normalize(it.n + ' ' + (it.q || '')).split(/\s+/).filter(Boolean);
+        var kw = [];
+        raw.forEach(function (w) { if (!NONPAY_STOP_TOKENS[w] && kw.indexOf(w) < 0) kw.push(w); });
+        return { idx: idx, id: it.id, n: it.n, g: it.g, c: it.c || [], r: it.r || [], kw: kw };
+      });
+      var groups = [];
+      items.forEach(function (it) {
+        var g = null;
+        for (var i = 0; i < groups.length; i++) if (groups[i].g === it.g) g = groups[i];
+        if (!g) { g = { g: it.g, items: [] }; groups.push(g); }
+        g.items.push(it);
+      });
+      nonpayIndexCache = { key: key, D: D, SIDO: SIDO, SGGU: SGGU, CL: CL, DATES: DATES, CODES: CODES,
+        H: H, items: items, groups: groups, si: si, sname: sname, regionId: regionId,
+        regionLabel: (meta && meta.name) || sname || '', sgguToDistrict: sgguToDistrict };
+      return nonpayIndexCache;
+    }
+
+    function npHospInRegion(idx, h) {
+      if (!h || idx.si < 0 || h.si !== idx.si) return false;
+      if (idx.sname === '전남광주') {
+        var gj = h.sggu.indexOf('광주') === 0;
+        if (idx.regionId === 'gwangju') return gj;
+        return !gj;
+      }
+      return true;
+    }
+    function npHayMatch(h, toks) {
+      if (!toks || !toks.length) return true;
+      for (var i = 0; i < toks.length; i++) if (h.q.indexOf(toks[i]) < 0) return false;
+      return true;
+    }
+
+    /* 지금 병원·약국 탭 검색어가 비급여 가격 검색인지 판정.
+       null = 일반 병원·약국 검색 · {kind:'pending'} = 데이터 로딩 대기 · {kind:'catalog'} ·
+       {kind:'pills', items} = 항목 고르기 · {kind:'item', item, restToks} = 항목 결과 */
+    function nonpayPlan() {
+      if (!data || !meta) return null;
+      var tabDef = TAB_MAP[state.tab];
+      if (!tabDef || tabDef.kind !== 'medical') return null;
+      var raw = String(state.query || '').trim();
+      if (!raw) return null;
+      var toks = normalize(raw).split(/\s+/).filter(Boolean);
+      if (!toks.length) return null;
+      var npWord = false, toks2 = [];
+      toks.forEach(function (t) {
+        if (t === '비급여' || t === '비급여진료비' || t === '비급여가격') npWord = true;
+        else toks2.push(t);
+      });
+      var D = window.NONPAY_DATA;
+      if (!D || !D.i) {
+        if (nonpayFailed) return null;
+        if (npWord || nonpaySeedHit(toks2)) return { kind: 'pending' };
+        return null;
+      }
+      var idx = nonpayIndex();
+      if (!idx) return null;
+      if (!toks2.length) return npWord ? { kind: 'catalog' } : null;
+      /* 한 글자 검색어만 있으면(예: '목'·'뇌') 일반 병원 검색으로 둔다. */
+      var anyLong = false;
+      toks2.forEach(function (t) { if (t.length >= 2) anyLong = true; });
+      if (!anyLong) return npWord ? { kind: 'catalog' } : null;
+      var full = [], partial = [];
+      idx.items.forEach(function (it) {
+        var hit = [], rest = [];
+        toks2.forEach(function (t) { if (nonpayTokenHit(it.kw, t)) hit.push(t); else rest.push(t); });
+        if (!hit.length) return;
+        if (!rest.length) full.push(it); else partial.push({ it: it, rest: rest });
+      });
+      if (full.length === 1) return { kind: 'item', item: full[0], restToks: [] };
+      if (full.length > 1) return { kind: 'pills', items: full };
+      if (partial.length === 1) return { kind: 'item', item: partial[0].it, restToks: partial[0].rest };
+      if (partial.length > 1) return { kind: 'pills', items: partial.map(function (p) { return p.it; }) };
+      if (npWord) return { kind: 'catalog' };
+      return null;
+    }
+
+    function npPlanItems(idx, plan) {
+      if (plan.kind === 'item') return [plan.item];
+      if (plan.kind === 'pills') return plan.items || [];
+      if (plan.kind === 'catalog') return idx.items;
+      return [];
+    }
+
+    /* 시·군·구 드롭다운 개수: 비급여 모드에서는 그 항목의 비급여 신고 병원 수를 센다. */
+    function nonpayDistrictCounts(plan) {
+      var idx = nonpayIndex();
+      if (!idx) return null;
+      var counts = {}, total = 0, hseen = {};
+      var items = npPlanItems(idx, plan);
+      var restToks = plan.kind === 'item' ? (plan.restToks || []) : [];
+      for (var i = 0; i < items.length; i++) {
+        var rows = items[i].r || [];
+        for (var j = 0; j < rows.length; j++) {
+          var hi = rows[j][0], h = idx.H[hi];
+          if (!npHospInRegion(idx, h)) continue;
+          if (restToks.length && !npHayMatch(h, restToks)) continue;
+          if (hseen[hi]) continue;
+          hseen[hi] = 1; total++;
+          var d = idx.sgguToDistrict[h.gi];
+          if (d) counts[d] = (counts[d] || 0) + 1;
+        }
+      }
+      return { total: total, counts: counts };
+    }
+
+    /* 비급여 항목 하나(또는 여러 항목 후보)의 병원 묶음 목록.
+       같은 병원이 세부 코드를 여러 개 신고하면 한 카드로 묶고, 최저가(npRowLo) 기준 정렬한다. */
+    function nonpayHospitalGroups(idx, items, opts) {
+      opts = opts || {};
+      var district = state.district && state.district !== 'all' ? state.district : '';
+      var restToks = opts.restToks || [];
+      var seen = {};
+      var groups = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var rows = it.r || [];
+        for (var j = 0; j < rows.length; j++) {
+          var r = rows[j], hi = r[0], h = idx.H[hi];
+          if (!npHospInRegion(idx, h)) continue;
+          if (restToks.length && !npHayMatch(h, restToks)) continue;
+          if (district && idx.sgguToDistrict[h.gi] !== district) continue;
+          var g = seen[hi];
+          if (!g) {
+            g = seen[hi] = { hi: hi, h: h, rows: [], minLo: Infinity, maxHi: -Infinity, date: 0, codes: {} };
+            groups.push(g);
+          }
+          /* 같은 병원·같은 세부 코드가 중복으로 오면 더 싼 쪽(lo)만 남긴다. */
+          var codeKey = String(r[1]);
+          var prev = g.codes[codeKey];
+          if (!prev || npRowLo(r) < npRowLo(prev)) g.codes[codeKey] = r;
+        }
+      }
+      groups.forEach(function (g) {
+        g.rows = Object.keys(g.codes).map(function (k) { return g.codes[k]; });
+        g.rows.sort(function (a, b) { return npRowLo(a) - npRowLo(b) || (a[1] - b[1]); });
+        g.rows.forEach(function (r) {
+          if (npRowLo(r) < g.minLo) g.minLo = npRowLo(r);
+          if (npRowHi(r) > g.maxHi) g.maxHi = npRowHi(r);
+          var dv = idx.DATES[npRowDate(r)] || 0;
+          if (dv > g.date) g.date = dv;
+        });
+      });
+      groups.sort(function (a, b) {
+        if (a.minLo !== b.minLo) return a.minLo - b.minLo;
+        if (a.maxHi !== b.maxHi) return a.maxHi - b.maxHi;
+        var x = a.h.n, y = b.h.n;
+        return x < y ? -1 : x > y ? 1 : 0;
+      });
+      return groups;
+    }
+
+    function nonpayStats(rows) {
+      var n = rows.length;
+      if (!n) return null;
+      var mids = new Array(n), lo = Infinity, hi = -Infinity;
+      for (var i = 0; i < n; i++) {
+        var r = rows[i], a = npRowLo(r), b = npRowHi(r);
+        mids[i] = (a + b) / 2;
+        if (a < lo) lo = a;
+        if (b > hi) hi = b;
+      }
+      mids.sort(function (x, y) { return x - y; });
+      var med = n % 2 ? mids[(n - 1) / 2] : (mids[n / 2 - 1] + mids[n / 2]) / 2;
+      return { med: Math.round(med), lo: lo, hi: hi, n: n };
+    }
+
+    function nonpayCtaHtml() {
+      return '<div class="nonpay-cta-row">' +
+        '<button type="button" class="nonpay-cta-chip" data-nonpay-query="비급여">💉 비급여 가격 비교 →</button>' +
+        '<span class="nonpay-cta-eg">예: 대상포진·독감·도수치료</span>' +
+        '</div>';
+    }
+
+    function nonpaySummaryHtml(titleHtml, globalHref) {
+      return '<div class="nonpay-inline-summary">' +
+        '<p class="ni-title">' + titleHtml + '</p>' +
+        '<div class="ni-actions">' +
+          '<a class="ni-btn is-primary" href="' + esc(globalHref) + '">전국 비교 →</a>' +
+          '<a class="ni-btn" href="https://www.hira.or.kr/npay/index.do?pgmid=HIRAA030009000000" target="_blank" rel="noopener">심평원 의원급 →</a>' +
+        '</div>' +
+        '<p class="ni-note">공개 API(15001700) 병원급 이상 기준 · 실제 청구액은 병원 고지 우선</p>' +
+      '</div>';
+    }
+
+    function nonpayCardHtml(idx, g, itemName) {
+      var h = g.h;
+      var codesHtml = g.rows.map(function (r) {
+        var cname = (idx.CODES[r[1]] || [])[1] || '';
+        /* 세부 코드 이름이 항목명과 같으면(예: 도수치료) 이름을 두 번 쓰지 않고 금액만 보여 준다. */
+        if (normalize(cname).replace(/\s+/g, '') === normalize(itemName).replace(/\s+/g, '')) cname = '';
+        var lo = npRowLo(r), hi = npRowHi(r);
+        var amt = lo === hi ? nonpayWon(lo) : nonpayWon(lo) + '~' + nonpayWon(hi);
+        return '<span class="ni-code">' + (cname ? esc(cname) + ' ' : '') + '<b>' + esc(amt) + '</b></span>';
+      }).join('');
+      var q = ((h.sggu.indexOf(idx.regionLabel) === 0 ? '' : idx.regionLabel + ' ') + h.sggu + ' ' + h.n).trim();
+      var mapUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
+      return '<article class="nonpay-inline-card">' +
+        '<div class="ni-head"><h3>' + esc(h.n) + '</h3>' +
+          '<span class="ni-cl ' + NONPAY_CLS[h.cli % 7] + '">' + esc(h.cl) + '</span></div>' +
+        '<p class="ni-meta">' + esc(idx.regionLabel) + ' ' + esc(h.sggu) + '</p>' +
+        '<p class="ni-price"><span class="ni-item">💉 ' + esc(itemName) + '</span>' + codesHtml + '</p>' +
+        '<div class="ni-foot"><span class="ni-date">' + nonpayDate(g.date) + ' 신고</span>' +
+          '<a class="ni-map" href="' + esc(mapUrl) + '" target="_blank" rel="noopener">🗺️ 네이버 지도</a></div>' +
+      '</article>';
+    }
+
+    function nonpayPillsHtml(idx, items, plan) {
+      var district = state.district && state.district !== 'all' ? state.district : '';
+      var html = '';
+      function pill(it) {
+        var hseen = {}, n = 0;
+        var rows = it.r || [];
+        for (var i = 0; i < rows.length; i++) {
+          var hi = rows[i][0], h = idx.H[hi];
+          if (!npHospInRegion(idx, h)) continue;
+          if (district && idx.sgguToDistrict[h.gi] !== district) continue;
+          if (hseen[hi]) continue;
+          hseen[hi] = 1; n++;
+        }
+        var on = state.query && normalize(state.query) === normalize(it.n);
+        return '<button type="button" class="nonpay-inline-pill' + (on ? ' is-on' : '') + '" data-nonpay-pick="' + esc(it.n) + '">' +
+          esc(it.n) + ' <b>' + nonpayFmt(n) + '곳</b></button>';
+      }
+      if (plan.kind === 'catalog') {
+        idx.groups.forEach(function (grp) {
+          if (!grp.items.length) return;
+          html += '<div class="nonpay-inline-group"><p class="np-group-t">' + (NONPAY_GROUP_ICON[grp.g] || '·') + ' ' + esc(grp.g) +
+            ' <span>' + grp.items.length + '</span></p><div class="nonpay-inline-pills">' +
+            grp.items.map(pill).join('') + '</div></div>';
+        });
+      } else {
+        html += '<div class="nonpay-inline-pills">' + items.map(pill).join('') + '</div>';
+      }
+      return html;
+    }
+
+    function renderNonpay(plan) {
+      if (!resultArea) return;
+      if (plan.kind === 'pending') {
+        if (countEl) countEl.textContent = '비급여 가격 불러오는 중…';
+        resultArea.innerHTML = '<div class="loading-state" role="status">⏳ 비급여 가격 데이터 불러오는 중…</div>';
+        ensureNonpayLoaded(function (ok) {
+          if (!ok) showToast('비급여 가격 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+          if (TAB_MAP[state.tab] && TAB_MAP[state.tab].kind === 'medical') {
+            renderDistrictChips();
+            renderChips();
+            renderResults();
+          }
+        });
+        return;
+      }
+      var idx = nonpayIndex();
+      if (!idx) return;
+      var regionLabel = idx.regionLabel;
+      var district = state.district && state.district !== 'all' ? state.district : '';
+      var scopeLabel = regionLabel + (district ? ' ' + district : '');
+      var globalHref = '../nonpay/';
+      var html = '';
+
+      if (plan.kind === 'catalog' || plan.kind === 'pills') {
+        var items = npPlanItems(idx, plan);
+        if (plan.kind === 'pills') globalHref = '../nonpay/?q=' + encodeURIComponent(state.query || '');
+        if (countEl) countEl.textContent = '비급여 항목 ' + items.length + '개' + (district ? ' · ' + district : '');
+        html += '<section class="nonpay-inline" aria-label="비급여 항목 선택">';
+        html += nonpaySummaryHtml('💉 <b>비급여 가격</b> · ' + esc(scopeLabel) + (plan.kind === 'catalog' ? ' · 항목을 고르세요' : ' · ' + items.length + '개 항목'), globalHref);
+        html += nonpayPillsHtml(idx, items, plan);
+        html += '</section>';
+        resultArea.innerHTML = html;
+        return;
+      }
+
+      var it = plan.item;
+      var restToks = plan.restToks || [];
+      var groups = nonpayHospitalGroups(idx, [it], { restToks: restToks });
+      var allRows = [];
+      groups.forEach(function (g) { allRows = allRows.concat(g.rows); });
+      var stt = nonpayStats(allRows);
+      globalHref = '../nonpay/?q=' + encodeURIComponent(it.n);
+
+      if (countEl) {
+        countEl.textContent = '비급여 ' + nonpayFmt(groups.length) + '곳 · ' + nonpayFmt(allRows.length) + '건 · 가격 낮은순' + (district ? ' · ' + district : '');
+      }
+
+      var title = '💉 <b>' + esc(it.n) + '</b> 비급여 · ' + esc(scopeLabel) + ' ' + nonpayFmt(groups.length) + '곳 (' + nonpayFmt(allRows.length) + '건)' +
+        (stt ? ' · 중간값 ' + nonpayFmt(stt.med) + '원' : '');
+      html += '<section class="nonpay-inline" aria-label="' + esc(it.n) + ' 비급여 가격 검색 결과">';
+      html += nonpaySummaryHtml(title, globalHref);
+
+      if (!groups.length) {
+        html += '<div class="nonpay-inline-empty">' +
+          (district ? '‘' + esc(scopeLabel) + '’에는 ‘' + esc(it.n) + '’ 비급여 신고 병원이 없어요.' : '‘' + esc(it.n) + '’ 비급여 신고 병원이 없어요.') +
+          (district ? '<br><button type="button" data-nonpay-alldistrict="1">전체 지역 보기</button>' : '') +
+          '<br><button type="button" data-nonpay-open="' + esc(it.n) + '">전국 비교 페이지에서 보기 →</button>' +
+          '</div>';
+        html += '</section>';
+        resultArea.innerHTML = html;
+        return;
+      }
+
+      var sig = [idx.regionId, state.query, state.district, it.id].join('|');
+      if (sig !== nonpayPageSig) { nonpayPageSig = sig; nonpayLimit = 50; }
+      var shown = groups.slice(0, nonpayLimit);
+      html += '<div class="nonpay-inline-list">';
+      for (var m = 0; m < shown.length; m++) html += nonpayCardHtml(idx, shown[m], it.n);
+      html += '</div>';
+      if (groups.length > shown.length) {
+        html += '<p class="nonpay-inline-moreinfo">전체 ' + nonpayFmt(groups.length) + '곳 중 ' + nonpayFmt(shown.length) + '곳 표시 중</p>' +
+          '<button type="button" class="nonpay-inline-more" data-nonpay-more="1">더 보기 (' + nonpayFmt(Math.min(50, groups.length - shown.length)) + '곳 더 · 남은 ' + nonpayFmt(groups.length - shown.length) + '곳)</button>';
+      }
+      html += '</section>';
+      resultArea.innerHTML = html;
     }
 
     /* ----- 병원·약국 탭 (기존 심평원·E-Gen 병원·약국 + 탭을 열 때 lazy-load 하는 전국 병·의원) ----- */
@@ -4597,9 +5066,14 @@
       var tabDef = TAB_MAP[state.tab];
       if (EXTRA_KINDS[tabDef.kind] && (!data.tabs || !data.tabs[tabDef.kind])) return;
       var q = normalize(state.query);
+      var npPlan = tabDef.kind === 'medical' ? nonpayPlan() : null;
+      if (toolbar) toolbar.classList.toggle('is-nonpay', !!npPlan);
       if (tabDef.kind === 'play') renderPlay(tabDef, q);
       else if (tabDef.kind === 'food') renderFood(tabDef, q);
-      else if (tabDef.kind === 'medical') renderMedical(tabDef, q);
+      else if (tabDef.kind === 'medical') {
+        if (npPlan) renderNonpay(npPlan);
+        else renderMedical(tabDef, q);
+      }
       else if (tabDef.kind === 'parking') renderParking(tabDef, q);
       else if (tabDef.kind === 'park') renderPark(tabDef, q);
       else if (tabDef.kind === 'library') renderLibrary(tabDef, q);
@@ -4614,6 +5088,18 @@
     /* ----- 이벤트 (한 번만 등록) ----- */
     if (chipsEl) {
       chipsEl.addEventListener('click', function (event) {
+        /* 💉 비급여 가격 비교 안내 칩 → 검색창에 '비급여'를 넣고 비급여 항목 고르기 */
+        var npBtn = event.target.closest ? event.target.closest('[data-nonpay-query]') : null;
+        if (npBtn) {
+          var npq = npBtn.getAttribute('data-nonpay-query') || '';
+          if (searchInput) searchInput.value = npq;
+          state.query = npq;
+          nonpayLimit = 50;
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+          return;
+        }
         var chip = event.target.closest ? event.target.closest('.chip') : null;
         if (!chip) return;
         var group = chip.getAttribute('data-filter-group');
@@ -4742,6 +5228,40 @@
 
     if (resultArea) {
       resultArea.addEventListener('click', function (event) {
+        /* 💉 비급여 검색: 항목 고르기 · 더 보기 · 전체 지역 보기 · 전국 비교 페이지 */
+        var npPick = event.target.closest ? event.target.closest('[data-nonpay-pick]') : null;
+        if (npPick) {
+          var npItem = npPick.getAttribute('data-nonpay-pick') || '';
+          if (searchInput) searchInput.value = npItem;
+          state.query = npItem;
+          nonpayLimit = 50;
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+          scrollToToolbar();
+          return;
+        }
+        var npMore = event.target.closest ? event.target.closest('[data-nonpay-more]') : null;
+        if (npMore) {
+          nonpayLimit += 50;
+          renderResults();
+          return;
+        }
+        var npAllDist = event.target.closest ? event.target.closest('[data-nonpay-alldistrict]') : null;
+        if (npAllDist) {
+          state.district = 'all';
+          renderDistrictChips();
+          updateOpenNowStat();
+          renderChips();
+          renderResults();
+          syncDistrictUrl();
+          return;
+        }
+        var npOpen = event.target.closest ? event.target.closest('[data-nonpay-open]') : null;
+        if (npOpen) {
+          window.open('../nonpay/?q=' + encodeURIComponent(npOpen.getAttribute('data-nonpay-open') || ''), '_blank', 'noopener');
+          return;
+        }
         /* 카드의 '📍 이 장소 기준 가까운 순' — GPS 없이도 그 장소를 기준점으로 거리 정렬 */
         var nearBaseBtn = event.target.closest ? event.target.closest('[data-near-lat]') : null;
         if (nearBaseBtn) {

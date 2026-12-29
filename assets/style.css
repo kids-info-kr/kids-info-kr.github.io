@@ -6395,3 +6395,287 @@ body.rs-open { overflow: hidden; }
 .mart-badge.is-mkt-next { background: var(--bg-soft); color: var(--ink-soft); }
 .mart-badge.is-mkt-daily { background: #FFF1D8; color: var(--honey-deep); }
 .mkt-fac { font-style: normal; font-size: 0.92em; }
+
+/* ==========================================================================
+   💉 비급여 가격 인라인 검색 (병원·약국 탭 · 2026-12-29 np1)
+   .nonpay-inline-* · .nonpay-cta-* 만 사용하는 범위 한정 스타일
+   ========================================================================== */
+.toolbar.is-nonpay .nearby-toggle { display: none; }
+/* 💉 비급여 모드에서는 카드 📋·지도 안내문이 필요 없어 숨긴다. */
+.toolbar.is-nonpay .map-help-note { display: none; }
+
+.nonpay-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 1px;
+}
+.nonpay-cta-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 9px;
+  border: 1.5px solid #F3B7A5;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nonpay-cta-chip:active { transform: translateY(1px); }
+.nonpay-cta-eg {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+
+.nonpay-inline { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
+.nonpay-inline-summary {
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFF2E8, #FFE8E0);
+  border: 1px solid var(--line-strong);
+  padding: 9px 12px 10px;
+}
+.nonpay-inline-summary .ni-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--brand-dark);
+}
+.nonpay-inline-summary .ni-title b { color: var(--ink); font-weight: 900; }
+.nonpay-inline-summary .ni-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.nonpay-inline-summary .ni-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nonpay-inline-summary .ni-btn.is-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(242, 107, 78, 0.22);
+}
+.nonpay-inline-summary .ni-note {
+  margin: 6px 0 0;
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.nonpay-inline-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  min-width: 0;
+}
+.nonpay-inline-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 9px 11px;
+  box-shadow: var(--shadow-sm);
+}
+.nonpay-inline-card .ni-head { display: flex; align-items: flex-start; gap: 6px; }
+.nonpay-inline-card .ni-head h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.nonpay-inline-card .ni-cl {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.61rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.np-cl-0 { background: #FFE8E0; color: #D9553A; }
+.np-cl-1 { background: #FFF1D8; color: #B8751A; }
+.np-cl-2 { background: #E4F1FB; color: #2C6B9B; }
+.np-cl-3 { background: #DFF4EE; color: #1F7F6C; }
+.np-cl-4 { background: #FCE7EF; color: #A94569; }
+.np-cl-5 { background: #ECE8FD; color: #5643A8; }
+.np-cl-6 { background: #E8F0E0; color: #4A6B2C; }
+.nonpay-inline-card .ni-meta {
+  margin: 2px 0 0;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.nonpay-inline-card .ni-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 5px;
+  margin: 4px 0 0;
+  line-height: 1.3;
+}
+.nonpay-inline-card .ni-item {
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+.nonpay-inline-card .ni-code {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: #7A3A2A;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.nonpay-inline-card .ni-code b {
+  font-size: 0.77rem;
+  font-weight: 900;
+  color: var(--brand-dark);
+  font-variant-numeric: tabular-nums;
+}
+.nonpay-inline-card .ni-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+.nonpay-inline-card .ni-date { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+.nonpay-inline-card .ni-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mint-deep);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nonpay-inline-moreinfo {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.nonpay-inline-more {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.nonpay-inline-more:active { transform: translateY(1px); }
+
+.nonpay-inline-group { margin-top: 2px; }
+.nonpay-inline-group .np-group-t {
+  margin: 0 0 5px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.nonpay-inline-group .np-group-t span { margin-left: 3px; font-size: 0.64rem; font-weight: 700; color: var(--muted); }
+.nonpay-inline-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.nonpay-inline-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.nonpay-inline-pill b { font-size: 0.63rem; font-weight: 800; color: var(--muted); }
+.nonpay-inline-pill.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.nonpay-inline-pill.is-on b { color: rgba(255, 255, 255, 0.88); }
+.nonpay-inline-empty {
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: var(--bg-soft);
+  text-align: center;
+  font-size: 0.79rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.nonpay-inline-empty button {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-dark);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (min-width: 720px) {
+  .nonpay-inline-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
