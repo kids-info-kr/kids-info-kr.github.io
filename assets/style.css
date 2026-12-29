@@ -1556,49 +1556,51 @@ img {
   box-shadow: inset 0 0 0 1px rgba(47, 158, 136, 0.32);
 }
 
-/* ✨ 카드 상단 제목 1줄 풀폭 (2026-12-27)
-   — 1줄: 왼쪽 메타(영도구 · 조개요리) + 오른쪽 배지(🍽️ 맛집 · Blog+영수증 2,000↑)를
-     같은 줄 가운데 정렬(align-items: center)로 나란히,
-     2줄: 제목(태종대 욜로조개구이)이 카드 가로 폭 100%(grid-column: 1 / -1)로 쭉 펴서
-     배지 때문에 좁은 칸에 갇혀 2줄로 꺾이지 않는다.
-   .info-card-title 을 display: contents 로 풀어 메타·제목·부제가 그리드의 직접 자식이 된다
+/* ✨ 카드 상단 제목 1줄 풀폭 (2026-12-27 → 2026-12-29 tp3 flex-wrap 전환)
+   — 1줄: 왼쪽 메타(영도구 · 조개요리) + 오른쪽 배지(🍽️ 맛집 · Blog+영수증 2,000↑)가
+     한 줄에 들어가면 가운데 정렬로 나란히 — 메타(flex-grow 1)가 남는 공간을 채워
+     배지 묶음을 오른쪽 끝으로 민다.
+   — 배지가 3~4개로 길어 한 줄에 안 들어가면(🎡 놀이공원·테마파크 · 👶 영유아 편의 · ♿ 무장애 등)
+     배지 묶음이 통째로 다음 줄로 내려가 왼쪽부터 줄바꿈하고, 메타는 1줄 전체 폭을 그대로 쓴다
+     (2026-12-29: 롯데월드 어드벤처에서 그리드 1fr 칸이 0폭으로 찌그러져
+      '송파구 · 관광지 · 테마파크'가 1글자씩 세로로 깨지던 문제 수정).
+   — 제목(h3)·부제(.info-sub)는 flex-basis 100%로 항상 자기 줄 전체 폭.
+   .info-card-title 을 display: contents 로 풀어 메타·제목·부제가 flex 직접 자식이 된다
    (전 탭 카드 마크업은 그대로 두고 CSS 만으로 적용). */
 .info-card-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
   margin-bottom: 10px;
 }
 
 .info-card-head > .info-card-title > .info-meta {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
+  order: 1;
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
 }
 
 .info-card-head > .info-card-title > h3 {
-  grid-column: 1 / -1;
-  grid-row: 2;
+  order: 3;
+  flex: 0 0 100%;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .info-card-head > .info-card-title > .info-sub {
-  grid-column: 1 / -1;
-  grid-row: 3;
+  order: 4;
+  flex: 0 0 100%;
   min-width: 0;
 }
 
-/* 1줄 오른쪽 배지 묶음 — 가운데 정렬로 메타와 같은 높이에, 넘치면 오른쪽 정렬로 줄바꿈 */
+/* 배지 묶음 — 메타와 한 줄에 들어가면 오른쪽 끝에 붙고,
+   한 줄에 안 들어가면 통째로 다음 줄로 내려가 왼쪽부터 줄바꿈(flex-wrap)한다. */
 .info-card-head > .badge-stack {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  justify-self: end;
-  justify-content: flex-end;
+  order: 2;
+  flex: 0 1 auto;
+  justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
 }
