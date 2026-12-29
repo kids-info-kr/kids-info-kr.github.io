@@ -816,7 +816,16 @@ body[data-page="map"] .site-header {
   cursor: pointer;
 }
 
+.mp-cs-subrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .mp-cs-sub {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 10px;
   font-weight: 700;
   color: var(--muted);
@@ -824,6 +833,85 @@ body[data-page="map"] .site-header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 방문 시간 선택 칩 — 글자는 24시간제 HH:MM(미설정 '🕒 시간'), 위에 투명한 native time input을 덮어 탭하면 바로 시간 선택 */
+.mp-cs-time {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mp-cs-time.is-set {
+  border-style: solid;
+  border-color: #FFD3C6;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.mp-cs-time:focus-within {
+  box-shadow: 0 0 0 2px rgba(242, 107, 78, 0.22);
+}
+
+.mp-cs-timeface {
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-cs-timeface b {
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.mp-cs-timein {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* iOS 입력 확대 방지 */
+}
+
+.mp-cs-timex {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mp-cs-timex[hidden] {
+  display: none;
 }
 
 .mp-cs-ops {
@@ -1020,6 +1108,8 @@ body[data-page="map"] .site-header {
   .mp-sheet-acts { gap: 4px; }
   .mp-btn { font-size: 10px; }
   .mp-cs-ops button { width: 24px; height: 24px; }
+  .mp-cs-time { height: 23px; padding: 0 6px; font-size: 9.5px; }
+  .mp-cs-timex { width: 19px; height: 19px; }
 }
 
 @media (min-width: 720px) {

@@ -5,8 +5,8 @@
      (API 키 0원)
    · 데이터: 기존 assets/data/<region>.js · <region>_extra.js · traditional_markets.js 를
      읽기만 해서 좌표(lat/lng)가 있는 장소를 마커로 표시한다 (기존 파일 수정 없음)
-   · 내 코스: localStorage 저장 · 순서 변경 · 삭제 · 지도 위 번호 마커 + 점선 경로
-     · 텍스트/링크 복사(URL ?c= 초단축 · 기존 ?course= 긴 링크도 계속 복원)
+   · 내 코스: localStorage 저장 · 순서 변경 · 삭제 · 방문 시간(선택, time: "HH:MM") · 지도 위 번호 마커 + 점선 경로
+     · 텍스트/링크 복사(URL ?c= 초단축 · 기존 ?course= 긴 링크도 계속 복원 · 시간은 ?c= 세 번째 토큰)
    ========================================================================== */
 (function () {
   'use strict';
@@ -153,6 +153,25 @@
     return String(x || '').replace(/[^0-9]/g, '');
   }
 
+  /* ---------------- 방문 시간 (선택) — 24시간제 "HH:MM" ---------------- */
+  function normTime(v) {
+    var m = String(v == null ? '' : v).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return '';
+    var h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return '';
+    return (h < 10 ? '0' + h : String(h)) + ':' + (mi < 10 ? '0' + mi : String(mi));
+  }
+  function timeToMin(v) {
+    var s = normTime(v);
+    return s ? (+s.slice(0, 2)) * 60 + (+s.slice(3, 5)) : -1;
+  }
+  function minToTime(n) {
+    n = +n;
+    if (!isFinite(n) || n < 0 || n > 1439) return '';
+    var h = Math.floor(n / 60), mi = n % 60;
+    return (h < 10 ? '0' + h : String(h)) + ':' + (mi < 10 ? '0' + mi : String(mi));
+  }
+
   /* ---------------- 저장소 ---------------- */
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -178,6 +197,8 @@
       }).map(function (x) {
         x.key = x.key || placeKey(x.r, x.c, x.lat, x.lng, x.n);
         x.rn = x.rn || regionName(x.r);
+        var tt = normTime(x.time);
+        if (tt) x.time = tt; else delete x.time;
         return x;
       });
     } catch (e) { return []; }
@@ -195,7 +216,10 @@
   }
   function courseCode() {
     var arr = course.map(function (c) {
-      return [c.r, c.c, c.lat, c.lng, c.n, c.a || '', c.d || ''];
+      var row = [c.r, c.c, c.lat, c.lng, c.n, c.a || '', c.d || ''];
+      var tt = normTime(c.time);
+      if (tt) row.push(tt); /* 8번째 값 = 방문 시간(선택) — 예전 7개짜리 링크와 그대로 호환 */
+      return row;
     });
     return b64enc(JSON.stringify(arr));
   }
@@ -212,22 +236,26 @@
         if (!isFinite(lat) || !isFinite(lng) || !validLL(lat, lng)) continue;
         var rid = String(a[0] || ''), cid = String(a[1] || ''), n = String(a[4] || '');
         if (!rid || !cid || !n) continue;
-        out.push({
+        var item = {
           key: placeKey(rid, cid, lat, lng, n),
           r: rid, rn: regionName(rid), c: cid, n: n,
           a: String(a[5] || ''), d: String(a[6] || ''),
           lat: lat, lng: lng
-        });
+        };
+        var tt = normTime(a[7]);
+        if (tt) item.time = tt;
+        out.push(item);
       }
       return out.length ? out : null;
     } catch (e) { return null; }
   }
   /* ---------------- ?c= 초단축 코스 코드 ----------------
-     형식: <지역2글자>.<카테고리1글자><lat36>,<lng36>.<카테고리1글자><Δlat36>,<Δlng36>...
+     형식: <지역2글자>.<카테고리1글자><lat36>,<lng36>[,<시간36>].<카테고리1글자><Δlat36>,<Δlng36>[,<시간36>]...
        · 좌표는 1e-5도 정수(약 1.1m)를 36진수로. 같은 지역 묶음의 첫 곳은 절대좌표, 뒤는 직전 곳과의 차이(Δ, 음수는 '-') → 짧아짐
        · 지역이 바뀌면 '.' + 새 지역2글자 토큰
+       · 세 번째 토큰(선택) = 방문 시간을 자정부터 분으로 바꾼 값의 36진수(11:30 = 690 = 'j6'). 없으면 시간 없음 → 예전 2토큰 코드와 100% 동일
        · URL-safe 문자만 써서 % 인코딩 팽창 0
-       · 예) cn.f2m1x,1zp5z.c-1v,-1b... */
+       · 예) cn.f2m1x,1zp5z.c-1v,-1b...  /  cn.f26su6,7j10z,j6.c-v,-1b */
   function encSigned36(n) {
     return (n < 0 ? '-' : '') + Math.abs(n).toString(36);
   }
@@ -248,15 +276,17 @@
       var lat = +c.lat, lng = +c.lng;
       if (!isFinite(lat) || !isFinite(lng)) return '';
       var latI = Math.round(lat * 1e5), lngI = Math.round(lng * 1e5);
+      var tm = timeToMin(c.time);
+      var tpart = tm >= 0 ? (',' + tm.toString(36)) : ''; /* 시간 있는 항목만 ,j6 같은 세 번째 토큰 */
       if (c.r !== prevR) {
         out.push(rc);
         fresh = true;
       }
       if (fresh) {
-        out.push(cc + latI.toString(36) + ',' + lngI.toString(36));
+        out.push(cc + latI.toString(36) + ',' + lngI.toString(36) + tpart);
         fresh = false;
       } else {
-        out.push(cc + encSigned36(latI - prevLatI) + ',' + encSigned36(lngI - prevLngI));
+        out.push(cc + encSigned36(latI - prevLatI) + ',' + encSigned36(lngI - prevLngI) + tpart);
       }
       prevR = c.r; prevLatI = latI; prevLngI = lngI;
     }
@@ -279,7 +309,7 @@
       var cc = t.charAt(0);
       var cid = CAT_BY_CODE[cc] || CAT_BY_CODE[cc.toLowerCase()];
       var parts = t.slice(1).split(',');
-      if (!cid || parts.length !== 2) continue;
+      if (!cid || (parts.length !== 2 && parts.length !== 3)) continue;
       var latI, lngI;
       if (fresh) {
         latI = parseInt(parts[0], 36);
@@ -291,7 +321,12 @@
       if (!isFinite(latI) || !isFinite(lngI)) continue;
       var lat = latI / 1e5, lng = lngI / 1e5;
       if (!validLL(lat, lng)) continue;
-      out.push({ r: rid, rn: regionName(rid), c: cid, lat: lat, lng: lng });
+      var item = { r: rid, rn: regionName(rid), c: cid, lat: lat, lng: lng };
+      if (parts.length === 3 && /^[0-9a-z]+$/i.test(parts[2])) {
+        var tt = minToTime(parseInt(parts[2], 36)); /* 세 번째 토큰 = 방문 시간(분, 36진수) */
+        if (tt) item.time = tt;
+      }
+      out.push(item);
       prevLatI = latI; prevLngI = lngI; fresh = false;
     }
     return out.length ? out : null;
@@ -1059,6 +1094,14 @@
     saveCourse();
     afterCourseChange();
   }
+  function setCourseTime(i, v) {
+    var c = course[i];
+    if (!c) return;
+    var tt = normTime(v);
+    if (tt) c.time = tt; else delete c.time;
+    saveCourse();
+    refreshTimeRow(i);
+  }
   function clearCourse() {
     if (!course.length) return;
     course = [];
@@ -1141,11 +1184,19 @@
     for (var i = 0; i < course.length; i++) {
       var c = course[i];
       var subParts = [catLabel(c.c), c.rn || regionName(c.r), c.d].filter(Boolean);
-      html += '<div class="mp-cs-item">' +
+      var tt = normTime(c.time);
+      html += '<div class="mp-cs-item" data-i="' + i + '">' +
         '<span class="mp-cs-num">' + (i + 1) + '</span>' +
         '<div class="mp-cs-info">' +
           '<button type="button" class="mp-cs-name" data-go="' + i + '" title="' + esc(c.n) + '">' + esc(c.n) + '</button>' +
-          '<span class="mp-cs-sub">' + esc(subParts.join(' · ')) + '</span>' +
+          '<div class="mp-cs-subrow">' +
+            '<span class="mp-cs-sub">' + esc(subParts.join(' · ')) + '</span>' +
+            '<label class="mp-cs-time' + (tt ? ' is-set' : '') + '" title="방문 시간 선택">' +
+              '<input type="time" class="mp-cs-timein" data-time="' + i + '" value="' + esc(tt) + '" aria-label="' + (i + 1) + '번 장소 방문 시간 선택">' +
+              '<span class="mp-cs-timeface" aria-hidden="true">' + timeFace(tt) + '</span>' +
+            '</label>' +
+            '<button type="button" class="mp-cs-timex" data-act="timeclr" data-i="' + i + '" aria-label="방문 시간 지우기"' + (tt ? '' : ' hidden') + '>✕</button>' +
+          '</div>' +
         '</div>' +
         '<div class="mp-cs-ops">' +
           '<button type="button" data-act="up" data-i="' + i + '" aria-label="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -1159,6 +1210,27 @@
       }
     }
     courseList.innerHTML = html;
+  }
+
+  function timeFace(tt) {
+    return tt ? '🕒 <b>' + esc(tt) + '</b>' : '🕒 시간';
+  }
+
+  /* 시간이 바뀐 항목만 그 자리에서 고친다(시트를 다시 그리지 않아 스크롤 위치 유지) */
+  function refreshTimeRow(i) {
+    var c = course[i];
+    if (!c) return;
+    var row = courseList.querySelector('.mp-cs-item[data-i="' + i + '"]');
+    if (!row) return;
+    var tt = normTime(c.time);
+    var lab = row.querySelector('.mp-cs-time');
+    var face = row.querySelector('.mp-cs-timeface');
+    var inp = row.querySelector('.mp-cs-timein');
+    var xbtn = row.querySelector('.mp-cs-timex');
+    if (lab) lab.classList.toggle('is-set', !!tt);
+    if (face) face.innerHTML = timeFace(tt);
+    if (inp && inp.value !== tt) inp.value = tt;
+    if (xbtn) xbtn.hidden = !tt;
   }
 
   function clearArmed(on) {
@@ -1214,7 +1286,8 @@
     for (var i = 0; i < course.length; i++) {
       var c = course[i];
       var where = [catLabel(c.c), c.rn || regionName(c.r), c.d].filter(Boolean).join(' · ');
-      lines.push((i + 1) + '. ' + c.n + ' (' + where + ')' + (c.a ? ' — ' + c.a : ''));
+      var tt = normTime(c.time);
+      lines.push((i + 1) + '. ' + (tt ? tt + ' ' : '') + c.n + ' (' + where + ')' + (c.a ? ' — ' + c.a : ''));
     }
     if (course.length > 1) lines.push('직선거리 합계 약 ' + fmtKm(courseTotalKm()));
     lines.push('🗺️ ' + shareUrl());
@@ -1433,6 +1506,12 @@
 
     courseList.addEventListener('click', function (e) {
       var t = e.target;
+      if (t && t.classList && t.classList.contains('mp-cs-timein')) {
+        /* 마우스에서는 시계 아이콘을 누르지 않아도 바로 시간 선택창이 뜨게 */
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if (!coarse && t.showPicker) { try { t.showPicker(); } catch (err) {} }
+        return;
+      }
       var go = t.closest ? t.closest('.mp-cs-name') : null;
       if (go) {
         var gi = +go.getAttribute('data-go');
@@ -1448,6 +1527,13 @@
       if (act === 'up') moveCourse(idx, -1);
       else if (act === 'down') moveCourse(idx, 1);
       else if (act === 'del' && course[idx]) removeFromCourse(course[idx].key);
+      else if (act === 'timeclr' && course[idx]) setCourseTime(idx, '');
+    });
+    courseList.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('mp-cs-timein')) return;
+      var idx = +t.getAttribute('data-time');
+      if (course[idx]) setCourseTime(idx, t.value);
     });
 
     courseClearBtn.addEventListener('click', function () {
@@ -1544,11 +1630,14 @@
   /* ---------------- ?c= 초단축 공유 코스 복원 ---------------- */
   function shortPlace(it, i, total) {
     var nm = total > 1 ? '코스 장소 ' + (i + 1) : '코스 장소';
-    return {
+    var o = {
       key: placeKey(it.r, it.c, it.lat, it.lng, nm),
       r: it.r, rn: regionName(it.r), c: it.c, n: nm,
       a: '', d: '', lat: it.lat, lng: it.lng
     };
+    var tt = normTime(it.time);
+    if (tt) o.time = tt;
+    return o;
   }
   function nearestCoursePlace(rid, cat, lat, lng) {
     var rc = regionCache[rid];
@@ -1580,8 +1669,14 @@
       for (var j = 0; j < shortList.length; j++) {
         var item = shortList[j];
         var hit = nearestCoursePlace(item.r, item.c, item.lat, item.lng);
-        if (hit) out.push(compactOf(hit));
-        else out.push(shortPlace(item, j, shortList.length));
+        var tt = normTime(item.time);
+        if (hit) {
+          var cp = compactOf(hit);
+          if (tt) cp.time = tt;
+          out.push(cp);
+        } else {
+          out.push(shortPlace(item, j, shortList.length));
+        }
       }
       course = out;
       saveCourse();
