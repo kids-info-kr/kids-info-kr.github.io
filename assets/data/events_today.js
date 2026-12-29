@@ -2,7 +2,7 @@
    오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-29 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
-   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|benefit) · title
+   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|theme|benefit) · title
               condition(핵심 조건 1~2줄) · startDate · endDate(YYYY-MM-DD)
               where(참여 채널 강조: 앱·매장·홈페이지 등) · url(공식 또는 보도 출처) · source(출처 이름)
    · 기간·조건은 행사 진행처 사정으로 바뀔 수 있다. 새로 확인한 날짜는
@@ -620,6 +620,188 @@ window.EVENTS_TODAY = {
       where: "💬 카카오톡 채널 쿠폰",
       url: 'https://pf.kakao.com/_dsxmxad/coupons/1058959',
       source: '카카오톡 채널'
+    },
+
+    /* ── 🎢 테마파크 ─────────────────────────────────────────────── */
+    {
+      id: 'seoulland-kt-1plus1',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: 'KT멤버십 1+1 — 본인·동반 1인 각 15,000원',
+      condition: '종일권·야간권 각 15,000원(정상 45,000~52,000원) · 매표소에 KT 멤버십 카드·모바일 바코드 제시 + 본인 결제 · 캡처 불가 · 타 할인 중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🎟️ 현장 매표소 · 📱 KT 멤버십",
+      url: 'https://seoulland.co.kr/promotions/386',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'seoulland-senior-pass',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: '[60세 이상] 온 가족 겨울 힐링 패스 — 본인·어린이 최대 4명 각 12,000원',
+      condition: '만 60세 이상 본인 12,000원 + 동반 어린이 최대 4명 각 12,000원 · 추가 어른 31,200·청소년 27,600원 · 현장 신분증 확인 · 타 할인 중복 불가',
+      startDate: '2026-12-18',
+      endDate: '2027-02-28',
+      where: "🎟️ 현장 매표소 · 🪪 신분증 지참",
+      url: 'https://seoulland.co.kr/promotions/445',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'seoulland-card-pay',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: '카드·페이 할인 — 신한·삼성 실적 무관 종일 21,900원',
+      condition: '신한·삼성 실적 무관 본인+동반 1인 종일 21,900·야간 19,900원 · 제휴 실적 충족 본인 20,800원 · 네이버페이 현장 50%(26,000원) · 롯데카드 40% · ※ 쿠팡·공구 9,900원은 야간권 기준',
+      startDate: '2026-12-01',
+      endDate: '2027-01-31',
+      where: "🎟️ 온라인 예매 · 현장 매표소",
+      url: 'https://seoulland.co.kr/promotions/443',
+      source: '서울랜드·신한카드 공식'
+    },
+    {
+      id: 'seoulland-preschool',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: '미취학 어린이 20,900원 — 카카오채널 친구 추가',
+      condition: '36개월~초등 입학 전 미취학 어린이 종일 평일 20,900·주말 21,500원 · 서울랜드 카카오채널 팔로우 + 증빙서류 · 야간 17,900·18,500원 · 타 할인 중복 불가',
+      startDate: '2026-11-01',
+      endDate: '2026-12-31',
+      where: "🎟️ 현장 매표소 · 💬 카카오채널",
+      url: 'https://seoulland.co.kr/promotions/436',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'everland-card-50',
+      brand: '에버랜드',
+      cat: 'theme',
+      title: '제휴카드 최대 50% — 12월 1+1 더블할인 27,500원',
+      condition: '12월 본인+동반 1인 각 27,500원(원플러스원 더블할인) · 1~2월 최대 50% 27,500원부터 · BC·KB·NH·신한·현대·삼성·씨티·우리·하나 제휴카드 · 카드 명의자 본인 결제 · 타 할인 중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2027-02-28',
+      where: "🎟️ 스마트예약 · 현장 매표소",
+      url: 'https://www.everland.com/everland/promotion/discount-info',
+      source: '에버랜드 공식 제휴사 혜택'
+    },
+    {
+      id: 'everland-telecom',
+      brand: '에버랜드',
+      cat: 'theme',
+      title: '통신사 멤버십 — 1~2월 KT 최대 50%, 12월 3사 40%',
+      condition: '1~2월 KT멤버십 현장 50% 22,500원부터 · SKT·LG U+ 40% 27,000원부터 · 12월은 SKT·KT·LG 40% 27,000원부터(~12/31) · SKT는 스마트예약 쿠폰 · 중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2027-02-28',
+      where: "🎟️ 현장 매표소 · 스마트예약",
+      url: 'https://www.everland.com/everland/promotion/discount-info',
+      source: '에버랜드 공식 제휴사 혜택'
+    },
+    {
+      id: 'lotteworld-dec-card',
+      brand: '롯데월드 어드벤처',
+      cat: 'theme',
+      title: '12월 제휴카드 최대 55% — 어른 1DAY 30,150원',
+      condition: '종합이용권 1DAY 어른 기준 온라인 30,150원 · 삼성카드 35,500원 · NH농협 35,500원 · KT 35,500원 · BC 33,500원 · 제휴카드 실적 충족·카드 명의자 본인·월 1회·타 할인 중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🎟️ 온라인 예매 · 현장 매표소",
+      url: 'https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3871',
+      source: '롯데월드 어드벤처 공식 이달의 혜택'
+    },
+    {
+      id: 'lotteworld-kakaopay',
+      brand: '롯데월드 어드벤처',
+      cat: 'theme',
+      title: '카카오페이 온라인 결제 — 어른 1DAY 32,900원 (1/10 입장까지)',
+      condition: '12월 중 예매 시 12/24~1/10 입장 · 어른 39,900→페이득 쿠폰 32,900원 · 청소년 27,900·어린이 22,900원 · 카카오페이 머니 한정·온라인 예매 전용·중복 불가',
+      startDate: '2026-12-24',
+      endDate: '2027-01-10',
+      where: "📱 카카오페이 온라인 예매",
+      url: 'https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3703',
+      source: '롯데월드 어드벤처 공식 이달의 혜택'
+    },
+    {
+      id: 'lotteworld-rocketpay',
+      brand: '롯데월드 어드벤처',
+      cat: 'theme',
+      title: '쿠팡 로켓페이 — 어른 1DAY 37,500원, 선착순 25,000원',
+      condition: '종합이용권 1DAY 어른 37,500·청소년 32,500·어린이 28,000원 · 선착순 4천명 1DAY 25,000원 · After4 어른 31,000원 · 온라인 전용·1회 1인 2매·중복 불가',
+      startDate: '2026-12-21',
+      endDate: '2027-03-31',
+      where: "📱 쿠팡·로켓페이 온라인 결제",
+      url: 'https://adventure.lotteworld.com/price/benefit/view?bnftSeq=3887',
+      source: '롯데월드 어드벤처 공식 이달의 혜택'
+    },
+    {
+      id: 'lotteworld-busan-card',
+      brand: '롯데월드 어드벤처 부산',
+      cat: 'theme',
+      title: '12월 제휴카드 최대 55% — 어른 1DAY 22,050원',
+      condition: '온라인 예매 본인 최대 55%(어른 22,050~23,500원)·동반 1인 30% 34,300원 · 현장 본인 50% 24,500원 · 롯데·신한·하나·BC·KB·NH·우리 실적 충족·월 1회·중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      where: "🎟️ 온라인 예매 · 현장 매표소",
+      url: 'https://adventurebusan.lotteworld.com/price/benefit/view?bnftSeq=1489',
+      source: '롯데월드 어드벤처 부산 공식 이달의 혜택'
+    },
+    {
+      id: 'lotteworld-busan-kakaopay',
+      brand: '롯데월드 어드벤처 부산',
+      cat: 'theme',
+      title: '카카오페이 온라인 — 어른 1DAY 21,900원 (1/10 입장까지)',
+      condition: '12월 중 예매 시 12/24~1/10 입장 · 어른 28,900→페이득 쿠폰 21,900원 · 청소년 17,900·어린이 14,900원 · 카카오페이 머니 한정·온라인 예매 전용·중복 불가',
+      startDate: '2026-12-24',
+      endDate: '2027-01-10',
+      where: "📱 카카오페이 온라인 예매",
+      url: 'https://adventurebusan.lotteworld.com/price/benefit/view?bnftSeq=1324',
+      source: '롯데월드 어드벤처 부산 공식 이달의 혜택'
+    },
+    {
+      id: 'legoland-online-20',
+      brand: '레고랜드 코리아',
+      cat: 'theme',
+      title: '1일 이용권 홈페이지 사전 구매 20% — 대인 32,000원',
+      condition: '정상가 40,000원 → 온라인 특가 32,000원 · 당일·현장 구매는 정상가 · 만 3세 미만 무료 · 1월은 금~일·1/1~3만 운영(10~17시), 1/4~7·11~14·18~21·25~28 휴장',
+      startDate: '2026-12-28',
+      endDate: '2027-03-14',
+      where: "🎟️ 공식 홈페이지 사전 구매",
+      url: 'https://www.legoland.kr/%ED%8C%8C%ED%81%AC%EC%9D%B4%EB%B2%A4%ED%8A%B8/%EC%9D%B4-%EC%8B%9C%EC%A6%8C-%EC%B6%95%EC%A0%9C%EC%9D%B4%EB%B2%A4%ED%8A%B8/winter-bricktacular/',
+      source: '레고랜드 코리아 공식'
+    },
+    {
+      id: 'eworld-magic-newyear',
+      brand: '이월드',
+      cat: 'theme',
+      title: '1월 매직뉴이어 — 자유이용권+핫팩 종일 27,900원',
+      condition: '1월 스마트예매 후 현장 매표소 결제 종일 27,900·야간 17,900원 · 12월 E-달의 혜택은 종일 28,900·야간 19,900원(~12/31) · 카드 할인 등 타 혜택 중복 불가',
+      startDate: '2026-12-01',
+      endDate: '2027-01-31',
+      where: "🎟️ 스마트예매 · 현장 매표소 결제",
+      url: 'https://eworld.kr/home/price/benefit/detail/340',
+      source: '이월드 공식 이달의 혜택'
+    },
+    {
+      id: 'gjw-preschool',
+      brand: '경주월드',
+      cat: 'theme',
+      title: '미취학 아동 현장 우대 — 아동 23,000원·어른 동반 32,000원',
+      condition: '미취학(36개월~7세) 23,000원(정상 39,000원) + 어른 동반 2인까지 각 32,000원 · 증빙서류 + 경주월드 인스타그램 팔로우 화면 제시 · 타 할인 중복 불가',
+      startDate: '2026-12-29',
+      endDate: '2027-01-31',
+      where: "🎟️ 현장 매표소 · 📷 인스타그램 팔로우",
+      url: 'https://www.gjw.co.kr/Contents/contents.php?cmsNo=DA0400%2Fview%2F404',
+      source: '경주월드 공식 우대혜택'
+    },
+    {
+      id: 'oworld-winter',
+      brand: '대전 오월드',
+      cat: 'theme',
+      title: '동절기 이용요금 할인 — 자유이용권 성인 17,000원',
+      condition: '온라인 예매 시 자유이용권 성인 17,000(정상 29,000)·청소년 14,000·어린이 11,000원 · 입장권 성인 6,000원 · 만 3세 미만 무료 · 12/1~2/28',
+      startDate: '2026-12-01',
+      endDate: '2027-02-28',
+      where: "🎟️ 온라인 예매 · 현장 매표소",
+      url: 'https://www.oworld.kr/newkfsweb/kfi/kfs/linkage/selectDccoLinkage.do?bbsIdx=25242&bbscd=9&menucd=916&mn=KFS_34_01_09_01',
+      source: '대전오월드 공식 공지'
     },
 
     /* ── 💰 금융·혜택 ────────────────────────────────────────────── */
