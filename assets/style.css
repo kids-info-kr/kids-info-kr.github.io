@@ -6604,6 +6604,29 @@ body.rs-open { overflow: hidden; }
   white-space: nowrap;
 }
 .nonpay-inline-codes { margin-top: 1px; }
+/* 💉 비급여 정렬 칩 1줄: 가격 낮은순 · 가격 높은순 · 📍 가까운 순 · 이름순 (360·320px 넘침 0) */
+.nonpay-inline-sort { display: flex; gap: 4px; min-width: 0; max-width: 100%; }
+.nonpay-sort-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 180px;
+  padding: 6px 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+}
+.nonpay-sort-btn.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.nonpay-sort-btn.is-loading { opacity: 0.55; }
+.nonpay-inline-card .ni-meta .near-badge { margin-left: 4px; padding: 0 6px 1px; font-size: 0.66rem; }
 .nonpay-inline-count {
   margin: 0;
   font-size: 0.7rem;

@@ -49,7 +49,7 @@
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261230np3">
+  <link rel="stylesheet" href="../assets/style.css?v=20261230ns1">
   <style>
     /* 🏥 병원·의원 비급여 가격 비교 (/nonpay/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
     .np-main { padding-bottom: 28px; }
@@ -126,7 +126,14 @@
 
     /* 필터·정렬 */
     .np-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .np-ctrl.is-single { grid-template-columns: 1fr; }
     .np-ctrl select { width: 100%; min-width: 0; height: 38px; padding: 0 8px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.79rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    /* 정렬 칩 1줄: 가격 낮은순 · 가격 높은순 · 📍 가까운 순 · 이름순 (360·320px 가로 넘침 0) */
+    .np-sortbar { display: flex; gap: 4px; margin-top: 6px; min-width: 0; }
+    .np-sbtn { flex: 1 1 0; min-width: 0; max-width: 180px; padding: 6px 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font: inherit; font-size: 0.68rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.045em; line-height: 1.25; white-space: nowrap; text-align: center; cursor: pointer; }
+    .np-sbtn.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .np-sbtn.is-loading { opacity: 0.55; }
+    .np-meta .np-dist { display: inline-block; margin-left: 4px; font-size: 0.68rem; font-weight: 800; color: var(--brand-dark); white-space: nowrap; }
     .np-codebar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
     .np-cc { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; line-height: 1.3; white-space: nowrap; }
     .np-cc b { margin-left: 2px; font-weight: 800; color: var(--muted); }
@@ -253,6 +260,8 @@
     </div>
   </footer>
 
+  <div class="toast" id="npToast" role="status" aria-live="polite"></div>
+
   <!-- 첫 로드에는 인덱스(≈6KB gz)만 — 항목 선택 시 hira_<항목>.js + 고른 시·도의 hira_dict_<시도>.js 를 지연 로드 -->
   <script src="../assets/data/nonpay/hira_index.js?v=20261230hi1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
@@ -317,6 +326,56 @@
     /* 상태: item = ITEMS 인덱스, sido = SIDO 인덱스(-1 전국), sggu = SGGU 인덱스(-1 전체), code = CODES 인덱스(-1), cl = CLS 인덱스(-1) */
     var ST = { q: '', item: null, sido: -1, sggu: -1, code: -1, cl: -1, sort: 'lo', limit: 50, ftoks: null };
     var parsed = { q: null };
+
+    /* ---------- 📍 내 위치 기준 거리 (허용한 기기에서만 브라우저 안에서 계산) ---------- */
+    var MY = null; /* { lat, lng } */
+    var SORT_LABEL = { lo: '가격 낮은순', hi: '가격 높은순', near: '📍 가까운 순', name: '이름순' };
+    function hasCoord(h) { return !!(h && typeof h[4] === 'number' && typeof h[5] === 'number' && isFinite(h[4]) && isFinite(h[5]) && (h[4] !== 0 || h[5] !== 0)); }
+    function distM(lat1, lng1, lat2, lng2) {
+      var R = 6371000, toRad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+    function fmtDist(m) {
+      if (m == null || !isFinite(m)) return '';
+      if (m < 1000) { var r10 = Math.max(10, Math.round(m / 10) * 10); if (r10 >= 1000) return '1.0km'; return r10 + 'm'; }
+      return (m / 1000).toFixed(1) + 'km';
+    }
+    function sortPos(n) { return (typeof n === 'number' && n > 0) ? n : Infinity; }
+    function cmpNum(a, b) { if (a === b) return 0; return a < b ? -1 : 1; }
+    function cmpName(a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }
+    function toast(msg) {
+      var el = document.getElementById('npToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('is-show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { el.classList.remove('is-show'); }, 3200);
+    }
+    function pickSort(v, btn) {
+      if (v === 'near') {
+        if (MY) { ST.sort = 'near'; ST.limit = 50; render(); toast('📍 내 위치 기준 가까운 순으로 정렬했어요.'); return; }
+        if (!navigator.geolocation) {
+          ST.sort = 'lo'; render();
+          toast('이 기기에서는 위치 정보를 사용할 수 없어요.');
+          return;
+        }
+        if (btn) btn.classList.add('is-loading');
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          MY = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          ST.sort = 'near'; ST.limit = 50;
+          render();
+          toast('📍 내 위치 기준 가까운 순으로 정렬했어요.');
+        }, function () {
+          ST.sort = 'lo'; ST.limit = 50;
+          render();
+          toast('위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.');
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+        return;
+      }
+      ST.sort = v; ST.limit = 50; render();
+    }
 
     var out = document.getElementById('npOut');
     var qIn = document.getElementById('npQ');
@@ -578,6 +637,7 @@
       groups.forEach(function (g) {
         var h = dict[g.d];
         g.name = h[0]; g.cl = h[1]; g.sggu = h[2]; g.tel = h[6];
+        g.dist = (MY && hasCoord(h)) ? distM(MY.lat, MY.lng, h[5], h[4]) : null;
         g.minLo = 0; g.maxHi = 0; g.date = 0;
         g.rows.sort(function (a, b) { return (rLo(a) - rLo(b)) || (rHi(a) - rHi(b)) || (a[2] - b[2]); });
         g.rows.forEach(function (r) {
@@ -593,10 +653,15 @@
       });
       var stt = statOfRows(allRows);
       var sort = ST.sort;
+      if (sort === 'near' && !MY) sort = 'lo';
       groups.sort(function (a, b) {
-        if (sort === 'lo') return (a.minLo - b.minLo) || (a.maxHi - b.maxHi) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-        if (sort === 'hi') return (b.maxHi - a.maxHi) || (b.minLo - a.minLo) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-        return (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.minLo - b.minLo);
+        if (sort === 'hi') return cmpNum(sortPos(b.maxHi), sortPos(a.maxHi)) || cmpNum(sortPos(b.minLo), sortPos(a.minLo)) || cmpName(a, b);
+        if (sort === 'near') {
+          var da = a.dist == null ? Infinity : a.dist, db = b.dist == null ? Infinity : b.dist;
+          return cmpNum(da, db) || cmpNum(sortPos(a.minLo), sortPos(b.minLo)) || cmpName(a, b);
+        }
+        if (sort === 'name') return cmpName(a, b) || cmpNum(sortPos(a.minLo), sortPos(b.minLo));
+        return cmpNum(sortPos(a.minLo), sortPos(b.minLo)) || cmpNum(sortPos(a.maxHi), sortPos(b.maxHi)) || cmpName(a, b);
       });
 
       var html = itemHeadHtml(it, moreMatches);
@@ -652,12 +717,13 @@
         if (!cc && c2 !== ST.cl) continue;
         clOpts += '<option value="' + c2 + '"' + (ST.cl === c2 ? ' selected' : '') + '>' + esc(CLS[c2]) + ' (' + fmt(cc) + '곳)</option>';
       }
-      html += '<div class="np-ctrl">' +
+      html += '<div class="np-ctrl is-single">' +
         '<select id="npCl" aria-label="종별 선택">' + clOpts + '</select>' +
-        '<select id="npSort" aria-label="정렬"><option value="lo"' + (ST.sort === 'lo' ? ' selected' : '') + '>가격 낮은순</option>' +
-        '<option value="hi"' + (ST.sort === 'hi' ? ' selected' : '') + '>가격 높은순</option>' +
-        '<option value="name"' + (ST.sort === 'name' ? ' selected' : '') + '>이름순</option></select>' +
         '</div>';
+      var curSort = (ST.sort === 'near' && !MY) ? 'lo' : ST.sort;
+      html += '<div class="np-sortbar" role="group" aria-label="정렬">' + ['lo', 'hi', 'near', 'name'].map(function (s) {
+        return '<button type="button" class="np-sbtn' + (curSort === s ? ' is-on' : '') + '" data-sort="' + s + '" aria-pressed="' + (curSort === s ? 'true' : 'false') + '">' + SORT_LABEL[s] + '</button>';
+      }).join('') + '</div>';
 
       if (ftoks && ftoks.length) {
         html += '<p class="np-fnote">🔎 <b>' + esc(ftoks.join(' ')) + '</b> 검색 결과 ' + fmt(groups.length) + '곳 <button type="button" id="npFclear">검색어 지우기</button></p>';
@@ -696,9 +762,11 @@
       }).join('');
       var mapUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(region + ' ' + g.name);
       var tel = g.tel ? '<a class="np-act np-tel" href="tel:' + esc(telHref(g.tel)) + '">📞 ' + esc(g.tel) + '</a>' : '';
+      var distHtml = '';
+      if (g.dist != null && isFinite(g.dist)) distHtml = '<span class="np-dist">📍 ' + esc(fmtDist(g.dist)) + '</span>';
       return '<article class="np-card">' +
         '<div class="np-card-head"><h3 class="np-hname">' + esc(g.name) + '</h3><span class="np-cl np-cl-' + (g.cl % 10) + '">' + esc(CLS[g.cl]) + '</span></div>' +
-        '<p class="np-meta">' + esc(region) + '</p>' +
+        '<p class="np-meta">' + esc(region) + distHtml + '</p>' +
         '<div class="np-prices">' + prices + '</div>' +
         '<div class="np-foot"><span class="np-date">' + fmtDate(g.date) + ' 신고</span>' + tel +
           '<a class="np-map" href="' + esc(mapUrl) + '" target="_blank" rel="noopener">🗺️ 네이버 지도</a></div>' +
@@ -746,6 +814,7 @@
         render(); syncUrl(); return;
       }
       var v;
+      if ((v = t.getAttribute('data-sort')) != null) { pickSort(v, t); return; }
       if ((v = t.getAttribute('data-item')) != null) {
         var idx = +v, rest = t.getAttribute('data-rest') || '';
         if (rest) {
@@ -770,7 +839,6 @@
       if (id === 'npSido') { ST.sido = +e.target.value; ST.sggu = -1; ST.limit = 50; render(); syncUrl(); }
       else if (id === 'npSggu') { ST.sggu = +e.target.value; ST.limit = 50; render(); syncUrl(); }
       else if (id === 'npCl') { ST.cl = +e.target.value; ST.limit = 50; render(); }
-      else if (id === 'npSort') { ST.sort = e.target.value; ST.limit = 50; render(); }
     });
 
     var tmr = null;
