@@ -1923,7 +1923,7 @@
       if (data) {
         if (tabDef.kind === 'play') { ph = data.tabs.play.placeholder; label = '놀이터·키즈카페'; }
         else if (tabDef.kind === 'food') { ph = (data.tabs.food && data.tabs.food.placeholder) || '맛집·카페 검색 (예: 카페, 브런치, 아기의자, 주차)'; label = '맛집·카페'; }
-        else if (tabDef.kind === 'medical') { ph = data.tabs.medical.placeholder; label = '소아과·병원·약국'; }
+        else if (tabDef.kind === 'medical') { ph = '병원·약국·비급여 (예: 소아과, 대상포진, 독감)'; label = '소아과·병원·약국'; }
         else if (tabDef.kind === 'parking') { ph = (data.tabs.parking && data.tabs.parking.placeholder) || '주차장 검색 (예: 공영, 무료, 노외)'; label = '주차장'; }
         else if (tabDef.kind === 'park') { ph = (extraTab && data.tabs.park.placeholder) || EXTRA_PLACEHOLDERS.park; label = '공원'; }
         else if (tabDef.kind === 'library') { ph = (extraTab && data.tabs.library.placeholder) || EXTRA_PLACEHOLDERS.library; label = '도서관'; }
