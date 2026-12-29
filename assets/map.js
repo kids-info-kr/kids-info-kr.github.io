@@ -6,7 +6,7 @@
    · 데이터: 기존 assets/data/<region>.js · <region>_extra.js · traditional_markets.js 를
      읽기만 해서 좌표(lat/lng)가 있는 장소를 마커로 표시한다 (기존 파일 수정 없음)
    · 내 코스: localStorage 저장 · 순서 변경 · 삭제 · 지도 위 번호 마커 + 점선 경로
-     · 텍스트/링크 복사(URL ?course= 인코딩)
+     · 텍스트/링크 복사(URL ?c= 초단축 · 기존 ?course= 긴 링크도 계속 복원)
    ========================================================================== */
 (function () {
   'use strict';
@@ -42,6 +42,15 @@
   ];
   var CAT_BY_ID = {};
   for (var ci = 0; ci < CATS.length; ci++) CAT_BY_ID[CATS[ci].id] = CATS[ci];
+
+  /* ?c= 초단축 코스 코드표 — 17개 시·도(2글자) + 카테고리(1글자, CATS 7종 전부) */
+  var REGION_CODE = { seoul: 'sl', incheon: 'ic', gyeonggi: 'gg', busan: 'bs', daegu: 'dg', gwangju: 'gj', daejeon: 'dj', ulsan: 'us', sejong: 'sj', gangwon: 'gw', chungbuk: 'cb', chungnam: 'cn', jeonbuk: 'jb', jeonnam: 'jn', gyeongbuk: 'gb', gyeongnam: 'gn', jeju: 'jj' };
+  var REGION_BY_CODE = {};
+  for (var rcy in REGION_CODE) if (Object.prototype.hasOwnProperty.call(REGION_CODE, rcy)) REGION_BY_CODE[REGION_CODE[rcy]] = rcy;
+  var CAT_CODE = { play: 'p', food: 'f', tour: 't', medical: 'm', pet: 'a', market: 'k', parking: 'c' };
+  var CAT_BY_CODE = {};
+  for (var ccy in CAT_CODE) if (Object.prototype.hasOwnProperty.call(CAT_CODE, ccy)) CAT_BY_CODE[CAT_CODE[ccy]] = ccy;
+  var SHORT_MATCH_M = 150; /* ?c= 링크는 같은 카테고리에서 이 거리 안의 가장 가까운 장소로 복원 */
 
   /* ---------------- DOM ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -213,13 +222,91 @@
       return out.length ? out : null;
     } catch (e) { return null; }
   }
+  /* ---------------- ?c= 초단축 코스 코드 ----------------
+     형식: <지역2글자>.<카테고리1글자><lat36>,<lng36>.<카테고리1글자><Δlat36>,<Δlng36>...
+       · 좌표는 1e-5도 정수(약 1.1m)를 36진수로. 같은 지역 묶음의 첫 곳은 절대좌표, 뒤는 직전 곳과의 차이(Δ, 음수는 '-') → 짧아짐
+       · 지역이 바뀌면 '.' + 새 지역2글자 토큰
+       · URL-safe 문자만 써서 % 인코딩 팽창 0
+       · 예) cn.f2m1x,1zp5z.c-1v,-1b... */
+  function encSigned36(n) {
+    return (n < 0 ? '-' : '') + Math.abs(n).toString(36);
+  }
+  function decSigned36(s) {
+    if (!s) return NaN;
+    var neg = s.charAt(0) === '-';
+    var v = parseInt(neg ? s.slice(1) : s, 36);
+    if (!isFinite(v)) return NaN;
+    return neg ? -v : v;
+  }
+  function shortCourseCode() {
+    var out = [], prevR = '', prevLatI = 0, prevLngI = 0, fresh = true;
+    for (var i = 0; i < course.length; i++) {
+      var c = course[i];
+      var rc = REGION_CODE[c.r];
+      var cc = CAT_CODE[c.c];
+      if (!rc || !cc) return '';
+      var lat = +c.lat, lng = +c.lng;
+      if (!isFinite(lat) || !isFinite(lng)) return '';
+      var latI = Math.round(lat * 1e5), lngI = Math.round(lng * 1e5);
+      if (c.r !== prevR) {
+        out.push(rc);
+        fresh = true;
+      }
+      if (fresh) {
+        out.push(cc + latI.toString(36) + ',' + lngI.toString(36));
+        fresh = false;
+      } else {
+        out.push(cc + encSigned36(latI - prevLatI) + ',' + encSigned36(lngI - prevLngI));
+      }
+      prevR = c.r; prevLatI = latI; prevLngI = lngI;
+    }
+    return out.join('.');
+  }
+  function parseShortCourse(v) {
+    if (!v) return null;
+    var toks = String(v).split('.');
+    var out = [], rid = '', prevLatI = 0, prevLngI = 0, fresh = true;
+    for (var i = 0; i < toks.length && out.length < 60; i++) {
+      var t = toks[i];
+      if (!t) continue;
+      if (t.indexOf(',') < 0) {
+        var nr = REGION_BY_CODE[t.toLowerCase()];
+        if (!nr) continue;
+        rid = nr; fresh = true;
+        continue;
+      }
+      if (!rid) continue;
+      var cc = t.charAt(0);
+      var cid = CAT_BY_CODE[cc] || CAT_BY_CODE[cc.toLowerCase()];
+      var parts = t.slice(1).split(',');
+      if (!cid || parts.length !== 2) continue;
+      var latI, lngI;
+      if (fresh) {
+        latI = parseInt(parts[0], 36);
+        lngI = parseInt(parts[1], 36);
+      } else {
+        latI = prevLatI + decSigned36(parts[0]);
+        lngI = prevLngI + decSigned36(parts[1]);
+      }
+      if (!isFinite(latI) || !isFinite(lngI)) continue;
+      var lat = latI / 1e5, lng = lngI / 1e5;
+      if (!validLL(lat, lng)) continue;
+      out.push({ r: rid, rn: regionName(rid), c: cid, lat: lat, lng: lng });
+      prevLatI = latI; prevLngI = lngI; fresh = false;
+    }
+    return out.length ? out : null;
+  }
   function shareUrl() {
+    var sc = shortCourseCode();
+    if (sc) return location.origin + location.pathname + '?c=' + sc;
     return location.origin + location.pathname + '?course=' + courseCode();
   }
   function getParam(name) {
     var re = new RegExp('[?&]' + name + '=([^&#]*)');
     var m = location.search.match(re);
-    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+    if (!m) return '';
+    var v = m[1].replace(/\+/g, ' ');
+    try { return decodeURIComponent(v); } catch (e) { return v; }
   }
   function updateUrl() {
     try {
@@ -662,6 +749,84 @@
   }
 
   /* ---------------- 지역 불러오기 ---------------- */
+  /* 같은 파일을 두 번 불러오지 않도록 진행 중 콜백을 모아 두는 로더 */
+  function loadRegionBase(rid, cb) {
+    var rc = regionCache[rid] || (regionCache[rid] = {});
+    if (rc.baseLoaded) { cb(!rc.baseFailed); return; }
+    if (rc._baseCbs) { rc._baseCbs.push(cb); return; }
+    rc._baseCbs = [cb];
+    loadScript(DATA_BASE + rid + '.js', function (ok) {
+      var okData = !!(ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]);
+      var cbs = rc._baseCbs || [];
+      rc._baseCbs = null;
+      if (okData) {
+        rc.baseItems = buildBase(rid);
+        rc.baseLoaded = true;
+        rc.baseFailed = false;
+      } else {
+        rc.baseLoaded = true;
+        rc.baseFailed = true;
+        rc.extraLoaded = true;
+        rc.marketLoaded = true;
+        rc.baseItems = [];
+        rc.extraItems = [];
+        rc.marketItems = [];
+      }
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](okData); } catch (e) {} }
+    });
+  }
+
+  function loadRegionExtra(rid, cb) {
+    var rc = regionCache[rid] || (regionCache[rid] = {});
+    if (rc.extraLoaded) { cb(!!rc.extraItems); return; }
+    if (rc._extraCbs) { rc._extraCbs.push(cb); return; }
+    rc._loadingExtra = true;
+    rc._extraCbs = [cb];
+    loadScript(DATA_BASE + rid + '_extra.js', function (ok) {
+      var okData = !!(ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]);
+      var cbs = rc._extraCbs || [];
+      rc._extraCbs = null;
+      rc._loadingExtra = false;
+      rc.extraLoaded = true;
+      rc.extraItems = okData ? buildExtra(rid) : [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](okData); } catch (e) {} }
+    });
+  }
+
+  function loadRegionMarket(rid, cb) {
+    var rc = regionCache[rid] || (regionCache[rid] = {});
+    if (rc.marketLoaded) { cb(!!rc.marketItems); return; }
+    if (rc._marketCbs) { rc._marketCbs.push(cb); return; }
+    rc._marketCbs = [cb];
+    function finish(ok) {
+      var cbs = rc._marketCbs || [];
+      rc._marketCbs = null;
+      rc.marketLoaded = true;
+      rc.marketItems = ok ? buildMarkets(rid) : [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](!!ok); } catch (e) {} }
+    }
+    if (window.TRADITIONAL_MARKETS && window.TRADITIONAL_MARKETS.items) {
+      finish(true);
+      return;
+    }
+    rc._loadingMarket = true;
+    loadScript(DATA_BASE + 'traditional_markets.js', function (ok) {
+      rc._loadingMarket = false;
+      finish(ok);
+    });
+  }
+
+  /* ?c= 공유 코스 복원용 — 베이스 먼저, 그다음 필요한 추가·시장 파일 순서 보장 */
+  function loadRegionForMatch(rid, needExtra, needMarket, cb) {
+    loadRegionBase(rid, function () {
+      var left = 1 + (needExtra ? 1 : 0) + (needMarket ? 1 : 0);
+      function tick() { if (--left <= 0) cb(); }
+      tick();
+      if (needExtra) loadRegionExtra(rid, tick);
+      if (needMarket) loadRegionMarket(rid, tick);
+    });
+  }
+
   function selectRegion(rid, opts) {
     opts = opts || {};
     if (!REGION_BY_ID[rid]) rid = DEFAULT_RID;
@@ -693,22 +858,15 @@
 
     state.baseLoading = true;
     setLoading('불러오는 중…');
-    loadScript(DATA_BASE + rid + '.js', function (ok) {
+    loadRegionBase(rid, function (ok) {
       if (token !== loadToken) return;
       state.baseLoading = false;
-      var rcache = regionCache[rid] || (regionCache[rid] = {});
       if (ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]) {
-        rcache.baseItems = buildBase(rid);
-        rcache.baseLoaded = true;
         recomputeItems();
         renderAll({ refit: true });
         applyPendingLocate();
         ensureExtras(rid, token);
       } else {
-        rcache.baseLoaded = true;
-        rcache.extraLoaded = true;
-        rcache.marketLoaded = true;
-        rcache.baseItems = [];
         hideLoading();
         applyPendingLocate();
         toast('지역 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요');
@@ -727,17 +885,11 @@
     var rc = regionCache[rid];
     if (!rc) return;
     var done = function () {
-      if (state.rid === rid && token === loadToken) {
-        updateLoading();
-      }
+      if (state.rid === rid) updateLoading();
     };
 
-    if (!rc.extraLoaded && !rc._loadingExtra) {
-      rc._loadingExtra = true;
-      loadScript(DATA_BASE + rid + '_extra.js', function (ok) {
-        rc._loadingExtra = false;
-        rc.extraLoaded = true;
-        rc.extraItems = (ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]) ? buildExtra(rid) : [];
+    if (!rc.extraLoaded && !rc._extraCbs) {
+      loadRegionExtra(rid, function () {
         if (state.rid === rid) {
           recomputeItems();
           renderAll({ refit: false });
@@ -747,27 +899,15 @@
       });
     }
 
-    if (!rc.marketLoaded && !rc._loadingMarket) {
-      if (window.TRADITIONAL_MARKETS && window.TRADITIONAL_MARKETS.items) {
-        rc.marketLoaded = true;
-        rc.marketItems = buildMarkets(rid);
-        recomputeItems();
-        renderAll({ refit: false });
-        refreshAfterData();
-      } else {
-        rc._loadingMarket = true;
-        loadScript(DATA_BASE + 'traditional_markets.js', function (ok) {
-          rc._loadingMarket = false;
-          rc.marketLoaded = true;
-          rc.marketItems = ok ? buildMarkets(rid) : [];
-          if (state.rid === rid) {
-            recomputeItems();
-            renderAll({ refit: false });
-            refreshAfterData();
-          }
-          done();
-        });
-      }
+    if (!rc.marketLoaded && !rc._marketCbs) {
+      loadRegionMarket(rid, function () {
+        if (state.rid === rid) {
+          recomputeItems();
+          renderAll({ refit: false });
+          refreshAfterData();
+        }
+        done();
+      });
     }
   }
 
@@ -1324,7 +1464,10 @@
     copyUrlBtn.addEventListener('click', function () {
       if (!course.length) { toast('담은 곳이 없어요'); return; }
       var url = shareUrl();
-      try { history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(state.rid) + '&course=' + courseCode()); } catch (e) {}
+      try {
+        var sc = shortCourseCode();
+        history.replaceState(null, '', location.pathname + (sc ? ('?c=' + sc) : ('?id=' + encodeURIComponent(state.rid) + '&course=' + courseCode())));
+      } catch (e) {}
       copyText(url, '코스 링크를 복사했어요');
     });
 
@@ -1398,17 +1541,79 @@
     }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
   }
 
+  /* ---------------- ?c= 초단축 공유 코스 복원 ---------------- */
+  function shortPlace(it, i, total) {
+    var nm = total > 1 ? '코스 장소 ' + (i + 1) : '코스 장소';
+    return {
+      key: placeKey(it.r, it.c, it.lat, it.lng, nm),
+      r: it.r, rn: regionName(it.r), c: it.c, n: nm,
+      a: '', d: '', lat: it.lat, lng: it.lng
+    };
+  }
+  function nearestCoursePlace(rid, cat, lat, lng) {
+    var rc = regionCache[rid];
+    if (!rc) return null;
+    var pool = [].concat(rc.baseItems || [], rc.extraItems || [], rc.marketItems || []);
+    var best = null, bestKm = Infinity;
+    var q = { lat: lat, lng: lng };
+    for (var i = 0; i < pool.length; i++) {
+      var p = pool[i];
+      if (p.c !== cat) continue;
+      var km = haversine(q, p);
+      if (km < bestKm) { bestKm = km; best = p; }
+    }
+    if (best && bestKm * 1000 <= SHORT_MATCH_M) return best;
+    return null;
+  }
+  function resolveShortCourse(shortList, msg) {
+    var need = {};
+    for (var i = 0; i < shortList.length; i++) {
+      var it = shortList[i];
+      var n = need[it.r] || (need[it.r] = { extra: false, market: false });
+      if (it.c === 'tour' || it.c === 'pet') n.extra = true;
+      if (it.c === 'market') n.market = true;
+    }
+    var rids = Object.keys(need);
+    var pending = rids.length;
+    function finishShort() {
+      var out = [];
+      for (var j = 0; j < shortList.length; j++) {
+        var item = shortList[j];
+        var hit = nearestCoursePlace(item.r, item.c, item.lat, item.lng);
+        if (hit) out.push(compactOf(hit));
+        else out.push(shortPlace(item, j, shortList.length));
+      }
+      course = out;
+      saveCourse();
+      afterCourseChange();
+      if (msg) toast(msg);
+    }
+    for (var k = 0; k < rids.length; k++) {
+      (function (rid) {
+        loadRegionForMatch(rid, need[rid].extra, need[rid].market, function () {
+          if (--pending <= 0) finishShort();
+        });
+      })(rids[k]);
+    }
+    if (!rids.length) finishShort();
+  }
+
   /* ---------------- 시작 ---------------- */
   function init() {
     renderRegionSelect();
 
     var urlId = getParam('id');
-    var shared = parseCourseParam(getParam('course'));
+    var short = parseShortCourse(getParam('c'));
+    var shared = short ? null : parseCourseParam(getParam('course'));
 
     var rid = (urlId && REGION_BY_ID[urlId]) ? urlId : (loadLastRegion() || DEFAULT_RID);
     var sharedMsg = '';
 
-    if (shared && shared.length) {
+    if (short && short.length) {
+      course = short.map(function (it, i) { return shortPlace(it, i, short.length); });
+      sharedMsg = '공유된 코스 ' + short.length + '곳을 불러왔어요';
+      if (!urlId && REGION_BY_ID[short[0].r]) rid = short[0].r;
+    } else if (shared && shared.length) {
       course = shared;
       saveCourse();
       sharedMsg = '공유된 코스 ' + shared.length + '곳을 불러왔어요';
@@ -1431,7 +1636,8 @@
       searchEl.disabled = true;
     }
 
-    if (sharedMsg) setTimeout(function () { toast(sharedMsg); }, 800);
+    if (short && short.length) resolveShortCourse(short, sharedMsg);
+    else if (sharedMsg) setTimeout(function () { toast(sharedMsg); }, 800);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
