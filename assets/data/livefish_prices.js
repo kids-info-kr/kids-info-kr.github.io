@@ -1,8 +1,8 @@
 /* 자동 생성: scripts/update_livefish_prices.py — 노도시(nodosi.co.kr/price) · 노량진 도매시장 1층 B5 공개 판매가 */
 window.LIVEFISH_PRICES = {
   "updatedAt": "2026-12-29",
-  "updatedTime": "07:26",
-  "generatedAt": "2026-12-29T07:35:41+09:00",
+  "updatedTime": "",
+  "generatedAt": "2026-12-30T07:37:59+09:00",
   "source": "노도시(노량진 도매시장 1층 B5)",
   "sourceUrl": "https://nodosi.co.kr/price",
   "officialName": "노량진수산시장 공식 경락시세",
