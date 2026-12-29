@@ -1,8 +1,8 @@
 /* 자동 생성: scripts/update_trends.py — signal.bz 실시간 검색어 + Google 뉴스 한국 주요 뉴스 + Google 트렌드(한국·순수 한국어 최대 10개) 급상승 검색어 */
 window.TRENDS_DATA = {
-  "updatedAt": "2026-12-29T20:34:27+09:00",
-  "generatedAt": "2026-12-29T20:34:27+09:00",
-  "updatedLabel": "12-29 20:34",
+  "updatedAt": "2026-12-30T08:46:49+09:00",
+  "generatedAt": "2026-12-30T08:46:49+09:00",
+  "updatedLabel": "12-30 08:46",
   "sources": [
     {
       "id": "signal",
@@ -34,355 +34,355 @@ window.TRENDS_DATA = {
       "id": "s1",
       "source": "signal",
       "rank": 1,
-      "keyword": "법무부 출입국 정보 유출",
+      "keyword": "김정은 트럼프에 좋은 감정 유지",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EB%B2%95%EB%AC%B4%EB%B6%80+%EC%B6%9C%EC%9E%85%EA%B5%AD+%EC%A0%95%EB%B3%B4+%EC%9C%A0%EC%B6%9C",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%B2%95%EB%AC%B4%EB%B6%80+%EC%B6%9C%EC%9E%85%EA%B5%AD+%EC%A0%95%EB%B3%B4+%EC%9C%A0%EC%B6%9C"
+      "googleUrl": "https://www.google.com/search?q=%EA%B9%80%EC%A0%95%EC%9D%80+%ED%8A%B8%EB%9F%BC%ED%94%84%EC%97%90+%EC%A2%8B%EC%9D%80+%EA%B0%90%EC%A0%95+%EC%9C%A0%EC%A7%80",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B9%80%EC%A0%95%EC%9D%80+%ED%8A%B8%EB%9F%BC%ED%94%84%EC%97%90+%EC%A2%8B%EC%9D%80+%EA%B0%90%EC%A0%95+%EC%9C%A0%EC%A7%80"
     },
     {
       "id": "s2",
       "source": "signal",
       "rank": 2,
-      "keyword": "MBC 방송연예대상 참석자들",
+      "keyword": "북한 최고인민회의 개최",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=MBC+%EB%B0%A9%EC%86%A1%EC%97%B0%EC%98%88%EB%8C%80%EC%83%81+%EC%B0%B8%EC%84%9D%EC%9E%90%EB%93%A4",
-      "naverUrl": "https://search.naver.com/search.naver?query=MBC+%EB%B0%A9%EC%86%A1%EC%97%B0%EC%98%88%EB%8C%80%EC%83%81+%EC%B0%B8%EC%84%9D%EC%9E%90%EB%93%A4"
+      "googleUrl": "https://www.google.com/search?q=%EB%B6%81%ED%95%9C+%EC%B5%9C%EA%B3%A0%EC%9D%B8%EB%AF%BC%ED%9A%8C%EC%9D%98+%EA%B0%9C%EC%B5%9C",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%B6%81%ED%95%9C+%EC%B5%9C%EA%B3%A0%EC%9D%B8%EB%AF%BC%ED%9A%8C%EC%9D%98+%EA%B0%9C%EC%B5%9C"
     },
     {
       "id": "s3",
       "source": "signal",
       "rank": 3,
-      "keyword": "진도 유조선 충돌 방제",
+      "keyword": "구글 제미나이 코드 유출",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EC%A7%84%EB%8F%84+%EC%9C%A0%EC%A1%B0%EC%84%A0+%EC%B6%A9%EB%8F%8C+%EB%B0%A9%EC%A0%9C",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%A7%84%EB%8F%84+%EC%9C%A0%EC%A1%B0%EC%84%A0+%EC%B6%A9%EB%8F%8C+%EB%B0%A9%EC%A0%9C"
+      "googleUrl": "https://www.google.com/search?q=%EA%B5%AC%EA%B8%80+%EC%A0%9C%EB%AF%B8%EB%82%98%EC%9D%B4+%EC%BD%94%EB%93%9C+%EC%9C%A0%EC%B6%9C",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B5%AC%EA%B8%80+%EC%A0%9C%EB%AF%B8%EB%82%98%EC%9D%B4+%EC%BD%94%EB%93%9C+%EC%9C%A0%EC%B6%9C"
     },
     {
       "id": "s4",
       "source": "signal",
       "rank": 4,
-      "keyword": "킨델란 포지션 상관없음",
+      "keyword": "김민 묵언소감 이유는?",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%ED%82%A8%EB%8D%B8%EB%9E%80+%ED%8F%AC%EC%A7%80%EC%85%98+%EC%83%81%EA%B4%80%EC%97%86%EC%9D%8C",
-      "naverUrl": "https://search.naver.com/search.naver?query=%ED%82%A8%EB%8D%B8%EB%9E%80+%ED%8F%AC%EC%A7%80%EC%85%98+%EC%83%81%EA%B4%80%EC%97%86%EC%9D%8C"
+      "googleUrl": "https://www.google.com/search?q=%EA%B9%80%EB%AF%BC+%EB%AC%B5%EC%96%B8%EC%86%8C%EA%B0%90+%EC%9D%B4%EC%9C%A0%EB%8A%94%3F",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B9%80%EB%AF%BC+%EB%AC%B5%EC%96%B8%EC%86%8C%EA%B0%90+%EC%9D%B4%EC%9C%A0%EB%8A%94%3F"
     },
     {
       "id": "s5",
       "source": "signal",
       "rank": 5,
-      "keyword": "지참금",
+      "keyword": "출연료",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EC%A7%80%EC%B0%B8%EA%B8%88",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%A7%80%EC%B0%B8%EA%B8%88"
+      "googleUrl": "https://www.google.com/search?q=%EC%B6%9C%EC%97%B0%EB%A3%8C",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%B6%9C%EC%97%B0%EB%A3%8C"
     },
     {
       "id": "s6",
       "source": "signal",
       "rank": 6,
-      "keyword": "의협 홈페이지 해킹",
+      "keyword": "이란 청해부대 파병연장 반발",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EC%9D%98%ED%98%91+%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80+%ED%95%B4%ED%82%B9",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9D%98%ED%98%91+%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80+%ED%95%B4%ED%82%B9"
+      "googleUrl": "https://www.google.com/search?q=%EC%9D%B4%EB%9E%80+%EC%B2%AD%ED%95%B4%EB%B6%80%EB%8C%80+%ED%8C%8C%EB%B3%91%EC%97%B0%EC%9E%A5+%EB%B0%98%EB%B0%9C",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%9E%80+%EC%B2%AD%ED%95%B4%EB%B6%80%EB%8C%80+%ED%8C%8C%EB%B3%91%EC%97%B0%EC%9E%A5+%EB%B0%98%EB%B0%9C"
     },
     {
       "id": "s7",
       "source": "signal",
       "rank": 7,
-      "keyword": "과태료",
+      "keyword": "이병헌♥이민정 딸 기내 소란",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EA%B3%BC%ED%83%9C%EB%A3%8C",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B3%BC%ED%83%9C%EB%A3%8C"
+      "googleUrl": "https://www.google.com/search?q=%EC%9D%B4%EB%B3%91%ED%97%8C%E2%99%A5%EC%9D%B4%EB%AF%BC%EC%A0%95+%EB%94%B8+%EA%B8%B0%EB%82%B4+%EC%86%8C%EB%9E%80",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%B3%91%ED%97%8C%E2%99%A5%EC%9D%B4%EB%AF%BC%EC%A0%95+%EB%94%B8+%EA%B8%B0%EB%82%B4+%EC%86%8C%EB%9E%80"
     },
     {
       "id": "s8",
       "source": "signal",
       "rank": 8,
-      "keyword": "신한은행 퇴직연금 자산관리 조직 신설",
+      "keyword": "필라델피아 반도체 지수",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EC%8B%A0%ED%95%9C%EC%9D%80%ED%96%89+%ED%87%B4%EC%A7%81%EC%97%B0%EA%B8%88+%EC%9E%90%EC%82%B0%EA%B4%80%EB%A6%AC+%EC%A1%B0%EC%A7%81+%EC%8B%A0%EC%84%A4",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%8B%A0%ED%95%9C%EC%9D%80%ED%96%89+%ED%87%B4%EC%A7%81%EC%97%B0%EA%B8%88+%EC%9E%90%EC%82%B0%EA%B4%80%EB%A6%AC+%EC%A1%B0%EC%A7%81+%EC%8B%A0%EC%84%A4"
+      "googleUrl": "https://www.google.com/search?q=%ED%95%84%EB%9D%BC%EB%8D%B8%ED%94%BC%EC%95%84+%EB%B0%98%EB%8F%84%EC%B2%B4+%EC%A7%80%EC%88%98",
+      "naverUrl": "https://search.naver.com/search.naver?query=%ED%95%84%EB%9D%BC%EB%8D%B8%ED%94%BC%EC%95%84+%EB%B0%98%EB%8F%84%EC%B2%B4+%EC%A7%80%EC%88%98"
     },
     {
       "id": "s9",
       "source": "signal",
       "rank": 9,
-      "keyword": "수성못",
+      "keyword": "유재석, 생방송서 아내에 당부",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EC%88%98%EC%84%B1%EB%AA%BB",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%88%98%EC%84%B1%EB%AA%BB"
+      "googleUrl": "https://www.google.com/search?q=%EC%9C%A0%EC%9E%AC%EC%84%9D%2C+%EC%83%9D%EB%B0%A9%EC%86%A1%EC%84%9C+%EC%95%84%EB%82%B4%EC%97%90+%EB%8B%B9%EB%B6%80",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9C%A0%EC%9E%AC%EC%84%9D%2C+%EC%83%9D%EB%B0%A9%EC%86%A1%EC%84%9C+%EC%95%84%EB%82%B4%EC%97%90+%EB%8B%B9%EB%B6%80"
     },
     {
       "id": "s10",
       "source": "signal",
       "rank": 10,
-      "keyword": "노인 장애인 통합돌봄",
+      "keyword": "원혜영",
       "traffic": "",
-      "publishedAt": "2026-12-29T20:34:27+09:00",
-      "timeLabel": "20:34",
+      "publishedAt": "2026-12-30T08:46:50+09:00",
+      "timeLabel": "08:46",
       "news": [],
-      "googleUrl": "https://www.google.com/search?q=%EB%85%B8%EC%9D%B8+%EC%9E%A5%EC%95%A0%EC%9D%B8+%ED%86%B5%ED%95%A9%EB%8F%8C%EB%B4%84",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%85%B8%EC%9D%B8+%EC%9E%A5%EC%95%A0%EC%9D%B8+%ED%86%B5%ED%95%A9%EB%8F%8C%EB%B4%84"
+      "googleUrl": "https://www.google.com/search?q=%EC%9B%90%ED%98%9C%EC%98%81",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9B%90%ED%98%9C%EC%98%81"
     },
     {
       "id": "n1",
       "source": "news",
       "rank": 1,
-      "keyword": "[속보] 헌법재판소, 曺측에 계엄 당일 비상간부회의 목적 등 정리 요구",
-      "sourceName": "한국경제",
+      "keyword": "미국인 10명 중 6명 ‘쿠바 공습’ 반대·‘대통령 권한 제한’ 찬성···절반은 ‘쿠바, 위협 아냐’",
+      "sourceName": "경향신문",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5qUHE5VXNvRzhyajZZZlMzZG02U2tXOFltNnRjd3FZYjdTZi16U1lSTTZqOTFMcHdBSHpXSFFGQVVya3YzR0plenE2VzhyRjhZWF9LNVdOdWJIQQ?oc=5",
-      "publishedAt": "2026-12-29T16:17:05+09:00",
-      "timeLabel": "16:17",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5xUXJrdnFKWXJrQnJqQjhsZG5XSWJ2LVh3Z0FOQzJfMUpvUWR0V3ZqZ2l0X3FrTDVjNC10VlRDSUxBV0JlcW16ZzgxeVNnVUgtMTlvSjdSQTZuZ9IBX0FVX3lxTE1XM2lvODdVT0tJNTVWcVlMN2d4QTU3Xy1FQ2p1QXc0SnY2dGFyaDkzMENYalFfdjlKa0JCMm92aEUwUnM3eFJqVEdtZjdVWUk0cEJWNXQ3bkNqbE5fYWQw?oc=5",
+      "publishedAt": "2026-12-30T07:59:00+09:00",
+      "timeLabel": "07:59",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%5B%EC%86%8D%EB%B3%B4%5D+%ED%97%8C%EB%B2%95%EC%9E%AC%ED%8C%90%EC%86%8C%2C+%E6%9B%BA%EC%B8%A1%EC%97%90+%EA%B3%84%EC%97%84+%EB%8B%B9%EC%9D%BC+%EB%B9%84%EC%83%81%EA%B0%84%EB%B6%80%ED%9A%8C%EC%9D%98+%EB%AA%A9%EC%A0%81+%EB%93%B1+%EC%A0%95%EB%A6%AC+%EC%9A%94%EA%B5%AC"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%AF%B8%EA%B5%AD%EC%9D%B8+10%EB%AA%85+%EC%A4%91+6%EB%AA%85+%E2%80%98%EC%BF%A0%EB%B0%94+%EA%B3%B5%EC%8A%B5%E2%80%99+%EB%B0%98%EB%8C%80%C2%B7%E2%80%98%EB%8C%80%ED%86%B5%EB%A0%B9+%EA%B6%8C%ED%95%9C+%EC%A0%9C%ED%95%9C%E2%80%99+%EC%B0%AC%EC%84%B1%C2%B7%C2%B7%C2%B7%EC%A0%88%EB%B0%98%EC%9D%80+%E2%80%98%EC%BF%A0%EB%B0%94%2C+%EC%9C%84%ED%98%91+%EC%95%84%EB%83%90%E2%80%99"
     },
     {
       "id": "n2",
       "source": "news",
       "rank": 2,
-      "keyword": "‘유리지갑’ 세 부담 줄인다…정부 “소득세 과표, 2년마다 물가 반영”",
+      "keyword": "탄핵심판 1회초 ‘소추권 남용’ vs ‘사법권 일탈’…‘대법관 격려금’ 공방에 고성",
       "sourceName": "한겨레",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMia0FVX3lxTFAzZ2FhQmVMc0tiODViU3VPRGh0SlFSYUpFVEU2Smt1dHlvUjVqQm9Jc3N0RlI3QkMxQW1OblB1ZC11ZmpfX1B2YVp1WXBNWlNQY2lfY25ZdnFRaEhUam5jNElUbjk5OXl2NDRj?oc=5",
-      "publishedAt": "2026-12-29T14:06:00+09:00",
-      "timeLabel": "14:06",
+      "articleUrl": "https://news.google.com/rss/articles/CBMickFVX3lxTE5oVTZMclkwM0c3d1J5N0lLVzdESDZicGtfV3FFOEpaOGFiRlJGc1YtdTlIN2xldnRQTDVhZzBMcE5XUzVVZjhFNE5ET29jeFFBaExZYzhrRDN4UXJ5TmVpT0h1X0dxQU1CYTJnVlllYUxaZw?oc=5",
+      "publishedAt": "2026-12-30T00:44:00+09:00",
+      "timeLabel": "00:44",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%E2%80%98%EC%9C%A0%EB%A6%AC%EC%A7%80%EA%B0%91%E2%80%99+%EC%84%B8+%EB%B6%80%EB%8B%B4+%EC%A4%84%EC%9D%B8%EB%8B%A4%E2%80%A6%EC%A0%95%EB%B6%80+%E2%80%9C%EC%86%8C%EB%93%9D%EC%84%B8+%EA%B3%BC%ED%91%9C%2C+2%EB%85%84%EB%A7%88%EB%8B%A4+%EB%AC%BC%EA%B0%80+%EB%B0%98%EC%98%81%E2%80%9D"
+      "naverUrl": "https://search.naver.com/search.naver?query=%ED%83%84%ED%95%B5%EC%8B%AC%ED%8C%90+1%ED%9A%8C%EC%B4%88+%E2%80%98%EC%86%8C%EC%B6%94%EA%B6%8C+%EB%82%A8%EC%9A%A9%E2%80%99+vs+%E2%80%98%EC%82%AC%EB%B2%95%EA%B6%8C+%EC%9D%BC%ED%83%88%E2%80%99%E2%80%A6%E2%80%98%EB%8C%80%EB%B2%95%EA%B4%80+%EA%B2%A9%EB%A0%A4%EA%B8%88%E2%80%99+%EA%B3%B5%EB%B0%A9%EC%97%90+%EA%B3%A0%EC%84%B1"
     },
     {
       "id": "n3",
       "source": "news",
       "rank": 3,
-      "keyword": "2030년까지 노인·장애인 113만명 통합돌봄…생애말기 환자엔 ‘재택임종’",
-      "sourceName": "한겨레",
+      "keyword": "김정은 \"美 적대정책 철회시 못지낼 이유 없어…韓, 배척 대상\"",
+      "sourceName": "연합뉴스TV",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE03QTZfN294b0tiUUQ3clNXUUY0akVsWGxCWUJsVnVaY2lxY1kwMWdaTmhHZndXTW9VclJ5TkZFWXdCT2x0djgyanR1QlNCeHBzQ0hRaGdhbm5FMjhEX0Q4Um9KMGFDUQ?oc=5",
-      "publishedAt": "2026-12-29T19:28:00+09:00",
-      "timeLabel": "19:28",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8zTTFmQkhMWUhlLTFfU2U4al9iMWVTTVE0OVJJalZmVHpWSkk0SE83TnFGM3F5MUxsM3JGQWtBeFdZekx3N09CTEFVNUlPXzFxX01kVU1va1dmMXY1T2FwblU0eVZlTkU?oc=5",
+      "publishedAt": "2026-12-30T07:18:00+09:00",
+      "timeLabel": "07:18",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=2030%EB%85%84%EA%B9%8C%EC%A7%80+%EB%85%B8%EC%9D%B8%C2%B7%EC%9E%A5%EC%95%A0%EC%9D%B8+113%EB%A7%8C%EB%AA%85+%ED%86%B5%ED%95%A9%EB%8F%8C%EB%B4%84%E2%80%A6%EC%83%9D%EC%95%A0%EB%A7%90%EA%B8%B0+%ED%99%98%EC%9E%90%EC%97%94+%E2%80%98%EC%9E%AC%ED%83%9D%EC%9E%84%EC%A2%85%E2%80%99"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B9%80%EC%A0%95%EC%9D%80+%22%E7%BE%8E+%EC%A0%81%EB%8C%80%EC%A0%95%EC%B1%85+%EC%B2%A0%ED%9A%8C%EC%8B%9C+%EB%AA%BB%EC%A7%80%EB%82%BC+%EC%9D%B4%EC%9C%A0+%EC%97%86%EC%96%B4%E2%80%A6%E9%9F%93%2C+%EB%B0%B0%EC%B2%99+%EB%8C%80%EC%83%81%22"
     },
     {
       "id": "n4",
       "source": "news",
       "rank": 4,
-      "keyword": "정부, 미 정부에 핵추진잠수함 연료 ‘고체 형태’ 우라늄 필요하다는 의견 전달",
-      "sourceName": "경향신문",
+      "keyword": "과표 하위 2구간만 상한 높여…연봉 5천만원땐 年19만원 감세",
+      "sourceName": "매일경제",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1BQ2dJS3loTlRFemk1VGRmRU1taGktSUZ4LUsyYXNRZmN6RmFIS3ExbE42emNqQl9nU2tXamVqaFJkbjBxWXNSQ0tSTTg5ZnllZkpCLTh6QTJlQdIBX0FVX3lxTE9KeW5yeFVKVnZCWkNYRXdkT2R3Wkg5Ny1oc04xcDM3bUxQbkZXYkE0eUx5LXN1U3BqQThERGlXVjQzT0pCdWFVMk9YWWNTOElPS243WHRNd1d1ZXNqRExz?oc=5",
-      "publishedAt": "2026-12-29T18:12:00+09:00",
-      "timeLabel": "18:12",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1QTENQVFRVZFd2OUNZaVdXSERJbHVCcWJGcTJoVjcyZkFoWnRFMU4xQ2FQUjFBRzdNaDFLd293Z2d1WmFKZFNvTlJqQzZ3VzVGN1JrQQ?oc=5",
+      "publishedAt": "2026-12-29T19:45:54+09:00",
+      "timeLabel": "12/29 19:45",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%A0%95%EB%B6%80%2C+%EB%AF%B8+%EC%A0%95%EB%B6%80%EC%97%90+%ED%95%B5%EC%B6%94%EC%A7%84%EC%9E%A0%EC%88%98%ED%95%A8+%EC%97%B0%EB%A3%8C+%E2%80%98%EA%B3%A0%EC%B2%B4+%ED%98%95%ED%83%9C%E2%80%99+%EC%9A%B0%EB%9D%BC%EB%8A%84+%ED%95%84%EC%9A%94%ED%95%98%EB%8B%A4%EB%8A%94+%EC%9D%98%EA%B2%AC+%EC%A0%84%EB%8B%AC"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B3%BC%ED%91%9C+%ED%95%98%EC%9C%84+2%EA%B5%AC%EA%B0%84%EB%A7%8C+%EC%83%81%ED%95%9C+%EB%86%92%EC%97%AC%E2%80%A6%EC%97%B0%EB%B4%89+5%EC%B2%9C%EB%A7%8C%EC%9B%90%EB%95%90+%E5%B9%B419%EB%A7%8C%EC%9B%90+%EA%B0%90%EC%84%B8"
     },
     {
       "id": "n5",
       "source": "news",
       "rank": 5,
-      "keyword": "'李, 한준호에 가짜뉴스 대응 지시'에 국힘 \"가짜뉴스인 줄 알아\"",
-      "sourceName": "MBC 뉴스",
+      "keyword": "이란, 파병연장안 가결에 \"한국, 근시안적 결정 책임져야\"",
+      "sourceName": "YTN",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1Kakd4Tkhuak92b3RqeTYxaDgzaW1hdGc0cGdQcGVCZmRScnVxZ3JsLVdobXQ5N3F4cUVpeEs3SHVCVm5KenRRdXJzX0dZT0pyQTN2cGs2OENVa1Roak00aWE1Y25LbHdidGlrNHpQdERhbUlPaDhCdVln0gF6QVVfeXFMUGNEMmtDNXdOZWtOVnVzbm5nMmJxdDlwbEtXdXFIRy1lWEQwdXJZcWE1c2xaLTZYNlJJNXp2V0FYQkc5d1hhcGt4ck9pSW4yc2FoT09NYkFCaEVCY1FYM2hSWnZXeWx1T2gzUzBYOUlOdXZINFF3akFQY3c?oc=5",
-      "publishedAt": "2026-12-29T18:09:42+09:00",
-      "timeLabel": "18:09",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBKTFdPb3VOTGZVWURTRmpQcWROYVBrSHJNYnFBTmJTSlVvcWxPTVk5Q2RIMFVpZERYY0lENXNteF9pVDNrNlN4dlkzYnFKMnhLNnBYcVJZWUxrRy0wRXc?oc=5",
+      "publishedAt": "2026-12-30T07:10:00+09:00",
+      "timeLabel": "07:10",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%27%EF%A7%A1%2C+%ED%95%9C%EC%A4%80%ED%98%B8%EC%97%90+%EA%B0%80%EC%A7%9C%EB%89%B4%EC%8A%A4+%EB%8C%80%EC%9D%91+%EC%A7%80%EC%8B%9C%27%EC%97%90+%EA%B5%AD%ED%9E%98+%22%EA%B0%80%EC%A7%9C%EB%89%B4%EC%8A%A4%EC%9D%B8+%EC%A4%84+%EC%95%8C%EC%95%84%22"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%9E%80%2C+%ED%8C%8C%EB%B3%91%EC%97%B0%EC%9E%A5%EC%95%88+%EA%B0%80%EA%B2%B0%EC%97%90+%22%ED%95%9C%EA%B5%AD%2C+%EA%B7%BC%EC%8B%9C%EC%95%88%EC%A0%81+%EA%B2%B0%EC%A0%95+%EC%B1%85%EC%9E%84%EC%A0%B8%EC%95%BC%22"
     },
     {
       "id": "n6",
       "source": "news",
       "rank": 6,
-      "keyword": "선관위 특검 수사 기간 2차 연장...내년 2월 3일까지",
+      "keyword": "방학·한파에도 대학가 '탄핵 규탄' 계속...내일 대표자회의",
       "sourceName": "YTN",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBfWG5aWnM4c29xci05aUtkM2FRbmtnTmEwTVRCbHN0TDdyc2NfMlY4NW5GVDhzc2xDLWt5S3hoLWd0Y3lUdF80M29DeGZLQkQwZkhMOWJUYnRLMW03eXc?oc=5",
-      "publishedAt": "2026-12-29T13:26:00+09:00",
-      "timeLabel": "13:26",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE16WHlCTkliMXNQQVJMM3piRGJQWnByUDZpVG9OSnhoSjNkSVltcllUTkozVHBScWxtcm9yVEVfVGw2R1ZhenlFZnJHay1TNHFrQldST3UzNEd1UmE2LXc?oc=5",
+      "publishedAt": "2026-12-30T02:57:00+09:00",
+      "timeLabel": "02:57",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%84%A0%EA%B4%80%EC%9C%84+%ED%8A%B9%EA%B2%80+%EC%88%98%EC%82%AC+%EA%B8%B0%EA%B0%84+2%EC%B0%A8+%EC%97%B0%EC%9E%A5...%EB%82%B4%EB%85%84+2%EC%9B%94+3%EC%9D%BC%EA%B9%8C%EC%A7%80"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%B0%A9%ED%95%99%C2%B7%ED%95%9C%ED%8C%8C%EC%97%90%EB%8F%84+%EB%8C%80%ED%95%99%EA%B0%80+%27%ED%83%84%ED%95%B5+%EA%B7%9C%ED%83%84%27+%EA%B3%84%EC%86%8D...%EB%82%B4%EC%9D%BC+%EB%8C%80%ED%91%9C%EC%9E%90%ED%9A%8C%EC%9D%98"
     },
     {
       "id": "n7",
       "source": "news",
       "rank": 7,
-      "keyword": "나경원 “교육청이 청소년 교복행진 참여 학생 색출”",
-      "sourceName": "매일경제",
+      "keyword": "'성북구 10대 살인범' 아들, 고가 시계 절도 혐의 무죄",
+      "sourceName": "MBC 뉴스",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1JR05zUHBKQmVSbXczWmMtRVdNQVdmcXR3Y1N1YkZScWNYX2FuUUZlUEdIcjZuWkdrd1k3bHNIWjZOVURCU2paY0F0UUVuOVIzRTE0cw?oc=5",
-      "publishedAt": "2026-12-29T16:11:06+09:00",
-      "timeLabel": "16:11",
+      "articleUrl": "https://news.google.com/rss/articles/CBMieEFVX3lxTE11MmRzNnV6TlZqOThiem1RQWNrcWlkQjdzdUlVWGJlZThwb0xjRjhjNTRvdHAwaHB5Rzk2T3ZwTzA4aGFQVENlVjVfTHdWMmxrT281WG5HZDVBZDhZeDNGNzRfVUVZSkMtNmZrdF9lOEV1Z0VyT256RtIBeEFVX3lxTFB5LTVWWUFpUzhDQUZHanJpTzhCVW9hMXN2QjZOX2ZyTnZzNjVsUlBobXVqbHNjcTdQdk9ReWc1c3VsbDU5Mi1DZ1ZEczBNbm1UdjZyVy1WTjZLMkZDbWJvTXN2R0RmREZfRlBkMnBCRXFUZ2RPR1pkNA?oc=5",
+      "publishedAt": "2026-12-29T19:01:50+09:00",
+      "timeLabel": "12/29 19:01",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%82%98%EA%B2%BD%EC%9B%90+%E2%80%9C%EA%B5%90%EC%9C%A1%EC%B2%AD%EC%9D%B4+%EC%B2%AD%EC%86%8C%EB%85%84+%EA%B5%90%EB%B3%B5%ED%96%89%EC%A7%84+%EC%B0%B8%EC%97%AC+%ED%95%99%EC%83%9D+%EC%83%89%EC%B6%9C%E2%80%9D"
+      "naverUrl": "https://search.naver.com/search.naver?query=%27%EC%84%B1%EB%B6%81%EA%B5%AC+10%EB%8C%80+%EC%82%B4%EC%9D%B8%EB%B2%94%27+%EC%95%84%EB%93%A4%2C+%EA%B3%A0%EA%B0%80+%EC%8B%9C%EA%B3%84+%EC%A0%88%EB%8F%84+%ED%98%90%EC%9D%98+%EB%AC%B4%EC%A3%84"
     },
     {
       "id": "n8",
       "source": "news",
       "rank": 8,
-      "keyword": "김민석 \"조희대 탄핵 앞장선 의원, 내후년 총선에서 가점 줘야\"",
-      "sourceName": "MBC 뉴스",
+      "keyword": "[날씨] 수요일 출근길 영하 11도 강추위…밤부터 제주 눈·비",
+      "sourceName": "연합뉴스",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9yeHBTUnpWUW9rdGxaWHFFNXVXOVB1WGY4cHhzMXVjdDRKOUd1cWZ5S2V3RVhoS09WQ2Jtdi1sbEtxYTFBX3BqNGltS2tPRFlCVWlKS09rdUFUckdNdzFtMEFnRUFNM05UZklmRlU0MHZ0TjJQeWZ1dzNn0gF6QVVfeXFMT0cxMl9raFo2SEpCMlk5SER2MmJJUlg3c3RtbXc5NVk5cmdLYVh5RENRU0QyNldIX3hiYXdFZDRjdUw5Z3pXTDhuYmlQWE5tV3diclduWkpQNnk3cDJhRldNaXViMWo4eTFacjlFdEFENWI0a2FTZzdCcEE?oc=5",
-      "publishedAt": "2026-12-29T10:01:22+09:00",
-      "timeLabel": "10:01",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE15UTBkd1Z0Q1o5MWJ6WnQ2bjRlQlBJa1J5RTI1UzhVcUxCeE1GMHphYzN1dzRwOW1KQXRpR0k4cnVMd2wwaVlNbWpKTjM0YVFtUjBtbER1QlNwRWPSAWBBVV95cUxPSTFRUWRxRTk0WmtyWWlZckE1T2NIeHJJcnlPVzdLMDNPa2UwakZNMEFxcXRtT2V6MHNuNXNnZDlmZDJsZjIwYkxlWjd2YzJnX2ZlZHJrUEVuSzJ6WmlIeks?oc=5",
+      "publishedAt": "2026-12-29T20:00:01+09:00",
+      "timeLabel": "12/29 20:00",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B9%80%EB%AF%BC%EC%84%9D+%22%EC%A1%B0%ED%9D%AC%EB%8C%80+%ED%83%84%ED%95%B5+%EC%95%9E%EC%9E%A5%EC%84%A0+%EC%9D%98%EC%9B%90%2C+%EB%82%B4%ED%9B%84%EB%85%84+%EC%B4%9D%EC%84%A0%EC%97%90%EC%84%9C+%EA%B0%80%EC%A0%90+%EC%A4%98%EC%95%BC%22"
+      "naverUrl": "https://search.naver.com/search.naver?query=%5B%EB%82%A0%EC%94%A8%5D+%EC%88%98%EC%9A%94%EC%9D%BC+%EC%B6%9C%EA%B7%BC%EA%B8%B8+%EC%98%81%ED%95%98+11%EB%8F%84+%EA%B0%95%EC%B6%94%EC%9C%84%E2%80%A6%EB%B0%A4%EB%B6%80%ED%84%B0+%EC%A0%9C%EC%A3%BC+%EB%88%88%C2%B7%EB%B9%84"
     },
     {
       "id": "n9",
       "source": "news",
       "rank": 9,
-      "keyword": "서울 강서 오피스텔서 술 마시던 20대 남성 추락사",
-      "sourceName": "MBC 뉴스",
+      "keyword": "치매 노인 돌보는 배우자도 살핀다···통합돌봄 2030년까지 113만명으로 확대",
+      "sourceName": "경향신문",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9uSjJFaGpKMlJrb25rRzd2VEc5aTdORXpmTjBSTjB0enZnZGVOV20yMGR5aDFCMDM5YjdFbXhnRWpQbVlmSVRsSTFLZ3dCSjVhQk9aQktJRUVHUDVjRUJac196TUk0N2FPNHpodUZFZnZIWTFQYlFjcdIBeEFVX3lxTE1iTHM5QW9vaUpRcl9wZ3E0Nmh4TUh4dFJ3U1FYWXoyNFYwd2k2OXplX2REWGtxWVZsVlVjRkt5OXFaazNWaWtlRUVDdlp1cnpUUE5KWDRBenR3Q09mbjVoM0hrMWFmV3VoVDRsWlh5b2NKTzhaaUttWQ?oc=5",
-      "publishedAt": "2026-12-29T15:03:11+09:00",
-      "timeLabel": "15:03",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4ya1ZZRWNGQUYtQ0JkX0Rhc0gtaGpOdVB4RUgwZFJqRkFSaE9LMzl2WlJRZFVwTktXT2d1eE43TVNaNmZ3VDlwNVBMc1JTNDhxTnY5QWF5dHNzUdIBX0FVX3lxTE56UmNxYTFxWjB0NjNYcWpaZGpncjU0OW9SNG5IN0VYYWlJeGJLZkZaTVZUbHUtZHJMUkhzNDFKZGgtWVdqQjJRM2tnLV9DU1ZkQlFWaGlWdk9TVUtRaVdV?oc=5",
+      "publishedAt": "2026-12-29T15:35:00+09:00",
+      "timeLabel": "12/29 15:35",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%84%9C%EC%9A%B8+%EA%B0%95%EC%84%9C+%EC%98%A4%ED%94%BC%EC%8A%A4%ED%85%94%EC%84%9C+%EC%88%A0+%EB%A7%88%EC%8B%9C%EB%8D%98+20%EB%8C%80+%EB%82%A8%EC%84%B1+%EC%B6%94%EB%9D%BD%EC%82%AC"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%B9%98%EB%A7%A4+%EB%85%B8%EC%9D%B8+%EB%8F%8C%EB%B3%B4%EB%8A%94+%EB%B0%B0%EC%9A%B0%EC%9E%90%EB%8F%84+%EC%82%B4%ED%95%80%EB%8B%A4%C2%B7%C2%B7%C2%B7%ED%86%B5%ED%95%A9%EB%8F%8C%EB%B4%84+2030%EB%85%84%EA%B9%8C%EC%A7%80+113%EB%A7%8C%EB%AA%85%EC%9C%BC%EB%A1%9C+%ED%99%95%EB%8C%80"
     },
     {
       "id": "n10",
       "source": "news",
       "rank": 10,
-      "keyword": "유승민, 인천대 학생들 ’딸 교수임용 규탄’에 “공정 판단해달라“",
-      "sourceName": "연합뉴스TV",
+      "keyword": "먹이로 유인해 비둘기 깃털 자른 60대… \"스트레스 때문에\"",
+      "sourceName": "조선일보",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9Qb0kwQ1pZTE5RSUtPd1AxdWpoMS1fQktYcW1nYjRuUy1TR0NmTG92V2xKcHZkR3ZZN24yRWY5SEU2WnRaWUs2T05sZmRVdE5tS1Z6ZnBLYnd5Ml8tUXVtWDh2OGtUWEk?oc=5",
-      "publishedAt": "2026-12-29T16:14:00+09:00",
-      "timeLabel": "16:14",
+      "articleUrl": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNY2xNbjVTWkVoaS12cEduWTU5VVk4d0I5eER4V0VuSHJNaTBzTzJXOUFfaXJHYVJfNzhYajgzQ3VlUW5TOVNoa2ZJUWo5R094MDRIbkt6TFR0R191OXlIQ0NlOHY2RWVoNkVxRkpfaXRfUjBPczZiSXZpdmRXMmhOSXZacllfdw?oc=5",
+      "publishedAt": "2026-12-29T22:15:00+09:00",
+      "timeLabel": "12/29 22:15",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9C%A0%EC%8A%B9%EB%AF%BC%2C+%EC%9D%B8%EC%B2%9C%EB%8C%80+%ED%95%99%EC%83%9D%EB%93%A4+%E2%80%99%EB%94%B8+%EA%B5%90%EC%88%98%EC%9E%84%EC%9A%A9+%EA%B7%9C%ED%83%84%E2%80%99%EC%97%90+%E2%80%9C%EA%B3%B5%EC%A0%95+%ED%8C%90%EB%8B%A8%ED%95%B4%EB%8B%AC%EB%9D%BC%E2%80%9C"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%A8%B9%EC%9D%B4%EB%A1%9C+%EC%9C%A0%EC%9D%B8%ED%95%B4+%EB%B9%84%EB%91%98%EA%B8%B0+%EA%B9%83%ED%84%B8+%EC%9E%90%EB%A5%B8+60%EB%8C%80%E2%80%A6+%22%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%8A%A4+%EB%95%8C%EB%AC%B8%EC%97%90%22"
     },
     {
       "id": "n11",
       "source": "news",
       "rank": 11,
-      "keyword": "미 민주, 쿠바 공습에 “트럼프 탄핵”…공화 “중국에 대만 침공 명분 줘”",
-      "sourceName": "한겨레",
+      "keyword": "우크라 \"러, 새해 휴전 앞두고 공습 준비…미사일 70발 동원 가능성\"",
+      "sourceName": "파이낸셜뉴스",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOZm0zZXJ5czBMMkhKcHhsWDRLLThxeE5hdUFja3JnbVZ4NXdvc1FnYU85NTJSTlRfR0VqSkpjUXRyb2p2Qmo5RGVRS1VVRmpRTmxGc2RacWFYb3BEQ09wNU5Qelh0V1dmM1pmd3NfY255dmtqMG1KcmtoaWlMNE9tRVZB?oc=5",
-      "publishedAt": "2026-12-29T15:56:00+09:00",
-      "timeLabel": "15:56",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5EZENKNlpCUXpTeGh3Zk01bENQbjNoZzVmOE52VWZERF9HLUxpSF8yVmtnMzNiTElXNXhDQmp1VVJteWVrNkhHUFl2ZS14SmxYTjhpZEh2eXR5QQ?oc=5",
+      "publishedAt": "2026-12-29T16:02:59+09:00",
+      "timeLabel": "12/29 16:02",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%AF%B8+%EB%AF%BC%EC%A3%BC%2C+%EC%BF%A0%EB%B0%94+%EA%B3%B5%EC%8A%B5%EC%97%90+%E2%80%9C%ED%8A%B8%EB%9F%BC%ED%94%84+%ED%83%84%ED%95%B5%E2%80%9D%E2%80%A6%EA%B3%B5%ED%99%94+%E2%80%9C%EC%A4%91%EA%B5%AD%EC%97%90+%EB%8C%80%EB%A7%8C+%EC%B9%A8%EA%B3%B5+%EB%AA%85%EB%B6%84+%EC%A4%98%E2%80%9D"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9A%B0%ED%81%AC%EB%9D%BC+%22%EB%9F%AC%2C+%EC%83%88%ED%95%B4+%ED%9C%B4%EC%A0%84+%EC%95%9E%EB%91%90%EA%B3%A0+%EA%B3%B5%EC%8A%B5+%EC%A4%80%EB%B9%84%E2%80%A6%EB%AF%B8%EC%82%AC%EC%9D%BC+70%EB%B0%9C+%EB%8F%99%EC%9B%90+%EA%B0%80%EB%8A%A5%EC%84%B1%22"
     },
     {
       "id": "n12",
       "source": "news",
       "rank": 12,
-      "keyword": "대만, 트럼프 '중국의 일부' 발언 반발…라이칭더 \"대만은 대만\"(종합)",
-      "sourceName": "연합뉴스",
+      "keyword": "트럼프 ‘대만은 中의 일부’ 취지 잇단 발언에 라이칭더 “대만해협 평화, 세계 안보와 직결”",
+      "sourceName": "동아일보",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBxNDRSbXpnbmdPbV84YUN3NnctZ1VCYVNnemd6ZWJHMjlRaklxMXZ1NmcxN2Q5NXB3X0NBRHMyV1REUlFOalVmN3pNcl9MbVM2TEpwSXF6M0hCaDDSAWBBVV95cUxOTGdCbW9qWEJQUUhVa2ppWUs2bkFRSW1XVTJyeF8tU1ZEOXNRRndJSEtxUlAySzZhblBOeXJFNXdvQVlkM0lzU3A5WGUtUnpVRHN1ck5JQmtnRkI4cm9HbHU?oc=5",
-      "publishedAt": "2026-12-29T16:28:38+09:00",
-      "timeLabel": "16:28",
+      "articleUrl": "https://news.google.com/rss/articles/CBMic0FVX3lxTE43SUVIWXRJeTE1VnZXMVJKUjk1eWxzN2lfTWtyRlQtTWdZYkJ1d1VhTm5aTkdQNTYxR3RZNEZuNG1oeGpXLWpId0VRMTFmMmZIM1VGSkZ4U1pQY1pIblJfenVNVmxFRC1JT0lEOHJtdEVEaGfSAWZBVV95cUxNeU5IeEV5TE1wcDhfVXZsY1RKNjI1eFVFbXk1NXFwNFVtUVgxd3BDbkxZV3psd3kwMzBQQV9KX2JIWVVwOWtGWkhSTjAxTXhSTUxfNVhORi1hTTNROTcwdXdRa01lYkE?oc=5",
+      "publishedAt": "2026-12-30T04:30:00+09:00",
+      "timeLabel": "04:30",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%8C%80%EB%A7%8C%2C+%ED%8A%B8%EB%9F%BC%ED%94%84+%27%EC%A4%91%EA%B5%AD%EC%9D%98+%EC%9D%BC%EB%B6%80%27+%EB%B0%9C%EC%96%B8+%EB%B0%98%EB%B0%9C%E2%80%A6%EB%9D%BC%EC%9D%B4%EC%B9%AD%EB%8D%94+%22%EB%8C%80%EB%A7%8C%EC%9D%80+%EB%8C%80%EB%A7%8C%22%28%EC%A2%85%ED%95%A9%29"
+      "naverUrl": "https://search.naver.com/search.naver?query=%ED%8A%B8%EB%9F%BC%ED%94%84+%E2%80%98%EB%8C%80%EB%A7%8C%EC%9D%80+%E4%B8%AD%EC%9D%98+%EC%9D%BC%EB%B6%80%E2%80%99+%EC%B7%A8%EC%A7%80+%EC%9E%87%EB%8B%A8+%EB%B0%9C%EC%96%B8%EC%97%90+%EB%9D%BC%EC%9D%B4%EC%B9%AD%EB%8D%94+%E2%80%9C%EB%8C%80%EB%A7%8C%ED%95%B4%ED%98%91+%ED%8F%89%ED%99%94%2C+%EC%84%B8%EA%B3%84+%EC%95%88%EB%B3%B4%EC%99%80+%EC%A7%81%EA%B2%B0%E2%80%9D"
     },
     {
       "id": "n13",
       "source": "news",
       "rank": 13,
-      "keyword": "'유혈진압에 사형선고' 방글라 前총리 귀국시도 무산…\"또 오겠다\"",
-      "sourceName": "뉴스1",
+      "keyword": "푸틴, 핀란드 영공침범은 인정·폴란드는 부정…\"서방 갈라치기\"",
+      "sourceName": "연합뉴스TV",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE01VTh0LUtKR2pvRnY5R3YwcmdoWUdGbjNuTDZSOUowZFltSGkyR3BDY1EyUnhZb2NPQkRycWU2N3Y5aEN5em1PaU9GTmpFUVV6eEJxeE9FTkJ3R3ZsNnc?oc=5",
-      "publishedAt": "2026-12-29T11:42:34+09:00",
-      "timeLabel": "11:42",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE55NlppZDFnb3NKQzdfaG5oR1NIR3dldXZBRDFfOGk2cTB6ai0tbTJKZHNHek40cWxYakx2UlNQVGozZl9tQjliejRSX1prV1FkeUpnRXFGMVlEYUNGYVA4bk9naFBRZUk?oc=5",
+      "publishedAt": "2026-12-30T06:11:00+09:00",
+      "timeLabel": "06:11",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%27%EC%9C%A0%ED%98%88%EC%A7%84%EC%95%95%EC%97%90+%EC%82%AC%ED%98%95%EC%84%A0%EA%B3%A0%27+%EB%B0%A9%EA%B8%80%EB%9D%BC+%E5%89%8D%EC%B4%9D%EB%A6%AC+%EA%B7%80%EA%B5%AD%EC%8B%9C%EB%8F%84+%EB%AC%B4%EC%82%B0%E2%80%A6%22%EB%98%90+%EC%98%A4%EA%B2%A0%EB%8B%A4%22"
+      "naverUrl": "https://search.naver.com/search.naver?query=%ED%91%B8%ED%8B%B4%2C+%ED%95%80%EB%9E%80%EB%93%9C+%EC%98%81%EA%B3%B5%EC%B9%A8%EB%B2%94%EC%9D%80+%EC%9D%B8%EC%A0%95%C2%B7%ED%8F%B4%EB%9E%80%EB%93%9C%EB%8A%94+%EB%B6%80%EC%A0%95%E2%80%A6%22%EC%84%9C%EB%B0%A9+%EA%B0%88%EB%9D%BC%EC%B9%98%EA%B8%B0%22"
     },
     {
       "id": "n14",
       "source": "news",
       "rank": 14,
-      "keyword": "푸틴, 러 순항미사일 핀란드 침범 인정…\"기술적 결함 탓\"",
-      "sourceName": "연합뉴스TV",
+      "keyword": "유엔서 미-중러 정면 충돌…“신 식민주의”·“훈계 거부”",
+      "sourceName": "KBS 뉴스",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBTSFpuZVR2d19vT25mQ3g0MEctTGg1TWtGV0Zsc0tVYXJ1X1o1NlRKMjVoMWNvalQ2WEphdlA0SlFjcnpvMllUQk9WNkpYbEhUeU56QkE3aEw0b0RsSERnLTFFbk9nVk0?oc=5",
-      "publishedAt": "2026-12-29T06:02:00+09:00",
-      "timeLabel": "06:02",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5zTlVqcmJRVnBkbTE3MjB1eHJEM1BNczhMeVEwVmJGazBENG45YjIxN3JZNVljWGgyeUlfM3pYSXNuQnVKTlo3dUl4eWV4bElqS0k1cXNRWk94OTFVWTN0bEtNMHpqdw?oc=5",
+      "publishedAt": "2026-12-30T06:12:00+09:00",
+      "timeLabel": "06:12",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%ED%91%B8%ED%8B%B4%2C+%EB%9F%AC+%EC%88%9C%ED%95%AD%EB%AF%B8%EC%82%AC%EC%9D%BC+%ED%95%80%EB%9E%80%EB%93%9C+%EC%B9%A8%EB%B2%94+%EC%9D%B8%EC%A0%95%E2%80%A6%22%EA%B8%B0%EC%88%A0%EC%A0%81+%EA%B2%B0%ED%95%A8+%ED%83%93%22"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9C%A0%EC%97%94%EC%84%9C+%EB%AF%B8-%EC%A4%91%EB%9F%AC+%EC%A0%95%EB%A9%B4+%EC%B6%A9%EB%8F%8C%E2%80%A6%E2%80%9C%EC%8B%A0+%EC%8B%9D%EB%AF%BC%EC%A3%BC%EC%9D%98%E2%80%9D%C2%B7%E2%80%9C%ED%9B%88%EA%B3%84+%EA%B1%B0%EB%B6%80%E2%80%9D"
     },
     {
       "id": "n15",
       "source": "news",
       "rank": 15,
-      "keyword": "가계대출 금리 5.11%, 3년9개월 만에 ‘최고’…주담대는 7개월 만에 하락",
-      "sourceName": "한겨레",
+      "keyword": "[뉴욕증시-1보] 산타 랠리 식힌 AI 규제·5%대 금리…나스닥 0.61%↓",
+      "sourceName": "연합인포맥스",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMickFVX3lxTFBpRDlNN0hIeklZVXNMQm0tTGFOVzJMY0RBYWlPZXphSHBQUmZPWTdvMjNuTWZOVkJ4TlpYdzdZemdYblRhSXhKdllHSy0zaEZQNFpveGE5NmdXUzA5anZLcmU3Zlh2b29kMnhPazlJcktLZw?oc=5",
-      "publishedAt": "2026-12-29T13:25:00+09:00",
-      "timeLabel": "13:25",
+      "articleUrl": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5WMFllc3BmZDAxV3F1MVVZZmtMMy1iYmNuaFBMOWhCYUw1bmNsVks2ZlBRczJNNHpTQVQ4TDJ5UGtDeEs0MExENHZldUh2c2ZQanY1NDZzZFl2MjlGdUxYNGk3TTgtdmp0ckR6YWI0R3LSAXRBVV95cUxQZzlsaDM2dzNwbVB4N2M1a2wyTEJ1RE1EU2w0VXRxei1ROVB0M1BVRUdKaVpKQWxDaDFDd3FxdDUtcFA2SkNTRnhWMnlyLXZ4dkpKbXVwMjN1eHpQV1MzTTBFVlk4Z09xUHplV3BMSDdqUjduQg?oc=5",
+      "publishedAt": "2026-12-30T06:08:44+09:00",
+      "timeLabel": "06:08",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B0%80%EA%B3%84%EB%8C%80%EC%B6%9C+%EA%B8%88%EB%A6%AC+5.11%25%2C+3%EB%85%849%EA%B0%9C%EC%9B%94+%EB%A7%8C%EC%97%90+%E2%80%98%EC%B5%9C%EA%B3%A0%E2%80%99%E2%80%A6%EC%A3%BC%EB%8B%B4%EB%8C%80%EB%8A%94+7%EA%B0%9C%EC%9B%94+%EB%A7%8C%EC%97%90+%ED%95%98%EB%9D%BD"
+      "naverUrl": "https://search.naver.com/search.naver?query=%5B%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C-1%EB%B3%B4%5D+%EC%82%B0%ED%83%80+%EB%9E%A0%EB%A6%AC+%EC%8B%9D%ED%9E%8C+AI+%EA%B7%9C%EC%A0%9C%C2%B75%25%EB%8C%80+%EA%B8%88%EB%A6%AC%E2%80%A6%EB%82%98%EC%8A%A4%EB%8B%A5+0.61%25%E2%86%93"
     },
     {
       "id": "n16",
       "source": "news",
       "rank": 16,
-      "keyword": "국민성장펀드, 첨단전략산업에 34.7조 원 공급…연간 목표 초과",
-      "sourceName": "대한민국 정책브리핑",
+      "keyword": "구글, 성탄절 해킹에 ’제미나이 4’ 코드 유출…FBI 수사 착수",
+      "sourceName": "연합뉴스TV",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMibEFVX3lxTE82cmJXbHR4ZmVocEtOUUIwY2lvWjhtNzh4LU1fR3NicjZGRjgwM0cxSEJyZlU5aU9pOEt1bmVzd2Zub0txLTI1Z2hKRUo4QzlfS3hHRnB2el9OVUVDck94VjZUX0x6UUk3YjBXMA?oc=5",
-      "publishedAt": "2026-12-29T15:46:51+09:00",
-      "timeLabel": "15:46",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9iQmZGVWxwWDJrRGhjOXZSZmJxbVExX0loamhCaE1icEhjQl84ZlhJcWNnSTJhZ0d2SUZtcUluWnQ3YnNYblN5US13VjN4VzY3TGpTWThWbEg1NlJ0YnFJV0hJbFE0Ums?oc=5",
+      "publishedAt": "2026-12-30T06:18:00+09:00",
+      "timeLabel": "06:18",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B5%AD%EB%AF%BC%EC%84%B1%EC%9E%A5%ED%8E%80%EB%93%9C%2C+%EC%B2%A8%EB%8B%A8%EC%A0%84%EB%9E%B5%EC%82%B0%EC%97%85%EC%97%90+34.7%EC%A1%B0+%EC%9B%90+%EA%B3%B5%EA%B8%89%E2%80%A6%EC%97%B0%EA%B0%84+%EB%AA%A9%ED%91%9C+%EC%B4%88%EA%B3%BC"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B5%AC%EA%B8%80%2C+%EC%84%B1%ED%83%84%EC%A0%88+%ED%95%B4%ED%82%B9%EC%97%90+%E2%80%99%EC%A0%9C%EB%AF%B8%EB%82%98%EC%9D%B4+4%E2%80%99+%EC%BD%94%EB%93%9C+%EC%9C%A0%EC%B6%9C%E2%80%A6FBI+%EC%88%98%EC%82%AC+%EC%B0%A9%EC%88%98"
     },
     {
       "id": "n17",
       "source": "news",
       "rank": 17,
-      "keyword": "같은 콜센터 쓴 오뚜기·매일·삼양사 등 식품업체 줄줄 해킹",
-      "sourceName": "JTBC",
+      "keyword": "국토지리정보원, 지구 자전 정보 직접 계산... 국제 기구 준해석센터 국내 첫 지정",
+      "sourceName": "조선일보",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE14cWtSUXVIc1pYWmlmaWg3UXBDVDRQZjNtQWNGel9JOExlVHVrZ0x6TE8ydUlIa2t2d1hSX3F3TjR5akEzdXo2Nm5ONmsyclpKcGxEUA?oc=5",
-      "publishedAt": "2026-12-29T19:19:00+09:00",
-      "timeLabel": "19:19",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNTUJjUVRPRGNkdkpYNXl6MXI4MzFranpGSmFkYnFHOW9pNmdJUWZPZnJvbkNzdUpXdk95NlpmYUU2UU9iN2tkZTc0N1lfdzB1b0pTZHpfeldBT3dUZHBicU1LVUxhMUdySDNydUtIVkFaZ0FycU0yYmJjV0lHRVB4V0IwZlM5c0JY?oc=5",
+      "publishedAt": "2026-12-30T06:00:00+09:00",
+      "timeLabel": "06:00",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B0%99%EC%9D%80+%EC%BD%9C%EC%84%BC%ED%84%B0+%EC%93%B4+%EC%98%A4%EB%9A%9C%EA%B8%B0%C2%B7%EB%A7%A4%EC%9D%BC%C2%B7%EC%82%BC%EC%96%91%EC%82%AC+%EB%93%B1+%EC%8B%9D%ED%92%88%EC%97%85%EC%B2%B4+%EC%A4%84%EC%A4%84+%ED%95%B4%ED%82%B9"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B5%AD%ED%86%A0%EC%A7%80%EB%A6%AC%EC%A0%95%EB%B3%B4%EC%9B%90%2C+%EC%A7%80%EA%B5%AC+%EC%9E%90%EC%A0%84+%EC%A0%95%EB%B3%B4+%EC%A7%81%EC%A0%91+%EA%B3%84%EC%82%B0...+%EA%B5%AD%EC%A0%9C+%EA%B8%B0%EA%B5%AC+%EC%A4%80%ED%95%B4%EC%84%9D%EC%84%BC%ED%84%B0+%EA%B5%AD%EB%82%B4+%EC%B2%AB+%EC%A7%80%EC%A0%95"
     },
     {
       "id": "n18",
       "source": "news",
       "rank": 18,
-      "keyword": "美 반도체 규제에 전문가들 \"中 보복 가능성…희토류·농산물 카드 주목\"",
-      "sourceName": "연합인포맥스",
+      "keyword": "\"이제 전쟁, 정부와 전면전\"…한국은행 노조 ‘세종 이전’ 반발",
+      "sourceName": "JTBC",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9INHJPcXZJeDliN0JoZjMxYjAxS3hudi1PekMyNEI2X05qZTFJRlQtZ0lyWTg1LUNSREZKcjd5SFZLNjFyckV2Sng4ektXdFA2b1J5aUNOTzAybzFnemhGd2RhX0EtaFJ1N3JvMzJqSzDSAXRBVV95cUxPR1JHSDctZ1Ywd0hoNUpCY3pxUVNMdEN0RXZFb3lrVVJuVXo3NG5pVFBfdG9ITndDbFVLaDh4T3FJd1JCS2VpZWtaRUlDSHdkdmpsNWFHR3lqaDhDYWQzUndFVWJDTXRPS3kyZ2hrODRMVUVMNg?oc=5",
-      "publishedAt": "2026-12-29T14:12:07+09:00",
-      "timeLabel": "14:12",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9vTTl0YW5neTFoU0EtbkZYTDJXWVJXYmMzRTk2SFcycG1mdG5IX2x6ejZKMVJ3VUFlWGo1c2NUdDFRUkRmX0lwaFY5OVNWdFVRUDNaUkdPX0hvbk9ZZ040RUpVaVU0TGhr?oc=5",
+      "publishedAt": "2026-12-30T06:45:36+09:00",
+      "timeLabel": "06:45",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%E7%BE%8E+%EB%B0%98%EB%8F%84%EC%B2%B4+%EA%B7%9C%EC%A0%9C%EC%97%90+%EC%A0%84%EB%AC%B8%EA%B0%80%EB%93%A4+%22%E4%B8%AD+%EB%B3%B4%EB%B3%B5+%EA%B0%80%EB%8A%A5%EC%84%B1%E2%80%A6%ED%9D%AC%ED%86%A0%EB%A5%98%C2%B7%EB%86%8D%EC%82%B0%EB%AC%BC+%EC%B9%B4%EB%93%9C+%EC%A3%BC%EB%AA%A9%22"
+      "naverUrl": "https://search.naver.com/search.naver?query=%22%EC%9D%B4%EC%A0%9C+%EC%A0%84%EC%9F%81%2C+%EC%A0%95%EB%B6%80%EC%99%80+%EC%A0%84%EB%A9%B4%EC%A0%84%22%E2%80%A6%ED%95%9C%EA%B5%AD%EC%9D%80%ED%96%89+%EB%85%B8%EC%A1%B0+%E2%80%98%EC%84%B8%EC%A2%85+%EC%9D%B4%EC%A0%84%E2%80%99+%EB%B0%98%EB%B0%9C"
     },
     {
       "id": "n19",
@@ -393,7 +393,7 @@ window.TRENDS_DATA = {
       "traffic": "",
       "articleUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBUOFRyako4d0oxZkF3a3FpN2psUDBRejdKeHpqdzRPeDgwV0hjQTk5LW1yVEhDc1YzRXU0bXdlX2hKaXBwN2dKcTB2ZkV6aHBIOV9xRW1mMlhJcm9oUTZwMGE4OWdwcnM?oc=5",
       "publishedAt": "2026-12-29T08:40:00+09:00",
-      "timeLabel": "08:40",
+      "timeLabel": "12/29 08:40",
       "news": [],
       "naverUrl": "https://search.naver.com/search.naver?query=%EB%82%B4%EB%85%84%EC%97%90%EB%8F%84+%E2%80%993%EB%8C%80+%EB%B3%84%EB%98%A5%EB%B3%84+%EC%87%BC%E2%80%99%E2%80%A6%EC%83%88%ED%95%B4+%EC%A3%BC%EB%AA%A9%ED%95%A0+%EC%B2%9C%EB%AC%B8+%ED%98%84%EC%83%81%EC%9D%80%3F"
     },
@@ -401,241 +401,189 @@ window.TRENDS_DATA = {
       "id": "n20",
       "source": "news",
       "rank": 20,
-      "keyword": "메트로이드 래버너스 1월 28일 출시, 디지털판에 렌티큘러 카드",
-      "sourceName": "디지털포커스",
+      "keyword": "젤다 프로듀서 “스위치2 성능, 아직 다 못 보여줬다”···차기작 기대감",
+      "sourceName": "캠페인 인사이트",
       "traffic": "",
-      "articleUrl": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5SZUc1Qk90SkhnN3BUSFNGSXdzZUZJYnF4WEFHOXhld0hjVE5rZndFODJNSXBLY09qeXppb1JDa1Q5XzBuU2h6TS1Ha0JURkdYYi1SYTh4MlZpaGZZU0pKU0pHdElUVlNtY3JsLW9ySTA?oc=5",
-      "publishedAt": "2026-12-29T08:52:34+09:00",
-      "timeLabel": "08:52",
+      "articleUrl": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5MZTZaZVFKdFpjTF9Wa1NXSnQtdHVkWEJJa0NRTC1DdElsUEhwT3c5cFkwdlVvbk1MTWtQTkNPVUxwSmx2ZFBadTRMc1Z2Qi15enQ4eEc5U3l6NkN1bHRYS2Eyc3FCcEZTNWRSMFhHaTBVSUJZ?oc=5",
+      "publishedAt": "2026-12-30T08:10:00+09:00",
+      "timeLabel": "08:10",
       "news": [],
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%A9%94%ED%8A%B8%EB%A1%9C%EC%9D%B4%EB%93%9C+%EB%9E%98%EB%B2%84%EB%84%88%EC%8A%A4+1%EC%9B%94+28%EC%9D%BC+%EC%B6%9C%EC%8B%9C%2C+%EB%94%94%EC%A7%80%ED%84%B8%ED%8C%90%EC%97%90+%EB%A0%8C%ED%8B%B0%ED%81%98%EB%9F%AC+%EC%B9%B4%EB%93%9C"
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%A0%A4%EB%8B%A4+%ED%94%84%EB%A1%9C%EB%93%80%EC%84%9C+%E2%80%9C%EC%8A%A4%EC%9C%84%EC%B9%982+%EC%84%B1%EB%8A%A5%2C+%EC%95%84%EC%A7%81+%EB%8B%A4+%EB%AA%BB+%EB%B3%B4%EC%97%AC%EC%A4%AC%EB%8B%A4%E2%80%9D%C2%B7%C2%B7%C2%B7%EC%B0%A8%EA%B8%B0%EC%9E%91+%EA%B8%B0%EB%8C%80%EA%B0%90"
     },
     {
       "id": "g1",
       "source": "google",
       "rank": 1,
-      "keyword": "한국보훈복지의료공단",
+      "keyword": "이민정",
       "traffic": "200+",
-      "publishedAt": "2026-12-29T19:30:00+09:00",
-      "timeLabel": "19:30",
+      "publishedAt": "2026-12-30T07:40:00+09:00",
+      "timeLabel": "07:40",
       "news": [
         {
-          "title": "보훈공단·한국노인복지중앙회, 노후복지 증진 협약",
-          "url": "https://www.yna.co.kr/view/AKR20261229122400062",
-          "source": "연합뉴스"
+          "title": "‘이민정♥’ 이병헌, 늦둥이 딸 얼마나 귀하면..여행 내내 품에 쏙 “잇몸 만개 미소”",
+          "url": "https://www.chosun.com/entertainments/broadcast/2026/12/29/GM3TCNZTGAZWMYTFGIYTENBTMQ/",
+          "source": "조선일보"
         },
         {
-          "title": "보훈공단, 한국노인복지중앙회와 노인복지서비스 발전 위한 MOU",
-          "url": "https://www.munhwa.com/article/11642038",
-          "source": "문화일보"
+          "title": "이병헌·이민정 가족 첫 해외여행…비행기서 울고불고한 딸에 진땀",
+          "url": "https://www.mt.co.kr/entertainment/2026/12/29/2026122919545897126",
+          "source": "머니투데이"
         }
       ],
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeGCRAianVbHXd0VHnHM1500oSjGH9DqeL49l0Q_Rxmw152UZwgDnx0OTaH9k",
-      "googleUrl": "https://www.google.com/search?q=%ED%95%9C%EA%B5%AD%EB%B3%B4%ED%9B%88%EB%B3%B5%EC%A7%80%EC%9D%98%EB%A3%8C%EA%B3%B5%EB%8B%A8",
-      "naverUrl": "https://search.naver.com/search.naver?query=%ED%95%9C%EA%B5%AD%EB%B3%B4%ED%9B%88%EB%B3%B5%EC%A7%80%EC%9D%98%EB%A3%8C%EA%B3%B5%EB%8B%A8"
+      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSoFDO5QCGvDPxU-YdU1aSB4tmBUCuN7-HJ43Mlsvt6tj_-ysbgId019OFB96g",
+      "googleUrl": "https://www.google.com/search?q=%EC%9D%B4%EB%AF%BC%EC%A0%95",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9D%B4%EB%AF%BC%EC%A0%95"
     },
     {
       "id": "g2",
       "source": "google",
       "rank": 2,
-      "keyword": "지참금",
+      "keyword": "나스닥 지수",
       "traffic": "500+",
-      "publishedAt": "2026-12-29T19:20:00+09:00",
-      "timeLabel": "19:20",
-      "news": [],
-      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQ9mHdhj3AEnmY4kVvienPuJkLGNp6j6WApYHR1GVHhUghdjTd9O_MzLFe_1CM",
-      "googleUrl": "https://www.google.com/search?q=%EC%A7%80%EC%B0%B8%EA%B8%88",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%A7%80%EC%B0%B8%EA%B8%88"
+      "publishedAt": "2026-12-30T07:40:00+09:00",
+      "timeLabel": "07:40",
+      "news": [
+        {
+          "title": "[글로벌 마켓시황] 3대 지수 이틀 연속 하락…'구글 해킹' 투자심리 약화",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008915382",
+          "source": "SBS 뉴스"
+        }
+      ],
+      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQwladK-kox4SHnTzP0JK_aBByIoKr7HnvVetSH65xd17BHadzkTbPN1Y3_k2g",
+      "googleUrl": "https://www.google.com/search?q=%EB%82%98%EC%8A%A4%EB%8B%A5+%EC%A7%80%EC%88%98",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%82%98%EC%8A%A4%EB%8B%A5+%EC%A7%80%EC%88%98"
     },
     {
       "id": "g3",
       "source": "google",
       "rank": 3,
-      "keyword": "과태료",
-      "traffic": "200+",
-      "publishedAt": "2026-12-29T19:20:00+09:00",
-      "timeLabel": "19:20",
-      "news": [
-        {
-          "title": "정부, '픽시 자전거' 제동‥자전거 도로 달리면 과태료 낸다",
-          "url": "https://imnews.imbc.com/news/2026/society/article/10003842_36918.html",
-          "source": "MBC 뉴스"
-        },
-        {
-          "title": "자전거도로서 브레이크없는 픽시자전거 타면 과태료 4만원",
-          "url": "https://www.yna.co.kr/view/AKR20261229039300530",
-          "source": "연합뉴스"
-        }
-      ],
-      "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTJovwB-XbcDKs9eL3iXy3iJ6CrraTR1iKNV9-pcBEfb5S_ylMhIpKODYlzsG4",
-      "googleUrl": "https://www.google.com/search?q=%EA%B3%BC%ED%83%9C%EB%A3%8C",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B3%BC%ED%83%9C%EB%A3%8C"
+      "keyword": "래미안원베일리",
+      "traffic": "1,000+",
+      "publishedAt": "2026-12-30T07:30:00+09:00",
+      "timeLabel": "07:30",
+      "news": [],
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKq9at5Vrdlvqpga15j89lBLblob8P4_GC5270lbIuwYM5008ggUx4irwb4Qc",
+      "googleUrl": "https://www.google.com/search?q=%EB%9E%98%EB%AF%B8%EC%95%88%EC%9B%90%EB%B2%A0%EC%9D%BC%EB%A6%AC",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%9E%98%EB%AF%B8%EC%95%88%EC%9B%90%EB%B2%A0%EC%9D%BC%EB%A6%AC"
     },
     {
       "id": "g4",
       "source": "google",
       "rank": 4,
-      "keyword": "수성못",
-      "traffic": "100+",
-      "publishedAt": "2026-12-29T19:00:00+09:00",
-      "timeLabel": "19:00",
+      "keyword": "간호사",
+      "traffic": "200+",
+      "publishedAt": "2026-12-30T07:30:00+09:00",
+      "timeLabel": "07:30",
       "news": [
         {
-          "title": "경일대 학생들, 수성못서 지역 미술작품 미디어아트로 재해석",
-          "url": "https://www.hankookilbo.com/news/article/A2026122909050001539",
-          "source": "한국일보"
+          "title": "신경림 간협 회장 \"간호사 1인당 환자 5명·전담간호사 법제화\"",
+          "url": "https://www.news1.kr/bio/general/6401750",
+          "source": "뉴스1"
         },
         {
-          "title": "18개국 63명 ‘글로벌 민간외교관’ 활약… ‘수성글로벌프렌즈 3기’ 한 해 대장정 마무리",
-          "url": "https://www.ksmnews.co.kr/news/view.php?idx=635382",
-          "source": "경상매일신문"
+          "title": "2027년은 간호법이 현장에서 온전히 작동하는 해가 되어야 합니다",
+          "url": "https://www.medifonews.com/news/article.html?no=221693",
+          "source": "메디포뉴스"
         }
       ],
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrS6LDLg11mhDhO5DcW6hyXPkVq9PDwqiLTl8Zml-lDxWEU_eo9y3ypUFvUfM",
-      "googleUrl": "https://www.google.com/search?q=%EC%88%98%EC%84%B1%EB%AA%BB",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%88%98%EC%84%B1%EB%AA%BB"
+      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQLAD6apHqOIo9sM7ou90BGL9As4rlrC7oVzIEqBhle7hjs4RfzE4On_6YuldI",
+      "googleUrl": "https://www.google.com/search?q=%EA%B0%84%ED%98%B8%EC%82%AC",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B0%84%ED%98%B8%EC%82%AC"
     },
     {
       "id": "g5",
       "source": "google",
       "rank": 5,
-      "keyword": "안양 정관장 대 창원 lg",
-      "traffic": "1,000+",
-      "publishedAt": "2026-12-29T18:50:00+09:00",
-      "timeLabel": "18:50",
-      "news": [
-        {
-          "title": "‘마레이 출전 가능성↑’ 1위 정관장 vs 5위 LG…29일 안양서 3라운드 격돌",
-          "url": "https://www.jemin.com/news/articleView.html?idxno=855897",
-          "source": "제민일보"
-        },
-        {
-          "title": "[핌in안양] 3연승, LG 상대 홈 연승 도전, 정관장 유도훈 감독 \"아반도 복귀, 15분 정도 뛸 듯\"",
-          "url": "https://www.newspim.com/news/view/20261229001170",
-          "source": "뉴스핌"
-        }
-      ],
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPMu1dwobQnXbqADe01tG3o44tuj6H5nvpjgnsleMQ93mt-I5-_BSoClKGX3g",
-      "googleUrl": "https://www.google.com/search?q=%EC%95%88%EC%96%91+%EC%A0%95%EA%B4%80%EC%9E%A5+%EB%8C%80+%EC%B0%BD%EC%9B%90+lg",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%95%88%EC%96%91+%EC%A0%95%EA%B4%80%EC%9E%A5+%EB%8C%80+%EC%B0%BD%EC%9B%90+lg"
+      "keyword": "강혜연",
+      "traffic": "100+",
+      "publishedAt": "2026-12-30T07:30:00+09:00",
+      "timeLabel": "07:30",
+      "news": [],
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvtG9zWvpICi5qDxup9NReGgkZCsbUmq3uTBtWvRdci8pUJ4CZMlOZvVQpSjQ",
+      "googleUrl": "https://www.google.com/search?q=%EA%B0%95%ED%98%9C%EC%97%B0",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B0%95%ED%98%9C%EC%97%B0"
     },
     {
       "id": "g6",
       "source": "google",
       "rank": 6,
-      "keyword": "노현정",
-      "traffic": "100+",
-      "publishedAt": "2026-12-29T18:50:00+09:00",
-      "timeLabel": "18:50",
+      "keyword": "배준호",
+      "traffic": "200+",
+      "publishedAt": "2026-12-30T07:30:00+09:00",
+      "timeLabel": "07:30",
       "news": [
         {
-          "title": "남의 SNS 속 근황은 끝…노현정, 20년 만에 직접 말 건다",
-          "url": "https://www.mk.co.kr/news/entertain/12245385",
-          "source": "매일경제"
+          "title": "스토크시티 배준호, 시즌 첫 골로 3-0 대승 견인",
+          "url": "https://imnews.imbc.com/news/2026/sports/article/10004116_36946.html",
+          "source": "MBC 뉴스"
+        },
+        {
+          "title": "배준호, 올해 마지막 경기서 시즌 첫 골...스토크는 브리스톨 꺾고 2위 도약",
+          "url": "https://www.newspim.com/news/view/20261230000126",
+          "source": "뉴스핌"
+        },
+        {
+          "title": "해 넘기지 않았다… 배준호, 기다리던 마수걸이포가 결승골로",
+          "url": "https://www.sportsworldi.com/newsView/20261230502833",
+          "source": "스포츠월드"
         }
       ],
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT73s78XVfEEtLjPG-0mMRTUHi-YW_D7xVRJZSwNfgeugu0iMJZIYXvGLhZsiQ",
-      "googleUrl": "https://www.google.com/search?q=%EB%85%B8%ED%98%84%EC%A0%95",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%85%B8%ED%98%84%EC%A0%95"
+      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTJVFlAbtgdrvrz0TxafejyuK1__KVtP4ao6v0baI2goIedAQusKTaaqYn0Cm0",
+      "googleUrl": "https://www.google.com/search?q=%EB%B0%B0%EC%A4%80%ED%98%B8",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EB%B0%B0%EC%A4%80%ED%98%B8"
     },
     {
       "id": "g7",
       "source": "google",
       "rank": 7,
-      "keyword": "김민경",
-      "traffic": "100+",
-      "publishedAt": "2026-12-29T18:30:00+09:00",
-      "timeLabel": "18:30",
+      "keyword": "출연료",
+      "traffic": "2,000+",
+      "publishedAt": "2026-12-30T07:20:00+09:00",
+      "timeLabel": "07:20",
       "news": [
         {
-          "title": "김민경, 다이어트 200% 성공…신기루도 “뼈말라 다 됐네” 깜짝",
-          "url": "https://www.mk.co.kr/news/hot-issues/12244997",
+          "title": "‘동두천 자연인’ 배우 김민, 방송 출연료 1000만원 전액 기부",
+          "url": "https://www.chosun.com/culture-life/culture_general/2026/12/29/EGZ4EWCGHRCFBDOPP6HYBJDSX4/",
+          "source": "조선일보"
+        },
+        {
+          "title": "김민, ‘나혼산’ 출연료 전액 기부…“홀로 사는 어르신들에 쓰이길”",
+          "url": "https://www.mk.co.kr/news/hot-issues/12244967",
           "source": "매일경제"
-        },
-        {
-          "title": "김민경, 미니스커트+롱부츠…살 쏙 빠진 반전 근황",
-          "url": "https://www.donga.com/news/Culture/article/all/20261229/135280884/1",
-          "source": "동아일보"
-        },
-        {
-          "title": "김민경 맞아? 홀쭉해진 근황에 '깜짝'…박준형 \"괜찮은겨? 바람불면 날겠다\"",
-          "url": "https://biz.chosun.com/entertainment/enter_general/2026/12/29/GBRGIYTBMJRDSYJTMZSTAZDFGY/",
-          "source": "Chosunbiz"
         }
       ],
-      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSku2eWNVhmlJg8awnwKkTzr7uAxUN-hsXwvibOU3vSqZkhNnLECoesK0ux06U",
-      "googleUrl": "https://www.google.com/search?q=%EA%B9%80%EB%AF%BC%EA%B2%BD",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EA%B9%80%EB%AF%BC%EA%B2%BD"
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdvA6OmhV6FmYJckh0xg0mM3sXDhenM0EHX-hG6FFKvSamfGR6U4DTp826xAw",
+      "googleUrl": "https://www.google.com/search?q=%EC%B6%9C%EC%97%B0%EB%A3%8C",
+      "naverUrl": "https://search.naver.com/search.naver?query=%EC%B6%9C%EC%97%B0%EB%A3%8C"
     },
     {
       "id": "g8",
       "source": "google",
       "rank": 8,
-      "keyword": "북대서양 조약 기구",
-      "traffic": "200+",
-      "publishedAt": "2026-12-29T18:10:00+09:00",
-      "timeLabel": "18:10",
-      "news": [],
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT55zkuy77LFCoe73gDXYOl69TRMovvoDMEzJU9kJfH4w9vac7FsCVWKlrTohI",
-      "googleUrl": "https://www.google.com/search?q=%EB%B6%81%EB%8C%80%EC%84%9C%EC%96%91+%EC%A1%B0%EC%95%BD+%EA%B8%B0%EA%B5%AC",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%B6%81%EB%8C%80%EC%84%9C%EC%96%91+%EC%A1%B0%EC%95%BD+%EA%B8%B0%EA%B5%AC"
-    },
-    {
-      "id": "g9",
-      "source": "google",
-      "rank": 9,
-      "keyword": "장봉도",
-      "traffic": "200+",
-      "publishedAt": "2026-12-29T17:50:00+09:00",
-      "timeLabel": "17:50",
+      "keyword": "sbs 연예대상",
+      "traffic": "100+",
+      "publishedAt": "2026-12-30T07:20:00+09:00",
+      "timeLabel": "07:20",
       "news": [
         {
-          "title": "인천 장봉도∼모도 연도교 건설사업, 예비타당성조사 통과",
-          "url": "https://www.yna.co.kr/view/AKR20261229081600065",
-          "source": "연합뉴스"
+          "title": "“길어서 욕 나올 뻔” 이서진, 올해 ‘SBS 연예대상’ 불참 선언했는데…대상 후보됐다[Oh!쎈 이슈]",
+          "url": "https://www.koreadaily.com/article/20261228163602446",
+          "source": "미주중앙일보"
         },
         {
-          "title": "인천 장봉~모도 연도교 예타 분과위 통과…민주당 인천시당, 섬 주민 이동권 보장” 환영",
-          "url": "https://www.kyeonggi.com/article/20261229580077",
-          "source": "경기일보"
+          "title": "'2026 SBS 연예대상' 오늘 밤 생방송…베스티·리센느 축하무대, 송지효·김도현 시상",
+          "url": "http://www.jemin.com/news/articleView.html?idxno=856170",
+          "source": "제민일보"
         },
         {
-          "title": "장정민 옹진군수, 장봉도 육로 연결 위해 정부 설득…15년 숙원사업 진전",
-          "url": "https://www.greened.kr/news/articleView.html?idxno=358932",
-          "source": "녹색경제신문"
+          "title": "SBS 연예대상, 유재석·전현무·이서진 대상 후보 선정… 영예 주인공은?",
+          "url": "https://www.hankookilbo.com/news/article/A2026122815350005195",
+          "source": "한국일보"
         }
       ],
-      "googleUrl": "https://www.google.com/search?q=%EC%9E%A5%EB%B4%89%EB%8F%84",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EC%9E%A5%EB%B4%89%EB%8F%84"
-    },
-    {
-      "id": "g10",
-      "source": "google",
-      "rank": 10,
-      "keyword": "마이클 버리",
-      "traffic": "1,000+",
-      "publishedAt": "2026-12-29T17:40:00+09:00",
-      "timeLabel": "17:40",
-      "news": [
-        {
-          "title": "\"AI 거품 이미 터졌다, 하지만…\" 마이클 버리의 경고",
-          "url": "https://www.hankyung.com/article/202612297809i",
-          "source": "한국경제"
-        },
-        {
-          "title": "엔비디아 던지고 이것 샀다…'빅쇼트' 마이클 버리 승부수",
-          "url": "https://www.mt.co.kr/world/2026/12/28/2026122815034928170",
-          "source": "머니투데이"
-        },
-        {
-          "title": "빅쇼트 버리 \"AI 버블 터졌다\"...겐슬러 \"설비투자 붐 곧 정점\" 경고",
-          "url": "https://www.coinreaders.com/281847",
-          "source": "코인리더스"
-        }
-      ],
-      "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRrhk3YEYD7gucAkjElW_spTZKcJJuYOFL6czoyBeFn-oE1GF1zKbIyzgYayBI",
-      "googleUrl": "https://www.google.com/search?q=%EB%A7%88%EC%9D%B4%ED%81%B4+%EB%B2%84%EB%A6%AC",
-      "naverUrl": "https://search.naver.com/search.naver?query=%EB%A7%88%EC%9D%B4%ED%81%B4+%EB%B2%84%EB%A6%AC"
+      "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRm7p7MxGc910-l0hZLIxBnWDhQQh7gr0_w1tJ8M0hs8906RfQz4KjWRt7WTXA",
+      "googleUrl": "https://www.google.com/search?q=sbs+%EC%97%B0%EC%98%88%EB%8C%80%EC%83%81",
+      "naverUrl": "https://search.naver.com/search.naver?query=sbs+%EC%97%B0%EC%98%88%EB%8C%80%EC%83%81"
     }
   ]
 };
