@@ -4181,14 +4181,14 @@ body.modal-open { overflow: hidden; }
 /* ==========================================================================
    ⭐ 내 저장 (찜 · 가봤어요) — 카드 버튼 · 상단/플로팅 버튼 · 저장 모달
    ========================================================================== */
-/* 2026-12-29 (rh2 → rh3): 지역 히어로 3줄 양쪽 정렬
-   1줄: 수도권 · 서울특별시(eyebrow) ↔ 전국 허브 › 서울 ▾(breadcrumb)
+/* 2026-12-29 (rh2 → rh3 → rh5): 지역 히어로 3줄
+   1줄: 수도권 · 서울특별시(eyebrow) + 지역 변경 알약(서울 ▾, breadcrumb) — 바로 옆 왼쪽 정렬(rh5)
    2줄: 서울 생활정보(h1) ↔ ⭐ 내 저장(N) · 📤 친구에게 추천(actions)
    3줄: #statChips — 🟢 영업 중인 병원·약국 · 🗺️ 지도·내 코스 · 📲 앱 설치(install-app-btn, hidden이면 안 보임) */
 .region-hero-row1 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   min-width: 0;
   margin-bottom: 6px;
@@ -6088,7 +6088,8 @@ body.wp-open { overflow: hidden; }
 .site-nav a.nav-back:active { transform: scale(0.97); }
 .site-nav a.nav-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-/* 2026-12-29 (rh2): 히어로 1줄 오른쪽 '전국 허브 › 서울 ▾' — 슬림 알약(높이 30) */
+/* 2026-12-29 (rh5): 히어로 1줄 '수도권 · 서울특별시' 바로 옆 지역 변경 알약(서울 ▾, 높이 30) — 왼쪽 정렬
+   (rh5에서 '전국 허브 ›' 링크 제거 — 상단 헤더 '← 전국 허브'·로고·푸터로 홈 이동) */
 .region-hero-row1 .breadcrumb {
   flex: 0 0 auto;
   margin: 0;
@@ -6099,35 +6100,6 @@ body.wp-open { overflow: hidden; }
   color: var(--ink-soft);
   white-space: nowrap;
 }
-.region-hero-row1 .breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 30px;
-  padding: 0 9px;
-  border: 1.2px solid #E6B89C;
-  border-radius: 999px;
-  background: #FFF5EE;
-  color: #9E3C16;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  white-space: nowrap;
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
-}
-.region-hero-row1 .breadcrumb a:hover,
-.region-hero-row1 .breadcrumb a:focus-visible {
-  background: #FFE3D0;
-  border-color: #D18F63;
-  color: #7A2B0D;
-  text-decoration: none;
-}
-.region-hero-row1 .breadcrumb a:active { transform: scale(0.97); }
-.region-hero-row1 .breadcrumb a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .region-hero-row1 .breadcrumb #breadcrumbCurrent {
   font-weight: 800;
   color: var(--ink-soft);
@@ -6136,19 +6108,17 @@ body.wp-open { overflow: hidden; }
 @media (max-width: 359px) {
   .site-nav a.nav-back { padding: 0 9px; font-size: 0.85rem; letter-spacing: -0.03em; }
   .region-hero-row1 .breadcrumb { gap: 3px; font-size: 0.74rem; }
-  .region-hero-row1 .breadcrumb a { padding: 0 8px; font-size: 0.74rem; }
 }
 /* 320px 아래(갤럭시 폴드 커버 280px 등)에서도 '← 전국 허브' 알약이 한 줄에 들어오게 */
 @media (max-width: 319px) {
   .brand-text strong { font-size: 0.78rem; letter-spacing: -0.04em; }
   .weather-pill { padding: 0 3px; }
   .site-nav a.nav-back { min-height: 38px; padding: 0 7px; font-size: 0.8rem; letter-spacing: -0.04em; }
-  .region-hero-row1 .breadcrumb a { min-height: 28px; padding: 0 7px; font-size: 0.72rem; }
 }
 
 /* ==========================================================================
-   🧭 2026-12-26 (r1): 지역 페이지 '전국 허브 › 충남 ▾' 17개 시·도 바로 전환
-   — 2026-12-29 (rh2): 1줄 오른쪽 슬림 알약(높이 30)으로 축소 */
+   🧭 2026-12-26 (r1): 지역 페이지 '충남 ▾' 17개 시·도 바로 전환
+   — 2026-12-29 (rh2): 슬림 알약(높이 30)으로 축소 · (rh5) '수도권 · 서울특별시' 바로 옆 배치 */
 .region-hero-row1 .breadcrumb .region-switch-btn {
   display: inline-flex;
   align-items: center;
