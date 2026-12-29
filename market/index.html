@@ -790,29 +790,45 @@
     }
     .mk-fly-period.is-up { color: #8A5A00; background: #FFF1C9; }
 
-    .mk-fly-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    /* 공식 전단 보기 — 전단 탭 맨 위 1줄 3칸 큰 버튼 (2026-12-30 확대) */
+    .mk-fly-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
     .mk-fly-links[hidden] { display: none; }
     .mk-fly-link {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
-      padding: 5px 4px;
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
+      gap: 2px;
+      min-width: 0;
+      min-height: 58px;
+      padding: 8px 4px 7px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
       background: var(--surface);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.25;
       text-align: center;
       text-decoration: none;
       color: var(--ink-soft);
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .mk-fly-link.is-emart { border-color: #E8CD6B; background: #FFF9E3; color: #7A5900; }
-    .mk-fly-link.is-lottemart { border-color: #F0B5B1; background: #FEF1F0; color: #A3261F; }
-    .mk-fly-link.is-homeplus_express { border-color: #A9CBE8; background: #EEF5FC; color: #1D5C99; }
+    .mk-fly-link-name {
+      font-size: clamp(0.7rem, 3.3vw, 0.9rem);
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .mk-fly-link-go {
+      font-size: clamp(0.6rem, 2.9vw, 0.72rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      opacity: 0.86;
+      white-space: nowrap;
+    }
+    .mk-fly-link.is-emart { border-color: #E8CD6B; background: linear-gradient(160deg, #FFF9E3 0%, #FFF1C0 100%); color: #7A5900; }
+    .mk-fly-link.is-lottemart { border-color: #F0B5B1; background: linear-gradient(160deg, #FEF1F0 0%, #FCDFDD 100%); color: #A3261F; }
+    .mk-fly-link.is-homeplus_express { border-color: #A9CBE8; background: linear-gradient(160deg, #EEF5FC 0%, #DAEAFA 100%); color: #1D5C99; }
     .mk-fly-link:active { transform: translateY(1px); }
     .mk-tools[hidden] { display: none; }
 
@@ -827,7 +843,7 @@
       .mk-fly-chip { font-size: 0.62rem; gap: 2px; letter-spacing: -0.055em; }
       .mk-fly-intro { font-size: 0.62rem; letter-spacing: -0.02em; }
       .mk-fly-name { font-size: 0.8rem; }
-      .mk-fly-link { font-size: 0.64rem; letter-spacing: -0.04em; }
+      .mk-fly-link { min-height: 54px; padding: 7px 3px 6px; gap: 1px; }
       .mk-fl-chip { font-size: 0.76rem; }
       .mk-fl-chip b { font-size: 0.84em; }
       .mk-hint { font-size: 0.66rem; padding: 4px 8px; }
@@ -886,7 +902,8 @@
         <div class="mk-lf-chips" id="mkLfChips" role="group" aria-label="자연산·양식 선택" hidden></div>
         <div class="mk-fl-chips" id="mkFlChips" role="group" aria-label="꽃 부류 선택 (전체·절화·관엽·난)" hidden></div>
         <div class="mk-fly-chips" id="mkFlyChips" role="group" aria-label="마트 선택 (전체·이마트·롯데마트·홈플러스 익스프레스)" hidden></div>
-        <p class="mk-fly-intro" id="mkFlyIntro" hidden>12/29 유효 전단 · 홈플러스는 익스프레스 기준 · <a href="../mart/">휴무일 확인 →</a></p>
+        <p class="mk-fly-intro" id="mkFlyIntro" hidden>12/30 유효 전단 · 홈플러스는 익스프레스 기준 · <a href="../mart/">휴무일 확인 →</a></p>
+        <div class="mk-fly-links" id="mkFlyLinks" hidden></div>
         <div class="mk-mkt-bar" id="mkMktBar" hidden>
           <select id="mkMkt" class="mk-mkt" aria-label="도매시장 선택"></select>
         </div>
@@ -922,8 +939,7 @@
         <p class="mk-note" id="mkLvNote" hidden>출처: 축산물품질평가원 · 공공데이터포털 15057912(축산물경락가격정보)·15073985(가금산물 일일거래가격정보) 기준 · 단위 원/kg, 계란 30개 · <a href="https://www.data.go.kr/data/15057912/openapi.do" target="_blank" rel="noopener noreferrer">공공데이터포털에서 보기 →</a></p>
         <p class="mk-note" id="mkWmNote" hidden>출처: aT 한국농수산식품유통공사 도매시장 통합홈페이지 · 공공데이터포털 15141809(전국 공영도매시장 정산정보)·15141818(표준코드) 기준 · 가격은 단위(상자·그물망 등)당 경락가 · 시장별 최근 정산일 · <a href="https://at.agromarket.kr/" target="_blank" rel="noopener noreferrer">aT 도매시장 통합홈페이지 →</a></p>
         <p class="mk-note" id="mkFlNote" hidden>출처: aT 화훼유통정보시스템(flower.at.or.kr) 일자별 경매결과 · 공판장·부류별 최근 경매일(1주일 내, 거래가 1~2품목뿐인 날은 직전 경매일) 기준 · 가격은 1단(속)당 경매 단가(원) · <a href="https://flower.at.or.kr/hab09/hab09.do" target="_blank" rel="noopener noreferrer">aT 일자별 경매결과 →</a></p>
-        <p class="mk-note" id="mkFlyNote" hidden>출처: 이마트(12/24~12/30) · 롯데마트(12/24~12/30) · 홈플러스 익스프레스(12/23~12/29 · 오늘 마감) 공개 전단 · 2026-12-29 확인 기준 현재 유효한 행사만 · 신세계포인트·L.POINT·행사카드·멤버특가 조건과 점포별 재고에 따라 달라질 수 있음 · 점선 카드는 12/31~ 예정 행사</p>
-        <div class="mk-fly-links" id="mkFlyLinks" hidden></div>
+        <p class="mk-note" id="mkFlyNote" hidden>출처: 이마트(12/24~12/30 · 오늘 마감) · 롯데마트(12/24~12/30 · 오늘 마감) · 홈플러스 익스프레스(12/30~1/6) 공개 전단 · 2026-12-30 확인 기준 현재 유효한 행사만 · 신세계포인트·L.POINT·행사카드·멤버특가 조건과 점포별 재고에 따라 달라질 수 있음 · 점선 카드는 12/31~ 예정 행사</p>
 
         <!-- 🧳 하단 슬림 여행 제휴 바 (지역·할인 페이지와 같은 승인 링크·문구) -->
         <div class="bottom-aff-wrap">
@@ -966,7 +982,7 @@
   <script src="../assets/data/livestock_prices.js?v=20261227ls"></script>
   <script src="../assets/data/wholesale_markets.js?v=20261227wm"></script>
   <script src="../assets/data/flower_prices.js?v=20261227fl"></script>
-  <script src="../assets/data/mart_flyers.js?v=20261229fly1"></script>
+  <script src="../assets/data/mart_flyers.js?v=20261230fly1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -1076,7 +1092,7 @@
       var HINT_MEAT = '※ 산지·도매 경락 평균';
       var HINT_WM = '※ 공영도매시장 실제 낙찰가';
       var HINT_FL = '※ 화훼공판장 경매 단가';
-      var HINT_FLY = '2026-12-29 확인 기준';
+      var HINT_FLY = '2026-12-30 확인 기준';
 
       var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name', wmMkt: 'all', wmShow: WM_PAGE, flMkt: 'all', flCat: 'all', flShow: FL_PAGE, flyMart: 'all', flyShow: FLY_PAGE };
 
@@ -1703,8 +1719,10 @@
         var html = '';
         for (var i = 0; i < MF_MARTS.length; i++) {
           var m = MF_MARTS[i];
-          html += '<a class="mk-fly-link is-' + esc(m.id) + '" href="' + esc(m.officialUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' +
-            esc(m.name) + ' 공식 전단 열기 (새 창)">' + esc(m.name) + ' 공식 전단 →</a>';
+          var fname = m.id === 'homeplus_express' ? '홈플러스 익스프' : (m.short || m.name);
+          html += '<a class="mk-fly-link is-' + esc(m.id) + '" href="' + esc(m.officialUrl) + '" target="_blank" rel="noopener noreferrer" title="' +
+            esc(m.name + ' 공식 전단' + (m.period ? ' (' + m.period + ')' : '')) + '" aria-label="' +
+            esc(m.name) + ' 공식 전단 열기 (새 창)"><span class="mk-fly-link-name">' + esc(fname) + '</span><span class="mk-fly-link-go">공식 전단 →</span></a>';
         }
         flyLinksEl.innerHTML = html;
         flyLinksEl.setAttribute('data-built', '1');
