@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>병원 비급여 가격 비교 — 대상포진·MRI·도수치료·진단서 전국 병원 신고가 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="전국 병원급 이상 4,000여 곳이 심평원에 신고한 비급여 진료비를 한 화면에서. 대상포진·독감·HPV 예방접종, MRI, 초음파, 도수치료, 체외충격파, 증식치료, 진단서, 임플란트, 추나요법까지 항목별·지역별 중간값과 최저~최고 가격, 병원 목록을 확인하세요.">
+  <title>병원·의원 비급여 가격 비교 — 대상포진·도수치료·MRI·진단서 전국 70,383곳 신고가 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="전국 의원·병원 70,383곳(동네 의원 포함)이 심평원에 신고한 비급여 진료비를 한 화면에서. 대상포진·독감·HPV 예방접종, MRI, 초음파, 도수치료, 체외충격파, 증식치료, 진단서, 임플란트, 추나요법까지 항목별·지역별 중간값과 최저~최고 가격, 병원별 신고가·전화·지도를 확인하세요.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +32,8 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
   <link rel="canonical" href="https://kids-info-kr.github.io/nonpay/">
-  <meta property="og:title" content="🏥 병원 비급여 가격 비교 — 대상포진·MRI·도수치료·진단서">
-  <meta property="og:description" content="심평원 공개데이터(15001700)로 병원급 이상 4,067곳의 25개 비급여 항목 신고가를 항목별·지역별로 비교">
+  <meta property="og:title" content="🏥 병원·의원 비급여 가격 비교 — 대상포진·도수치료·MRI·진단서">
+  <meta property="og:description" content="심평원 공개자료(의원급 포함)로 전국 70,383곳의 25개 비급여 항목 신고가를 항목별·지역별로 비교">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -44,14 +44,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="🏥 병원 비급여 가격 비교 — 대상포진·MRI·도수치료·진단서">
-  <meta name="twitter:description" content="심평원 공개데이터로 병원별 비급여 신고가를 비교 — 항목별 중간값·최저~최고·병원 목록">
+  <meta name="twitter:title" content="🏥 병원·의원 비급여 가격 비교 — 대상포진·도수치료·MRI·진단서">
+  <meta name="twitter:description" content="심평원 공개자료(의원급 포함)로 전국 70,383곳 비급여 신고가를 비교 — 항목별 중간값·최저~최고·병원별 가격">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <link rel="stylesheet" href="../assets/style.css?v=20261230np3">
   <style>
-    /* 🏥 병원 비급여 가격 비교 (/nonpay/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
+    /* 🏥 병원·의원 비급여 가격 비교 (/nonpay/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
     .np-main { padding-bottom: 28px; }
 
     .np-hero { padding: 10px 0 4px; }
@@ -61,7 +61,7 @@
     .np-sub { margin: 3px 0 0; font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; line-height: 1.35; }
     .np-sub b { color: var(--brand-dark); font-weight: 900; }
 
-    /* 동네 의원급 공식 조회 배너 */
+    /* 상단 배너 — 동네 의원 포함 전국 70,383곳 */
     .np-banner { display: flex; flex-direction: column; gap: 6px; margin: 9px 0 0; padding: 9px 12px 10px; border-radius: 16px; background: var(--mint-soft); border: 1px solid #C5E8DF; }
     .np-banner-t { margin: 0; font-size: 0.82rem; font-weight: 900; color: var(--mint-deep); letter-spacing: -0.02em; line-height: 1.3; }
     .np-banner-btn { align-self: flex-start; display: inline-block; padding: 6px 11px; border-radius: 999px; background: var(--mint); color: #fff; font-size: 0.72rem; font-weight: 900; letter-spacing: -0.01em; text-decoration: none; box-shadow: 0 2px 8px rgba(44, 158, 134, 0.25); }
@@ -79,7 +79,7 @@
 
     /* 인기 검색 칩 1줄 */
     .np-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-    .np-chip { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 3px 8px; font: inherit; font-size: 0.69rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; line-height: 1.35; }
+    .np-chip { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 3px 7px; font: inherit; font-size: 0.67rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; line-height: 1.35; white-space: nowrap; }
     .np-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
 
     .np-body { padding-bottom: 8px; }
@@ -91,6 +91,8 @@
     .np-gitems { display: flex; flex-wrap: wrap; gap: 6px; }
     .np-ipill { display: inline-flex; align-items: baseline; gap: 4px; border: 1px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 7px 10px; font: inherit; font-size: 0.83rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; cursor: pointer; }
     .np-ipill small { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+    .np-ipill.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .np-ipill.is-on small { color: rgba(255, 255, 255, 0.85); }
     .np-ipill:active { background: var(--bg-soft); }
 
     /* 선택 항목 */
@@ -113,13 +115,28 @@
     .np-sum-grid dd.is-price { color: var(--brand-dark); }
     .np-sum-note { margin: 6px 0 0; font-size: 0.65rem; font-weight: 600; color: var(--ink-soft); line-height: 1.35; }
 
+    /* 전국 보기 — 시·도 고르기 */
+    .np-pick { margin-top: 10px; }
+    .np-pick-t { margin: 0 0 6px; font-size: 0.78rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+    .np-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .np-pick-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+    .np-pick-btn span { font-size: 0.8rem; font-weight: 900; letter-spacing: -0.02em; }
+    .np-pick-btn small { font-size: 0.65rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+    .np-pick-btn:active { background: var(--bg-soft); }
+
     /* 필터·정렬 */
     .np-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .np-ctrl select { width: 100%; min-width: 0; height: 38px; padding: 0 8px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.79rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .np-codebar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .np-cc { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; line-height: 1.3; white-space: nowrap; }
+    .np-cc b { margin-left: 2px; font-weight: 800; color: var(--muted); }
+    .np-cc.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .np-cc.is-on b { color: rgba(255, 255, 255, 0.88); }
     .np-fnote { margin: 7px 0 0; font-size: 0.73rem; font-weight: 700; color: var(--ink-soft); line-height: 1.35; }
     .np-fnote b { color: var(--brand-dark); }
     .np-fnote button { margin-left: 4px; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 1px 8px; font: inherit; font-size: 0.66rem; font-weight: 800; color: var(--brand-dark); cursor: pointer; }
-    .np-count { margin: 7px 0 0; font-size: 0.71rem; font-weight: 700; color: var(--muted); }
+    .np-count { margin: 7px 0 0; font-size: 0.71rem; font-weight: 700; color: var(--muted); line-height: 1.4; }
+    .np-count b { color: var(--ink); font-weight: 900; }
 
     /* 병원 카드 */
     .np-list { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
@@ -134,16 +151,23 @@
     .np-cl-4 { background: #FCE7EF; color: #A94569; }
     .np-cl-5 { background: #ECE8FD; color: #5643A8; }
     .np-cl-6 { background: #E8F0E0; color: #4A6B2C; }
+    .np-cl-7 { background: #E3F0FF; color: #2F5FA8; }
+    .np-cl-8 { background: #FFF3D6; color: #8A6A12; }
+    .np-cl-9 { background: #EFE6FF; color: #5A3E9E; }
     .np-meta { margin: 3px 0 0; font-size: 0.71rem; font-weight: 700; color: var(--ink-soft); line-height: 1.4; letter-spacing: -0.01em; }
-    .np-itag { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); font-size: 0.64rem; font-weight: 800; }
-    .np-price { margin: 4px 0 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; line-height: 1.25; }
-    .np-price b { font-size: 1.02rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.025em; }
+    .np-prices { display: flex; flex-wrap: wrap; gap: 4px 5px; margin: 5px 0 0; }
+    .np-pr { display: inline-flex; align-items: baseline; gap: 3px; padding: 1px 7px; border-radius: 999px; background: var(--brand-soft); color: #7A3A2A; font-size: 0.69rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.5; white-space: nowrap; }
+    .np-pr em { font-style: normal; }
+    .np-pr b { font-size: 0.8rem; font-weight: 900; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+    .np-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 7px; }
     .np-date { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
-    .np-map { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; padding: 4px 9px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 0.69rem; font-weight: 800; color: var(--mint-deep); text-decoration: none; letter-spacing: -0.01em; }
+    .np-act { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 0.69rem; font-weight: 800; color: var(--ink-soft); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
+    .np-tel { color: var(--brand-dark); }
+    .np-map { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 0.69rem; font-weight: 800; color: var(--mint-deep); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
 
     .np-more { display: block; width: 100%; margin-top: 9px; padding: 11px; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; font: inherit; font-size: 0.82rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.02em; cursor: pointer; }
     .np-more[tinyhidden], .np-more[hidden] { display: none; }
-    .np-empty { margin: 10px 0 0; padding: 16px 12px; border-radius: 16px; background: var(--bg-soft); text-align: center; font-size: 0.79rem; font-weight: 700; color: var(--ink-soft); line-height: 1.45; }
+    .np-empty { margin: 10px 0 0; padding: 16px 12px; border-radius: 16px; background: var(--bg-soft); text-align: center; font-size: 0.79rem; font-weight: 700; color: var(--ink-soft); line-height: 1.5; }
     .np-empty button { display: inline-block; margin-top: 7px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font: inherit; font-size: 0.72rem; font-weight: 800; color: var(--brand-dark); cursor: pointer; }
 
     .np-fire { margin: 8px 0 0; font-size: 0.72rem; font-weight: 800; color: var(--brand-dark); }
@@ -152,6 +176,7 @@
       .np-banner { flex-direction: row; align-items: center; justify-content: space-between; }
       .np-sum-grid { grid-template-columns: 1fr 1.4fr 0.8fr; }
       .np-sum-grid > div.is-wide { grid-column: auto; }
+      .np-pick-grid { grid-template-columns: repeat(4, 1fr); }
       .np-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     }
   </style>
@@ -179,26 +204,26 @@
     <section class="np-hero" aria-labelledby="npTitle">
       <div class="wrap">
         <nav class="np-crumb" aria-label="이동 링크"><a href="../index.html">🏠 홈</a> <span aria-hidden="true">›</span> <a href="../index.html#categories">요금비교</a></nav>
-        <h1 id="npTitle">🏥 병원 비급여 가격 비교</h1>
-        <p class="np-sub" id="npSub">심평원 신고가 · 전국 병원급 이상 <b id="npHospN">4,067</b>곳 · <b id="npItemN">25</b>개 항목</p>
+        <h1 id="npTitle">🏥 병원·의원 비급여 가격 비교</h1>
+        <p class="np-sub">심평원 공개자료 · 전국 <b id="npHospN">70,383</b>곳 · <b id="npItemN">25</b>개 항목</p>
 
         <div class="np-banner">
-          <p class="np-banner-t">🏥 동네 의원급(내과·소아과) 가격은?</p>
-          <a class="np-banner-btn" href="https://www.hira.or.kr/npay/index.do?pgmid=HIRAA030009000000" target="_blank" rel="noopener">심평원 공식 비급여 조회 →</a>
+          <p class="np-banner-t">🏥 동네 의원 포함 전국 <span id="npBannerN">70,383</span>곳 · <span id="npBannerI">25</span>개 핵심 항목</p>
+          <a class="np-banner-btn" href="https://www.hira.or.kr/npay/index.do?pgmid=HIRAA030009000000" target="_blank" rel="noopener">심평원 공식 확인 →</a>
         </div>
-        <p class="np-note">공개 API(15001700)는 병원급 이상 기준 · 실제 청구액은 병원 고지 우선</p>
+        <p class="np-note">심평원 공식 공개자료 · 실제 진료비는 병원 고지 우선 · 영리 알선/광고 목적 사용 금지</p>
 
         <div class="np-search">
-          <input id="npQ" class="np-q" type="search" placeholder="항목·병원·지역 검색" autocomplete="off" enterkeyhint="search" aria-label="비급여 항목·병원·지역 검색">
+          <input id="npQ" class="np-q" type="search" placeholder="항목·지역 검색 (예: 대상포진, 대상포진 서산)" autocomplete="off" enterkeyhint="search" aria-label="비급여 항목·지역 검색">
           <button type="button" id="npQClear" class="np-qclear" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <div class="np-chips" id="npChips" role="group" aria-label="인기 검색어">
           <button type="button" class="np-chip" data-q="대상포진">대상포진</button>
           <button type="button" class="np-chip" data-q="독감">독감</button>
+          <button type="button" class="np-chip" data-q="폐렴구균">폐렴구균</button>
           <button type="button" class="np-chip" data-q="도수치료">도수치료</button>
           <button type="button" class="np-chip" data-q="MRI">MRI</button>
-          <button type="button" class="np-chip" data-q="폐렴구균">폐렴구균</button>
-          <button type="button" class="np-chip" data-q="진단서">진단서</button>
+          <button type="button" class="np-chip" data-q="일반진단서">일반진단서</button>
         </div>
       </div>
     </section>
@@ -224,404 +249,563 @@
         <a href="../market/index.html">농축수산·꽃 시세</a>
         <a href="../map/index.html">지도</a>
       </nav>
-      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 출처: 건강보험심사평가원 비급여진료비정보(공공데이터포털 15001700)</p>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 출처: 건강보험심사평가원 비급여 진료비용 공개(의원급 포함)</p>
     </div>
   </footer>
 
-  <script src="../assets/data/nonpay_prices.js?v=20261229np1"></script>
+  <!-- 첫 로드에는 인덱스(≈6KB gz)만 — 항목 선택 시 hira_<항목>.js + 고른 시·도의 hira_dict_<시도>.js 를 지연 로드 -->
+  <script src="../assets/data/nonpay/hira_index.js?v=20261230hi1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
   (function () {
     'use strict';
-    var D = window.NONPAY_DATA;
-    if (!D) return;
+    var IDX = window.HIRA_IDX;
+    if (!IDX) return;
+    var VER = '20261230hi1';
+    var BASE = '../assets/data/nonpay/';
+    var SIDO = IDX.s, CLS = IDX.k, SGGU = IDX.sg, CODES = IDX.c, ITEMS = IDX.items, SGS = IDX.sgs || [];
+    var GROUP_ICON = { '예방접종': '💉', '검사·영상': '🧠', '재활·통증': '💪', '제증명': '📄', '치과·한방': '🦷' };
+    var GROUPS = [];
+    ITEMS.forEach(function (it) { if (GROUPS.indexOf(it.g) < 0) GROUPS.push(it.g); it.hay = norm(it.n + ' ' + (it.q || '')); });
+    var ALL_IDX = ITEMS.map(function (_, i) { return i; });
 
-    var SIDO = D.s, CL = D.k, SGGU = D.g, DATES = D.d, CODES = D.c;
-    var POPULAR = ['대상포진', '독감', '도수치료', 'MRI', '폐렴구균', '진단서'];
+    /* 항목 순서: 가격 낮은순 정렬용 — 행 [sidoIdx, dictIdx, codeIdx, minPrc, (maxPrc), adtFrDd] */
+    function rLo(r) { return r[3]; }
+    function rHi(r) { return r.length === 6 ? r[4] : r[3]; }
+    function rDt(r) { return r.length === 6 ? r[5] : r[4]; }
 
     function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function fmt(n) { return (n || 0).toLocaleString('ko-KR'); }
+    function fmt(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
     function fmtDate(d) { d = String(d || 0); return d.length === 8 ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8) : ''; }
     function won(n) { return fmt(n) + '원'; }
+    function telHref(t) { return String(t || '').replace(/[^0-9+]/g, ''); }
+    function tokenize(q) { return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
 
-    /* 병원 인덱스 */
-    var H = D.h.map(function (h) {
-      var si = h[2], gi = h[3];
-      var sn = SIDO[si] || '', gn = SGGU[gi] || '';
-      var region = gn.indexOf(sn) === 0 ? gn : (sn + ' ' + gn);
-      return { n: h[0], cl: CL[h[1]] || '', cli: h[1] || 0, si: si, gi: gi, region: region,
-               q: norm(h[0] + sn + gn) };
-    });
+    var DICT = window.HIRA_DICT || (window.HIRA_DICT = {});
+    var ROWS = window.HIRA_ITEMS || (window.HIRA_ITEMS = {});
+    var loading = {}, failed = {};
 
-    /* 항목 인덱스 */
-    var ITEMS = D.i.map(function (it, idx) {
-      var seen = {}, cnt = 0;
-      for (var k = 0; k < it.r.length; k++) { var hi = it.r[k][0]; if (!seen[hi]) { seen[hi] = 1; cnt++; } }
-      return { idx: idx, id: it.id, n: it.n, g: it.g, c: it.c, r: it.r, hcount: cnt,
-               q: norm(it.n + ' ' + (it.q || '')) };
-    });
-    var GROUPS = [];
-    ITEMS.forEach(function (it) { if (GROUPS.indexOf(it.g) < 0) GROUPS.push(it.g); });
-    var GROUP_ICON = { '예방접종': '💉', '검사·영상': '🧠', '재활·통증': '💪', '제증명': '📄', '치과·한방': '🦷' };
+    function loadScript(key, url, cb) {
+      if (loading[key]) { loading[key].push(cb); return; }
+      loading[key] = [cb];
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      function done(ok) {
+        var list = loading[key] || [];
+        delete loading[key];
+        if (!ok) failed[key] = 1;
+        list.forEach(function (fn) { try { fn(ok); } catch (e) {} });
+      }
+      s.onload = function () { done(true); };
+      s.onerror = function () { done(false); };
+      document.head.appendChild(s);
+    }
+    function loadDict(si, cb) {
+      var sd = SIDO[si];
+      if (DICT[sd.id]) { cb(true); return; }
+      if (failed['d:' + sd.id]) { cb(false); return; }
+      loadScript('d:' + sd.id, BASE + sd.f + '.js?v=' + VER, function () { cb(!!DICT[sd.id]); });
+    }
+    function loadItem(it, cb) {
+      if (ROWS[it.id]) { cb(true); return; }
+      if (failed['i:' + it.id]) { cb(false); return; }
+      loadScript('i:' + it.id, BASE + 'hira_' + it.id + '.js?v=' + VER, function () { cb(!!ROWS[it.id]); });
+    }
 
-    var st = { q: '', item: null, sido: -1, sort: 'lo', limit: 50 };
+    /* 상태: item = ITEMS 인덱스, sido = SIDO 인덱스(-1 전국), sggu = SGGU 인덱스(-1 전체), code = CODES 인덱스(-1), cl = CLS 인덱스(-1) */
+    var ST = { q: '', item: null, sido: -1, sggu: -1, code: -1, cl: -1, sort: 'lo', limit: 50, ftoks: null };
+    var parsed = { q: null };
 
     var out = document.getElementById('npOut');
     var qIn = document.getElementById('npQ');
     var qClear = document.getElementById('npQClear');
 
-    /* 행 해석: [h, c, lo, d] 또는 [h, c, lo, hi, d] */
-    function rLo(r) { return r[2]; }
-    function rHi(r) { return r.length === 5 ? r[3] : r[2]; }
-    function rDi(r) { return r.length === 5 ? r[4] : r[3]; }
-    function rCode(r) { return r[1]; }
-
-    function tokenize(q) {
-      var t = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
-      return t.length ? t : null;
-    }
-    function matchText(text, toks) {
-      for (var i = 0; i < toks.length; i++) if (text.indexOf(toks[i]) < 0) return false;
-      return true;
-    }
-    function itemMatch(it, toks) { return matchText(it.q, toks); }
-
-    /* ---------- 렌더 ---------- */
-    function render() {
-      var toks = tokenize(st.q);
-      var nq = toks ? toks.join('') : '';
-      qClear.hidden = !st.q;
-
-      /* 토큰을 항목명 부분과 나머지(병원·지역)로 나눈다: '대상포진 서산' → 항목 대상포진 + 필터 서산 */
-      var full = [], partial = [];
-      if (toks) {
-        ITEMS.forEach(function (it) {
-          var hit = [], rest = [];
-          toks.forEach(function (t) { if (it.q.indexOf(t) >= 0) hit.push(t); else rest.push(t); });
-          if (!hit.length) return;
-          if (!rest.length) full.push(it); else partial.push({ it: it, rest: rest });
-        });
-      }
-
-      /* 칩 활성 표시 */
-      Array.prototype.forEach.call(document.querySelectorAll('.np-chip'), function (b) {
-        b.classList.toggle('is-on', norm(b.getAttribute('data-q')) === nq);
-      });
-
-      if (!toks) {
-        if (st.item === null) return renderCatalog();
-        return renderItem(st.item, null);
-      }
-      if (full.length === 1) {
-        if (st.item !== full[0].idx) { st.item = full[0].idx; st.sido = -1; st.limit = 50; }
-        return renderItem(st.item, null);
-      }
-      if (full.length > 1) {
-        var keep = st.item !== null && full.some(function (m) { return m.idx === st.item; });
-        if (keep) return renderItem(st.item, full);
-        return renderPills(full, toks, nq);
-      }
-      if (partial.length === 1) {
-        var p0 = partial[0];
-        st.item = p0.it.idx; st.sido = -1; st.limit = 50;
-        return renderItem(st.item, null, tokenize(p0.rest.join(' ')));
-      }
-      if (partial.length > 1) {
-        return renderPartialPills(partial, toks, nq);
-      }
-      /* 항목에 없음 → 병원명·지역 검색 */
-      if (st.item !== null) return renderItem(st.item, null, toks);
-      return renderCross(toks, nq);
-    }
-
-    function renderPartialPills(partial, toks, nq) {
-      var html = '<p class="np-fire">‘' + esc(st.q.trim()) + '’ — ' + partial.length + '개 항목</p><div class="np-cat"><div class="np-gitems">';
-      partial.forEach(function (p) {
-        html += '<button type="button" class="np-ipill" data-item="' + p.it.idx + '" data-rest="' + esc(p.rest.join(' ')) + '">' + esc(p.it.n) + '<small>' + fmt(p.it.hcount) + '곳</small></button>';
-      });
-      html += '</div></div>';
-      out.innerHTML = html;
-      Array.prototype.forEach.call(out.querySelectorAll('.np-ipill'), function (b) {
-        b.addEventListener('click', function () {
-          st.item = +b.getAttribute('data-item'); st.sido = -1; st.limit = 50;
-          st.q = b.getAttribute('data-rest') || ''; qIn.value = st.q;
-          render();
-        });
-      });
-    }
-
-    function renderCatalog() {
-      var html = '<div class="np-cat">';
-      GROUPS.forEach(function (g) {
-        var list = ITEMS.filter(function (it) { return it.g === g; });
-        if (!list.length) return;
-        html += '<section class="np-catg" aria-label="' + esc(g) + '"><h3 class="np-gname">' + (GROUP_ICON[g] || '·') + ' ' + esc(g) + '<span>' + list.length + '</span></h3><div class="np-gitems">';
-        list.forEach(function (it) {
-          html += '<button type="button" class="np-ipill" data-item="' + it.idx + '">' + esc(it.n) + '<small>' + fmt(it.hcount) + '곳</small></button>';
-        });
-        html += '</div></section>';
-      });
-      html += '</div>';
-      out.innerHTML = html;
-      Array.prototype.forEach.call(out.querySelectorAll('.np-ipill'), function (b) {
-        b.addEventListener('click', function () { pickItem(+b.getAttribute('data-item')); });
-      });
-    }
-
-    function renderPills(matches, toks, nq) {
-      var html = '<p class="np-fire">‘' + esc(st.q.trim()) + '’ — ' + matches.length + '개 항목</p><div class="np-cat"><div class="np-gitems">';
-      matches.forEach(function (it) {
-        html += '<button type="button" class="np-ipill" data-item="' + it.idx + '">' + esc(it.n) + '<small>' + fmt(it.hcount) + '곳</small></button>';
-      });
-      html += '</div></div>';
-      out.innerHTML = html;
-      Array.prototype.forEach.call(out.querySelectorAll('.np-ipill'), function (b) {
-        b.addEventListener('click', function () { pickItem(+b.getAttribute('data-item')); });
-      });
-    }
-
-    function pickItem(idx) {
-      st.item = idx; st.sido = -1; st.limit = 50; st.q = ''; qIn.value = '';
-      render();
+    function scrollToBody() {
       try { window.scrollTo({ top: Math.max(0, document.querySelector('.np-body').offsetTop - 70), behavior: 'smooth' }); } catch (e) {}
     }
 
-    function pillRow(matches) {
-      var html = '<div class="np-fire">항목 선택</div><div class="np-gitems" style="margin-top:5px">';
-      matches.forEach(function (m) {
-        html += '<button type="button" class="np-ipill" data-item="' + m.idx + '">' + esc(m.n) + '</button>';
+    /* ---------- 지역 토큰 해석: '충남' → 시·도, '서산' → 시·도+시군구 ---------- */
+    function resolveRegionTokens(toks) {
+      var rem = [];
+      toks.forEach(function (t) {
+        if (t.length < 2) { rem.push(t); return; }
+        var sHits = [];
+        for (var i = 0; i < SIDO.length; i++) {
+          if (SIDO[i].n === t || SIDO[i].id === t) { sHits = [i]; break; }
+          if (SIDO[i].n.indexOf(t) === 0) sHits.push(i);
+        }
+        if (sHits.length === 1) { ST.sido = sHits[0]; ST.sggu = -1; return; }
+        var gHits = [];
+        for (var g = 0; g < SGGU.length; g++) if (SGGU[g].indexOf(t) >= 0) gHits.push(g);
+        if (gHits.length) {
+          var sid = {};
+          gHits.forEach(function (g) { var v = SGS[g]; (typeof v === 'number' ? [v] : (v || [])).forEach(function (si) { sid[si] = 1; }); });
+          var sk = Object.keys(sid);
+          if (sk.length === 1) {
+            ST.sido = +sk[0];
+            ST.sggu = gHits.length === 1 ? gHits[0] : -1;
+            return;
+          }
+        }
+        rem.push(t);
+      });
+      return rem;
+    }
+
+    function setItem(idx) {
+      if (ST.item === idx) return;
+      ST.item = idx; ST.code = -1; ST.limit = 50;
+    }
+
+    function pickItem(idx) {
+      ST.item = idx; ST.q = ''; qIn.value = ''; ST.ftoks = null; ST.code = -1; ST.limit = 50; parsed.q = null;
+      render(); syncUrl(); scrollToBody();
+    }
+
+    /* ---------- 렌더 진입 ---------- */
+    function render() {
+      qClear.hidden = !ST.q;
+      Array.prototype.forEach.call(document.querySelectorAll('#npChips .np-chip'), function (b) {
+        b.classList.toggle('is-on', norm(b.getAttribute('data-q') || '') === norm(ST.q));
+      });
+      var toks = tokenize(ST.q).filter(function (t) { return t !== '비급여'; });
+      if (!toks.length) {
+        if (ST.item === null) return renderCatalog();
+        return renderItemView(null);
+      }
+      var fresh = parsed.q !== ST.q;
+      var full = [], partial = [];
+      ALL_IDX.forEach(function (idx) {
+        var it = ITEMS[idx];
+        var hit = [], rest = [];
+        toks.forEach(function (t) { if (it.hay.indexOf(t) >= 0) hit.push(t); else rest.push(t); });
+        if (!hit.length) return;
+        if (!rest.length) full.push(idx); else partial.push({ idx: idx, rest: rest });
+      });
+      if (full.length === 1) {
+        if (fresh) { setItem(full[0]); ST.ftoks = null; }
+        parsed.q = ST.q;
+        return renderItemView(null);
+      }
+      if (full.length > 1) {
+        parsed.q = ST.q;
+        if (ST.item !== null && full.indexOf(ST.item) >= 0) return renderItemView(full);
+        return renderPills(full, '‘' + ST.q.trim() + '’ — ' + full.length + '개 항목');
+      }
+      if (partial.length === 1) {
+        if (fresh) {
+          setItem(partial[0].idx);
+          var rem = resolveRegionTokens(partial[0].rest.slice());
+          ST.ftoks = rem.length ? rem : null;
+        }
+        parsed.q = ST.q;
+        return renderItemView(null);
+      }
+      if (partial.length > 1) {
+        parsed.q = ST.q;
+        return renderPartialPills(partial);
+      }
+      if (ST.item !== null) {
+        if (fresh) {
+          var rem2 = resolveRegionTokens(toks.slice());
+          ST.ftoks = rem2.length ? rem2 : null;
+        }
+        parsed.q = ST.q;
+        return renderItemView(null);
+      }
+      parsed.q = ST.q;
+      return renderNoMatch();
+    }
+
+    function catalogHtml(idxs) {
+      var html = '<div class="np-cat">';
+      GROUPS.forEach(function (g) {
+        var list = idxs.filter(function (i) { return ITEMS[i].g === g; });
+        if (!list.length) return;
+        html += '<section class="np-catg" aria-label="' + esc(g) + '"><h3 class="np-gname">' + (GROUP_ICON[g] || '·') + ' ' + esc(g) + '<span>' + list.length + '</span></h3><div class="np-gitems">';
+        list.forEach(function (i) {
+          var it = ITEMS[i];
+          html += '<button type="button" class="np-ipill" data-item="' + i + '">' + esc(it.n) + '<small>' + fmt(it.insts) + '곳</small></button>';
+        });
+        html += '</div></section>';
       });
       return html + '</div>';
     }
 
-    function sortRows(rows, sort, hIdx) {
-      var arr = rows.slice();
-      function nm(a, b) {
-        var x = H[a[0]].n, y = H[b[0]].n;
-        return x < y ? -1 : x > y ? 1 : (a[1] - b[1]) || (rLo(a) - rLo(b));
-      }
-      if (sort === 'lo') arr.sort(function (a, b) { return (rLo(a) - rLo(b)) || nm(a, b); });
-      else if (sort === 'hi') arr.sort(function (a, b) { return (rHi(b) - rHi(a)) || nm(a, b); });
-      else arr.sort(nm);
-      return arr;
+    function renderCatalog() {
+      out.innerHTML = catalogHtml(ALL_IDX);
     }
 
-    function statOf(rows) {
-      var n = rows.length;
-      if (!n) return null;
-      var mids = new Array(n), lo = Infinity, hi = -Infinity, hs = {}, hc = 0;
-      for (var i = 0; i < n; i++) {
+    function renderPills(idxs, title) {
+      out.innerHTML = '<p class="np-fire">' + esc(title) + '</p>' + catalogHtml(idxs);
+    }
+
+    function renderPartialPills(partial) {
+      var html = '<p class="np-fire">‘' + esc(ST.q.trim()) + '’ — ' + partial.length + '개 항목</p><div class="np-gitems">';
+      partial.forEach(function (p) {
+        var it = ITEMS[p.idx];
+        html += '<button type="button" class="np-ipill" data-item="' + p.idx + '" data-rest="' + esc(p.rest.join(' ')) + '">' + esc(it.n) + '<small>' + fmt(it.insts) + '곳</small></button>';
+      });
+      out.innerHTML = html + '</div>';
+    }
+
+    function renderNoMatch() {
+      out.innerHTML = '<div class="np-empty">‘' + esc(ST.q.trim()) + '’에 해당하는 항목이 없어요.<br>항목 이름으로 검색해 보세요 — 대상포진 · 독감 · MRI · 도수치료 · 진단서<br>항목을 고른 뒤 지역·병원을 함께 검색할 수도 있어요 (예: <b>대상포진 서산</b>)</div>' + catalogHtml(ALL_IDX);
+    }
+
+    function itemHeadHtml(it, moreMatches) {
+      var html = '';
+      if (moreMatches && moreMatches.length > 1) {
+        html += '<div class="np-fire">항목 선택</div><div class="np-gitems" style="margin-top:4px">';
+        moreMatches.forEach(function (idx) {
+          var m = ITEMS[idx];
+          html += '<button type="button" class="np-ipill' + (idx === ST.item ? ' is-on' : '') + '" data-item="' + idx + '">' + esc(m.n) + '<small>' + fmt(m.insts) + '곳</small></button>';
+        });
+        html += '</div>';
+      }
+      html += '<section class="np-item" aria-label="' + esc(it.n) + ' 병원별 가격">' +
+        '<div class="np-itemhead"><button type="button" class="np-back" id="npBack">← 항목 목록</button><h2>' + esc(it.n) + '<span class="np-gtag">' + esc(it.g) + '</span></h2></div>';
+      return html;
+    }
+
+    /* ---------- 항목 보기 ---------- */
+    function renderItemView(moreMatches) {
+      var it = ITEMS[ST.item];
+      if (ST.code >= 0 && it.c.indexOf(ST.code) < 0) ST.code = -1;
+      if (ST.sido >= 0) {
+        var sd = SIDO[ST.sido];
+        var rows = ROWS[it.id], dict = DICT[sd.id];
+        if (!rows || !dict) {
+          var bad = (!rows && failed['i:' + it.id]) || (!dict && failed['d:' + sd.id]);
+          if (bad) {
+            out.innerHTML = itemHeadHtml(it, moreMatches) + '<div class="np-empty">⚠️ 데이터를 불러오지 못했어요.<br>잠시 후 다시 불러와 주세요.</div></section>';
+            return;
+          }
+          out.innerHTML = itemHeadHtml(it, moreMatches) + '<div class="np-empty" role="status">⏳ ' + esc(sd.n) + ' 병원·의원 정보 불러오는 중…</div></section>';
+          var idxNow = ITEMS.indexOf(it);
+          if (!rows) loadItem(it, function () { if (ST.item === idxNow) render(); });
+          if (!dict) loadDict(ST.sido, function () { if (ST.item === idxNow) render(); });
+          return;
+        }
+        return renderSidoView(it, moreMatches);
+      }
+      return renderNationView(it, moreMatches);
+    }
+
+    /* 전국 보기 — 요약 카드 + 시·도 선택 (사전 없이 인덱스만으로 그린다) */
+    function renderNationView(it, moreMatches) {
+      var codeNames = it.c.length > 1 ? it.c.map(function (ci) { return CODES[ci][1]; }).join(' · ') : '';
+      var html = itemHeadHtml(it, moreMatches);
+      html += '<div class="np-sum"><div class="np-sum-top"><span class="np-sum-reg">전국</span> <b>' + esc(it.n) + '</b> 신고가 요약</div>' +
+        '<dl class="np-sum-grid">' +
+        '<div><dt>중간값</dt><dd class="is-price">' + won(it.med) + '</dd></div>' +
+        '<div><dt>병원·의원 수</dt><dd>' + fmt(it.insts) + '곳</dd></div>' +
+        '<div class="is-wide"><dt>최저 ~ 최고</dt><dd>' + (it.lo === it.hi ? won(it.lo) : won(it.lo) + ' ~ ' + won(it.hi)) + '</dd></div>' +
+        '</dl><p class="np-sum-note">신고 적용일 ' + fmtDate(IDX.adt) + ' 기준(공개 ' + IDX.pub.slice(0, 4) + '.' + IDX.pub.slice(4) + ') · ' + fmt(it.rows) + '건' +
+        (codeNames ? ' · 세부 코드: ' + esc(codeNames) : '') + (it.z ? ' · 0원 신고 ' + fmt(it.z) + '건 제외' : '') + '</p></div>';
+
+      html += '<div class="np-pick"><p class="np-pick-t">📍 시·도를 고르면 ' + (ST.ftoks ? '‘' + esc(ST.ftoks.join(' ')) + '’ 병원을 ' : '') + '병원별 가격을 보여 드려요</p><div class="np-pick-grid">';
+      for (var a = 0; a < SIDO.length; a++) {
+        if (!it.bi[a]) continue;
+        html += '<button type="button" class="np-pick-btn" data-sido="' + a + '"><span>' + esc(SIDO[a].n) + '</span><small>' + fmt(it.bi[a]) + '곳 · 최저 ' + won(it.bl[a]) + '</small></button>';
+      }
+      html += '</div></div></section>';
+      out.innerHTML = html;
+      /* 시·도를 고를 때 바로 뜨도록 항목 가격 행을 미리 받아 둔다 */
+      var idxNow = ITEMS.indexOf(it);
+      if (!ROWS[it.id] && !failed['i:' + it.id]) loadItem(it, function () { if (ST.item === idxNow && ST.sido >= 0) render(); });
+    }
+
+    function statOfRows(rows) {
+      if (!rows.length) return null;
+      var mids = new Array(rows.length), lo = 0, hi = 0;
+      for (var i = 0; i < rows.length; i++) {
         var r = rows[i], a = rLo(r), b = rHi(r);
         mids[i] = (a + b) / 2;
-        if (a < lo) lo = a;
+        if (lo === 0 || a < lo) lo = a;
         if (b > hi) hi = b;
-        if (!hs[r[0]]) { hs[r[0]] = 1; hc++; }
       }
       mids.sort(function (x, y) { return x - y; });
+      var n = mids.length;
       var med = n % 2 ? mids[(n - 1) / 2] : (mids[n / 2 - 1] + mids[n / 2]) / 2;
-      return { med: Math.round(med), lo: lo, hi: hi, hc: hc, n: n };
+      return { med: Math.round(med), lo: lo, hi: hi, n: n };
     }
 
-    function cardHtml(r, itIdx, showItem) {
-      var h = H[r[0]];
-      var lo = rLo(r), hi = rHi(r);
-      var cname = (CODES[rCode(r)] || [])[1] || '';
-      var price = lo === hi ? won(lo) : won(lo) + ' ~ ' + won(hi);
-      var q = h.region + ' ' + h.n;
-      var mapUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q);
-      var itag = '';
-      if (showItem && itIdx != null) itag = '<span class="np-itag">' + esc(ITEMS[itIdx].n) + '</span>';
-      return '<article class="np-card">' +
-        '<div class="np-card-head"><h3 class="np-hname">' + esc(h.n) + '</h3><span class="np-cl np-cl-' + (h.cli % 7) + '">' + esc(h.cl) + '</span></div>' +
-        '<p class="np-meta">' + itag + esc(h.region) + ' · ' + esc(cname) + '</p>' +
-        '<p class="np-price"><b>' + price + '</b><span class="np-date">' + fmtDate(DATES[rDi(r)]) + ' 신고</span></p>' +
-        '<a class="np-map" href="' + mapUrl + '" target="_blank" rel="noopener">🗺️ 네이버 지도</a>' +
-        '</article>';
-    }
+    /* 시·도 선택 후 — 시군구·세부코드·종별 필터 + 병원 카드 */
+    function renderSidoView(it, moreMatches) {
+      var si = ST.sido, sd = SIDO[si], dict = DICT[sd.id], rows = ROWS[it.id];
+      var ftoks = ST.ftoks;
+      var multiCode = it.c.length > 1;
+      var nSg = ST.sggu, nCl = ST.cl, nCode = ST.code;
 
-    function renderItem(itemIdx, moreMatches, ftoks) {
-      var it = ITEMS[itemIdx];
-      var filterOff = !ftoks; /* 검색어가 항목명이면 병원 필터 아님 */
-      var all = it.r, rows = [], sidoCount = {};
-      for (var i = 0; i < all.length; i++) {
-        var r = all[i], h = H[r[0]];
-        if (!filterOff && !matchText(h.q, ftoks)) continue;
-        if (!sidoCount[h.si]) sidoCount[h.si] = {};
-        sidoCount[h.si][r[0]] = 1;
+      var hays = {};
+      function tokOk(di) {
+        if (!ftoks) return true;
+        var v = hays[di];
+        if (v === undefined) {
+          var h = dict[di];
+          v = hays[di] = norm(h[0] + ' ' + sd.n + ' ' + SGGU[h[2]] + ' ' + h[3]);
+        }
+        for (var k = 0; k < ftoks.length; k++) if (v.indexOf(ftoks[k]) < 0) return false;
+        return true;
       }
-      var sidoN = {};
-      for (var si in sidoCount) if (Object.prototype.hasOwnProperty.call(sidoCount, si)) sidoN[si] = Object.keys(sidoCount[si]).length;
 
-      for (var j = 0; j < all.length; j++) {
-        var rr = all[j], hh = H[rr[0]];
-        if (!filterOff && !matchText(hh.q, ftoks)) continue;
-        if (st.sido >= 0 && hh.si !== st.sido) continue;
-        rows.push(rr);
+      var sgCount = {}, clCount = {}, codeCount = {}, allSet = {};
+      var gmap = {}, groups = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r[0] !== si) continue;
+        var di = r[1], h = dict[di];
+        var pSg = (nSg < 0 || h[2] === nSg);
+        var pCl = (nCl < 0 || h[1] === nCl);
+        var pTok = tokOk(di);
+        var pCode = (nCode < 0 || r[2] === nCode);
+        if (pSg && pCl && pTok) allSet[di] = 1;
+        if (pCl && pTok && pCode) (sgCount[h[2]] = sgCount[h[2]] || {})[di] = 1;
+        if (pSg && pTok && pCode) (clCount[h[1]] = clCount[h[1]] || {})[di] = 1;
+        if (pSg && pCl && pTok) (codeCount[r[2]] = codeCount[r[2]] || {})[di] = 1;
+        if (!(pSg && pCl && pTok && pCode)) continue;
+        var g = gmap[di];
+        if (!g) { g = gmap[di] = { d: di, rows: [] }; groups.push(g); }
+        g.rows.push(r);
       }
-      var totalAll = 0;
-      for (var s2 in sidoN) totalAll += sidoN[s2];
+      function cnt(o) { return o ? Object.keys(o).length : 0; }
 
-      var stt = statOf(rows);
-      var sorted = sortRows(rows, st.sort);
+      /* 병원 묶음 정리 */
+      var allRows = [], clBreak = {}, dmin = 0, dmax = 0;
+      groups.forEach(function (g) {
+        var h = dict[g.d];
+        g.name = h[0]; g.cl = h[1]; g.sggu = h[2]; g.tel = h[6];
+        g.minLo = 0; g.maxHi = 0; g.date = 0;
+        g.rows.sort(function (a, b) { return (rLo(a) - rLo(b)) || (rHi(a) - rHi(b)) || (a[2] - b[2]); });
+        g.rows.forEach(function (r) {
+          var l = rLo(r), u = rHi(r), d = rDt(r);
+          if (g.minLo === 0 || l < g.minLo) g.minLo = l;
+          if (u > g.maxHi) g.maxHi = u;
+          if (d > g.date) g.date = d;
+          if (d && (!dmin || d < dmin)) dmin = d;
+          if (d > dmax) dmax = d;
+          allRows.push(r);
+        });
+        clBreak[g.cl] = (clBreak[g.cl] || 0) + 1;
+      });
+      var stt = statOfRows(allRows);
+      var sort = ST.sort;
+      groups.sort(function (a, b) {
+        if (sort === 'lo') return (a.minLo - b.minLo) || (a.maxHi - b.maxHi) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+        if (sort === 'hi') return (b.maxHi - a.maxHi) || (b.minLo - a.minLo) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+        return (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.minLo - b.minLo);
+      });
 
-      var html = '';
-      if (moreMatches && moreMatches.length > 1) html += pillRow(moreMatches);
-
-      html += '<section class="np-item" aria-label="' + esc(it.n) + ' 병원별 가격">';
-      html += '<div class="np-itemhead"><button type="button" class="np-back" id="npBack">← 항목 목록</button>' +
-        '<h2>' + esc(it.n) + '<span class="np-gtag">' + esc(it.g) + '</span></h2></div>';
+      var html = itemHeadHtml(it, moreMatches);
 
       /* 요약 카드 */
-      var regName = st.sido >= 0 ? SIDO[st.sido] : '전국';
+      var regName = sd.n + (ST.sggu >= 0 ? ' · ' + SGGU[ST.sggu] : '');
+      var codeNames = multiCode ? it.c.map(function (ci) { return CODES[ci][1]; }).join(' · ') : '';
       html += '<div class="np-sum"><div class="np-sum-top"><span class="np-sum-reg">' + esc(regName) + '</span> <b>' + esc(it.n) + '</b> 신고가 요약</div>';
       if (stt) {
         html += '<dl class="np-sum-grid">' +
           '<div><dt>중간값</dt><dd class="is-price">' + won(stt.med) + '</dd></div>' +
-          '<div><dt>병원 수</dt><dd>' + fmt(stt.hc) + '곳</dd></div>' +
+          '<div><dt>병원·의원 수</dt><dd>' + fmt(groups.length) + '곳</dd></div>' +
           '<div class="is-wide"><dt>최저 ~ 최고</dt><dd>' + (stt.lo === stt.hi ? won(stt.lo) : won(stt.lo) + ' ~ ' + won(stt.hi)) + '</dd></div>' +
           '</dl>';
-        var dmin = Infinity, dmax = -Infinity;
-        for (var k2 = 0; k2 < rows.length; k2++) { var dd = DATES[rDi(rows[k2])]; if (dd && dd < dmin) dmin = dd; if (dd && dd > dmax) dmax = dd; }
-        var cnames = it.c.map(function (c) { return CODES[c][1]; }).join(' · ');
-        html += '<p class="np-sum-note">' + (dmin === Infinity ? '' : '신고 적용일 ' + fmtDate(dmin) + ' ~ ' + fmtDate(dmax) + ' · ') + '세부 코드: ' + esc(cnames) + '</p>';
+        html += '<p class="np-sum-note">' + (dmin ? '신고 적용일 ' + fmtDate(dmin) + (dmax && dmax !== dmin ? ' ~ ' + fmtDate(dmax) : '') + ' · ' : '') +
+          fmt(allRows.length) + '건' + (codeNames ? ' · 세부 코드: ' + esc(codeNames) : '') + (it.z ? ' · 0원 신고 ' + fmt(it.z) + '건 제외' : '') + '</p>';
       }
       html += '</div>';
 
-      /* 필터·정렬 */
-      html += '<div class="np-ctrl">' +
-        '<select id="npSido" aria-label="시·도 선택">' +
-        '<option value="-1">전국 (' + fmt(totalAll) + '곳)</option>';
-      for (var sidx = 0; sidx < SIDO.length; sidx++) {
-        var cnt = sidoN[sidx] || 0;
-        if (!cnt) continue;
-        html += '<option value="' + sidx + '"' + (st.sido === sidx ? ' selected' : '') + '>' + esc(SIDO[sidx]) + ' (' + fmt(cnt) + '곳)</option>';
+      /* 필터 1줄: 시·도 · 시·군·구 */
+      var sidoOpts = '<option value="-1"' + (ST.sido < 0 ? ' selected' : '') + '>전국 (요약)</option>';
+      for (var a = 0; a < SIDO.length; a++) {
+        var sc = it.bi[a] || 0;
+        if (!sc && a !== ST.sido) continue;
+        sidoOpts += '<option value="' + a + '"' + (ST.sido === a ? ' selected' : '') + '>' + esc(SIDO[a].n) + ' (' + fmt(sc) + '곳)</option>';
       }
-      html += '</select>' +
-        '<select id="npSort" aria-label="정렬"><option value="lo"' + (st.sort === 'lo' ? ' selected' : '') + '>가격 낮은순</option>' +
-        '<option value="hi"' + (st.sort === 'hi' ? ' selected' : '') + '>가격 높은순</option>' +
-        '<option value="name"' + (st.sort === 'name' ? ' selected' : '') + '>이름순</option></select>' +
+      var sgKeys = Object.keys(sgCount).map(Number).filter(function (g) { return cnt(sgCount[g]) > 0 || g === ST.sggu; });
+      sgKeys.sort(function (x, y) { return (cnt(sgCount[y]) - cnt(sgCount[x])) || (x - y); });
+      var sgOpts = '<option value="-1"' + (ST.sggu < 0 ? ' selected' : '') + '>전체 시·군·구</option>';
+      sgKeys.forEach(function (g) {
+        var c = cnt(sgCount[g]) || (g === ST.sggu ? groups.length : 0);
+        sgOpts += '<option value="' + g + '"' + (ST.sggu === g ? ' selected' : '') + '>' + esc(SGGU[g]) + ' (' + fmt(c) + '곳)</option>';
+      });
+      html += '<div class="np-ctrl">' +
+        '<select id="npSido" aria-label="시·도 선택">' + sidoOpts + '</select>' +
+        '<select id="npSggu" aria-label="시·군·구 선택">' + sgOpts + '</select>' +
         '</div>';
 
-      if (!filterOff) {
-        html += '<p class="np-fnote">🔎 <b>' + esc(st.q.trim()) + '</b> 검색 결과 ' + fmt(sorted.length) + '건 <button type="button" id="npFclear">검색어 지우기</button></p>';
-      }
-      html += '<p class="np-count">병원 ' + fmt(sorted.length ? stt.hc : 0) + '곳 · ' + fmt(sorted.length) + '건</p>';
-
-      if (!sorted.length) {
-        html += '<div class="np-empty">' + (filterOff ? '이 항목에는 아직 신고가 없습니다.' : '‘' + esc(st.q.trim()) + '’에 해당하는 병원이 없습니다.') +
-          (filterOff ? '' : '<br><button type="button" id="npAllSearch">전체 항목에서 ‘' + esc(st.q.trim()) + '’ 찾기</button>') + '</div>';
-      } else {
-        var show = sorted.slice(0, st.limit);
-        html += '<div class="np-list">';
-        for (var m = 0; m < show.length; m++) html += cardHtml(show[m], null, false);
+      /* 세부 코드 칩 (2개 이상일 때) */
+      if (multiCode) {
+        html += '<div class="np-codebar" role="group" aria-label="세부 코드 필터">' +
+          '<button type="button" class="np-cc' + (ST.code < 0 ? ' is-on' : '') + '" data-code="-1">전체<b>' + fmt(Object.keys(allSet).length) + '</b></button>';
+        it.c.forEach(function (ci) {
+          html += '<button type="button" class="np-cc' + (ST.code === ci ? ' is-on' : '') + '" data-code="' + ci + '">' + esc(CODES[ci][1]) + '<b>' + fmt(cnt(codeCount[ci])) + '</b></button>';
+        });
         html += '</div>';
-        if (sorted.length > show.length) {
-          html += '<button type="button" class="np-more" id="npMore">더 보기 (' + fmt(sorted.length - show.length) + '곳 남음)</button>';
+      }
+
+      /* 필터 2줄: 종별 · 정렬 */
+      var clOpts = '<option value="-1"' + (ST.cl < 0 ? ' selected' : '') + '>전체 종별</option>';
+      for (var c2 = 0; c2 < CLS.length; c2++) {
+        var cc = cnt(clCount[c2]);
+        if (!cc && c2 !== ST.cl) continue;
+        clOpts += '<option value="' + c2 + '"' + (ST.cl === c2 ? ' selected' : '') + '>' + esc(CLS[c2]) + ' (' + fmt(cc) + '곳)</option>';
+      }
+      html += '<div class="np-ctrl">' +
+        '<select id="npCl" aria-label="종별 선택">' + clOpts + '</select>' +
+        '<select id="npSort" aria-label="정렬"><option value="lo"' + (ST.sort === 'lo' ? ' selected' : '') + '>가격 낮은순</option>' +
+        '<option value="hi"' + (ST.sort === 'hi' ? ' selected' : '') + '>가격 높은순</option>' +
+        '<option value="name"' + (ST.sort === 'name' ? ' selected' : '') + '>이름순</option></select>' +
+        '</div>';
+
+      if (ftoks && ftoks.length) {
+        html += '<p class="np-fnote">🔎 <b>' + esc(ftoks.join(' ')) + '</b> 검색 결과 ' + fmt(groups.length) + '곳 <button type="button" id="npFclear">검색어 지우기</button></p>';
+      }
+
+      /* 건수 줄 */
+      var clParts = Object.keys(clBreak).sort(function (x, y) { return x - y; }).map(function (k) { return CLS[k] + ' ' + fmt(clBreak[k]); });
+      html += '<p class="np-count">' + (ST.code >= 0 ? esc(CODES[ST.code][1]) + ' · ' : '') +
+        '병원 <b>' + fmt(groups.length) + '곳</b>' + (clParts.length ? ' (' + clParts.join(' · ') + ')' : '') +
+        ' · ' + fmt(allRows.length) + '건</p>';
+
+      if (!groups.length) {
+        html += '<div class="np-empty">조건에 맞는 병원이 없어요.' +
+          ((ST.code >= 0 || ST.cl >= 0 || ST.sggu >= 0 || (ftoks && ftoks.length)) ? '<br><button type="button" data-reset="1">필터 초기화</button>' : '') + '</div>';
+      } else {
+        var show = groups.slice(0, ST.limit);
+        html += '<div class="np-list">';
+        for (var m = 0; m < show.length; m++) html += cardHtml(show[m], it, sd, multiCode);
+        html += '</div>';
+        if (groups.length > show.length) {
+          html += '<button type="button" class="np-more" id="npMore">더 보기 (' + fmt(groups.length - show.length) + '곳 남음)</button>';
         }
       }
       html += '</section>';
       out.innerHTML = html;
-
-      bindCommon(it.idx, moreMatches, ftoks);
     }
 
-    function renderCross(toks, nq) {
-      var rows = [], hset = {};
-      for (var i = 0; i < ITEMS.length; i++) {
-        var rr = ITEMS[i].r;
-        for (var k = 0; k < rr.length; k++) {
-          var r = rr[k], h = H[r[0]];
-          if (!matchText(h.q, toks)) continue;
-          rows.push([i, r]);
-          hset[r[0]] = 1;
+    function cardHtml(g, it, sd, multiCode) {
+      var gn = SGGU[g.sggu];
+      var region = gn.indexOf(sd.n) === 0 ? gn : sd.n + ' ' + gn;
+      var prices = g.rows.map(function (r) {
+        var cname = multiCode ? CODES[r[2]][1] : '';
+        var lo = rLo(r), hi = rHi(r);
+        var amt = lo === hi ? won(lo) : won(lo) + '~' + won(hi);
+        return '<span class="np-pr">' + (cname ? '<em>' + esc(cname) + '</em>' : '') + '<b>' + esc(amt) + '</b></span>';
+      }).join('');
+      var mapUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(region + ' ' + g.name);
+      var tel = g.tel ? '<a class="np-act np-tel" href="tel:' + esc(telHref(g.tel)) + '">📞 ' + esc(g.tel) + '</a>' : '';
+      return '<article class="np-card">' +
+        '<div class="np-card-head"><h3 class="np-hname">' + esc(g.name) + '</h3><span class="np-cl np-cl-' + (g.cl % 10) + '">' + esc(CLS[g.cl]) + '</span></div>' +
+        '<p class="np-meta">' + esc(region) + '</p>' +
+        '<div class="np-prices">' + prices + '</div>' +
+        '<div class="np-foot"><span class="np-date">' + fmtDate(g.date) + ' 신고</span>' + tel +
+          '<a class="np-map" href="' + esc(mapUrl) + '" target="_blank" rel="noopener">🗺️ 네이버 지도</a></div>' +
+        '</article>';
+    }
+
+    /* ---------- URL 쿼리 ---------- */
+    function syncUrl() {
+      try {
+        if (!window.history || !history.replaceState || !window.URL) return;
+        var u = new URL(location.href);
+        if (ST.q) u.searchParams.set('q', ST.q); else u.searchParams.delete('q');
+        if (ST.sido >= 0) u.searchParams.set('sido', SIDO[ST.sido].n); else u.searchParams.delete('sido');
+        if (ST.sggu >= 0) u.searchParams.set('sggu', SGGU[ST.sggu]); else u.searchParams.delete('sggu');
+        history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+      } catch (e) {}
+    }
+    function getParam(name) {
+      try {
+        var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
+        return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+      } catch (e) { return ''; }
+    }
+    function findSido(v) {
+      for (var i = 0; i < SIDO.length; i++) if (SIDO[i].id === v || SIDO[i].n === v) return i;
+      for (var j = 0; j < SIDO.length; j++) if (SIDO[j].n.indexOf(v) === 0) return j;
+      return -1;
+    }
+
+    /* ---------- 이벤트 (npOut 위임) ---------- */
+    out.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button,a') : null;
+      if (!t) return;
+      if (t.id === 'npBack') {
+        ST.item = null; ST.q = ''; qIn.value = ''; ST.ftoks = null; parsed.q = null; ST.limit = 50;
+        render(); syncUrl(); return;
+      }
+      if (t.id === 'npMore') { ST.limit += 50; render(); return; }
+      if (t.id === 'npFclear') {
+        ST.ftoks = null; ST.q = ''; qIn.value = ''; parsed.q = null; ST.limit = 50;
+        render(); syncUrl(); return;
+      }
+      if (t.getAttribute('data-reset') != null) {
+        ST.code = -1; ST.cl = -1; ST.sggu = -1; ST.ftoks = null; ST.limit = 50;
+        render(); syncUrl(); return;
+      }
+      var v;
+      if ((v = t.getAttribute('data-item')) != null) {
+        var idx = +v, rest = t.getAttribute('data-rest') || '';
+        if (rest) {
+          setItem(idx);
+          ST.q = rest; qIn.value = rest; ST.ftoks = null; parsed.q = null; ST.limit = 50;
+          render(); syncUrl();
+        } else {
+          pickItem(idx);
         }
-      }
-      /* 정렬 */
-      if (st.sort === 'lo') rows.sort(function (a, b) { return (rLo(a[1]) - rLo(b[1])) || cmpHA(a, b); });
-      else if (st.sort === 'hi') rows.sort(function (a, b) { return (rHi(b[1]) - rHi(a[1])) || cmpHA(a, b); });
-      else rows.sort(cmpHA);
-      function cmpHA(a, b) {
-        var x = H[a[1][0]].n, y = H[b[1][0]].n;
-        if (x !== y) return x < y ? -1 : 1;
-        if (a[0] !== b[0]) return a[0] - b[0];
-        return rLo(a[1]) - rLo(b[1]);
-      }
-
-      var hc = Object.keys(hset).length;
-      var html = '<section class="np-find" aria-label="병원·지역 검색 결과">';
-      html += '<p class="np-fire">🔎 ‘' + esc(st.q.trim()) + '’ 병원·지역 검색 — 병원 ' + fmt(hc) + '곳 · ' + fmt(rows.length) + '건</p>';
-      html += '<div class="np-ctrl">' +
-        '<select id="npSort" aria-label="정렬"><option value="lo"' + (st.sort === 'lo' ? ' selected' : '') + '>가격 낮은순</option>' +
-        '<option value="hi"' + (st.sort === 'hi' ? ' selected' : '') + '>가격 높은순</option>' +
-        '<option value="name"' + (st.sort === 'name' ? ' selected' : '') + '>이름순</option></select>' +
-        '<select id="npSidoX" aria-label="시·도 선택" disabled style="opacity:.5"><option>전국 검색</option></select>' +
-        '</div>';
-
-      if (!rows.length) {
-        html += '<div class="np-empty">‘' + esc(st.q.trim()) + '’에 해당하는 병원이나 지역이 없습니다.<br>항목 이름(예: 대상포진)이나 병원명·지역명(예: 서산)으로 검색해 보세요.</div></section>';
-        out.innerHTML = html;
-        bindCommon(null, null, null);
         return;
       }
-      var show = rows.slice(0, st.limit);
-      html += '<div class="np-list">';
-      for (var m = 0; m < show.length; m++) {
-        var itIdx = show[m][0], r2 = show[m][1];
-        html += cardHtml(r2, itIdx, true);
+      if ((v = t.getAttribute('data-sido')) != null) {
+        ST.sido = +v; ST.sggu = -1; ST.limit = 50;
+        render(); syncUrl(); scrollToBody(); return;
       }
-      html += '</div>';
-      if (rows.length > show.length) html += '<button type="button" class="np-more" id="npMore">더 보기 (' + fmt(rows.length - show.length) + '건 남음)</button>';
-      html += '</section>';
-      out.innerHTML = html;
-      bindCommon(null, null, null);
-    }
+      if ((v = t.getAttribute('data-code')) != null) {
+        ST.code = +v; ST.limit = 50; render(); return;
+      }
+    });
+    out.addEventListener('change', function (e) {
+      var id = e.target && e.target.id;
+      if (id === 'npSido') { ST.sido = +e.target.value; ST.sggu = -1; ST.limit = 50; render(); syncUrl(); }
+      else if (id === 'npSggu') { ST.sggu = +e.target.value; ST.limit = 50; render(); syncUrl(); }
+      else if (id === 'npCl') { ST.cl = +e.target.value; ST.limit = 50; render(); }
+      else if (id === 'npSort') { ST.sort = e.target.value; ST.limit = 50; render(); }
+    });
 
-    function bindCommon(itemIdx, moreMatches, ftoks) {
-      var back = document.getElementById('npBack');
-      if (back) back.addEventListener('click', function () { st.item = null; st.q = ''; st.sido = -1; st.limit = 50; qIn.value = ''; render(); });
-      var sd = document.getElementById('npSido');
-      if (sd) sd.addEventListener('change', function () { st.sido = +sd.value; st.limit = 50; render(); });
-      var so = document.getElementById('npSort');
-      if (so) so.addEventListener('change', function () { st.sort = so.value; st.limit = 50; render(); });
-      var mo = document.getElementById('npMore');
-      if (mo) mo.addEventListener('click', function () { st.limit += 50; render(); });
-      var fc = document.getElementById('npFclear');
-      if (fc) fc.addEventListener('click', function () { st.q = ''; qIn.value = ''; render(); });
-      var as = document.getElementById('npAllSearch');
-      if (as) as.addEventListener('click', function () { st.item = null; render(); });
-    }
-
-    /* 이벤트 */
     var tmr = null;
     qIn.addEventListener('input', function () {
       clearTimeout(tmr);
       tmr = setTimeout(function () {
-        st.q = qIn.value; st.limit = 50;
-        if (st.q.trim() === '') st.sido = st.sido;
-        render();
-      }, 90);
+        ST.q = qIn.value; ST.limit = 50; parsed.q = null;
+        render(); syncUrl();
+      }, 120);
     });
-    qClear.addEventListener('click', function () { st.q = ''; qIn.value = ''; qIn.focus(); render(); });
-    Array.prototype.forEach.call(document.querySelectorAll('.np-chip'), function (b) {
+    qClear.addEventListener('click', function () {
+      qIn.value = ''; ST.q = ''; ST.limit = 50; parsed.q = null;
+      render(); syncUrl(); qIn.focus();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#npChips .np-chip'), function (b) {
       b.addEventListener('click', function () {
-        var q = b.getAttribute('data-q');
-        st.q = q; qIn.value = q; st.limit = 50;
-        if (norm(q) !== '') st.sido = -1;
-        render();
+        var q = b.getAttribute('data-q') || '';
+        ST.q = q; qIn.value = q; ST.limit = 50; parsed.q = null;
+        render(); syncUrl();
       });
     });
 
-    /* 초기 화면 안내 */
-    document.getElementById('npHospN').textContent = fmt(H.length);
+    /* 초기 값 */
+    document.getElementById('npHospN').textContent = fmt(IDX.nt);
+    document.getElementById('npBannerN').textContent = fmt(IDX.nt);
     document.getElementById('npItemN').textContent = ITEMS.length;
+    document.getElementById('npBannerI').textContent = ITEMS.length;
 
-    /* ?q= 검색어 지원 */
-    try {
-      var mq = (location.search.match(/[?&]q=([^&]+)/) || [])[1];
-      if (mq) { st.q = decodeURIComponent(mq.replace(/\+/g, ' ')); qIn.value = st.q; }
-    } catch (e) {}
-
+    var mq = getParam('q'), ms = getParam('sido'), mg = getParam('sggu');
+    if (ms) { var si0 = findSido(ms); if (si0 >= 0) ST.sido = si0; }
+    if (mg) { var gi0 = SGGU.indexOf(mg); if (gi0 >= 0) ST.sggu = gi0; }
+    if (ST.sggu >= 0) {
+      if (ST.sido < 0) { var v0 = SGS[ST.sggu]; ST.sido = typeof v0 === 'number' ? v0 : (v0 || [])[0]; }
+    }
+    if (mq) { ST.q = mq; qIn.value = mq; }
     render();
   })();
   </script>

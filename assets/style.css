@@ -6533,6 +6533,9 @@ body.rs-open { overflow: hidden; }
 .np-cl-4 { background: #FCE7EF; color: #A94569; }
 .np-cl-5 { background: #ECE8FD; color: #5643A8; }
 .np-cl-6 { background: #E8F0E0; color: #4A6B2C; }
+.np-cl-7 { background: #E3F0FF; color: #2F5FA8; }
+.np-cl-8 { background: #FFF3D6; color: #8A6A12; }
+.np-cl-9 { background: #EFE6FF; color: #5A3E9E; }
 .nonpay-inline-card .ni-meta {
   margin: 2px 0 0;
   font-size: 0.69rem;
@@ -6600,6 +6603,17 @@ body.rs-open { overflow: hidden; }
   text-decoration: none;
   white-space: nowrap;
 }
+.nonpay-inline-codes { margin-top: 1px; }
+.nonpay-inline-count {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.nonpay-inline-count b { color: var(--ink); font-weight: 900; }
+.nonpay-inline-card .ni-tel { color: var(--brand-dark); }
 .nonpay-inline-moreinfo {
   margin: 2px 0 0;
   text-align: center;
