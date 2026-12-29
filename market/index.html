@@ -495,6 +495,7 @@
     .mk-badge.mk-grd { background: var(--honey-soft); color: var(--honey-deep); }
     .mk-badge.mk-unit { background: var(--mint-soft); color: var(--mint-deep); }
     .mk-badge.mk-old { background: #F3EDE7; color: var(--muted); }
+    .mk-badge.mk-season { background: #FDEBD3; color: #9A5B00; }
     .mk-badge.mk-wild { background: var(--mint-soft); color: var(--mint-deep); }
     .mk-badge.mk-farm { background: var(--sky-soft); color: var(--sky-deep); }
     .mk-badge.mk-org { background: var(--bg-soft); color: var(--ink-soft); }
@@ -710,7 +711,7 @@
       <div class="wrap">
         <div class="mk-list" id="mkList"></div>
         <p class="mk-empty" id="mkEmpty" hidden></p>
-        <p class="mk-note" id="mkNote">※ 최근 90일 안에 조사된 품목 · 도매가는 중도매인 판매가격 · 가격은 조사일 평균가(원)</p>
+        <p class="mk-note" id="mkNote">※ 최근 90일 안에 조사된 품목 + 올해 지난 시즌 품목('지난 시즌' 표시) · 도매가는 중도매인 판매가격 · 가격은 조사일 평균가(원)</p>
         <p class="mk-note" id="mkLfNote" hidden>출처: 노도시(노량진 도매시장 1층 B5) 공개 판매가 기준 · 가격은 kg당 단가(EA 표시 품목 제외) · <a href="https://www.susansijang.co.kr/nsis/mim/info/mim9030" target="_blank" rel="noopener noreferrer">노량진수산시장 공식 경락시세 →</a></p>
         <p class="mk-note" id="mkLvNote" hidden>출처: 축산물품질평가원 · 공공데이터포털 15057912(축산물경락가격정보)·15073985(가금산물 일일거래가격정보) 기준 · 단위 원/kg, 계란 30개 · <a href="https://www.data.go.kr/data/15057912/openapi.do" target="_blank" rel="noopener noreferrer">공공데이터포털에서 보기 →</a></p>
         <p class="mk-note" id="mkWmNote" hidden>출처: aT 한국농수산식품유통공사 도매시장 통합홈페이지 · 공공데이터포털 15141809(전국 공영도매시장 정산정보)·15141818(표준코드) 기준 · 가격은 단위(상자·그물망 등)당 경락가 · 시장별 최근 정산일 · <a href="https://at.agromarket.kr/" target="_blank" rel="noopener noreferrer">aT 도매시장 통합홈페이지 →</a></p>
@@ -752,7 +753,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/market_prices.js?v=20261226"></script>
+  <script src="../assets/data/market_prices.js?v=20261229mk1"></script>
   <script src="../assets/data/livefish_prices.js?v=20261227lf"></script>
   <script src="../assets/data/livestock_prices.js?v=20261227ls"></script>
   <script src="../assets/data/wholesale_markets.js?v=20261227wm"></script>
@@ -1041,7 +1042,9 @@
         if (it.variety && it.variety !== it.name) badges += '<span class="mk-badge mk-var">' + esc(it.variety) + '</span>';
         if (it.grade) badges += '<span class="mk-badge mk-grd">' + esc(it.grade) + '</span>';
         badges += '<span class="mk-badge mk-unit">' + esc(unitLabel(it)) + '</span>';
-        if (it.date && DATA.updatedAt && it.date !== DATA.updatedAt) {
+        if (it.season) {
+          badges += '<span class="mk-badge mk-season">지난 시즌 · ' + esc(shortDate(it.date)) + ' 조사</span>';
+        } else if (it.date && DATA.updatedAt && it.date !== DATA.updatedAt) {
           badges += '<span class="mk-badge mk-old">' + esc(shortDate(it.date)) + ' 조사</span>';
         }
         var kg = (isNum(it.kgPrice) && it.kgPrice !== it.price)

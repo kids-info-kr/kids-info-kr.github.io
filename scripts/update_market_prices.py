@@ -23,8 +23,15 @@
   · 소매(se_cd 01) + 도매(중도매, se_cd 02) 모두 받는다.
   · 부류(ctgry_nm)를 사이트 칩 5종으로 묶는다:
       수산물 · 축산물 · 과일 · 채소 · 곡물·특용(식량작물 + 특용작물)
+    단, KAMIS가 채소류(200)로 넣는 딸기·수박·멜론·참외는 소비자 기준으로 🍎 과일로 옮긴다(NAME_CAT_OVERRIDE).
+    토마토·방울토마토·오이·파프리카 같은 과채류는 채소로 둔다.
   · 최신 조사일(exmn_ymd 최댓값) 기준 최근 `--window-days`(기본 90)일 안에 조사된 행만 싣는다.
     (1997~2022년에 멈춘 옛 조사 행을 '오늘 가격'으로 보여 주지 않기 위해서다.)
+  · 90일 밖이어도 **같은 해에 마지막 조사된 '지난 시즌' 품목**(예: 12월의 9월 복숭아·체리·참외,
+    4월 햇양파·7월 봄배추·봄무)은 `season: true` 로 함께 싣는다. 화면에서는
+    '지난 시즌 · M/D 조사' 배지로 오늘 가격과 구분해 보여 준다. 작년 이전에 멈춘 단종·구버전 품목은 계속 뺀다.
+  · KAMIS 축산물(500)은 남아 있는 최근 조사가 2017~2022년 구데이터뿐이라 0행이 된다.
+    화면의 🥩 축산물 칩은 축산물품질평가원 자료(livestock_prices.js, update_livestock_prices.py)와 연결돼 있다.
   · 비교값(1일 전·1주일 전·1개월 전·1년 전)은 같은 단위 가격(*_prc)을 쓴다.
 """
 import argparse
@@ -55,6 +62,10 @@ CAT_BY_CD = {}
 for _cid, _label, _emoji, _codes in CATEGORY_GROUPS:
     for _c in _codes:
         CAT_BY_CD[_c] = _cid
+
+# KAMIS 원본 부류(채소류 200)와 소비자 감각이 다른 품목만 🍎 과일로 옮긴다(2026-12-29).
+# 딸기·수박·멜론·참외 → 과일 / 토마토·방울토마토·오이·호박·파프리카 등은 채소 유지
+NAME_CAT_OVERRIDE = {"딸기": "fruit", "수박": "fruit", "멜론": "fruit", "참외": "fruit"}
 
 SE_MAP = {"01": "retail", "02": "wholesale"}
 
@@ -186,7 +197,8 @@ def transform(rows, window_days: int):
         ymd = str(r.get("exmn_ymd") or "").strip()
         if len(ymd) != 8 or not ymd.isdigit():
             continue
-        cat = CAT_BY_CD.get(str(r.get("ctgry_cd") or "").strip())
+        nm = str(r.get("item_nm") or "").strip()
+        cat = NAME_CAT_OVERRIDE.get(nm) or CAT_BY_CD.get(str(r.get("ctgry_cd") or "").strip())
         se = SE_MAP.get(str(r.get("se_cd") or "").strip())
         price = num(r.get("exmn_dd_prc"))
         if not cat or not se or price is None:
@@ -197,11 +209,18 @@ def transform(rows, window_days: int):
     latest_ymd = max(p[1] for p in parsed)
     ld = datetime.date(int(latest_ymd[:4]), int(latest_ymd[4:6]), int(latest_ymd[6:]))
     cutoff = (ld - datetime.timedelta(days=window_days)).strftime("%Y%m%d")
+    latest_year = latest_ymd[:4]
 
     items = []
+    season_rows = 0
     for r, ymd, cat, se, price in parsed:
+        is_season = False
         if ymd < cutoff:
-            continue
+            # 90일 밖: 같은 해에 마지막 조사된 '지난 시즌' 품목만 season 으로 살린다.
+            # 작년 이전에 멈춘 단종·구버전 품목(1997~2025 등)은 뺀다.
+            if ymd[:4] != latest_year:
+                continue
+            is_season = True
         unit = str(r.get("unit") or "").strip()
         us = str(r.get("unit_sz") or "").strip()
         try:
@@ -225,14 +244,17 @@ def transform(rows, window_days: int):
             "y1": num(r.get("yy1_bfr_prc")),
             "date": ymd_iso(ymd),
         }
+        if is_season:
+            it["season"] = True
+            season_rows += 1
         items.append(it)
     items.sort(key=lambda x: (x["se"], x["cat"], x["name"], x["variety"], x["grade"]))
-    return items, latest_ymd, ld, cutoff, len(parsed)
+    return items, latest_ymd, ld, cutoff, len(parsed), season_rows
 
 
 def build_js(payload) -> str:
     out = [HEADER, "window.MARKET_PRICES = {"]
-    for k in ("updatedAt", "generatedAt", "source", "sourceUrl", "windowDays", "totalRows", "keptRows", "categories"):
+    for k in ("updatedAt", "generatedAt", "source", "sourceUrl", "windowDays", "totalRows", "keptRows", "seasonRows", "categories"):
         out.append("  %s: %s," % (json.dumps(k), json.dumps(payload[k], ensure_ascii=False)))
     out.append("  items: [")
     for it in payload["items"]:
@@ -268,7 +290,7 @@ def main():
 
     key = load_key(args.key, args.key_file, site)
     rows, total = call_api(key)
-    items, latest_ymd, ld, cutoff, valid_rows = transform(rows, args.window_days)
+    items, latest_ymd, ld, cutoff, valid_rows, season_rows = transform(rows, args.window_days)
 
     kst = datetime.timezone(datetime.timedelta(hours=9))
     now = datetime.datetime.now(kst)
@@ -280,6 +302,7 @@ def main():
         "windowDays": args.window_days,
         "totalRows": total,
         "keptRows": len(items),
+        "seasonRows": season_rows,
         "categories": [{"id": cid, "label": label, "emoji": emoji} for cid, label, emoji, _ in CATEGORY_GROUPS],
         "items": items,
     }
@@ -288,7 +311,7 @@ def main():
     if not args.quiet:
         from collections import Counter
         print("조사일 최신: %s / 기준(%d일 전부터): %s" % (payload["updatedAt"], args.window_days, ymd_iso(cutoff)))
-        print("API 전체 %d행 → 유효 %d행 → 최근 %d행" % (total, valid_rows, len(items)))
+        print("API 전체 %d행 → 유효 %d행 → 수록 %d행 (최근 %d일 + 지난 시즌 %d행)" % (total, valid_rows, len(items), args.window_days, season_rows))
         for se in ("retail", "wholesale"):
             c = Counter(x["cat"] for x in items if x["se"] == se)
             print("  %-9s %3d  " % (se, sum(c.values())) + " · ".join("%s %d" % (cid, c.get(cid, 0)) for cid, _, _, _ in CATEGORY_GROUPS))
