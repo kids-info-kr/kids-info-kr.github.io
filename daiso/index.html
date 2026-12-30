@@ -461,19 +461,26 @@
       return '<span class="ds-badge is-back">🔄 재입고 ' + h.r + '회</span>';
     }
 
+    /* 🔴 온라인 품절 여부 — 일별 기록의 최신 상태(h.l)를 우선, 기록 없는 상품만 정적 item.soldout 폴백 */
+    function isOnlineOut(it) {
+      var hh = HIT[it.id];
+      if (hh && (hh.l === 1 || hh.l === 0)) return hh.l === 1;
+      return !!it.soldout;
+    }
+
     function badgesHtml(it) {
       var h = '<span class="ds-cat">' + esc(it.catLabel) + '</span>';
       if (it.rank) h += '<span class="ds-badge is-rank">🏆 ' + esc(it.rank) + '</span>';
       if (it.sns) h += '<span class="ds-badge is-sns">🔥 SNS 화제</span>';
       if (it.isNew) h += '<span class="ds-badge is-new">🆕 NEW · 매장 입고</span>';
-      else if (it.soldout) h += '<span class="ds-badge is-out">🔴 ' + esc(it.soldoutLabel || '온라인 품절') + '</span>';
+      else if (isOnlineOut(it)) h += '<span class="ds-badge is-out">🔴 ' + esc((it.soldout && it.soldoutLabel) || '온라인 품절') + '</span>';
       var hh = HIT[it.id];
       if (hh) h += histBadge(hh, hh.d) + restockBadge(hh);
       return h;
     }
 
     function cardHtml(it) {
-      return '<article class="ds-card' + (it.soldout ? ' is-out' : '') + '" data-id="' + esc(it.id) + '">' +
+      return '<article class="ds-card' + (isOnlineOut(it) ? ' is-out' : '') + '" data-id="' + esc(it.id) + '">' +
         '<div class="ds-card-top"><span class="ds-emoji" aria-hidden="true">' + esc(it.emoji) + '</span><div class="ds-badges">' + badgesHtml(it) + '</div>' + favBtnHtml(it) + '</div>' +
         '<h3 class="ds-name">' + esc(it.name) + '</h3>' +
         '<div class="ds-pricerow"><span class="ds-price">' + num(it.price) + '원</span>' + ratingHtml(it) + '</div>' +
