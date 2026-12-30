@@ -2415,6 +2415,13 @@
       if (item.visitorReviews != null) bits.push('🧾 방문자 <b>' + fmtCount(item.visitorReviews) + '</b>');
       return bits.length ? '<span class="sum-review">' + bits.join(' · ') + '</span>' : '';
     }
+    /* ⭐ 별점(visitorScore = 네이버 플레이스 방문자 리뷰 별점) — '더보기 ▾' 안 한 줄.
+       맛집·카페 카드와 같은 표기('별점 ⭐ 4.5')로, 값이 없거나 0인 곳은 줄 자체를 넣지 않는다.
+       2026-12-30: 관광지·공원·놀이터·반려동물·동물병원 카드에도 같은 별점을 넣었다(넣기 전에는 맛집·카페에만 있었음). */
+    function visitorScoreFact(item) {
+      var n = (item && item.visitorScore != null && isFinite(Number(item.visitorScore))) ? Number(item.visitorScore) : 0;
+      return n > 0 ? ['별점', '⭐ ' + String(n)] : null;
+    }
     function cardFoldHtml(summaryHtml, detailHtml) {
       if (!detailHtml) return summaryHtml || '';
       cardMoreSeq++;
@@ -2494,7 +2501,8 @@
             ].filter(Boolean)
           : [
               item.address ? ['위치', item.address] : null,
-              item.hours ? ['운영', item.hours] : null,
+              /* '운영시간 확인 필요 (시설 안내 확인)' 같은 빈 안내문은 펼친 카드에도 넣지 않는다(2026-12-30). */
+              (item.hours && !/^(상시 개방|운영시간 확인 필요)/.test(String(item.hours).trim())) ? ['운영', item.hours] : null,
               (item.target && !(isKidsCafe && GENERIC_KIDS_CAFE_TARGETS[String(item.target).trim()])) ? ['대상', item.target] : null,
               item.phone ? ['문의', item.phone] : null
             ].filter(Boolean));
@@ -2579,10 +2587,8 @@
         });
         var ppWaterHtml = ppWater ? '<span class="play-water-badge">💧 물놀이형 놀이기구 포함</span>' : '';
         var ppSummary = cardSummaryHtml('', item.address, ppWaterHtml, reviewSummaryHtml(item));
-        var ppFactsHtml = facts.filter(function (pair) { return !(pair[0] === '위치' && item.address); }).map(function (pair) {
-          var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
-          return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
-        }).join('');
+        var ppFactsHtml = factRowsHtml([visitorScoreFact(item)].concat(
+          facts.filter(function (pair) { return !(pair[0] === '위치' && item.address); })));
         var ppDetail = photoHtml +
           (ppFactsHtml ? '<dl class="info-list">' + ppFactsHtml + '</dl>' : '') +
           (ppRest.length ? '<p class="play-extras"><span class="play-extras-rest">' + esc(ppRest.join(' · ')) + '</span></p>' : '') +
@@ -2597,10 +2603,8 @@
 
       /* 유료 놀이터·실내 키즈카페 등 — 접힌 카드: 입장료 한 줄 + 위치. 펼치면 소개·운영시간·요금 메모·후기·편의·태그·주차. */
       var playSummary = cardSummaryHtml(item.price ? esc(item.price) : '', item.address, '', reviewSummaryHtml(item));
-      var playFactsHtml = facts.filter(function (pair) { return !(pair[0] === '위치' && item.address); }).map(function (pair) {
-        var val = isPhoneLabel(pair[0]) ? phoneLinkifyHtml(pair[1]) : esc(pair[1]);
-        return '<div class="info-row"><dt>' + esc(pair[0]) + '</dt><dd>' + val + '</dd></div>';
-      }).join('');
+      var playFactsHtml = factRowsHtml([visitorScoreFact(item)].concat(
+        facts.filter(function (pair) { return !(pair[0] === '위치' && item.address); })));
       var playDetail = photoHtml +
         '<p class="card-desc">' + esc(spaceDescription(item)) + '</p>' +
         statusHtml +
@@ -3532,10 +3536,13 @@
     function parkCardHtml(item) {
       /* 접힌 카드: 입장 무료 + 위치. 펼치면 소개·입장 안내·후기·면적/시설/문의·주변 주차장. */
       var parkFactsHtml = factRowsHtml([
+        visitorScoreFact(item),
         item.area ? ['면적', Number(item.area).toLocaleString('ko-KR') + '㎡'] : null,
         item.play ? ['놀이시설', item.play] : null,
         item.mvm ? ['운동시설', item.mvm] : null,
         item.conv ? ['편의시설', item.conv] : null,
+        /* 공원 운영시간은 네이버 플레이스에서 받아 둔 곳만(15곳). 병원식 '휴진' 표기를 공원에 맞춰 '휴무'로만 바꾼다. */
+        item.hours ? ['운영', String(item.hours).replace(/휴진/g, '휴무')] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
       var saveRow = cardSaveRow('park', item, item.parkType || '공원');
@@ -3887,6 +3894,7 @@
         ? ['주차', item.parkingNote]
         : ((item.parking && !isApi && !isNaver) ? ['주차', '주차 가능 ' + Number(item.parking).toLocaleString('ko-KR') + '대'] : null);
       var detailFactsHtml = factRowsHtml([
+        visitorScoreFact(item),
         parkingFact,
         item.fac ? ['시설', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
@@ -4678,8 +4686,9 @@
       var vetHours = (item.schedule && (!item.h24 || item.schedule.is24h))
         ? '<div class="hours-box" role="group" aria-label="운영 시간">' + formatGroupedSchedule(item.schedule) + '</div>'
         : '';
+      var vetFacts = [visitorScoreFact(item), item.phone ? ['문의', item.phone] : null].filter(Boolean);
       var vetOther = vetHours +
-        (item.phone ? '<dl class="info-list">' + factRowsHtml([['문의', item.phone]]) + '</dl>' : '') +
+        (vetFacts.length ? '<dl class="info-list">' + factRowsHtml(vetFacts) + '</dl>' : '') +
         nearbyParkingHtml(item);
       var vetDetail = vetOther
         ? ((item.h24 ? '' : '<p class="card-desc">' + esc(desc) + '</p>') + vetOther)
@@ -4718,7 +4727,9 @@
       var photo = item.img
         ? '<img class="tour-photo" src="' + esc(item.img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
         : '';
+      /* 펫 카드도 관광지 카드와 같이 '더보기' 안에 별점·주차·시설·문의를 넣는다. */
       var factsHtml = factRowsHtml([
+        visitorScoreFact(item),
         item.parkingNote ? ['주차', item.parkingNote] : null,
         item.fac ? ['시설', item.fac] : null,
         item.phone ? ['문의', item.phone] : null
