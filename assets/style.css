@@ -3627,6 +3627,14 @@ body.modal-open { overflow: hidden; }
   color: #B4263F;
 }
 
+/* 🌳 공원 · 📚 도서관 — '놀이시설 · 운동시설 · 편의시설 · 열람좌석' 4글자 라벨이 한 줄에 오도록
+   라벨 칸을 조금 넓힌다(2026-12-30). 34px에서는 '운/동 시설'처럼 글자 중간에서 줄바꿈돼 지저분했다. */
+.info-card.is-park .info-row dt,
+.info-card.is-library .info-row dt {
+  width: 56px;
+  word-break: keep-all;
+}
+
 .info-card.is-parking .info-row dd,
 .info-card.is-park .info-row dd,
 .info-card.is-library .info-row dd,
