@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>다이소 핫템·품번 모음 — 종이하우스·PDRN·요석제거제 품번과 매장 재고 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="다이소몰 공식 페이지에서 하나씩 확인한 다이소 핫템 70개의 품번·가격·별점·리뷰·1위 태그를 한 화면에. 종이하우스(1068811·1084618), VT PDRN, 마미케어 바다포도 스킨팩, 요석 석회 제거제, 충전식 손난로까지 — 품번을 복사해 다이소몰 '매장 상품 찾기'에 붙여넣으면 동네 매장 재고를 바로 확인할 수 있어요.">
+  <title>다이소 매장 찾기·영업 중·핫템 품번 — 전국 1,668곳 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="전국 다이소 매장 1,668곳을 시·도별로 찾고 지금 영업 중인지 바로 확인하세요. 주차·픽업 여부, 전화, 네이버 지도 길찾기, 재고 확인까지 한 화면에. 다이소몰 공식 확인 핫템 70개의 품번·가격도 함께.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -32,8 +32,8 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
   <link rel="canonical" href="https://kids-info-kr.github.io/daiso/">
-  <meta property="og:title" content="🛒 다이소 핫템·품번 모음 — 품번 복사하고 매장 재고 확인">
-  <meta property="og:description" content="다이소몰 공식 확인 70개 — 품번·가격·별점·리뷰·1위 태그·품절 여부까지. 종이하우스(1068811·1084618) 포함">
+  <meta property="og:title" content="🏪 다이소 매장·영업 중 찾기 + 🔥 핫템·품번 모음">
+  <meta property="og:description" content="전국 다이소 1,668곳 영업 중 확인 · 주차·픽업·전화·길찾기 + 핫템 70개 품번 복사">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -44,14 +44,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="🛒 다이소 핫템·품번 모음 — 품번 복사하고 매장 재고 확인">
-  <meta name="twitter:description" content="다이소몰 공식 확인 70개 — 품번·가격·별점·리뷰·1위 태그·품절 여부까지">
+  <meta name="twitter:title" content="🏪 다이소 매장·영업 중 찾기 + 🔥 핫템·품번 모음">
+  <meta name="twitter:description" content="전국 다이소 1,668곳 영업 중 확인 · 주차·픽업·전화·길찾기 + 핫템 70개 품번 복사">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css?v=20261230npm1">
   <style>
-    /* 🛒 다이소 핫템·품번 모음 (/daiso/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
+    /* 🛒 다이소 매장·핫템 (/daiso/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
     .ds-main { padding-bottom: 28px; }
 
     .ds-hero { padding: 10px 0 2px; }
@@ -61,6 +61,17 @@
     .ds-hero h1 { margin: 0; font-size: clamp(1.16rem, 5.1vw, 1.46rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.25; color: var(--ink); }
     .ds-sub { margin: 3px 0 0; font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; line-height: 1.35; }
     .ds-sub b { color: var(--brand-dark); font-weight: 900; }
+    .ds-sub[hidden] { display: none; }
+
+    /* 상단 2칸 스위치: 🏪 매장·영업 중 | 🔥 핫템·품번 */
+    .ds-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+    .ds-sw-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0 4px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: var(--surface); color: var(--ink-soft); font-family: inherit; font-size: clamp(0.76rem, 3.5vw, 0.92rem); font-weight: 900; letter-spacing: -0.045em; line-height: 1.15; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s; }
+    .ds-sw-btn b { flex: 0 0 auto; padding: 1px 5px; border-radius: 999px; background: var(--bg-soft); color: var(--ink-soft); font-size: 0.72em; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .ds-sw-btn.is-on { border-color: transparent; background: linear-gradient(105deg, #B8432A 0%, #E4682B 100%); color: #FFFFFF; box-shadow: 0 4px 10px rgba(184, 67, 42, 0.26); }
+    .ds-sw-btn.is-on b { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+    .ds-sw-btn:active { transform: translateY(1px); }
+    .ds-sw-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    @media (max-width: 349px) { .ds-switch { gap: 4px; } .ds-sw-btn { min-height: 42px; padding: 0 2px; gap: 2px; font-size: 0.72rem; letter-spacing: -0.055em; } .ds-sw-btn b { padding: 1px 3px; } }
 
     /* 상단 1줄 팁 — 품번 복사 → 매장 상품 찾기 */
     .ds-tip { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 7px 8px 7px 11px; border-radius: 14px; background: var(--honey-soft); border: 1px solid #F3D9A8; }
@@ -136,10 +147,54 @@
 
     .ds-foot { margin: 12px 0 0; font-size: 0.64rem; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; line-height: 1.45; }
     .ds-foot b { font-weight: 800; color: var(--ink-soft); }
+
+    /* ===== 🏪 매장·영업 중 모드 ===== */
+    .ds-store-pane[hidden], .ds-hot-pane[hidden] { display: none; }
+    .ds-store-controls { margin-top: 9px; }
+    .ds-store-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .ds-selwrap { position: relative; flex: 0 0 auto; max-width: 46%; }
+    .ds-sido { height: 44px; max-width: 100%; padding: 0 26px 0 11px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.84rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+    .ds-sido:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .ds-selarrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; font-weight: 900; color: var(--muted); pointer-events: none; }
+    .ds-store-search { flex: 1 1 0; min-width: 0; margin-top: 0; }
+    .ds-store-search .ds-q:placeholder-shown { padding-right: 13px; }
+    .ds-store-tools { display: flex; align-items: center; gap: 5px; margin-top: 7px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .ds-store-tools::-webkit-scrollbar { display: none; }
+    .ds-open-chip.is-on { background: var(--mint); border-color: var(--mint); color: #fff; }
+    .ds-near-chip.is-on { background: var(--sky); border-color: var(--sky); color: #fff; }
+
+    .ds-sgrid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    @media (min-width: 620px) { .ds-sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .ds-sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .ds-scard { display: flex; flex-direction: column; min-width: 0; padding: 10px 11px 10px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .ds-scard.is-closed { background: #FFFCF9; }
+    .ds-scard-top { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+    .ds-sname { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.95rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+    .ds-status { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.3; }
+    .ds-status.is-open { background: var(--mint-soft); color: var(--mint-deep); }
+    .ds-status.is-closed { background: #EFE9E4; color: #8A7B70; }
+    .ds-status.is-unk { background: var(--honey-soft); color: var(--honey-deep); }
+    .ds-saddr { margin: 4px 0 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+    .ds-shours { margin: 3px 0 0; font-size: 0.73rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.4; }
+    .ds-shours b { color: var(--ink); font-weight: 900; }
+    .ds-sdist { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--sky-soft); color: var(--sky-deep); font-size: 0.66rem; font-weight: 900; white-space: nowrap; font-style: normal; }
+    .ds-stags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .ds-stag { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 0.63rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.4; }
+    .ds-stag.is-park { background: var(--sky-soft); color: var(--sky-deep); }
+    .ds-stag.is-pickup { background: var(--mint-soft); color: var(--mint-deep); }
+    .ds-stag.is-dpark { background: var(--honey-soft); color: var(--honey-deep); }
+    .ds-stag.is-tel { background: var(--bg-soft); color: var(--ink-soft); }
+    .ds-sactions { display: flex; gap: 5px; margin-top: auto; padding-top: 8px; }
+    .ds-sact { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg-soft); color: var(--ink); font: inherit; font-size: clamp(0.6rem, 2.95vw, 0.7rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.1; text-decoration: none; white-space: nowrap; }
+    .ds-sact.is-stock { flex: 1 1 auto; min-width: 0; padding: 0 4px; border-color: var(--brand); background: var(--brand); color: #fff; box-shadow: 0 2px 7px rgba(242, 107, 78, 0.22); }
+    .ds-sact:active { transform: translateY(1px); }
+    .ds-more { display: block; width: 100%; height: 42px; margin-top: 8px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: #fff; font: inherit; font-size: 0.78rem; font-weight: 900; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; }
+    .ds-more[hidden] { display: none; }
+    .ds-more:active { background: var(--bg-soft); }
   </style>
 </head>
 <body data-page="daiso">
-  <a class="skip-link" href="#dsGrid">상품 목록으로 바로가기</a>
+  <a class="skip-link" href="#dsStoreGrid">매장 목록으로 바로가기</a>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -161,34 +216,65 @@
     <section class="ds-hero" aria-labelledby="dsTitle">
       <div class="wrap">
         <nav class="ds-crumb" aria-label="이동 링크"><a href="../index.html">🏠 홈</a><span class="ds-crumb-sep" aria-hidden="true">·</span><a href="../mart/index.html">🛒 대형마트 휴무일</a></nav>
-        <h1 id="dsTitle">🛒 다이소 핫템·품번 모음</h1>
-        <p class="ds-sub">다이소몰 공식 확인 · <b id="dsDate">2026-12-30</b> 기준 · <b id="dsTotal">70</b>개 상품</p>
+        <h1 id="dsTitle">🛒 다이소 매장·핫템</h1>
+        <p class="ds-sub" id="dsSubStore">전국 다이소 <b id="dsStoreTotal">1,668</b>곳 · 공식 매장찾기 · <b>2026-12-30</b> 기준</p>
+        <p class="ds-sub" id="dsSubHot" hidden>다이소몰 공식 확인 · <b id="dsDate">2026-12-30</b> 기준 · <b id="dsTotal">70</b>개 상품</p>
 
-        <div class="ds-tip">
-          <p>📋 <b>품번 복사</b> → 다이소몰 <b>‘매장 상품 찾기’</b>에 붙여넣으면 동네 매장 재고·진열 구역 바로 확인!</p>
-          <a class="ds-tip-btn" href="https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015" target="_blank" rel="noopener">매장 상품 찾기 ›</a>
+        <div class="ds-switch" role="tablist" aria-label="다이소 매장·핫템 전환">
+          <button type="button" class="ds-sw-btn is-on" id="dsTabStore" role="tab" aria-selected="true" aria-controls="dsStorePane" data-ds-tab="store">🏪 매장·영업 중 <b id="dsStoreTabN">1,668</b></button>
+          <button type="button" class="ds-sw-btn" id="dsTabHot" role="tab" aria-selected="false" aria-controls="dsHotPane" data-ds-tab="hot" tabindex="-1">🔥 핫템·품번 <b id="dsHotTabN">70</b></button>
         </div>
-
-        <div class="ds-search">
-          <input id="dsQ" class="ds-q" type="search" placeholder="상품명·품번 검색 (예: 종이하우스)" autocomplete="off" enterkeyhint="search" aria-label="다이소 상품명·품번·용도 검색">
-          <button type="button" id="dsQClear" class="ds-qclear" aria-label="검색어 지우기" hidden>✕</button>
-        </div>
-
-        <div class="ds-chips" id="dsCats" role="group" aria-label="카테고리"></div>
-
-        <div class="ds-tools">
-          <div class="ds-sort" id="dsSort" role="group" aria-label="정렬">
-            <button type="button" class="ds-sort-chip is-on" data-sort="rec">🔥 추천순</button>
-            <button type="button" class="ds-sort-chip" data-sort="rev">리뷰 많은순</button>
-            <button type="button" class="ds-sort-chip" data-sort="asc">가격 낮은순</button>
-            <button type="button" class="ds-sort-chip" data-sort="desc">가격 높은순</button>
-          </div>
-        </div>
-        <p class="ds-count" id="dsCount" aria-live="polite"></p>
       </div>
     </section>
 
-    <section class="wrap" aria-label="다이소 핫템 목록">
+    <!-- 🏪 매장·영업 중 모드 -->
+    <section class="wrap ds-store-pane" id="dsStorePane" aria-label="다이소 매장 찾기">
+      <div class="ds-store-controls">
+        <div class="ds-store-top">
+          <span class="ds-selwrap">
+            <select id="dsSido" class="ds-sido" aria-label="시·도 선택"></select>
+            <span class="ds-selarrow" aria-hidden="true">▾</span>
+          </span>
+          <div class="ds-search ds-store-search">
+            <input id="dsStoreQ" class="ds-q" type="search" placeholder="매장·동·주소 (예: 서산)" autocomplete="off" enterkeyhint="search" aria-label="다이소 매장명·동·주소 검색">
+            <button type="button" id="dsStoreQClear" class="ds-qclear" aria-label="매장 검색어 지우기" hidden>✕</button>
+          </div>
+        </div>
+        <div class="ds-store-tools">
+          <button type="button" id="dsOpenOnly" class="ds-chip ds-open-chip" aria-pressed="false">🟢 영업 중만</button>
+          <button type="button" id="dsNear" class="ds-chip ds-near-chip" aria-pressed="false">📍 내 주변순</button>
+        </div>
+        <p class="ds-count" id="dsStoreCount" aria-live="polite"></p>
+      </div>
+      <div class="ds-sgrid" id="dsStoreGrid"></div>
+      <button type="button" class="ds-more" id="dsStoreMore" hidden>더 보기 ▾</button>
+      <p class="ds-foot" id="dsStoreFoot"></p>
+    </section>
+
+    <!-- 🔥 핫템·품번 모드 (기존 70개 핫템 그대로) -->
+    <section class="wrap ds-hot-pane" id="dsHotPane" hidden aria-label="다이소 핫템 목록">
+      <div class="ds-tip">
+        <p>📋 <b>품번 복사</b> → 다이소몰 <b>‘매장 상품 찾기’</b>에 붙여넣으면 동네 매장 재고·진열 구역 바로 확인!</p>
+        <a class="ds-tip-btn" href="https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015" target="_blank" rel="noopener">매장 상품 찾기 ›</a>
+      </div>
+
+      <div class="ds-search">
+        <input id="dsQ" class="ds-q" type="search" placeholder="상품명·품번 검색 (예: 종이하우스)" autocomplete="off" enterkeyhint="search" aria-label="다이소 상품명·품번·용도 검색">
+        <button type="button" id="dsQClear" class="ds-qclear" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+
+      <div class="ds-chips" id="dsCats" role="group" aria-label="카테고리"></div>
+
+      <div class="ds-tools">
+        <div class="ds-sort" id="dsSort" role="group" aria-label="정렬">
+          <button type="button" class="ds-sort-chip is-on" data-sort="rec">🔥 추천순</button>
+          <button type="button" class="ds-sort-chip" data-sort="rev">리뷰 많은순</button>
+          <button type="button" class="ds-sort-chip" data-sort="asc">가격 낮은순</button>
+          <button type="button" class="ds-sort-chip" data-sort="desc">가격 높은순</button>
+        </div>
+      </div>
+      <p class="ds-count" id="dsCount" aria-live="polite"></p>
+
       <div class="ds-grid" id="dsGrid"></div>
       <p class="ds-foot" id="dsFoot"></p>
     </section>
@@ -210,17 +296,19 @@
         <a href="../market/index.html">농축수산·꽃 시세</a>
         <a href="../map/index.html">지도</a>
       </nav>
-      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 출처: 다이소몰 공식 상품 페이지(2026-12-30 확인) · 다이소 공식 운영 사이트가 아닙니다</p>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 출처: 다이소몰 공식 상품·매장찾기 페이지(2026-12-30 확인) · 다이소 공식 운영 사이트가 아닙니다</p>
     </div>
   </footer>
 
   <div class="toast" id="dsToast" role="status" aria-live="polite"></div>
 
+  <script src="../assets/data/daiso_stores.js?v=20261230ds2"></script>
   <script src="../assets/data/daiso_items.js?v=20261230ds1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
   <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
   <script>
+  /* 🔥 핫템·품번 모드 (기존 그대로) */
   (function () {
     'use strict';
     var D = window.DAISO_DATA;
@@ -239,7 +327,9 @@
     var footEl = document.getElementById('dsFoot');
     var toastEl = document.getElementById('dsToast');
     var totalEl = document.getElementById('dsTotal');
+    var hotTabN = document.getElementById('dsHotTabN');
     if (totalEl) totalEl.textContent = String(ITEMS.length);
+    if (hotTabN) hotTabN.textContent = String(ITEMS.length);
 
     function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
     ITEMS.forEach(function (it) {
@@ -457,6 +547,310 @@
     }
 
     render();
+  })();
+  </script>
+  <script>
+  /* 🏪 매장·영업 중 모드 + 상단 2칸 스위치 (?tab=store|hot · ?sido=<지역id>) */
+  (function () {
+    'use strict';
+    var DB = window.DAISO_STORES || {};
+    var STORES = DB.stores || [];
+    var SIDOS = DB.sidos || [];
+    var PAGE = 60;
+
+    var storePane = document.getElementById('dsStorePane');
+    var hotPane = document.getElementById('dsHotPane');
+    var subStore = document.getElementById('dsSubStore');
+    var subHot = document.getElementById('dsSubHot');
+    var tabStore = document.getElementById('dsTabStore');
+    var tabHot = document.getElementById('dsTabHot');
+    var gridEl = document.getElementById('dsStoreGrid');
+    var sidoEl = document.getElementById('dsSido');
+    var qIn = document.getElementById('dsStoreQ');
+    var qClear = document.getElementById('dsStoreQClear');
+    var openBtn = document.getElementById('dsOpenOnly');
+    var nearBtn = document.getElementById('dsNear');
+    var countEl = document.getElementById('dsStoreCount');
+    var moreBtn = document.getElementById('dsStoreMore');
+    var footEl = document.getElementById('dsStoreFoot');
+    var toastEl = document.getElementById('dsToast');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+    function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+    function fmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+
+    /* 매장별 검색 문자열 */
+    STORES.forEach(function (s) {
+      s._hay = norm(s[1] + ' ' + s[3] + ' ' + s[4] + ' ' + s[0]);
+    });
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function hhmm(v) { return pad2(Math.floor(v / 100)) + ':' + pad2(v % 100); }
+    function toMin(v) { return Math.floor(v / 100) * 60 + (v % 100); }
+    function kstMinutes() {
+      var now = new Date();
+      var kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+      return kst.getHours() * 60 + kst.getMinutes();
+    }
+    /* 영업 상태: 여는·닫는 시각으로 지금 시각(한국시간) 판정 — 'open' | 'closed' | 'unk' */
+    function openState(s, nowMin) {
+      if (s[6] == null || s[7] == null) return 'unk';
+      if (s[6] === s[7]) return 'open'; /* 00:00~00:00 = 24시간 영업 */
+      var o = toMin(s[6]), c = toMin(s[7]);
+      var on = o < c ? (nowMin >= o && nowMin < c) : (nowMin >= o || nowMin < c);
+      return on ? 'open' : 'closed';
+    }
+    function hoursText(s) {
+      if (s[6] == null || s[7] == null) return '영업시간 확인 필요';
+      if (s[6] === s[7]) return '24시간 영업';
+      return hhmm(s[6]) + '~' + hhmm(s[7]);
+    }
+    function distKm(la1, lo1, la2, lo2) {
+      var R = 6371, rad = Math.PI / 180;
+      var dLa = (la2 - la1) * rad, dLo = (lo2 - lo1) * rad;
+      var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+    function distText(d) {
+      if (d == null) return '';
+      return d < 1 ? Math.max(10, Math.round(d * 1000 / 10) * 10) + 'm' : d.toFixed(1) + 'km';
+    }
+    function naverUrl(s) {
+      var addr = String(s[4]).replace(/\s*\([^)]*\)\s*$/, '');
+      return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(s[1] + ' ' + addr);
+    }
+
+    var state = { sido: -1, q: '', openOnly: false, near: false, limit: PAGE, geo: null };
+
+    function storedAtLeast(left) { return Math.max(left, PAGE); }
+
+    /* ── 시·도 드롭다운 ── */
+    function buildSido() {
+      var counts = {};
+      for (var i = 0; i < STORES.length; i++) counts[STORES[i][2]] = (counts[STORES[i][2]] || 0) + 1;
+      var html = '<option value="-1">전체 (' + fmt(STORES.length) + ')</option>';
+      for (var j = 0; j < SIDOS.length; j++) {
+        html += '<option value="' + j + '">' + esc(SIDOS[j][1]) + ' (' + fmt(counts[j] || 0) + ')</option>';
+      }
+      sidoEl.innerHTML = html;
+    }
+
+    function sidoIdToIdx(id) {
+      for (var i = 0; i < SIDOS.length; i++) if (SIDOS[i][0] === id) return i;
+      return -1;
+    }
+
+    /* ── URL 파라미터 ── */
+    function replaceUrl(patch, del) {
+      try {
+        if (!window.history || !window.history.replaceState) return;
+        var sp = new URLSearchParams(location.search);
+        for (var k in patch) if (patch.hasOwnProperty(k)) sp.set(k, patch[k]);
+        (del || []).forEach(function (d) { sp.delete(d); });
+        var qs = sp.toString();
+        window.history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      } catch (e) {}
+    }
+
+    /* ── 결과 계산 ── */
+    function collect() {
+      var q = norm(state.q), nowMin = kstMinutes(), geo = state.geo;
+      var base = [], openN = 0;
+      for (var i = 0; i < STORES.length; i++) {
+        var s = STORES[i];
+        if (state.sido >= 0 && s[2] !== state.sido) continue;
+        if (q && s._hay.indexOf(q) < 0) continue;
+        var st = openState(s, nowMin);
+        s._st = st;
+        if (st === 'open') openN++;
+        s._d = geo ? distKm(geo.lat, geo.lng, s[8], s[9]) : null;
+        base.push(s);
+      }
+      var out = base;
+      if (state.openOnly) {
+        out = base.filter(function (s) { return s._st === 'open'; });
+      }
+      if (state.near && geo) {
+        out = out.slice().sort(function (a, b) {
+          var da = a._d == null ? 1e9 : a._d, db = b._d == null ? 1e9 : b._d;
+          return da - db;
+        });
+      }
+      return { base: base, out: out, openN: openN };
+    }
+
+    function cardHtml(s) {
+      var st = s._st;
+      var badge = st === 'open' ? '<span class="ds-status is-open">🟢 영업 중</span>'
+        : st === 'closed' ? '<span class="ds-status is-closed">⚪ 영업 종료</span>'
+        : '<span class="ds-status is-unk">영업시간 확인</span>';
+      var flags = s[10] || 0;
+      var tags = '';
+      if (flags & 1) tags += '<span class="ds-stag is-park">🅿️ 주차</span>';
+      if (flags & 2) tags += '<span class="ds-stag is-pickup">🛍️ 픽업</span>';
+      if (flags & 4) tags += '<span class="ds-stag is-dpark">♿ 장애인 주차</span>';
+      var dist = (state.near && state.geo && s._d != null) ? '<em class="ds-sdist">📍 ' + distText(s._d) + '</em>' : '';
+      var tel = String(s[5] || '').replace(/\s+/g, '');
+      return '<article class="ds-scard' + (st === 'closed' ? ' is-closed' : '') + '" data-code="' + esc(s[0]) + '">' +
+        '<div class="ds-scard-top"><h3 class="ds-sname">' + esc(s[1]) + '</h3>' + badge + '</div>' +
+        '<p class="ds-saddr">' + esc(s[4]) + '</p>' +
+        '<p class="ds-shours">🕒 ' + esc(hoursText(s)) + dist + '</p>' +
+        (tags ? '<div class="ds-stags">' + tags + '</div>' : '') +
+        '<div class="ds-sactions">' +
+          '<a class="ds-sact is-tel" href="tel:' + esc(tel) + '" aria-label="' + esc(s[1]) + ' 전화 ' + esc(s[5]) + '">📞 전화</a>' +
+          '<a class="ds-sact is-map" href="' + esc(naverUrl(s)) + '" target="_blank" rel="noopener" aria-label="' + esc(s[1]) + ' 네이버 지도 길찾기">🗺️ 네이버 지도 길찾기</a>' +
+          '<a class="ds-sact is-stock" href="https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015" target="_blank" rel="noopener" aria-label="다이소몰에서 ' + esc(s[1]) + ' 재고 확인">재고 확인 ›</a>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function emptyHtml() {
+      if (state.openOnly) {
+        return '<div class="ds-empty">지금 영업 중인 매장이 없어요<small>🟢 영업 중만을 끄면 이 조건의 매장을 모두 볼 수 있어요</small></div>';
+      }
+      return '<div class="ds-empty">검색 결과가 없습니다<small>매장명·동·주소를 다시 확인하거나 시·도를 ‘전체’로 바꿔 보세요</small></div>';
+    }
+
+    function renderStores() {
+      var r = collect();
+      var out = r.out;
+      var shown = out.slice(0, state.limit);
+      gridEl.innerHTML = shown.length ? shown.map(cardHtml).join('') : emptyHtml();
+      var rest = out.length - shown.length;
+      moreBtn.hidden = rest <= 0;
+      if (rest > 0) moreBtn.textContent = '더 보기 ▾ (' + fmt(rest) + '곳 더)';
+
+      var label = state.sido >= 0 ? SIDOS[state.sido][1] : '전체';
+      var txt;
+      if (state.q) {
+        txt = '‘' + state.q.trim() + '’ ' + fmt(out.length) + '곳 · 🟢 영업 중 ' + fmt(r.openN) + '곳';
+        if (state.openOnly) txt = '‘' + state.q.trim() + '’ · 🟢 영업 중만 ' + fmt(out.length) + '곳';
+      } else if (state.openOnly) {
+        txt = label + ' · 🟢 영업 중만 ' + fmt(out.length) + '곳';
+      } else {
+        txt = label + ' ' + fmt(out.length) + '곳 · 🟢 영업 중 ' + fmt(r.openN) + '곳';
+      }
+      if (state.near && state.geo) txt += ' · 📍 가까운 순';
+      countEl.textContent = txt;
+      qClear.hidden = !state.q;
+    }
+
+    /* ── 이벤트 ── */
+    var tmr = 0;
+    qIn.addEventListener('input', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { state.q = qIn.value; state.limit = PAGE; renderStores(); }, 60);
+    });
+    qClear.addEventListener('click', function () {
+      state.q = ''; qIn.value = ''; state.limit = PAGE; qIn.focus(); renderStores();
+    });
+    sidoEl.addEventListener('change', function () {
+      var v = parseInt(sidoEl.value, 10);
+      state.sido = isNaN(v) ? -1 : v;
+      state.limit = PAGE;
+      if (state.sido >= 0) replaceUrl({ sido: SIDOS[state.sido][0] }, []);
+      else replaceUrl({}, ['sido']);
+      renderStores();
+    });
+    openBtn.addEventListener('click', function () {
+      state.openOnly = !state.openOnly;
+      state.limit = PAGE;
+      openBtn.classList.toggle('is-on', state.openOnly);
+      openBtn.setAttribute('aria-pressed', state.openOnly ? 'true' : 'false');
+      renderStores();
+    });
+    nearBtn.addEventListener('click', function () {
+      if (state.near) {
+        state.near = false;
+        nearBtn.classList.remove('is-on');
+        nearBtn.setAttribute('aria-pressed', 'false');
+        renderStores();
+        return;
+      }
+      if (!navigator.geolocation) { toast('이 브라우저에서는 위치를 사용할 수 없어요'); return; }
+      nearBtn.classList.add('is-on');
+      nearBtn.setAttribute('aria-pressed', 'true');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        state.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        state.near = true;
+        state.limit = PAGE;
+        renderStores();
+        toast('📍 가까운 매장부터 정렬했어요');
+      }, function () {
+        state.near = false;
+        nearBtn.classList.remove('is-on');
+        nearBtn.setAttribute('aria-pressed', 'false');
+        toast('위치 권한을 허용하면 가까운 매장부터 보여드려요');
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+    });
+    moreBtn.addEventListener('click', function () {
+      state.limit = storedAtLeast(state.limit + PAGE);
+      renderStores();
+    });
+
+    var toastTmr = 0;
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-show');
+      clearTimeout(toastTmr);
+      toastTmr = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2000);
+    }
+
+    /* ── 상단 2칸 스위치 ── */
+    function setMode(mode, opts) {
+      var isHot = mode === 'hot';
+      storePane.hidden = isHot;
+      hotPane.hidden = !isHot;
+      if (subStore) subStore.hidden = isHot;
+      if (subHot) subHot.hidden = !isHot;
+      tabStore.classList.toggle('is-on', !isHot);
+      tabHot.classList.toggle('is-on', isHot);
+      tabStore.setAttribute('aria-selected', !isHot ? 'true' : 'false');
+      tabHot.setAttribute('aria-selected', isHot ? 'true' : 'false');
+      tabStore.tabIndex = isHot ? -1 : 0;
+      tabHot.tabIndex = isHot ? 0 : -1;
+      if (!(opts && opts.noUrl)) replaceUrl({ tab: isHot ? 'hot' : 'store' }, []);
+    }
+    tabStore.addEventListener('click', function () { setMode('store'); });
+    tabHot.addEventListener('click', function () { setMode('hot'); });
+
+    /* ── 초기화 ── */
+    buildSido();
+    var totalN = document.getElementById('dsStoreTotal');
+    var tabN = document.getElementById('dsStoreTabN');
+    if (totalN) totalN.textContent = fmt(STORES.length);
+    if (tabN) tabN.textContent = fmt(STORES.length);
+
+    var sp0;
+    try { sp0 = new URLSearchParams(location.search); } catch (e) { sp0 = null; }
+    var sidoQ = sp0 ? (sp0.get('sido') || '') : '';
+    if (sidoQ) {
+      var idx = sidoIdToIdx(sidoQ);
+      if (idx >= 0) state.sido = idx;
+    }
+    sidoEl.value = String(state.sido);
+    var tabQ = sp0 ? (sp0.get('tab') || '') : '';
+    var mode0 = tabQ === 'hot' ? 'hot' : tabQ === 'store' ? 'store' : ((sp0 && (sp0.get('q') || sp0.get('cat'))) ? 'hot' : 'store');
+    tabStore.classList.toggle('is-on', mode0 !== 'hot');
+    tabHot.classList.toggle('is-on', mode0 === 'hot');
+    tabStore.setAttribute('aria-selected', mode0 !== 'hot' ? 'true' : 'false');
+    tabHot.setAttribute('aria-selected', mode0 === 'hot' ? 'true' : 'false');
+    tabStore.tabIndex = mode0 === 'hot' ? -1 : 0;
+    tabHot.tabIndex = mode0 === 'hot' ? 0 : -1;
+    storePane.hidden = mode0 === 'hot';
+    hotPane.hidden = mode0 !== 'hot';
+    if (subStore) subStore.hidden = mode0 === 'hot';
+    if (subHot) subHot.hidden = mode0 !== 'hot';
+
+    if (footEl) {
+      footEl.innerHTML = '<b>표시 기준</b> 다이소몰 공식 매장찾기(daisomall.co.kr) 2026-12-30 조회 · 🟢 영업 중/⚪ 영업 종료는 매장의 여는·닫는 시각과 지금 한국시간으로 계산(임시휴무·단축영업 미반영) · 전화 1522-4400은 매장 대표번호 · 재고는 다이소몰 ‘매장 상품 찾기’에서 확인';
+    }
+    renderStores();
   })();
   </script>
 </body>

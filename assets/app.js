@@ -2139,6 +2139,13 @@
       }
     }
 
+    /* 🛒 다이소 바로가기 — 이 지역의 다이소 매장·영업 중으로 연결 (../daiso/?sido=<지역id>) */
+    function updateDaisoLink() {
+      var link = document.getElementById('martDaisoLink');
+      if (!link || !meta) return;
+      link.setAttribute('href', '../daiso/?sido=' + encodeURIComponent(meta.id));
+    }
+
     function renderChips() {
       if (!chipsEl || !data) return;
       var tabDef = TAB_MAP[state.tab];
@@ -5752,6 +5759,7 @@
         }
         meta = nextMeta;
         data = null;
+        updateDaisoLink();
         if (resultArea) {
           resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(meta.name) + ' 지역 데이터를 불러오는 중…</div>';
         }
