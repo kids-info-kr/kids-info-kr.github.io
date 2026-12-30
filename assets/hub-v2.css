@@ -645,3 +645,36 @@
     padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ---------- 11. 🎲 오늘 어디 가지? 랜덤 뽑기 진입 버튼 (2026-12-30 pk1) ---------- */
+.hub-pick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border: 1.5px solid #F5C9A8;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #FFF4E6 0%, #FFE8D6 100%);
+  box-shadow: 0 3px 10px rgba(104, 66, 36, 0.08);
+  color: #8A3B1A;
+  font-size: clamp(0.8rem, 3.5vw, 0.92rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+.hub-pick-link .hpl-dice { flex-shrink: 0; font-size: 1.18em; line-height: 1; letter-spacing: 0; }
+.hub-pick-link .hpl-text { min-width: 0; }
+.hub-pick-link .hpl-text b { font-weight: 900; color: var(--brand-dark); }
+.hub-pick-link .hpl-go { flex-shrink: 0; color: var(--brand-dark); font-size: 1.1em; }
+.hub-pick-link:hover,
+.hub-pick-link:focus-visible { filter: brightness(0.98); box-shadow: 0 4px 12px rgba(104, 66, 36, 0.12); }
+.hub-pick-link:active { transform: translateY(1px); }
+@media (max-width: 349px) {
+  .hub-pick-link { height: 36px; padding: 0 8px; gap: 4px; font-size: 0.76rem; }
+}

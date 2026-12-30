@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎲 오늘 어디 가지? 랜덤 뽑기 — 전국 17개 시·도에서 오늘 갈 곳 한 곳 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="오늘 어디 가지? 지역과 종류를 고르고 🎲 버튼 한 번 — 놀이터·키즈카페, 관광지·나들이, 공원, 맛집·카페, 축제·공연, 도서관 실제 데이터에서 오늘 갈 곳 한 곳을 랜덤으로 뽑아 드려요. 무료·실내 조건도 고를 수 있어요.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <link rel="canonical" href="https://kids-info-kr.github.io/pick/">
+  <meta property="og:title" content="🎲 오늘 어디 가지? 랜덤 뽑기 — 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="지역·종류를 고르고 🎲 버튼 한 번 — 전국 17개 시·도 실제 데이터에서 오늘 갈 곳 한 곳을 랜덤으로!">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://kids-info-kr.github.io/pick/">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🎲 오늘 어디 가지? 랜덤 뽑기 — 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="지역·종류를 고르고 🎲 버튼 한 번 — 전국 17개 시·도 실제 데이터에서 오늘 갈 곳 한 곳을 랜덤으로!">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261230da1">
+  <style>
+    /* 🎲 오늘 어디 가지? 랜덤 뽑기 (/pick/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
+    .pk-main { padding-bottom: 26px; }
+
+    .pk-hero { padding: 10px 0 4px; }
+    .pk-crumb { margin: 0 0 4px; font-size: 0.74rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+    .pk-crumb a { color: var(--brand-dark); text-decoration: none; }
+    .pk-hero h1 { margin: 0; font-size: clamp(1.22rem, 5.4vw, 1.52rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.25; color: var(--ink); }
+    .pk-sub { margin: 3px 0 0; font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; line-height: 1.4; word-break: keep-all; }
+    .pk-sub b { color: var(--brand-dark); font-weight: 900; }
+
+    /* 조건 선택 — 초슬림 1줄 칩 · 드롭다운 */
+    .pk-ctrl { margin-top: 8px; }
+    .pk-selwrap { position: relative; display: block; }
+    .pk-select { width: 100%; height: 42px; padding: 0 34px 0 13px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.86rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; outline: none; -webkit-appearance: none; appearance: none; }
+    .pk-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .pk-selarrow { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 0.78rem; color: var(--muted); pointer-events: none; }
+
+    .pk-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .pk-chip { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 0.68rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+    .pk-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .pk-qchip { flex: 0 0 auto; border: 1.5px dashed var(--line-strong); background: var(--bg-soft); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-qchip.is-on { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint-deep); }
+
+    /* 큰 뽑기 버튼 */
+    .pk-draw { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 54px; margin-top: 10px; border: 0; border-radius: 16px; background: radial-gradient(120% 160% at 0% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(105deg, #E24A22 0%, #FA8034 100%); color: #fff; font: inherit; font-size: clamp(0.98rem, 4.4vw, 1.12rem); font-weight: 900; letter-spacing: -0.03em; box-shadow: 0 7px 18px rgba(217, 78, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-draw .pk-draw-emoji { font-size: 1.25em; line-height: 1; }
+    .pk-draw:active { transform: translateY(1px); }
+    .pk-draw[disabled] { opacity: 0.65; cursor: default; }
+    .pk-skip { display: block; width: 100%; height: 38px; margin-top: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; font: inherit; font-size: 0.76rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-skip[hidden] { display: none; }
+    .pk-skip[disabled] { opacity: 0.55; }
+    .pk-status { margin: 7px 0 0; min-height: 1.05em; font-size: 0.72rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; line-height: 1.4; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+
+    /* 결과 */
+    .pk-result-wrap { margin-top: 4px; }
+    .pk-empty { margin: 10px 0 0; padding: 16px 12px; border-radius: 16px; border: 1px dashed var(--line-strong); background: var(--bg-soft); text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.45; word-break: keep-all; }
+    .pk-empty[hidden] { display: none; }
+
+    .pk-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 128px; margin-top: 10px; padding: 14px; border-radius: 20px; border: 1.5px solid var(--line-strong); background: linear-gradient(135deg, #FFF5EA, #FFE9DC); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .pk-slot[hidden] { display: none; }
+    .pk-slot-emoji { font-size: 2.1rem; line-height: 1; animation: pkSpin 0.5s linear infinite; }
+    .pk-slot-name { max-width: 100%; font-size: 0.96rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @keyframes pkSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .pk-card { position: relative; margin-top: 10px; padding: 13px 12px 12px; border-radius: 20px; border: 1.5px solid var(--line-strong); background: #fff; box-shadow: var(--shadow-md); overflow: hidden; }
+    .pk-card[hidden] { display: none; }
+    .pk-card.is-pop { animation: pkPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    @keyframes pkPop { from { transform: scale(0.96); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+    .pk-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .pk-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; }
+    .pk-badge.is-region { background: var(--brand-soft); color: var(--brand-dark); }
+    .pk-badge.is-theme { background: var(--sky-soft); color: var(--sky-deep); }
+    .pk-badge.is-sub { background: var(--bg-soft); color: var(--ink-soft); border: 1px solid var(--line); }
+    .pk-badge.is-free { background: var(--mint-soft); color: var(--mint-deep); }
+    .pk-badge.is-paid { background: var(--rose-soft); color: var(--rose-deep); }
+    .pk-badge.is-ongoing { background: var(--mint-soft); color: var(--mint-deep); }
+    .pk-badge.is-upcoming { background: var(--honey-soft); color: var(--honey-deep); }
+    .pk-photo { display: block; width: 100%; max-height: 190px; margin-top: 9px; border-radius: 14px; object-fit: cover; background: var(--bg-soft); }
+    .pk-name { margin: 9px 0 0; font-size: clamp(1.08rem, 4.9vw, 1.34rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+    .pk-facts { margin: 7px 0 0; display: flex; flex-direction: column; gap: 3px; }
+    .pk-fact { margin: 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.01em; line-height: 1.42; word-break: keep-all; overflow-wrap: anywhere; }
+    .pk-desc { margin: 7px 0 0; font-size: 0.73rem; font-weight: 600; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
+    .pk-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
+    .pk-act { display: flex; align-items: center; justify-content: center; min-width: 0; height: 40px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: clamp(0.66rem, 3.15vw, 0.78rem); font-weight: 900; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-act:active { transform: translateY(1px); }
+    .pk-act.is-map { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 3px 9px rgba(242, 107, 78, 0.22); }
+    .pk-act.is-detail { background: var(--sky-soft); border-color: #C6DEF7; color: var(--sky-deep); }
+    .pk-act.is-again { background: var(--honey-soft); border-color: #F2DDA8; color: var(--honey-deep); }
+    .pk-act.is-share { background: var(--mint-soft); border-color: #C5E8DF; color: var(--mint-deep); }
+
+    /* 최근 뽑은 곳 */
+    .pk-recent-wrap { margin-top: 14px; }
+    .pk-recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .pk-recent-t { margin: 0; font-size: 0.84rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+    .pk-recent-clear { border: 0; background: transparent; padding: 2px 4px; font: inherit; font-size: 0.68rem; font-weight: 800; color: var(--muted); text-decoration: underline; cursor: pointer; }
+    .pk-recent { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .pk-recent-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+    .pk-recent-name { min-width: 0; font-size: 0.76rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pk-recent-meta { flex: 0 0 auto; font-size: 0.65rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    @media (max-width: 349px) {
+      .pk-chip { font-size: 0.64rem; padding: 3px 7px; }
+      .pk-badge { font-size: 0.63rem; padding: 3px 7px; }
+      .pk-fact { font-size: 0.73rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pk-slot-emoji { animation: none; }
+      .pk-card.is-pop { animation: none; }
+    }
+  </style>
+</head>
+<body data-page="pick">
+  <a class="skip-link" href="#pkDraw">뽑기 버튼으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 육아 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="pk-main">
+    <section class="pk-hero" aria-labelledby="pkTitle">
+      <div class="wrap">
+        <nav class="pk-crumb" aria-label="이동 링크"><a href="../index.html">🏠 홈</a></nav>
+        <h1 id="pkTitle">🎲 오늘 어디 가지?</h1>
+        <p class="pk-sub">지역·종류를 고르고 버튼 한 번 — 전국 17개 시·도 실제 데이터에서 <b>오늘 갈 곳 한 곳</b>을 뽑아 드려요</p>
+      </div>
+    </section>
+
+    <section class="wrap pk-ctrl" aria-label="뽑기 조건">
+      <span class="pk-selwrap">
+        <select id="pkRegion" class="pk-select" aria-label="지역 선택"></select>
+        <span class="pk-selarrow" aria-hidden="true">▾</span>
+      </span>
+
+      <div class="pk-chips" id="pkThemes" role="group" aria-label="종류 선택">
+        <button type="button" class="pk-chip is-on" data-theme="all" aria-pressed="true">전체</button>
+        <button type="button" class="pk-chip" data-theme="play" aria-pressed="false">🛝 놀이터·키즈카페</button>
+        <button type="button" class="pk-chip" data-theme="tour" aria-pressed="false">🎡 관광지·나들이</button>
+        <button type="button" class="pk-chip" data-theme="park" aria-pressed="false">🌳 공원</button>
+        <button type="button" class="pk-chip" data-theme="food" aria-pressed="false">☕ 맛집·카페</button>
+        <button type="button" class="pk-chip" data-theme="festival" aria-pressed="false">🎟️ 축제·공연</button>
+        <button type="button" class="pk-chip" data-theme="library" aria-pressed="false">📚 도서관</button>
+      </div>
+
+      <div class="pk-quick" role="group" aria-label="빠른 조건">
+        <button type="button" class="pk-qchip" id="pkFree" aria-pressed="false">🆓 무료</button>
+        <button type="button" class="pk-qchip" id="pkIndoor" aria-pressed="false">🏠 실내</button>
+      </div>
+
+      <button type="button" class="pk-draw" id="pkDraw"><span class="pk-draw-emoji" aria-hidden="true">🎲</span> 오늘 여기 어때?</button>
+      <button type="button" class="pk-skip" id="pkSkip" hidden>🚫 이곳 제외하고 다시 뽑기</button>
+      <p class="pk-status" id="pkStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="wrap pk-result-wrap" aria-label="뽑기 결과">
+      <div class="pk-slot" id="pkSlot" hidden>
+        <span class="pk-slot-emoji" aria-hidden="true">🎲</span>
+        <span class="pk-slot-name" id="pkSlotName">…</span>
+      </div>
+      <article class="pk-card" id="pkCard" hidden aria-live="polite"></article>
+      <p class="pk-empty" id="pkEmpty">🎲 버튼을 누르면 오늘 갈 한 곳을 뽑아 드려요</p>
+    </section>
+
+    <section class="wrap pk-recent-wrap" id="pkRecentWrap" hidden aria-label="최근 뽑은 곳">
+      <div class="pk-recent-head">
+        <h2 class="pk-recent-t">최근 뽑은 곳</h2>
+        <button type="button" class="pk-recent-clear" id="pkRecentClear">기록 지우기</button>
+      </div>
+      <ul class="pk-recent" id="pkRecent"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <div>
+          <strong>오늘 뭐하고 놀지?</strong>
+          <p>전국 17개 시·도 육아 생활정보</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="../index.html">전국 허브</a>
+        <a href="../region/index.html">지역별</a>
+        <a href="../events/index.html">할인·행사</a>
+        <a href="../map/index.html">지도</a>
+      </nav>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 전국 17개 시·도 공공데이터·공식 안내 확인 데이터에서 뽑아요</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="pkToast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/data/common.js?v=20261230pk1"></script>
+  <script src="../assets/weather.js?v=20261229sun2"></script>
+  <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
+  <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var DATA_BASE = '../assets/data/';
+    var DATA_VER = '20261230pk1';
+    var RECENT_KEY = 'yookaon_pick_recent_v1';
+    var COND_KEY = 'yookaon_pick_cond_v1';
+    var MAX_RECENT = 5;
+
+    /* 종류(테마) — 지역 페이지 탭과 1:1 대응. main은 <지역>.js, extra는 <지역>_extra.js 에 들어 있다. */
+    var THEMES = {
+      play:     { id: 'play',     tab: 'play',     label: '🛝 놀이터·키즈카페', short: '놀이터',    group: 'main',  hash: 'play-all' },
+      tour:     { id: 'tour',     tab: 'tour',     label: '🎡 관광지·나들이',   short: '관광지',    group: 'extra', hash: 'tour' },
+      park:     { id: 'park',     tab: 'park',     label: '🌳 공원',            short: '공원',      group: 'extra', hash: 'park' },
+      food:     { id: 'food',     tab: 'food',     label: '☕ 맛집·카페',       short: '맛집',      group: 'main',  hash: 'food' },
+      festival: { id: 'festival', tab: 'festival', label: '🎟️ 축제·공연',       short: '축제·공연', group: 'extra', hash: 'festival' },
+      library:  { id: 'library',  tab: 'library',  label: '📚 도서관',          short: '도서관',    group: 'extra', hash: 'library' }
+    };
+    var THEME_IDS = ['play', 'tour', 'park', 'food', 'festival', 'library'];
+
+    /* 실내 매칭 키워드 — 이름·분류·특징·태그 같은 실제 필드에 이 낱말이 있을 때만 '실내'로 본다. */
+    var INDOOR_KWS = [
+      '실내', '키즈카페', '키즈 카페', '놀이방', '박물관', '미술관', '전시관', '전시장', '기념관', '역사관',
+      '체험관', '학습장', '과학관', '도서관', '문화원', '문화센터', '복지관', '공연장', '예술회관', '문화회관',
+      '영화관', '시네마', '아쿠아리움', '수족관', '방탈출', '볼링', '오락실', '게임장', '클라이밍', '찜질방',
+      '사우나', '목욕탕', '온천', '스파', '아이스링크', '스케이트', '공방', '원데이', '조향', '공예', '베이킹',
+      '쿠킹', '도자기', '도예', '목공방', '목공예', '캔들', '플라워', '독서실', '만화카페', '스터디카페',
+      '북카페', '트램폴린', '유아체육', '육아종합지원센터', '장난감도서관', '실내놀이터', '실내체험'
+    ];
+
+    var REGIONS = (window.YOOKAON_REGIONS || []).slice();
+    var store = window.YookaonData || null;
+
+    var regionSel = document.getElementById('pkRegion');
+    var themesEl = document.getElementById('pkThemes');
+    var freeBtn = document.getElementById('pkFree');
+    var indoorBtn = document.getElementById('pkIndoor');
+    var drawBtn = document.getElementById('pkDraw');
+    var skipBtn = document.getElementById('pkSkip');
+    var statusEl = document.getElementById('pkStatus');
+    var slotEl = document.getElementById('pkSlot');
+    var slotNameEl = document.getElementById('pkSlotName');
+    var cardEl = document.getElementById('pkCard');
+    var emptyEl = document.getElementById('pkEmpty');
+    var recentWrap = document.getElementById('pkRecentWrap');
+    var recentList = document.getElementById('pkRecent');
+    var recentClear = document.getElementById('pkRecentClear');
+    var toastEl = document.getElementById('pkToast');
+
+    var activeTheme = 'all';
+    var busy = false;
+    var current = null;
+    var lastKey = '';
+    var excluded = {};
+    var recent = [];
+
+    /* 로딩 상태 — 지역 파일은 조건에 필요할 때만 하나씩 지연 로드 */
+    var loaded = { main: {}, extra: {}, extraTabs: {} };
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmt(n) { return Number(n).toLocaleString('ko-KR'); }
+    function clip(s, n) {
+      s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+      return s.length > n ? s.slice(0, n - 1) + '…' : s;
+    }
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+    function metaOf(id) {
+      for (var i = 0; i < REGIONS.length; i++) { if (REGIONS[i].id === id) return REGIONS[i]; }
+      return null;
+    }
+
+    /* ---------- 토스트 ---------- */
+    var toastTmr = 0;
+    function toast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-show');
+      clearTimeout(toastTmr);
+      toastTmr = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2000);
+    }
+
+    /* ---------- 조건 읽기 ---------- */
+    function readSel() {
+      return {
+        region: regionSel && regionSel.value ? regionSel.value : 'all',
+        theme: activeTheme,
+        free: freeBtn.classList.contains('is-on'),
+        indoor: indoorBtn.classList.contains('is-on')
+      };
+    }
+    function saveCond() {
+      try { localStorage.setItem(COND_KEY, JSON.stringify(readSel())); } catch (e) {}
+    }
+
+    /* ---------- 데이터 지연 로드 ---------- */
+    function loadScript(src, cb) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = function () { cb(true); };
+      s.onerror = function () { cb(false); };
+      (document.head || document.documentElement).appendChild(s);
+    }
+
+    /* group: 'main' → <지역>.js / 'extra' → <지역>_extra.js
+       extra만 먼저 불러올 때는 자리표시 객체를 만들어 두어 registerExtra가 받을 수 있게 하고,
+       나중에 main이 로드되면 저장해 둔 extra 탭을 다시 합친다. */
+    function ensureData(regionId, group, cb) {
+      if (!store) { cb(false); return; }
+      if (group === 'main') {
+        if (loaded.main[regionId]) { cb(true); return; }
+        loadScript(DATA_BASE + regionId + '.js?v=' + DATA_VER, function (ok) {
+          if (!ok) { cb(false); return; }
+          loaded.main[regionId] = true;
+          var d = store.getRegion(regionId);
+          var saved = loaded.extraTabs[regionId];
+          if (d && saved) {
+            if (!d.tabs) d.tabs = {};
+            for (var k in saved) { if (saved.hasOwnProperty(k) && !d.tabs[k]) d.tabs[k] = saved[k]; }
+          }
+          cb(!!(d && d.tabs));
+        });
+        return;
+      }
+      if (loaded.extra[regionId]) { cb(true); return; }
+      window.YOOKAON_DATA = window.YOOKAON_DATA || {};
+      if (!window.YOOKAON_DATA[regionId]) window.YOOKAON_DATA[regionId] = { id: regionId, tabs: {} };
+      loadScript(DATA_BASE + regionId + '_extra.js?v=' + DATA_VER, function (ok) {
+        if (!ok) { cb(false); return; }
+        loaded.extra[regionId] = true;
+        var d = store.getRegion(regionId);
+        var tabs = (d && d.tabs) || {};
+        var saved = {};
+        ['tour', 'park', 'festival', 'library', 'vet'].forEach(function (k) { if (tabs[k]) saved[k] = tabs[k]; });
+        loaded.extraTabs[regionId] = saved;
+        cb(!!Object.keys(saved).length);
+      });
+    }
+
+    function getTabItems(regionId, tabId) {
+      var d = store && store.getRegion(regionId);
+      var t = d && d.tabs && d.tabs[tabId];
+      return (t && t.items) || [];
+    }
+
+    /* ---------- 무료 · 실내 (실제 필드·키워드 기반) ---------- */
+    function isFree(tab, it) {
+      if (tab === 'play') return it.tier === 'free';
+      if (tab === 'food') return false;                 /* 맛집·카페에는 요금(무료) 필드가 없다 */
+      if (tab === 'park' || tab === 'library') return true; /* 도시공원·공공도서관은 입장료 없는 공공 시설 */
+      var fee = String(it.fee || it.admission || '');
+      if (!fee) return false;
+      return fee.indexOf('무료') !== -1 && !/\d[\d,]*\s*원/.test(fee);
+    }
+    function structuredText(it) {
+      var parts = [it.name, it.type, it.kind, it.ttype, it.sub, it.parkType, it.ltype, it.venue];
+      if (it.features && it.features.join) parts.push(it.features.join(' '));
+      if (it.tags && it.tags.join) parts.push(it.tags.join(' '));
+      if (it.amenities && it.amenities.join) parts.push(it.amenities.join(' '));
+      return parts.filter(Boolean).join(' ');
+    }
+    function isIndoor(tab, it) {
+      if (tab === 'library') return true;
+      if (tab === 'food') return it.kind === 'cafe';
+      if (tab === 'park') return false;
+      var txt = structuredText(it);
+      for (var i = 0; i < INDOOR_KWS.length; i++) {
+        if (txt.indexOf(INDOOR_KWS[i]) !== -1) return true;
+      }
+      return false;
+    }
+
+    function todayYmd() {
+      var d = new Date();
+      return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+    }
+
+    function filterItems(tab, items, sel) {
+      var today = todayYmd();
+      return items.filter(function (it) {
+        if (!it || !it.name) return false;
+        if (tab === 'festival') {
+          var end = String(it.end || '');
+          if (end && today > end) return false;       /* 이미 끝난 축제·공연은 뽑지 않는다 */
+        }
+        if (sel.free && !isFree(tab, it)) return false;
+        if (sel.indoor && !isIndoor(tab, it)) return false;
+        return true;
+      });
+    }
+
+    /* ---------- 시도 계획 ---------- */
+    function canMatch(themeId, sel) {
+      if (themeId === 'food' && sel.free) return false;   /* 맛집·카페에는 무료 필드가 없다 */
+      if (themeId === 'park' && sel.indoor) return false; /* 공원에는 실내 필드가 없다 */
+      return true;
+    }
+    function hasCountFor(themeId, meta) {
+      if (themeId === 'festival') return true;            /* counts에 festival 없음 */
+      var tab = THEMES[themeId].tab;
+      var c = meta.counts && meta.counts[tab];
+      return c == null ? true : c > 0;
+    }
+    function planAttempts(sel) {
+      var list = [];
+      var themes = THEME_IDS.filter(function (t) { return canMatch(t, sel); });
+      if (!themes.length) return list;
+      if (sel.region !== 'all') {
+        var ts = sel.theme === 'all' ? shuffle(themes.slice()) : [sel.theme];
+        ts.forEach(function (t) { list.push({ region: sel.region, theme: t }); });
+        return list;
+      }
+      if (sel.theme !== 'all') {
+        var cands = shuffle(REGIONS.filter(function (m) { return hasCountFor(sel.theme, m); }));
+        cands.slice(0, 3).forEach(function (m) { list.push({ region: m.id, theme: sel.theme }); });
+        return list;
+      }
+      var ts2 = shuffle(themes.slice()).slice(0, 4);
+      var ms = shuffle(REGIONS.slice()).slice(0, 4);
+      for (var i = 0; i < Math.min(ts2.length, ms.length); i++) list.push({ region: ms[i].id, theme: ts2[i] });
+      return list;
+    }
+
+    function findPool(sel, cb) {
+      var attempts = planAttempts(sel);
+      var idx = 0;
+      function next() {
+        if (idx >= attempts.length) { cb(null); return; }
+        var a = attempts[idx++];
+        var th = THEMES[a.theme];
+        var meta = metaOf(a.region);
+        if (!meta) { next(); return; }
+        setStatus('⏳ ' + meta.name + ' 데이터를 불러오는 중…');
+        ensureData(a.region, th.group, function (ok) {
+          if (!ok) { next(); return; }
+          var items = getTabItems(a.region, th.tab);
+          var pool = filterItems(th.tab, items, sel);
+          if (!pool.length) { next(); return; }
+          cb({ regionId: a.region, meta: meta, theme: th.id, tab: th.tab, pool: pool });
+        });
+      }
+      next();
+    }
+
+    /* ---------- 결과 고르기 ---------- */
+    function keyOf(regionId, tab, it) {
+      return regionId + '|' + tab + '|' + (it.name || '') + '|' + (it.address || '');
+    }
+    function chooseFromPool(res) {
+      var rid = res.regionId, tab = res.tab;
+      var recentK = {};
+      recent.forEach(function (r) { recentK[r.k] = 1; });
+      function k(it) { return keyOf(rid, tab, it); }
+      var cands = res.pool.filter(function (it) { var key = k(it); return !excluded[key] && !recentK[key]; });
+      if (!cands.length) cands = res.pool.filter(function (it) { return !excluded[k(it)]; });
+      if (!cands.length) cands = res.pool.filter(function (it) { return k(it) !== lastKey; });
+      if (!cands.length) cands = res.pool;
+      var it = cands[Math.floor(Math.random() * cands.length)];
+      return { item: it, key: k(it) };
+    }
+
+    /* ---------- 표시 문구 ---------- */
+    function festivalStatus(it) {
+      var s = String(it.start || ''), e = String(it.end || ''), t = todayYmd();
+      if (e && t > e) return 'ended';
+      if (s && t < s) return 'upcoming';
+      return 'ongoing';
+    }
+    function festivalPeriod(it) {
+      function f(v) { v = String(v || ''); return v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : v; }
+      var s = f(it.start), e = f(it.end);
+      if (!s && !e) return '';
+      return s === e ? s : (s + ' ~ ' + e);
+    }
+    function subLabel(tab, it) {
+      if (tab === 'play') return it.kind || '';
+      if (tab === 'food') return it.type || '';
+      if (tab === 'tour') return it.sub || it.ttype || '';
+      if (tab === 'park') return it.parkType || '';
+      if (tab === 'library') return it.ltype || '';
+      if (tab === 'festival') return (it.kind === 'kids' || it.isKids) ? '👶 아동공연' : (it.kind === 'perf' ? '🎭 공연' : '🎉 축제');
+      return '';
+    }
+    function moneyText(tab, it) {
+      if (tab === 'play') return it.price || '';
+      if (tab === 'tour' || tab === 'festival') return it.fee || '';
+      return '';
+    }
+    function photoOf(tab, it) {
+      if (tab === 'tour') return it.img || '';
+      if (tab === 'festival') return it.img || it.poster || '';
+      return '';
+    }
+    function descOf(tab, it) {
+      if (tab === 'play' || tab === 'food') return it.desc || '';
+      if (tab === 'tour' || tab === 'festival') return it.intro || '';
+      return '';
+    }
+    /* 도서관 등 운영시간 문자열에 섞인 '00:00~00:00'(휴관·정보 없음) 조각은 떼고 보여 준다 */
+    function cleanHours(s) {
+      var out = String(s || '').split('·').map(function (seg) {
+        return seg.trim();
+      }).filter(function (seg) {
+        return seg && seg.indexOf('00:00~00:00') === -1;
+      }).join(' · ');
+      if (out.indexOf('00:00~00:00') !== -1) out = '';
+      return out;
+    }
+    function closedText(it) {
+      var c = String(it.closed || '').replace(/\s+/g, ' ').trim();
+      if (!c || c === '휴관' || c === '없음' || c === '-' || c === '연중무휴') return '';
+      return c;
+    }
+    function reviewsText(it) {
+      var bits = [];
+      if (it.visitorScore != null && it.visitorScore !== '' && !isNaN(Number(it.visitorScore))) {
+        bits.push('⭐ ' + esc(String(Math.round(Number(it.visitorScore) * 100) / 100)));
+      }
+      if (it.blogReviews != null && it.blogReviews !== '') bits.push('📝 블로그 ' + esc(fmt(it.blogReviews)));
+      if (it.visitorReviews != null && it.visitorReviews !== '') bits.push('🧾 방문자 ' + esc(fmt(it.visitorReviews)));
+      return bits.join(' · ');
+    }
+    function naverMapUrl(meta, it) {
+      var pid = it.naverPlaceId || '';
+      if (!pid && it.placeUrl) {
+        var m = String(it.placeUrl).match(/place\/(\d+)/);
+        if (m) pid = m[1];
+      }
+      if (pid) return 'https://m.place.naver.com/place/' + String(pid).replace(/[^0-9]/g, '') + '/home';
+      var q = it.address
+        ? (it.address + ' ' + it.name)
+        : ((meta.fullName || meta.name) + ' ' + (it.district || '') + ' ' + (it.venue || it.place || '') + ' ' + it.name);
+      return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q.replace(/\s+/g, ' ').trim());
+    }
+
+    /* ---------- 카드 ---------- */
+    function cardHtml(cur) {
+      var res = cur.res, it = cur.item, meta = res.meta, tab = res.tab, th = THEMES[tab];
+      var badges = '';
+      badges += '<span class="pk-badge is-region">📍 ' + esc(meta.name) + (it.district ? ' · ' + esc(it.district) : '') + '</span>';
+      badges += '<span class="pk-badge is-theme">' + th.label + '</span>';
+      var sub = subLabel(tab, it);
+      if (sub) badges += '<span class="pk-badge is-sub">' + esc(sub) + '</span>';
+      if (isFree(tab, it)) badges += '<span class="pk-badge is-free">🆓 무료</span>';
+      else if (tab === 'play' && it.tier === 'paid') badges += '<span class="pk-badge is-paid">💳 유료</span>';
+      if (tab === 'festival') {
+        var st = festivalStatus(it);
+        if (st === 'ongoing') badges += '<span class="pk-badge is-ongoing">🟢 진행 중</span>';
+        else if (st === 'upcoming') badges += '<span class="pk-badge is-upcoming">📅 예정</span>';
+      }
+
+      var img = photoOf(tab, it);
+      var photo = img ? '<img class="pk-photo" src="' + esc(img) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+
+      var facts = '';
+      var money = moneyText(tab, it);
+      if (money) facts += '<p class="pk-fact">💰 ' + esc(clip(money, 90)) + '</p>';
+      if (tab === 'festival') {
+        var period = festivalPeriod(it);
+        if (period) facts += '<p class="pk-fact">📅 ' + esc(period) + '</p>';
+        if (it.time) facts += '<p class="pk-fact">🕒 ' + esc(clip(it.time, 70)) + '</p>';
+      } else if (cleanHours(it.hours)) {
+        facts += '<p class="pk-fact">🕒 ' + esc(clip(cleanHours(it.hours), 80)) + '</p>';
+      }
+      if (tab === 'library' && closedText(it)) facts += '<p class="pk-fact">🚫 휴관일 ' + esc(clip(closedText(it), 50)) + '</p>';
+      var place = it.address || it.venue || it.place || '';
+      if (place) facts += '<p class="pk-fact">📍 ' + esc(clip(place, 90)) + '</p>';
+      var rv = reviewsText(it);
+      if (rv) facts += '<p class="pk-fact">' + rv + '</p>';
+
+      var desc = descOf(tab, it);
+      var descHtml = desc ? '<p class="pk-desc">' + esc(desc) + '</p>' : '';
+
+      var detailHref = '../region/index.html?id=' + encodeURIComponent(res.regionId) + '#' + th.hash;
+      var mapHref = naverMapUrl(meta, it);
+
+      return '<div class="pk-badges">' + badges + '</div>' +
+        photo +
+        '<h2 class="pk-name">' + esc(it.name) + '</h2>' +
+        (facts ? '<div class="pk-facts">' + facts + '</div>' : '') +
+        descHtml +
+        '<div class="pk-actions">' +
+          '<a class="pk-act is-map" href="' + esc(mapHref) + '">🗺️ 네이버 지도 길찾기</a>' +
+          '<a class="pk-act is-detail" href="' + esc(detailHref) + '">📍 상세 보기</a>' +
+          '<button type="button" class="pk-act is-again" data-pk-act="again">🔄 다시 뽑기</button>' +
+          '<button type="button" class="pk-act is-share" data-pk-act="share">📤 카톡·링크 공유</button>' +
+        '</div>';
+    }
+
+    function renderCard(cur) {
+      cardEl.innerHTML = cardHtml(cur);
+      emptyEl.hidden = true;
+      slotEl.hidden = true;
+      cardEl.hidden = false;
+      cardEl.classList.remove('is-pop');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('is-pop');
+      try { cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+
+    /* ---------- 최근 기록 ---------- */
+    function saveRecent() {
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch (e) {}
+    }
+    function renderRecent() {
+      if (!recentList || !recentWrap) return;
+      recentList.innerHTML = recent.map(function (r) {
+        return '<li class="pk-recent-item"><span class="pk-recent-name">🎲 ' + esc(r.name) + '</span>' +
+          '<span class="pk-recent-meta">' + esc(r.region + ' · ' + r.short) + '</span></li>';
+      }).join('');
+      recentWrap.hidden = !recent.length;
+    }
+    function pushRecent(cur) {
+      var res = cur.res, it = cur.item, th = THEMES[res.tab];
+      recent = recent.filter(function (r) { return r.k !== cur.key; });
+      recent.unshift({ k: cur.key, name: it.name, region: res.meta.name, short: th.short });
+      recent = recent.slice(0, MAX_RECENT);
+      saveRecent();
+      renderRecent();
+    }
+
+    /* ---------- 상태 ---------- */
+    function setStatus(msg) { if (statusEl) statusEl.textContent = msg || ''; }
+    function setBusyUi(b) {
+      drawBtn.disabled = b;
+      skipBtn.disabled = b;
+    }
+    function updateSkip() { skipBtn.hidden = !current; }
+
+    /* ---------- 뽑기 ---------- */
+    function runSlot(res, chosen, done) {
+      var reduce = false;
+      try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      if (reduce) { done(); return; }
+      slotEl.hidden = false;
+      cardEl.hidden = true;
+      emptyEl.hidden = true;
+      var names = [];
+      var copy = res.pool.slice();
+      var n = Math.min(10, copy.length);
+      for (var i = 0; i < n; i++) names.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0].name);
+      var k = 0;
+      slotNameEl.textContent = names[0] || chosen.item.name;
+      var tmr = setInterval(function () {
+        k = (k + 1) % names.length;
+        slotNameEl.textContent = names[k];
+      }, 70);
+      setTimeout(function () {
+        clearInterval(tmr);
+        slotNameEl.textContent = chosen.item.name;
+        setTimeout(function () { slotEl.hidden = true; done(); }, 90);
+      }, 420);
+    }
+
+    function doDraw(excludeCurrent) {
+      if (busy) return;
+      if (excludeCurrent && current) excluded[current.key] = true;
+      var sel = readSel();
+      busy = true;
+      setBusyUi(true);
+      setStatus('🎲 고르는 중…');
+
+      findPool(sel, function (res) {
+        if (!res) {
+          current = null;
+          cardEl.hidden = true;
+          cardEl.innerHTML = '';
+          slotEl.hidden = true;
+          emptyEl.hidden = false;
+          emptyEl.textContent = '조건에 맞는 곳이 적어요 · 조건을 완화해 보세요';
+          setStatus('조건에 맞는 곳이 적어요 · 조건을 완화해 보세요');
+          busy = false;
+          setBusyUi(false);
+          updateSkip();
+          return;
+        }
+        var chosen = chooseFromPool(res);
+        runSlot(res, chosen, function () {
+          current = { key: chosen.key, res: res, item: chosen.item };
+          lastKey = chosen.key;
+          renderCard(current);
+          pushRecent(current);
+          setStatus(res.meta.name + ' · ' + THEMES[res.tab].label + ' — 조건에 맞는 ' + fmt(res.pool.length) + '곳 중 한 곳!');
+          busy = false;
+          setBusyUi(false);
+          updateSkip();
+        });
+      });
+    }
+
+    /* ---------- 공유(클립보드 복사) ---------- */
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function copyText(text, cb) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(fallbackCopy(text)); });
+      } else {
+        cb(fallbackCopy(text));
+      }
+    }
+    function shareCurrent() {
+      if (!current) return;
+      var res = current.res, it = current.item, th = THEMES[res.tab];
+      var href = '../region/index.html?id=' + encodeURIComponent(res.regionId) + '#' + th.hash;
+      var url = href;
+      try { url = new URL(href, window.location.href).href; } catch (e) {}
+      var text = '🎲 오늘 어디 가지? — ' + it.name + ' (' + res.meta.name + (it.district ? ' ' + it.district : '') + ')\n' + url;
+      copyText(text, function (ok) {
+        toast(ok ? '복사했어요! 카톡·문자에 붙여넣어 보세요' : '복사가 안 되면 길게 눌러 직접 복사해 주세요');
+      });
+    }
+
+    /* ---------- 초기화 ---------- */
+    function initRegionSelect() {
+      if (!regionSel) return;
+      var html = '<option value="all">🇰🇷 전국 (랜덤 1개 시·도)</option>';
+      REGIONS.forEach(function (m) {
+        html += '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>';
+      });
+      regionSel.innerHTML = html;
+      regionSel.value = 'all';
+    }
+
+    function restoreCond() {
+      var cond = null;
+      try { cond = JSON.parse(localStorage.getItem(COND_KEY) || 'null'); } catch (e) {}
+      if (!cond) return;
+      if (cond.region && (cond.region === 'all' || metaOf(cond.region))) regionSel.value = cond.region;
+      if (cond.theme && (cond.theme === 'all' || THEMES[cond.theme])) setTheme(cond.theme);
+      freeBtn.classList.toggle('is-on', !!cond.free);
+      freeBtn.setAttribute('aria-pressed', cond.free ? 'true' : 'false');
+      indoorBtn.classList.toggle('is-on', !!cond.indoor);
+      indoorBtn.setAttribute('aria-pressed', cond.indoor ? 'true' : 'false');
+    }
+
+    function restoreRecent() {
+      try {
+        var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+        if (Array.isArray(arr)) {
+          recent = arr.filter(function (r) { return r && r.k && r.name; }).slice(0, MAX_RECENT);
+        }
+      } catch (e) { recent = []; }
+      renderRecent();
+    }
+
+    function setTheme(id) {
+      activeTheme = id;
+      var btns = themesEl.querySelectorAll('[data-theme]');
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-theme') === id;
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+
+    function bind() {
+      if (regionSel) regionSel.addEventListener('change', saveCond);
+      if (themesEl) {
+        themesEl.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('[data-theme]') : null;
+          if (!b) return;
+          setTheme(b.getAttribute('data-theme'));
+          saveCond();
+        });
+      }
+      function bindQuick(btn) {
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var on = !btn.classList.contains('is-on');
+          btn.classList.toggle('is-on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          saveCond();
+        });
+      }
+      bindQuick(freeBtn);
+      bindQuick(indoorBtn);
+
+      drawBtn.addEventListener('click', function () { doDraw(false); });
+      skipBtn.addEventListener('click', function () { doDraw(true); });
+
+      cardEl.addEventListener('click', function (e) {
+        var act = e.target && e.target.closest ? e.target.closest('[data-pk-act]') : null;
+        if (!act) return;
+        var a = act.getAttribute('data-pk-act');
+        if (a === 'again') doDraw(false);
+        else if (a === 'share') shareCurrent();
+      });
+
+      if (recentClear) {
+        recentClear.addEventListener('click', function () {
+          recent = [];
+          excluded = {};
+          lastKey = '';
+          saveRecent();
+          renderRecent();
+          toast('최근 뽑은 기록을 지웠어요');
+        });
+      }
+    }
+
+    function init() {
+      initRegionSelect();
+      if (!store || !REGIONS.length) {
+        setStatus('데이터를 불러오지 못했어요. 새로고침해 주세요.');
+        return;
+      }
+      restoreCond();
+      restoreRecent();
+      bind();
+      setStatus('조건을 고르고 🎲 버튼을 눌러 보세요');
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
