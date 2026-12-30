@@ -2862,6 +2862,8 @@
     var NONPAY_GROUP_ICON = { '예방접종': '💉', '검사·영상': '🧠', '재활·통증': '💪', '제증명': '📄', '치과·한방': '🦷' };
     var NONPAY_CLS = ['np-cl-0', 'np-cl-1', 'np-cl-2', 'np-cl-3', 'np-cl-4', 'np-cl-5', 'np-cl-6', 'np-cl-7', 'np-cl-8', 'np-cl-9'];
     var nonpayFailed = false, nonpayLimit = 50, nonpayPageSig = '', nonpayCode = -1, nonpayCodeSig = '', nonpayIndexCache = null;
+    /* 🗺️ 보기 방식: 'list' 목록 | 'map' 지도 (플래핀 가격 말풍선) · Leaflet 은 지도 보기를 누를 때만 지연 로드 */
+    var nonpayView = 'list', npMapRoot = null, npMapCtl = null, npMapFailed = false;
     /* 💉 비급여 정렬(가격 낮은순·높은순·📍 가까운 순·이름순)과 이 검색 전용 내 위치.
        내 위치는 비급여 '📍 가까운 순'을 눌러 허용한 경우에만 브라우저 안에서 거리 계산에 쓰고 서버로 보내지 않는다. */
     var nonpaySort = 'lo', npGeo = null;
@@ -3190,15 +3192,23 @@
       '</div>';
     }
 
-    function nonpayCardHtml(idx, g, itemName, multiCode) {
+    function nonpayCardHtml(idx, g, it, multiCode) {
       var h = g.h;
+      var itemName = it.n || '';
+      var isShingles = it.id === 'shingles';
       var codesHtml = g.rows.map(function (r) {
         var cname = (idx.CODES[r[2]] || [])[1] || '';
         /* 세부 코드 이름이 항목명과 같으면(예: 도수치료) 이름을 두 번 쓰지 않고 금액만 보여 준다. */
         if (normalize(cname).replace(/\s+/g, '') === normalize(itemName).replace(/\s+/g, '')) cname = '';
         var lo = npRowLo(r), hi = npRowHi(r);
         var amt = lo === hi ? nonpayWon(lo) : nonpayWon(lo) + '~' + nonpayWon(hi);
-        return '<span class="ni-code">' + ((multiCode && cname) ? esc(cname) + ' ' : '') + '<b>' + esc(amt) + '</b></span>';
+        /* 싱그릭스(사백신)는 2회 접종 → 1회 신고가 옆에 2회 예상 금액 */
+        var x2 = '';
+        if (isShingles && npIsShingrixCode(idx, r) && window.NPSHINGLES) {
+          var d2 = NPSHINGLES.dose2Text(lo, hi);
+          if (d2) x2 = '<i class="np-2x">' + esc(d2) + '</i>';
+        }
+        return '<span class="ni-code">' + ((multiCode && cname) ? esc(cname) + ' ' : '') + '<b>' + esc(amt) + '</b>' + x2 + '</span>';
       }).join('');
       var gn = idx.SGGU[h[2]] || '';
       var sname = idx.SIDO[idx.si].n;
@@ -3214,6 +3224,74 @@
         '<div class="ni-foot"><span class="ni-date">' + nonpayDate(g.date) + ' 신고</span>' +
           tel + '<a class="ni-map" href="' + esc(mapUrl) + '" target="_blank" rel="noopener">🗺️ 네이버 지도</a></div>' +
       '</article>';
+    }
+
+    /* 💉 대상포진(싱그릭스) 꼼팁 · 지원내역 — 서산시일 때만 서산시 기준, 다른 지역은 일반 안내만 */
+    function npIsShingrixCode(idx, r) {
+      var c = idx.CODES[r[2]];
+      return !!(c && String(c[1] || '').indexOf('싱그릭') >= 0);
+    }
+    function nonpayShinglesInfoHtml(idx, it, district, restToks) {
+      if (!it || it.id !== 'shingles' || !window.NPSHINGLES) return '';
+      var out2 = '';
+      var codeNameNow = nonpayCode >= 0 ? ((idx.CODES[nonpayCode] || [])[1] || '') : '';
+      if (nonpayCode < 0 || codeNameNow.indexOf('싱그릭') >= 0) out2 += NPSHINGLES.tipHtml();
+      var seosan = (district && district.indexOf('서산') >= 0) || ((restToks || []).join(' ').indexOf('서산') >= 0);
+      out2 += NPSHINGLES.supportHtml({ seosan: !!seosan, chungnam: idx.regionId === 'chungnam' });
+      return out2;
+    }
+    function npRequestGeo(ok, fail) {
+      if (npGeo) { ok(npGeo); return; }
+      if (!navigator.geolocation) { fail('unsupported'); return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        npGeo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        ok(npGeo);
+      }, function () { fail('denied'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
+    function npMapController() {
+      if (npMapCtl) return npMapCtl;
+      if (!window.NPMAP) return null;
+      npMapRoot = document.createElement('div');
+      npMapCtl = NPMAP.create(npMapRoot, {
+        requestGeo: function (ok, fail) { npRequestGeo(ok, fail); },
+        onGeo: function () { renderResults(); },
+        toast: showToast
+      });
+      return npMapCtl;
+    }
+    /* 현재 필터·정렬된 병원 묶음 → 지도 핀 데이터 (상위 CAP곳 · 0원 신고 제외) */
+    function npMapData(idx, groups, it) {
+      var CAP = (window.NPMAP && NPMAP.CAP) || 150;
+      var multiCode = (it.c || []).length > 1;
+      var pins = [];
+      for (var i = 0; i < groups.length && pins.length < CAP; i++) {
+        var g = groups[i], h = g.h;
+        if (!npHasCoord(h)) continue;
+        var low = 0, prs = [];
+        for (var j = 0; j < g.rows.length; j++) {
+          var r = g.rows[j], lo = npRowLo(r), hi = npRowHi(r);
+          if (lo > 0 && (!low || lo < low)) low = lo;
+          var cname = (idx.CODES[r[2]] || [])[1] || '';
+          if (normalize(cname).replace(/\s+/g, '') === normalize(it.n).replace(/\s+/g, '')) cname = '';
+          var x2 = '';
+          if (it.id === 'shingles' && npIsShingrixCode(idx, r) && window.NPSHINGLES) x2 = NPSHINGLES.dose2Text(lo, hi);
+          prs.push({ c: multiCode ? cname : '', amt: lo === hi ? nonpayWon(lo) : nonpayWon(lo) + '~' + nonpayWon(hi), x: x2 });
+        }
+        if (!low) continue; /* 0원 신고 행은 최저가에서 제외 */
+        var gn = idx.SGGU[h[2]] || '';
+        var sname = idx.SIDO[idx.si].n;
+        var region = gn.indexOf(sname) === 0 ? gn : (sname + ' ' + gn);
+        pins.push({ k: String(g.di), n: h[0], cl: h[1], cn: idx.CL[h[1]] || '', r: region, a: h[3] || '',
+          tel: h[6] || '', lat: h[5], lng: h[4], p: low, pr: prs, d: nonpayDate(g.date) });
+      }
+      var capped = groups.length > pins.length && pins.length >= CAP;
+      var badge = capped
+        ? '🗺️ 상위 ' + nonpayFmt(pins.length) + '곳 / 전체 ' + nonpayFmt(groups.length) + '곳'
+        : '🗺️ ' + nonpayFmt(pins.length) + '곳 · 핀을 누르면 병원 정보';
+      return {
+        pins: pins, badge: badge,
+        sig: [idx.regionId, state.query, state.district, it.id, nonpayCode, nonpaySort].join('|')
+      };
     }
 
     function nonpayPillsHtml(idx, items, plan) {
@@ -3338,6 +3416,9 @@
       var html = '<section class="nonpay-inline" aria-label="' + esc(it.n) + ' 비급여 가격 검색 결과">';
       html += nonpaySummaryHtml(title, globalHref);
 
+      /* 💉 대상포진: 상단 1줄 꼼팁 + 연도별 지원내역 (서산시 선택·검색일 때만 서산시 기준) */
+      html += nonpayShinglesInfoHtml(idx, it, district, restToks);
+
       if (multiCode) {
         html += '<div class="nonpay-inline-pills nonpay-inline-codes" role="group" aria-label="세부 코드 필터">' +
           '<button type="button" class="nonpay-inline-pill' + (nonpayCode < 0 ? ' is-on' : '') + '" data-nonpay-code="-1">전체 <b>' + nonpayFmt(Object.keys(allSet).length) + '곳</b></button>';
@@ -3358,6 +3439,15 @@
         return '<button type="button" class="nonpay-sort-btn' + (nonpaySort === s ? ' is-on' : '') + '" data-nonpay-sort="' + s + '" aria-pressed="' + (nonpaySort === s ? 'true' : 'false') + '">' + NONPAY_SORT_LABEL[s] + '</button>';
       }).join('') + '</div>';
 
+      /* 🗺️ 목록 | 지도 보기 전환 */
+      var isMapView = (nonpayView === 'map');
+      if (groups.length) {
+        html += '<div class="npm-viewbar"><div class="npm-seg" role="group" aria-label="보기 방식">' +
+          '<button type="button" data-nonpay-view="list" class="' + (isMapView ? '' : 'is-on') + '" aria-pressed="' + (isMapView ? 'false' : 'true') + '">목록</button>' +
+          '<button type="button" data-nonpay-view="map" class="' + (isMapView ? 'is-on' : '') + '" aria-pressed="' + (isMapView ? 'true' : 'false') + '">🗺️ 지도</button>' +
+          '</div></div>';
+      }
+
       if (!groups.length) {
         html += '<div class="nonpay-inline-empty">' +
           (district ? '‘' + esc(scopeLabel) + '’에는 ‘' + esc(it.n) + '’ 비급여 신고 병원이 없어요.' : '‘' + esc(it.n) + '’ 비급여 신고 병원이 없어요.') +
@@ -3370,16 +3460,43 @@
         return;
       }
 
-      var shown = groups.slice(0, nonpayLimit);
-      html += '<div class="nonpay-inline-list">';
-      for (var m = 0; m < shown.length; m++) html += nonpayCardHtml(idx, shown[m], it.n, multiCode);
-      html += '</div>';
-      if (groups.length > shown.length) {
-        html += '<p class="nonpay-inline-moreinfo">전체 ' + nonpayFmt(groups.length) + '곳 중 ' + nonpayFmt(shown.length) + '곳 표시 중</p>' +
-          '<button type="button" class="nonpay-inline-more" data-nonpay-more="1">더 보기 (' + nonpayFmt(Math.min(50, groups.length - shown.length)) + '곳 더 · 남은 ' + nonpayFmt(groups.length - shown.length) + '곳)</button>';
+      var mp = isMapView ? npMapData(idx, groups, it) : null;
+      if (isMapView) {
+        if (mp && mp.pins.length) {
+          html += '<div class="npm-slot" id="npInlineMapSlot">' +
+            (window.L ? '' : (npMapFailed ? '<div class="npm-empty">⚠️ 지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div>' : '<div class="npm-empty" role="status">⏳ 지도 불러오는 중…</div>')) +
+            '</div>';
+        } else {
+          html += '<div class="npm-empty">지도에 표시할 좌표가 있는 병원이 없어요.<br>목록에서 확인해 주세요.</div>';
+        }
+      } else {
+        var shown = groups.slice(0, nonpayLimit);
+        html += '<div class="nonpay-inline-list">';
+        for (var m = 0; m < shown.length; m++) html += nonpayCardHtml(idx, shown[m], it, multiCode);
+        html += '</div>';
+        if (groups.length > shown.length) {
+          html += '<p class="nonpay-inline-moreinfo">전체 ' + nonpayFmt(groups.length) + '곳 중 ' + nonpayFmt(shown.length) + '곳 표시 중</p>' +
+            '<button type="button" class="nonpay-inline-more" data-nonpay-more="1">더 보기 (' + nonpayFmt(Math.min(50, groups.length - shown.length)) + '곳 더 · 남은 ' + nonpayFmt(groups.length - shown.length) + '곳)</button>';
+        }
       }
       html += '</section>';
       resultArea.innerHTML = html;
+
+      /* 🗺️ 지도: Leaflet 이 아직 없으면 지금 지연 로드 → 로드 후 다시 그려서 핀을 붙인다 */
+      if (isMapView && mp && mp.pins.length) {
+        var slot = document.getElementById('npInlineMapSlot');
+        if (slot) {
+          if (window.L && window.NPMAP) {
+            var ctl = npMapController();
+            if (ctl) ctl.attach(slot, mp, { sig: mp.sig, badge: mp.badge, geo: npGeo });
+          } else if (!npMapFailed && window.NPMAP) {
+            NPMAP.load(function (ok) {
+              if (!ok) npMapFailed = true;
+              if (nonpayView === 'map') renderResults();
+            });
+          }
+        }
+      }
     }
 
     /* ----- 병원·약국 탭 (기존 심평원·E-Gen 병원·약국 + 탭을 열 때 lazy-load 하는 전국 병·의원) ----- */
@@ -5393,24 +5510,36 @@
             if (npGeo) {
               nonpaySort = 'near'; nonpayLimit = 50; renderResults();
               showToast('📍 내 위치 기준 가까운 순으로 정렬했어요.');
-            } else if (!navigator.geolocation) {
-              nonpaySort = 'lo'; nonpayLimit = 50; renderResults();
-              showToast('이 기기에서는 위치 정보를 사용할 수 없어요.');
             } else {
               npSortBtn.classList.add('is-loading');
-              navigator.geolocation.getCurrentPosition(function (pos) {
-                npGeo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                nonpaySort = 'near'; nonpayLimit = 50;
-                renderResults();
+              npRequestGeo(function () {
+                npSortBtn.classList.remove('is-loading');
+                nonpaySort = 'near'; nonpayLimit = 50; renderResults();
                 showToast('📍 내 위치 기준 가까운 순으로 정렬했어요.');
-              }, function () {
-                nonpaySort = 'lo'; nonpayLimit = 50;
-                renderResults();
-                showToast('위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.');
-              }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+              }, function (why) {
+                npSortBtn.classList.remove('is-loading');
+                nonpaySort = 'lo'; nonpayLimit = 50; renderResults();
+                showToast(why === 'unsupported' ? '이 기기에서는 위치 정보를 사용할 수 없어요.' : '위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.');
+              });
             }
           } else {
             nonpaySort = nps; nonpayLimit = 50; renderResults();
+          }
+          return;
+        }
+        /* 🗺️ 목록 | 지도 보기 전환 */
+        var npViewBtn = event.target.closest ? event.target.closest('[data-nonpay-view]') : null;
+        if (npViewBtn) {
+          var npv = npViewBtn.getAttribute('data-nonpay-view');
+          if (npv === nonpayView) return;
+          nonpayView = npv;
+          if (npv === 'map') npMapFailed = false;
+          renderResults();
+          if (npv === 'map') {
+            try {
+              var vbar = resultArea.querySelector('.npm-viewbar');
+              if (vbar) window.scrollTo({ top: Math.max(0, vbar.getBoundingClientRect().top + (window.pageYOffset || 0) - 70), behavior: 'smooth' });
+            } catch (e) {}
           }
           return;
         }

@@ -49,7 +49,7 @@
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
-  <link rel="stylesheet" href="../assets/style.css?v=20261230ns1">
+  <link rel="stylesheet" href="../assets/style.css?v=20261230npm1">
   <style>
     /* 🏥 병원·의원 비급여 가격 비교 (/nonpay/) — 공통 토큰·헤더·푸터는 assets/style.css 그대로 */
     .np-main { padding-bottom: 28px; }
@@ -264,6 +264,7 @@
 
   <!-- 첫 로드에는 인덱스(≈6KB gz)만 — 항목 선택 시 hira_<항목>.js + 고른 시·도의 hira_dict_<시도>.js 를 지연 로드 -->
   <script src="../assets/data/nonpay/hira_index.js?v=20261230hi1"></script>
+  <script src="../assets/nonpay-map.js?v=20261230npm1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
   (function () {
@@ -323,8 +324,23 @@
       loadScript('i:' + it.id, BASE + 'hira_' + it.id + '.js?v=' + VER, function () { cb(!!ROWS[it.id]); });
     }
 
+    /* 싱그릭스(사백신) 코드인가 — 1회 7만·2회 필수 안내 대상 */
+    function isShingrixCode(r) {
+      var c = CODES[r[2]];
+      return !!(c && String(c[1] || '').indexOf('싱그릭') >= 0);
+    }
+    /* 🎁 대상포진 지원내역 안내 (서산시일 때만 서산시 기준 · 다른 지역은 일반 안내만) */
+    function shinglesInfoHtml(it, isSeosan, isChungnam) {
+      if (!it || it.id !== 'shingles' || !window.NPSHINGLES) return '';
+      var out2 = '';
+      var codeNameNow = ST.code >= 0 ? ((CODES[ST.code] || [])[1] || '') : '';
+      if (ST.code < 0 || codeNameNow.indexOf('싱그릭') >= 0) out2 += NPSHINGLES.tipHtml();
+      out2 += NPSHINGLES.supportHtml({ seosan: !!isSeosan, chungnam: !!isChungnam });
+      return out2;
+    }
     /* 상태: item = ITEMS 인덱스, sido = SIDO 인덱스(-1 전국), sggu = SGGU 인덱스(-1 전체), code = CODES 인덱스(-1), cl = CLS 인덱스(-1) */
-    var ST = { q: '', item: null, sido: -1, sggu: -1, code: -1, cl: -1, sort: 'lo', limit: 50, ftoks: null };
+    /* view: 'list' 목록 | 'map' 🗺️ 지도 (결과 병원을 가격 말풍선 핀으로) */
+    var ST = { q: '', item: null, sido: -1, sggu: -1, code: -1, cl: -1, sort: 'lo', limit: 50, ftoks: null, view: 'list' };
     var parsed = { q: null };
 
     /* ---------- 📍 내 위치 기준 거리 (허용한 기기에서만 브라우저 안에서 계산) ---------- */
@@ -353,28 +369,78 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(function () { el.classList.remove('is-show'); }, 3200);
     }
+    /* 📍 내 위치 — 허용한 기기에서만 브라우저 안에서 거리 계산에 쓴다(서버로 보내지 않음). */
+    function ensureGeo(ok, fail) {
+      if (MY) { ok(MY); return; }
+      if (!navigator.geolocation) { fail('unsupported'); return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        MY = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        ok(MY);
+      }, function () { fail('denied'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
     function pickSort(v, btn) {
       if (v === 'near') {
         if (MY) { ST.sort = 'near'; ST.limit = 50; render(); toast('📍 내 위치 기준 가까운 순으로 정렬했어요.'); return; }
-        if (!navigator.geolocation) {
-          ST.sort = 'lo'; render();
-          toast('이 기기에서는 위치 정보를 사용할 수 없어요.');
-          return;
-        }
         if (btn) btn.classList.add('is-loading');
-        navigator.geolocation.getCurrentPosition(function (pos) {
-          MY = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        ensureGeo(function () {
+          if (btn) btn.classList.remove('is-loading');
           ST.sort = 'near'; ST.limit = 50;
           render();
           toast('📍 내 위치 기준 가까운 순으로 정렬했어요.');
-        }, function () {
+        }, function (why) {
+          if (btn) btn.classList.remove('is-loading');
           ST.sort = 'lo'; ST.limit = 50;
           render();
-          toast('위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.');
-        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+          toast(why === 'unsupported' ? '이 기기에서는 위치 정보를 사용할 수 없어요.' : '위치 권한을 허용하면 가까운 순으로 정렬할 수 있어요.');
+        });
         return;
       }
       ST.sort = v; ST.limit = 50; render();
+    }
+
+    /* ---------- 🗺️ 비급여 가격 지도 (Leaflet 지연 로드 · 2026-12-30 npm1) ---------- */
+    var MAPCAP = (window.NPMAP && NPMAP.CAP) || 150;
+    var npMapRoot = null, npMapCtl = null, npMapFailed = false;
+    function makeMapCtl() {
+      if (npMapCtl) return npMapCtl;
+      npMapRoot = document.createElement('div');
+      npMapCtl = NPMAP.create(npMapRoot, {
+        requestGeo: function (ok, fail) { ensureGeo(function (g) { ok(g); }, fail); },
+        onGeo: function () { render(); },
+        toast: toast
+      });
+      return npMapCtl;
+    }
+    /* 현재 필터·정렬된 병원 묶음 → 지도 핀 데이터 (상위 MAPCAP곳 · 0원 신고 제외) */
+    function npMapData(groups, dict, sd, multiCode, it) {
+      var pins = [];
+      for (var i = 0; i < groups.length && pins.length < MAPCAP; i++) {
+        var g = groups[i], h = dict[g.d];
+        if (!hasCoord(h)) continue;
+        var low = 0, prs = [];
+        for (var j = 0; j < g.rows.length; j++) {
+          var r = g.rows[j], lo = rLo(r), hi = rHi(r);
+          if (lo > 0 && (!low || lo < low)) low = lo;
+          var cn = multiCode && CODES[r[2]] ? CODES[r[2]][1] : '';
+          var x2 = '';
+          if (it && it.id === 'shingles' && isShingrixCode(r) && window.NPSHINGLES) x2 = NPSHINGLES.dose2Text(lo, hi);
+          prs.push({ c: cn, amt: lo === hi ? won(lo) : won(lo) + '~' + won(hi), x: x2 });
+        }
+        if (!low) continue; /* 0원 신고 행은 최저가에서 제외 */
+        var gn = SGGU[g.sggu];
+        var region = gn.indexOf(sd.n) === 0 ? gn : sd.n + ' ' + gn;
+        pins.push({ k: String(g.d), n: g.name, cl: g.cl, cn: CLS[g.cl] || '', r: region, a: h[3] || '',
+          tel: g.tel || '', lat: h[5], lng: h[4], p: low, pr: prs, d: fmtDate(g.date) });
+      }
+      var capped = groups.length > pins.length && pins.length >= MAPCAP;
+      var badge = capped
+        ? '🗺️ 상위 ' + fmt(pins.length) + '곳 / 전체 ' + fmt(groups.length) + '곳'
+        : '🗺️ ' + fmt(pins.length) + '곳 · 핀을 누르면 병원 정보';
+      return {
+        pins: pins,
+        badge: badge,
+        sig: [ST.item, ST.sido, ST.sggu, ST.cl, ST.code, ST.sort, (ST.ftoks || []).join(' ')].join('|')
+      };
     }
 
     var out = document.getElementById('npOut');
@@ -565,6 +631,9 @@
         '</dl><p class="np-sum-note">신고 적용일 ' + fmtDate(IDX.adt) + ' 기준(공개 ' + IDX.pub.slice(0, 4) + '.' + IDX.pub.slice(4) + ') · ' + fmt(it.rows) + '건' +
         (codeNames ? ' · 세부 코드: ' + esc(codeNames) : '') + (it.z ? ' · 0원 신고 ' + fmt(it.z) + '건 제외' : '') + '</p></div>';
 
+      /* 💉 대상포진: 상단 1줄 꿀팁 + 지원내역 안내 (전국 화면 = 일반 안내만) */
+      html += shinglesInfoHtml(it, false, false);
+
       html += '<div class="np-pick"><p class="np-pick-t">📍 시·도를 고르면 ' + (ST.ftoks ? '‘' + esc(ST.ftoks.join(' ')) + '’ 병원을 ' : '') + '병원별 가격을 보여 드려요</p><div class="np-pick-grid">';
       for (var a = 0; a < SIDO.length; a++) {
         if (!it.bi[a]) continue;
@@ -681,6 +750,10 @@
       }
       html += '</div>';
 
+      /* 💉 대상포진: 상단 1줄 꿀팁 + 연도별 지원내역 (서산시일 때만 서산시 기준 · 다른 지역은 일반 안내만) */
+      var isSeosan = (ST.sggu >= 0 && SGGU[ST.sggu].indexOf('서산') >= 0) || !!(ftoks && ftoks.join(' ').indexOf('서산') >= 0);
+      html += shinglesInfoHtml(it, isSeosan, sd.id === 'chungnam');
+
       /* 필터 1줄: 시·도 · 시·군·구 */
       var sidoOpts = '<option value="-1"' + (ST.sido < 0 ? ' selected' : '') + '>전국 (요약)</option>';
       for (var a = 0; a < SIDO.length; a++) {
@@ -735,9 +808,28 @@
         '병원 <b>' + fmt(groups.length) + '곳</b>' + (clParts.length ? ' (' + clParts.join(' · ') + ')' : '') +
         ' · ' + fmt(allRows.length) + '건</p>';
 
+      /* 🗺️ 목록 | 지도 보기 전환 */
+      var mp = null;
+      var isMap = (ST.view === 'map');
+      if (groups.length) {
+        html += '<div class="npm-viewbar"><div class="npm-seg" role="group" aria-label="보기 방식">' +
+          '<button type="button" data-npview="list" class="' + (isMap ? '' : 'is-on') + '" aria-pressed="' + (isMap ? 'false' : 'true') + '">목록</button>' +
+          '<button type="button" data-npview="map" class="' + (isMap ? 'is-on' : '') + '" aria-pressed="' + (isMap ? 'true' : 'false') + '">🗺️ 지도</button>' +
+          '</div></div>';
+        if (isMap) mp = npMapData(groups, dict, sd, multiCode, it);
+      }
+
       if (!groups.length) {
         html += '<div class="np-empty">조건에 맞는 병원이 없어요.' +
           ((ST.code >= 0 || ST.cl >= 0 || ST.sggu >= 0 || (ftoks && ftoks.length)) ? '<br><button type="button" data-reset="1">필터 초기화</button>' : '') + '</div>';
+      } else if (isMap) {
+        if (mp && mp.pins.length) {
+          html += '<div class="npm-slot" id="npMapSlot">' +
+            (window.L ? '' : (npMapFailed ? '<div class="npm-empty">⚠️ 지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div>' : '<div class="npm-empty" role="status">⏳ 지도 불러오는 중…</div>')) +
+            '</div>';
+        } else {
+          html += '<div class="npm-empty">지도에 표시할 좌표가 있는 병원이 없어요.<br>목록에서 확인해 주세요.</div>';
+        }
       } else {
         var show = groups.slice(0, ST.limit);
         html += '<div class="np-list">';
@@ -749,6 +841,22 @@
       }
       html += '</section>';
       out.innerHTML = html;
+
+      /* 🗺️ 지도: Leaflet 이 아직 없으면 지금 지연 로드 → 로드 후 다시 그려서 핀을 붙인다 */
+      if (isMap && mp && mp.pins.length) {
+        var slot = document.getElementById('npMapSlot');
+        if (slot) {
+          if (window.L && window.NPMAP) {
+            if (!npMapCtl) makeMapCtl();
+            npMapCtl.attach(slot, mp, { sig: mp.sig, badge: mp.badge, geo: MY });
+          } else if (!npMapFailed && window.NPMAP) {
+            NPMAP.load(function (ok) {
+              if (!ok) npMapFailed = true;
+              if (ST.view === 'map') render();
+            });
+          }
+        }
+      }
     }
 
     function cardHtml(g, it, sd, multiCode) {
@@ -758,7 +866,13 @@
         var cname = multiCode ? CODES[r[2]][1] : '';
         var lo = rLo(r), hi = rHi(r);
         var amt = lo === hi ? won(lo) : won(lo) + '~' + won(hi);
-        return '<span class="np-pr">' + (cname ? '<em>' + esc(cname) + '</em>' : '') + '<b>' + esc(amt) + '</b></span>';
+        /* 싱그릭스(사백신)는 2회 접종 → 1회 신고가 옆에 2회 예상 금액 */
+        var x2 = '';
+        if (it.id === 'shingles' && isShingrixCode(r)) {
+          var d2 = (window.NPSHINGLES && NPSHINGLES.dose2Text(lo, hi)) || '';
+          if (d2) x2 = '<i class="np-2x">' + esc(d2) + '</i>';
+        }
+        return '<span class="np-pr">' + (cname ? '<em>' + esc(cname) + '</em>' : '') + '<b>' + esc(amt) + '</b>' + x2 + '</span>';
       }).join('');
       var mapUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(region + ' ' + g.name);
       var tel = g.tel ? '<a class="np-act np-tel" href="tel:' + esc(telHref(g.tel)) + '">📞 ' + esc(g.tel) + '</a>' : '';
@@ -832,6 +946,20 @@
       }
       if ((v = t.getAttribute('data-code')) != null) {
         ST.code = +v; ST.limit = 50; render(); return;
+      }
+      /* 🗺️ 목록 | 지도 보기 전환 */
+      if ((v = t.getAttribute('data-npview')) != null) {
+        if (v === ST.view) return;
+        ST.view = v;
+        if (v === 'map') npMapFailed = false;
+        render();
+        if (v === 'map') {
+          try {
+            var bar = out.querySelector('.npm-viewbar');
+            if (bar) window.scrollTo({ top: Math.max(0, bar.getBoundingClientRect().top + (window.pageYOffset || 0) - 70), behavior: 'smooth' });
+          } catch (e) {}
+        }
+        return;
       }
     });
     out.addEventListener('change', function (e) {
