@@ -488,12 +488,26 @@
       return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
     }
 
+    /* 관광지 탭의 애견 전용 업소는 '놀러 가기'로 안 맞아 지역 페이지 관광지 탭과 똑같이 뺸다. */
+    var PET_ONLY_SUBS = {
+      '애견카페': 1, '애견동반카페': 1, '애견유치원·호텔': 1, '애견호텔': 1,
+      '애견카페·호텔': 1, '애견펜션·리조트': 1,
+      '애견미용': 1, '애견용품점': 1, '애견미용·용품점': 1
+    };
+    function isPetOnlyTour(it) {
+      if (!it) return false;
+      var venue = it.dogcafe === true || it.doghotel === true || it.grooming === true || it.supplies === true || String(it.sub || '').trim() === '고양이카페';
+      if (!venue) return false;
+      return !!PET_ONLY_SUBS[String(it.sub || '').trim()];
+    }
+
     function filterItems(tab, items, sel) {
       var today = todayYmd();
       var wantDistrict = sel.district && sel.district !== 'all' ? sel.district : '';
       var dRegion = sel.region && sel.region !== 'all' ? sel.region : '';
       return items.filter(function (it) {
         if (!it || !it.name) return false;
+        if (tab === 'tour' && isPetOnlyTour(it)) return false;   /* 애견 전용 업소는 관광지에서 제외 (지역 페이지와 동일) */
         if (tab === 'festival') {
           var end = String(it.end || '');
           if (end && today > end) return false;       /* 이미 끝난 축제·공연은 뽑지 않는다 */
