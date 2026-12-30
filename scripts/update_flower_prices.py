@@ -169,6 +169,7 @@ def build_data(raw_dir):
     items = []
     missing = []
     unmatched = []
+    anomalies = []          # 원본 단가 모순(최저>평균 또는 평균>최고 등) → 제외
     daily_cache = {}
     for mi, (code, nm, full) in enumerate(MARKETS):
         sp = stat_path(raw_dir, code)
@@ -212,11 +213,16 @@ def build_data(raw_dir):
                         continue
                 if gb_of != gb:
                     continue
-                n += 1
                 q = int(round(x['qty']))
                 lo = int(round(x['mn']))
                 hi = int(round(x['mx']))
                 a = int(round(x['avg']))
+                if lo <= 0 or hi <= 0 or a <= 0 or lo > a or hi < a:
+                    # flower.at.or.kr 원본 엑셀의 단가 모순 행(예: 12-30 부경강동 국화 금수 보통 평균 1,557 < 최저 3,300)
+                    # — 화면에 최저>평균 모순이 노출되므로 넣지 않는다.
+                    anomalies.append((nm, dt, gb, x['pm'], x['gm'], x['lv'], q, lo, hi, a))
+                    continue
+                n += 1
                 it = collections.OrderedDict()
                 it['m'] = mi
                 it['b'] = gb
@@ -257,7 +263,7 @@ def build_data(raw_dir):
         ('note', NOTE),
         ('markets', markets_out),
         ('items', items),
-    ]), len(unmatched), unmatched
+    ]), len(unmatched), unmatched, anomalies
 
 
 # ────────────────────────── 안전한 파일 쓰기 ──────────────────────────
@@ -413,7 +419,7 @@ def cmd_fetch(args):
 
 def cmd_build(args):
     raw = args.raw_dir
-    data, n_unmatched, unmatched = build_data(raw)
+    data, n_unmatched, unmatched, anomalies = build_data(raw)
     elapsed = args.elapsed_sec
     if elapsed is None:
         out0 = args.out[0] if args.out else os.path.join(REPO, 'assets', 'data', 'flower_prices.js')
@@ -432,7 +438,7 @@ def cmd_build(args):
         update_bust(htmls, args.bust)
     total = len(data['items'])
     print(f'✅ flower_prices.js 기록 완료 — {len(text.encode("utf-8")):,}B · {total:,}건 · 기준일 {data["updatedAt"]} · '
-          f'elapsedSec {data["elapsedSec"]}s · 매칭실패 {n_unmatched}행')
+          f'elapsedSec {data["elapsedSec"]}s · 매칭실패 {n_unmatched}행 · 단가이상치 제외 {len(anomalies)}행')
     for mk in data['markets']:
         print(f'   {mk["nm"]:5s} {mk["count"]:5d}  ' + ' '.join(f'{k}:{v}' for k, v in mk["by"].items()) +
               '  (' + ' '.join(f'{k}={v}' for k, v in mk["dates"].items()) + ')')
@@ -440,6 +446,8 @@ def cmd_build(args):
         print(f'   캐시버스터 → flower_prices.js?v={args.bust}')
     if n_unmatched:
         print('   매칭실패 샘플:', unmatched[:10])
+    if anomalies:
+        print('   단가이상치(최저>평균 또는 평균>최고) 제외:', anomalies[:10])
 
 
 def main():
