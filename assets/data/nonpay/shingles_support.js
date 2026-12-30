@@ -461,7 +461,7 @@
     }
   ];
 
-  var DATA = { updated: '2026-12-30', sidoCount: 15, items: ITEMS };
+  var DATA = { updated: '2026-12-30', sidoCount: 17, items: ITEMS };
   window.NPSHINGLES_SUPPORT = DATA;
 
   /* ── 지역 매칭: 시·도(sido) 안에서만 시·군·구 이름을 비교한다 ── */
