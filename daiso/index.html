@@ -127,6 +127,12 @@
     .ds-badge.is-sns { background: var(--brand-soft); color: var(--brand-dark); }
     .ds-badge.is-new { background: var(--mint-soft); color: var(--mint-deep); }
     .ds-badge.is-out { background: #EFE9E4; color: #8A7B70; }
+    .ds-badge.is-hist { background: var(--brand-soft); color: var(--brand-dark); }
+    .ds-badge.is-back { background: var(--mint-soft); color: var(--mint-deep); }
+    .ds-badge.is-low { background: var(--honey-soft); color: var(--honey-deep); }
+    .ds-hist { font-size: 0.67rem; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+    .ds-hist b { color: var(--brand-dark); font-weight: 900; }
+    .ds-hist[hidden] { display: none; }
 
     .ds-name { margin: 6px 0 0; font-size: 0.88rem; font-weight: 900; color: var(--ink); letter-spacing: -0.025em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
     .ds-pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; margin-top: 3px; }
@@ -225,7 +231,7 @@
         <nav class="ds-crumb" aria-label="이동 링크"><a href="../index.html">🏠 홈</a><span class="ds-crumb-sep" aria-hidden="true">·</span><a href="../mart/index.html">🛒 대형마트 휴무일</a></nav>
         <h1 id="dsTitle">🛒 다이소 매장·핫템</h1>
         <p class="ds-sub" id="dsSubStore">전국 다이소 <b id="dsStoreTotal">1,668</b>곳 · 공식 매장찾기 · <b>2026-12-30</b> 기준</p>
-        <p class="ds-sub" id="dsSubHot" hidden>다이소몰 공식 확인 · <b id="dsDate">2026-12-30</b> 기준 · <b id="dsTotal">70</b>개 상품</p>
+        <p class="ds-sub" id="dsSubHot" hidden>다이소몰 공식 확인 · <b id="dsDate">2026-12-30</b> 기준 · <b id="dsTotal">70</b>개 상품<span class="ds-hist" id="dsHistDay" hidden> · 품절 기록 <b id="dsDayN">Day 1</b> (매일 06:30 누적)</span></p>
 
         <div class="ds-switch" role="tablist" aria-label="다이소 매장·핫템 전환">
           <button type="button" class="ds-sw-btn is-on" id="dsTabStore" role="tab" aria-selected="true" aria-controls="dsStorePane" data-ds-tab="store">🏪 매장·영업 중 <b id="dsStoreTabN">1,668</b></button>
@@ -281,6 +287,7 @@
       <div class="ds-tools">
         <div class="ds-sort" id="dsSort" role="group" aria-label="정렬">
           <button type="button" class="ds-sort-chip is-on" data-sort="rec">🔥 추천순</button>
+          <button type="button" class="ds-sort-chip" data-sort="soldout">🔥 품절 잦은 순</button>
           <button type="button" class="ds-sort-chip" data-sort="rev">리뷰 많은순</button>
           <button type="button" class="ds-sort-chip" data-sort="asc">가격 낮은순</button>
           <button type="button" class="ds-sort-chip" data-sort="desc">가격 높은순</button>
@@ -317,6 +324,7 @@
 
   <script src="../assets/data/daiso_stores.js?v=20261230ds2"></script>
   <script src="../assets/data/daiso_items.js?v=20261230ds1"></script>
+  <script src="../assets/data/daiso_stock_history.js?v=20261230sd1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
   <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
@@ -329,7 +337,24 @@
     var ITEMS = D.items;
     var CATS = D.cats || [];
     var CATICON = { kids: '🧸', beauty: '💄', kitchen: '🍳', storage: '🏠', living: '🧴', season: '❄️', travel: '✈️' };
-    var SORTS = ['rec', 'rev', 'asc', 'desc'];
+    var RICON = { '뷰티/위생': '💄', '주방용품': '🍳', '청소/욕실': '🧽', '수납/정리': '🏠', '문구/팬시': '✏️', '인테리어/원예': '🪴', '공구/디지털': '🔧', '식품': '🥫', '스포츠/레저/취미': '🎽', '패션/잡화': '👜', '반려동물': '🐾', '유아/완구': '🧸', '시즌/시리즈': '🎄' };
+    var SORTS = ['rec', 'rev', 'asc', 'desc', 'soldout'];
+
+    /* 🔥 품절·재입고 기록 (scripts/track_daiso_stock.py 가 매일 06:30 갱신) */
+    var H = window.DAISO_STOCK_HISTORY || null;
+    var HIT = (H && H.items) || {};
+    var HRADAR = (H && H.radar && H.radar.items) || {};
+    var RADAR_IDS = Object.keys(HRADAR);
+    var RADAR = RADAR_IDS.map(function (id) {
+      var r = HRADAR[id] || {};
+      return {
+        id: id, name: r.n || ('품번 ' + id), catLabel: r.c || '', price: (r.p == null ? 0 : r.p),
+        rating: (r.rt == null ? null : Number(r.rt)), reviews: (r.rv == null ? null : Number(r.rv)),
+        k: r.k || '', d: r.d || 0, s: r.s || 0, r: r.r || 0, l: r.l || 0, q: (r.q == null ? null : r.q),
+        _radar: true,
+        _hay: norm((r.n || '') + ' ' + id + ' ' + (r.c || '') + ' ' + (r.k || ''))
+      };
+    });
 
     var grid = document.getElementById('dsGrid');
     var qIn = document.getElementById('dsQ');
@@ -343,6 +368,10 @@
     var hotTabN = document.getElementById('dsHotTabN');
     if (totalEl) totalEl.textContent = String(ITEMS.length);
     if (hotTabN) hotTabN.textContent = String(ITEMS.length);
+    var dayNEl = document.getElementById('dsDayN');
+    var histDayEl = document.getElementById('dsHistDay');
+    if (dayNEl && H && H.totalDays) dayNEl.textContent = 'Day ' + H.totalDays;
+    if (histDayEl) histDayEl.hidden = !(H && H.totalDays);
 
     function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
     ITEMS.forEach(function (it) {
@@ -397,12 +426,13 @@
       var sp = new URLSearchParams(location.search);
       var q0 = sp.get('q'); if (q0) state.q = q0;
       var c0 = sp.get('cat');
-      if (c0 && (c0 === 'fav' || CATS.some(function (c) { return c.id === c0; }))) state.cat = c0;
+      if (c0 && (c0 === 'fav' || c0 === 'radar' || CATS.some(function (c) { return c.id === c0; }))) state.cat = c0;
     } catch (e) {}
 
     /* 카테고리 칩 (+ ❤️ 찜 N 필터) */
     var catHtml = '<button type="button" class="ds-chip' + (state.cat === 'all' ? ' is-on' : '') + '" data-cat="all">전체</button>';
     catHtml += '<button type="button" class="ds-chip ds-chip-fav' + (state.cat === 'fav' ? ' is-on' : '') + '" data-cat="fav">❤️ 찜 <b id="dsFavN">' + favs.length + '</b></button>';
+    if (RADAR.length) catHtml += '<button type="button" class="ds-chip ds-chip-radar' + (state.cat === 'radar' ? ' is-on' : '') + '" data-cat="radar">📡 랭킹 포착 <b>' + RADAR.length + '</b></button>';
     CATS.forEach(function (c) {
       catHtml += '<button type="button" class="ds-chip' + (state.cat === c.id ? ' is-on' : '') + '" data-cat="' + c.id + '">' + (CATICON[c.id] || '') + ' ' + esc(c.label) + '</button>';
     });
@@ -422,12 +452,23 @@
       return '<span class="ds-rate">⭐ <b>' + it.rating.toFixed(1) + '</b> · 리뷰 ' + num(it.reviews) + '</span>';
     }
 
+    function histBadge(h, d) {
+      if (!h || !(h.s >= 1)) return '';
+      return '<span class="ds-badge is-hist">🔥 ' + ((d || 0) > 1 ? d + '일 중 ' + h.s + '일 품절' : '품절 누적 ' + h.s + '일') + '</span>';
+    }
+    function restockBadge(h) {
+      if (!h || !(h.r >= 1)) return '';
+      return '<span class="ds-badge is-back">🔄 재입고 ' + h.r + '회</span>';
+    }
+
     function badgesHtml(it) {
       var h = '<span class="ds-cat">' + esc(it.catLabel) + '</span>';
       if (it.rank) h += '<span class="ds-badge is-rank">🏆 ' + esc(it.rank) + '</span>';
       if (it.sns) h += '<span class="ds-badge is-sns">🔥 SNS 화제</span>';
       if (it.isNew) h += '<span class="ds-badge is-new">🆕 NEW · 매장 입고</span>';
       else if (it.soldout) h += '<span class="ds-badge is-out">🔴 ' + esc(it.soldoutLabel || '온라인 품절') + '</span>';
+      var hh = HIT[it.id];
+      if (hh) h += histBadge(hh, hh.d) + restockBadge(hh);
       return h;
     }
 
@@ -444,21 +485,50 @@
       '</article>';
     }
 
+    function radarCardHtml(it) {
+      var b = '<span class="ds-cat">' + esc(it.catLabel || '랭킹 포착') + '</span>';
+      if (it.k) b += '<span class="ds-badge is-rank">📈 ' + esc(it.k) + '</span>';
+      if (it.l === 1) b += '<span class="ds-badge is-out">🔴 온라인 품절</span>';
+      else if (it.q != null && it.q > 0 && it.q <= 5) b += '<span class="ds-badge is-low">재고 ' + num(it.q) + '개</span>';
+      b += histBadge(it, it.d) + restockBadge(it);
+      var rate = (it.rating == null || !it.reviews) ? '<span class="ds-rate">리뷰 없음</span>'
+        : '<span class="ds-rate">⭐ <b>' + it.rating.toFixed(1) + '</b> · 리뷰 ' + num(it.reviews) + '</span>';
+      return '<article class="ds-card' + (it.l === 1 ? ' is-out' : '') + '" data-id="' + esc(it.id) + '">' +
+        '<div class="ds-card-top"><span class="ds-emoji" aria-hidden="true">' + (RICON[it.catLabel] || '📡') + '</span><div class="ds-badges">' + b + '</div></div>' +
+        '<h3 class="ds-name">' + esc(it.name) + '</h3>' +
+        '<div class="ds-pricerow"><span class="ds-price">' + num(it.price) + '원</span>' + rate + '</div>' +
+        '<div class="ds-actions">' +
+          '<button type="button" class="ds-copy" data-code="' + esc(it.id) + '" aria-label="품번 ' + esc(it.id) + ' 복사">📋 품번 ' + esc(it.id) + ' 복사</button>' +
+          '<a class="ds-link" href="https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">다이소몰 보기 ›</a>' +
+        '</div>' +
+      '</article>';
+    }
+
     function list() {
       var q = norm(state.q);
+      if (state.cat === 'radar') {
+        return sortList(RADAR.filter(function (it) { return !q || it._hay.indexOf(q) >= 0; }));
+      }
       var out = ITEMS.filter(function (it) {
         if (state.cat === 'fav') { if (!isFav(it.id)) return false; }
         else if (state.cat !== 'all' && it.cat !== state.cat) return false;
         if (q && it._hay.indexOf(q) < 0) return false;
         return true;
       });
-      if (state.sort === 'rev') {
-        out = out.slice().sort(function (a, b) { return (b.reviews || -1) - (a.reviews || -1); });
-      } else if (state.sort === 'asc') {
-        out = out.slice().sort(function (a, b) { return a.price - b.price; });
-      } else if (state.sort === 'desc') {
-        out = out.slice().sort(function (a, b) { return b.price - a.price; });
-      }
+      return sortList(out);
+    }
+
+    /* 🔥 품절 잦은 순: 품절일수 → 재입고 횟수 → 현재 품절 → 리뷰 많은순 */
+    function bySoldout(a, b) {
+      var ha = a._radar ? a : (HIT[a.id] || {}), hb = b._radar ? b : (HIT[b.id] || {});
+      return ((hb.s || 0) - (ha.s || 0)) || ((hb.r || 0) - (ha.r || 0)) || ((hb.l || 0) - (ha.l || 0)) || ((b.reviews || -1) - (a.reviews || -1));
+    }
+    function sortList(out) {
+      if (state.sort === 'soldout') return out.slice().sort(bySoldout);
+      if (state.sort === 'rev') return out.slice().sort(function (a, b) { return (b.reviews || -1) - (a.reviews || -1); });
+      if (state.sort === 'asc') return out.slice().sort(function (a, b) { return a.price - b.price; });
+      if (state.sort === 'desc') return out.slice().sort(function (a, b) { return b.price - a.price; });
+      if (state.cat === 'radar') return out.slice().sort(bySoldout);
       return out;
     }
 
@@ -472,9 +542,9 @@
           grid.innerHTML = '<div class="ds-empty">검색 결과가 없습니다<small>품번(예: 1067495)이나 상품명을 다시 확인해 주세요</small></div>';
         }
       } else {
-        grid.innerHTML = out.map(cardHtml).join('');
+        grid.innerHTML = out.map(state.cat === 'radar' ? radarCardHtml : cardHtml).join('');
       }
-      var label = state.cat === 'all' ? '전체' : state.cat === 'fav' ? '찜' : (CATS.filter(function (c) { return c.id === state.cat; })[0] || {}).label || '';
+      var label = state.cat === 'all' ? '전체' : state.cat === 'fav' ? '찜' : state.cat === 'radar' ? '📡 랭킹 포착' : (CATS.filter(function (c) { return c.id === state.cat; })[0] || {}).label || '';
       countEl.textContent = state.q ? ((state.cat === 'all' ? '' : label + ' · ') + '‘' + state.q.trim() + '’ ' + out.length + '개') : (label + ' ' + out.length + '개');
       qClear.hidden = !state.q;
     }
@@ -556,7 +626,8 @@
     });
 
     if (footEl) {
-      footEl.innerHTML = '<b>표시 기준</b> 2026-12-30 다이소몰 공식 확인 · 🏆 1위는 상품명·연말결산 기준 · 🔥 SNS 화제는 언론·커뮤니티 보도 확인 상품만 · 가격·재고는 변동될 수 있음 · 사진은 저작권상 미사용';
+      footEl.innerHTML = '<b>표시 기준</b> 2026-12-30 다이소몰 공식 확인 · 🏆 1위는 상품명·연말결산 기준 · 🔥 SNS 화제는 언론·커뮤니티 보도 확인 상품만 · 가격·재고는 변동될 수 있음 · 사진은 저작권상 미사용' +
+        ' · 🔥 품절 기록은 매일 06:30 다이소몰 공식 응답(재고 0·판매종료=품절, 조회 실패는 기록 안 함)으로 누적 · 📡 랭킹 포착은 다이소몰 공식 일간·급상승 랭킹과 품절임박 인기에서 매일 포착한 후보 · N일 중 M일 품절은 기록된 날 기준';
     }
 
     render();
