@@ -2004,6 +2004,18 @@
       if (flCntEl) flCntEl.textContent = FL_MARKETS.length + '곳';
       if (flyCntEl) flyCntEl.textContent = MF_ITEMS.length + '개';
       render();
+
+      /* ?tab=fly (#fly) 로 들어오면 🛒 마트 전단 탭을 바로 연다 — /mart/ · 지역 마트 탭의 '이번 주 품목별 전단 보기 ›' 링크용 (2026-12-30 md1) */
+      (function () {
+        var se = '';
+        try { se = (new URLSearchParams(location.search)).get('tab') || ''; } catch (e1) { se = ''; }
+        if (!se) se = String(location.hash || '').replace('#', '');
+        se = String(se || '').toLowerCase();
+        if (['retail', 'wholesale', 'livefish', 'wm', 'fl', 'fly'].indexOf(se) === -1) return;
+        if (state.se === se) return;
+        var btn = tabsEl.querySelector('.mk-tg[data-se="' + se + '"]');
+        if (btn) btn.click();
+      })();
     })();
   </script>
   <script src="../assets/scroll-top.js?v=20261227st1" defer></script>

@@ -492,6 +492,120 @@
     try { elFaqLd.textContent = JSON.stringify(buildFaq()); } catch (e) { /* noop */ }
   }
 
+  /* ---------------- 🏷️ 진행·예정 마트 할인·전단 (events_today.js 실시간 연동) ----------------
+     · 새 데이터 파일 없이 매일 12:00·18:00 갱신되는 window.EVENTS_TODAY.items 를 그대로 읽는다.
+     · cat:'mart' 안에는 편의점(CU·GS25·세븐일레븐·이마트24)이 섞여 있어 대형마트 브랜드만 남긴다.
+     · 브랜드 칩(E·T·H·L·C) 선택에 맞춰 이 섹션도 같이 필터링한다. */
+  var EV = window.EVENTS_TODAY || null;
+  var elDealsList = document.getElementById('mcDealsList');
+  var elDealsCount = document.getElementById('mcDealsCount');
+  var elDealsEmpty = document.getElementById('mcDealsEmpty');
+  var elDealsUpd = document.getElementById('mcDealsUpd');
+  var CONV_BRAND_RE = /^(CU|GS25|세븐일레븐|이마트24|emart24|미니스톱|스토리웨이|바이더웨이)$/i;
+  var CONV_ID_RE = /(^|[-_])(cu|gs25|seven|emart24)([-_]|$)/i;
+
+  /* 행사 항목 → /mart/ 브랜드 코드(E·T·H·L·C) · 칩이 없는 마트 브랜드는 'G' · 편의점·비마트는 '' */
+  function eventBrandCode(it) {
+    var brand = String((it && it.brand) || '').replace(/\s+/g, ' ').trim();
+    var id = String((it && it.id) || '');
+    if (!brand) return '';
+    if (CONV_BRAND_RE.test(brand) || /편의점/.test(brand) || /이마트24|emart24/i.test(brand)) return '';
+    if (CONV_ID_RE.test(id)) return '';
+    if (/트레이더스/.test(brand)) return 'T';
+    if (/이마트/.test(brand)) return 'E';
+    if (/홈플러스/.test(brand)) return 'H';
+    if (/롯데마트|롯데슈퍼/.test(brand)) return 'L';
+    if (/코스트코/.test(brand)) return 'C';
+    if (/노브랜드|메가마트|하나로마트|농협하나로|GS더프레시|킴스클럽/.test(brand)) return 'G';
+    return '';
+  }
+  function martDealsAll() {
+    var items = (EV && EV.items) || [];
+    var t = ymd(today);
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || it.cat !== 'mart') continue;
+      if (!eventBrandCode(it)) continue;
+      if (!it.endDate || it.endDate < t) continue;
+      out.push(it);
+    }
+    out.sort(function (a, b) {
+      var aUp = String(a.startDate || '') > t ? 1 : 0, bUp = String(b.startDate || '') > t ? 1 : 0;
+      if (aUp !== bUp) return aUp - bUp;
+      if (aUp && a.startDate !== b.startDate) return a.startDate < b.startDate ? -1 : 1;
+      if (a.endDate !== b.endDate) return a.endDate < b.endDate ? -1 : 1;
+      return String(a.id) < String(b.id) ? -1 : 1;
+    });
+    return out;
+  }
+  function dealsFiltered() {
+    var all = martDealsAll();
+    if (state.brand === 'all') return all;
+    return all.filter(function (it) { return eventBrandCode(it) === state.brand; });
+  }
+  function shortMd(iso) {
+    var p = String(iso || '').split('-');
+    return p.length >= 3 ? (Number(p[1]) + '.' + Number(p[2])) : '';
+  }
+  function dealCardHtml(it) {
+    var t = ymd(today);
+    var code = eventBrandCode(it);
+    var isToday = it.endDate === t;
+    var upcoming = String(it.startDate || '') > t;
+    var flag = isToday ? '오늘 마감' : (upcoming ? '예정' : '진행 중');
+    var flagCls = isToday ? ' is-today' : (upcoming ? ' is-upcoming' : ' is-live');
+    var badgeCls = 'mc-badge' + (BRAND_LABEL[code] ? ' b-' + code : '');
+    var period = shortMd(it.startDate) + (it.startDate === it.endDate ? '' : '~' + shortMd(it.endDate));
+    var url = /^https?:\/\//i.test(String(it.url || '')) ? it.url : '';
+    var srcTxt = it.source || it.brand || '출처';
+    return '<article class="mc-deal' + (upcoming ? ' is-upcoming' : '') + (isToday ? ' is-today' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="mc-deal-top">' +
+        '<span class="' + badgeCls + '">' + esc(it.brand || BRAND_LABEL[code] || '마트') + '</span>' +
+        '<span class="mc-deal-per">' + esc(period) + '</span>' +
+        '<span class="mc-deal-flag' + flagCls + '">' + flag + '</span>' +
+      '</div>' +
+      '<h3 class="mc-deal-title">' + esc(it.title) + '</h3>' +
+      (it.condition ? '<p class="mc-deal-cond">' + esc(it.condition) + '</p>' : '') +
+      (it.where ? '<p class="mc-deal-where" title="' + esc(it.where) + '">' + esc(it.where) + '</p>' : '') +
+      '<div class="mc-deal-foot">' +
+        (url ? '<a class="mc-deal-src" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">출처: ' + esc(srcTxt) + ' →</a>'
+             : '<span class="mc-deal-src is-text">출처: ' + esc(srcTxt) + '</span>') +
+      '</div>' +
+    '</article>';
+  }
+  function renderDeals() {
+    if (!elDealsList) return;
+    if (!EV || !EV.items) {
+      elDealsList.innerHTML = '';
+      if (elDealsCount) elDealsCount.textContent = '';
+      if (elDealsEmpty) {
+        elDealsEmpty.hidden = false;
+        elDealsEmpty.textContent = '할인·행사 소식을 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
+      }
+      return;
+    }
+    var list = dealsFiltered();
+    if (elDealsCount) elDealsCount.textContent = list.length ? (list.length + '건') : '';
+    if (elDealsUpd) elDealsUpd.textContent = EV.updatedAt ? (shortMd(EV.updatedAt) + ' 기준') : '';
+    if (!list.length) {
+      elDealsList.innerHTML = '';
+      if (elDealsEmpty) {
+        elDealsEmpty.hidden = false;
+        if (martDealsAll().length) {
+          elDealsEmpty.innerHTML = '현재 진행·예정 공식 행사가 없어요 · <button type="button" class="mc-deals-all" data-deal-all>전체 마트 행사 보기</button>';
+        } else {
+          elDealsEmpty.textContent = '현재 진행·예정 공식 마트 행사가 없어요.';
+        }
+      }
+      return;
+    }
+    if (elDealsEmpty) { elDealsEmpty.hidden = true; elDealsEmpty.innerHTML = ''; }
+    var html = '';
+    for (var i = 0; i < list.length; i++) html += dealCardHtml(list[i]);
+    elDealsList.innerHTML = html;
+  }
+
   /* ---------------- 렌더 ---------------- */
   function render() {
     var list = filtered();
@@ -501,6 +615,7 @@
     renderSummary(list);
     renderCalendar(list);
     renderDetail(list);
+    renderDeals();
   }
 
   function selectDate(key) {
@@ -569,6 +684,14 @@
     state.limit += PAGE;
     renderDetail(filtered());
   });
+  if (elDealsEmpty) {
+    elDealsEmpty.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-deal-all]') : null;
+      if (!btn) return;
+      state.brand = 'all';
+      render();
+    });
+  }
 
   /* ---------------- 시작 ---------------- */
   if (!DATA || !ITEMS.length) {

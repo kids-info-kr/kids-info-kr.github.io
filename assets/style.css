@@ -6342,13 +6342,14 @@ body.rs-open { overflow: hidden; }
    ========================================================================== */
 .mart-mode-toggle {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   min-width: 0;
   max-width: 100%;
 }
 .mart-mode-toggle[hidden] { display: none; }
 .mart-mode-btn {
+  grid-column: span 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6394,30 +6395,51 @@ body.rs-open { overflow: hidden; }
   color: var(--brand-dark);
 }
 .mart-mode-daiso:active { transform: translateY(1px); }
-/* 📅 대형마트 휴무일 달력 바로가기 — 3칸 스위치 바로 아래 전체폭 1줄 (2026-12-30 da1) */
+/* 🏷️ 마트 할인·전단 · 📅 대형마트 휴무일 달력 바로가기 — 3칸 스위치 바로 아래 2칸 1줄 (2026-12-30 md1) */
+.mart-deals-link,
 .mart-cal-link {
-  grid-column: 1 / -1;
+  grid-column: span 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   min-height: 36px;
-  padding: 5px 12px;
+  padding: 5px 5px;
   border: 1.5px solid #F0D3A3;
   border-radius: 999px;
   background: #FFF6E4;
   color: #6E4A12;
-  font-size: 0.8rem;
+  font-size: clamp(0.66rem, 3.05vw, 0.8rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.055em;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
   transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
+.mart-deals-link {
+  border-color: #F5C9B8;
+  background: #FFF1EA;
+  color: #A93A22;
+}
+.mart-deals-link .mc-ico,
 .mart-cal-link .mc-ico { flex: 0 0 auto; font-size: 1em; line-height: 1; letter-spacing: 0; }
+.mart-deals-link .md-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mart-deals-link .md-cnt {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(169, 58, 34, 0.13);
+  font-size: 0.86em;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.mart-deals-link .md-cnt[hidden] { display: none; }
+.mart-deals-link .mm-go,
 .mart-cal-link .mm-go {
   flex: 0 0 auto;
   font-size: 1.25em;
@@ -6426,8 +6448,12 @@ body.rs-open { overflow: hidden; }
   letter-spacing: 0;
   color: #B26A0C;
 }
+.mart-deals-link .mm-go { color: #B8432A; }
+.mart-deals-link:hover,
+.mart-deals-link:focus-visible,
 .mart-cal-link:hover,
 .mart-cal-link:focus-visible { filter: brightness(0.98); box-shadow: 0 2px 6px rgba(104, 66, 36, 0.08); }
+.mart-deals-link:active,
 .mart-cal-link:active { transform: translateY(1px); }
 .mart-mode-btn.is-active {
   border-color: transparent;
@@ -6442,7 +6468,9 @@ body.rs-open { overflow: hidden; }
   .mart-mode-toggle { gap: 4px; }
   .mart-mode-btn { min-height: 42px; padding: 0 2px; gap: 2px; font-size: 0.66rem; letter-spacing: -0.06em; }
   .mart-mode-btn b { padding: 1px 3px; }
-  .mart-cal-link { min-height: 34px; font-size: 0.75rem; }
+  .mart-deals-link,
+  .mart-cal-link { min-height: 34px; padding: 4px 3px; gap: 2px; font-size: 0.64rem; letter-spacing: -0.065em; }
+  .mart-deals-link .md-cnt { padding: 1px 3px; }
 }
 
 /* 🏮 시장·5일장 카드 배지 (장날 상태) */

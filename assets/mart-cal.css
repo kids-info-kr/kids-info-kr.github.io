@@ -178,6 +178,212 @@
   .mc-daiso-pill { max-width: 420px; margin-left: auto; margin-right: auto; }
 }
 
+/* ---------- 🏷️ 진행·예정 마트 할인·전단 (2026-12-30 · md1) ----------
+   events_today.js 의 마트 행사를 브랜드 칩에 맞춰 컴팩트 카드로 보여 준다 */
+.mc-deals-card {
+  margin-top: 8px;
+  padding: 9px 9px 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.mc-deals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.mc-deals-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.mc-deals-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--mc-coral-soft);
+  color: var(--mc-coral-dark);
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.mc-deals-count:empty { display: none; }
+.mc-deals-upd {
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mc-deals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+.mc-deal {
+  min-width: 0;
+  padding: 7px 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #FFFDFB;
+}
+.mc-deal.is-upcoming { border-style: dashed; border-color: var(--mc-coral-line); }
+.mc-deal.is-today { background: #FFF8F4; border-color: var(--mc-coral-line); }
+.mc-deal-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  min-width: 0;
+}
+.mc-deal-per {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.mc-deal-flag {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.mc-deal-flag.is-today { background: var(--mc-coral); color: #FFFFFF; }
+.mc-deal-flag.is-upcoming { background: #E8F0FA; color: #2C5A88; }
+.mc-deal-flag.is-live { background: #E4F4EB; color: var(--mc-green-dark); }
+.mc-deal-title {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.32;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.mc-deal-cond {
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+.mc-deal-where {
+  margin: 2px 0 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mc-deal-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  min-width: 0;
+}
+.mc-deal-src {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--mc-coral-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mc-deal-src.is-text { text-decoration: none; color: var(--muted); }
+.mc-deals-empty {
+  margin: 6px 0 0;
+  padding: 11px 4px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.mc-deals-all {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--mc-coral-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.mc-deals-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 7px;
+}
+.mc-deals-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 6px;
+  border: 1.5px solid #F0D3A3;
+  border-radius: 999px;
+  background: #FFF6E4;
+  color: #6E4A12;
+  font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-deals-link .mm-go {
+  flex: 0 0 auto;
+  font-size: 1.25em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #B26A0C;
+}
+.mc-deals-link:hover,
+.mc-deals-link:focus-visible { filter: brightness(0.98); box-shadow: 0 2px 6px rgba(104, 66, 36, 0.08); }
+.mc-deals-link:active { transform: translateY(1px); }
+
 /* ---------- 월간 달력 카드 ---------- */
 .mc-cal-card {
   margin-top: 8px;
@@ -515,5 +721,8 @@
   .mc-day-cnt { height: 19px; font-size: 0.68rem; }
   .mc-detail { padding: 12px 12px 10px; }
   .mc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-deals-card { padding: 12px 12px 10px; }
+  .mc-deals-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-deals-links { max-width: 480px; margin-left: auto; margin-right: auto; }
   .mc-seg-btn { font-size: 0.78rem; }
 }

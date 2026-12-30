@@ -50,7 +50,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css?v=20261228g18">
-  <link rel="stylesheet" href="../assets/mart-cal.css?v=20261230mart3">
+  <link rel="stylesheet" href="../assets/mart-cal.css?v=20261230md1">
   <script type="application/ld+json" id="mcFaqLd">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "오늘(2026년 12월 30일) 대형마트 의무휴업 매장은 몇 곳인가요?", "acceptedAnswer": {"@type": "Answer", "text": "오늘(12월 30일 수요일)은 전국 이마트·트레이더스·홈플러스·롯데마트·코스트코 378곳 중 의무휴업 0곳, 정상 영업 347곳입니다. 임시휴업 30곳과 확인 필요 1곳은 제외했습니다."}}, {"@type": "Question", "name": "이번 주 일요일(2027년 1월 3일)에 쉬는 대형마트는 어디인가요?", "acceptedAnswer": {"@type": "Answer", "text": "이번 주 일요일 2027년 1월 3일은 첫째 일요일로, 전국 378곳 모두 의무휴업 매장이 없습니다. 대형마트는 주로 둘째·넷째 일요일에 쉬기 때문에 다음 의무휴업 일요일은 2027년 1월 10일이며, 이 날 전국 218곳이 휴무합니다."}}, {"@type": "Question", "name": "대형마트 의무휴업일은 보통 언제인가요?", "acceptedAnswer": {"@type": "Answer", "text": "지자체 조례에 따라 다르지만, 정상 영업 중인 347곳 기준으로 216곳(62%)이 둘째·넷째 일요일, 82곳이 둘째·넷째 수요일, 34곳이 둘째·넷째 월요일입니다. 그 밖에 둘째 수요일 · 넷째 일요일 5곳, 둘째 금요일 · 넷째 토요일 5곳, 둘째 목요일 · 넷째 일요일 3곳, 매월 10일·25일 2곳입니다."}}, {"@type": "Question", "name": "지역별·브랜드별 대형마트 휴무일과 매장 목록은 어디서 보나요?", "acceptedAnswer": {"@type": "Answer", "text": "이 달력에서 지역(전국·17개 시·도)과 브랜드(이마트·트레이더스·홈플러스·롯데마트·코스트코)를 고르고 날짜를 누르면 그 날 의무휴업 매장과 정상 영업 매장의 휴무 규칙·주소가 바로 나옵니다. 지자체 조례나 점포 사정으로 임시 변경될 수 있으니 방문 전 매장 공식 안내를 확인하세요."}}]}</script>
 </head>
 <body data-page="mart">
@@ -125,6 +125,24 @@
       </div>
     </section>
 
+    <!-- 🏷️ 진행·예정 마트 할인·전단 — assets/data/events_today.js(window.EVENTS_TODAY)를 그대로 읽어 실시간 표시 (2026-12-30 md1) -->
+    <section class="mc-deals-wrap" id="martDeals" aria-label="진행·예정 마트 할인·전단">
+      <div class="wrap">
+        <div class="mc-deals-card">
+          <div class="mc-deals-head">
+            <h2 class="mc-deals-title">🏷️ 진행·예정 마트 할인·전단 <span class="mc-deals-count" id="mcDealsCount"></span></h2>
+            <span class="mc-deals-upd" id="mcDealsUpd"></span>
+          </div>
+          <div class="mc-deals-list" id="mcDealsList"></div>
+          <p class="mc-deals-empty" id="mcDealsEmpty" hidden></p>
+          <div class="mc-deals-links">
+            <a class="mc-deals-link" id="mcDealsFlyer" href="../market/?tab=fly">🗞️ 이번 주 품목별 전단 보기 <span class="mm-go" aria-hidden="true">›</span></a>
+            <a class="mc-deals-link" href="../events/">🎁 전체 할인·행사 <span class="mm-go" aria-hidden="true">›</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="mc-cal-wrap" id="mcCal" aria-label="월간 의무휴업 달력">
       <div class="wrap">
         <div class="mc-cal-card">
@@ -178,8 +196,9 @@
 
   <script src="../assets/data/common.js?v=20261229mart1"></script>
   <script src="../assets/data/marts_all.js?v=20261225r"></script>
+  <script src="../assets/data/events_today.js?v=20261230md1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
-  <script src="../assets/mart-cal.js?v=20261230mart3"></script>
+  <script src="../assets/mart-cal.js?v=20261230md1"></script>
   <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
   <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
 </body>

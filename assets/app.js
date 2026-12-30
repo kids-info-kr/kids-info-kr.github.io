@@ -2156,8 +2156,61 @@
     /* 📅 휴무일 달력 바로가기 — 이 지역(시·군·구 포함)의 대형마트 휴무일 달력으로 연결 (../mart/?sido=<지역id>&sigungu=<시군구>) */
     function updateMartCalLink() {
       var link = document.getElementById('martCalLink');
+      if (link && meta) link.setAttribute('href', '../mart/' + regionShortcutQuery());
+      updateMartDealsLink();
+    }
+
+    /* 🏷️ 마트 할인·전단 바로가기 — ../mart/?sido=<지역id>&sigungu=<시군구>#martDeals
+       · 건수는 복합몰·마트 탭을 열 때만 events_today.js(매일 12:00·18:00 자동 갱신)를 지연 로드해 표시한다(다른 탭 초기 로드 부담 0).
+       · /mart/ 와 같은 기준: cat:'mart' 중 편의점(CU·GS25·세븐일레븐·이마트24)을 뺀 대형마트 브랜드, endDate >= 오늘(KST). */
+    var eventsTodayLoading = false;
+    var eventsTodayFailed = false;
+    var martConvBrandRe = /^(CU|GS25|세븐일레븐|이마트24|emart24|미니스톱|스토리웨이|바이더웨이)$/i;
+    var martConvIdRe = /(^|[-_])(cu|gs25|seven|emart24)([-_]|$)/i;
+    function isMartDealEvent(it) {
+      if (!it || it.cat !== 'mart') return false;
+      var brand = String(it.brand || '').replace(/\s+/g, ' ').trim();
+      var id = String(it.id || '');
+      if (!brand) return false;
+      if (martConvBrandRe.test(brand) || /편의점/.test(brand) || /이마트24|emart24/i.test(brand)) return false;
+      if (martConvIdRe.test(id)) return false;
+      return /트레이더스|이마트|홈플러스|롯데마트|롯데슈퍼|코스트코|노브랜드|메가마트|하나로마트|농협하나로|GS더프레시|킴스클럽/.test(brand);
+    }
+    function kstTodayYmd() {
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      var m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+      return d.getUTCFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+    }
+    function applyMartDealsCount() {
+      var cnt = document.getElementById('martDealsCnt');
+      if (!cnt) return;
+      var ev = window.EVENTS_TODAY;
+      if (!ev || !ev.items) return;
+      var t = kstTodayYmd(), n = 0;
+      for (var i = 0; i < ev.items.length; i++) {
+        var it = ev.items[i];
+        if (!isMartDealEvent(it)) continue;
+        if (!it.endDate || it.endDate < t) continue;
+        n++;
+      }
+      cnt.textContent = n ? (n + '건') : '';
+      cnt.hidden = !n;
+    }
+    function updateMartDealsLink() {
+      var link = document.getElementById('martDealsLink');
       if (!link || !meta) return;
-      link.setAttribute('href', '../mart/' + regionShortcutQuery());
+      link.setAttribute('href', '../mart/' + regionShortcutQuery() + '#martDeals');
+      if (window.EVENTS_TODAY) { applyMartDealsCount(); return; }
+      var tabDef = TAB_MAP[state.tab];
+      if (!data || !tabDef || tabDef.kind !== 'mart') return; /* 복합몰·마트 탭을 열 때만 지연 로드 */
+      if (eventsTodayLoading || eventsTodayFailed) return;
+      eventsTodayLoading = true;
+      var s = document.createElement('script');
+      s.src = '../assets/data/events_today.js?v=20261230md1';
+      s.async = true;
+      s.onload = function () { eventsTodayLoading = false; applyMartDealsCount(); };
+      s.onerror = function () { eventsTodayLoading = false; eventsTodayFailed = true; };
+      document.body.appendChild(s);
     }
 
     function renderChips() {
@@ -2165,6 +2218,7 @@
       var tabDef = TAB_MAP[state.tab];
       renderDeptSelect();
       updateMartModeToggle();
+      updateMartDealsLink();
       var npPlan = tabDef.kind === 'medical' ? nonpayPlan() : null;
       var html = '';
 
