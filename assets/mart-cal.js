@@ -75,6 +75,7 @@
   REGIONS.forEach(function (r, i) { REG_BY_ID[r.id] = r; REG_IDX[r.id] = i; });
 
   var ITEMS = [];
+  var DISTRICT_ORDER = {};
   if (DATA && DATA.regions) {
     Object.keys(DATA.regions).forEach(function (rid) {
       var list = DATA.regions[rid] || [];
@@ -155,6 +156,7 @@
 
   var state = {
     region: homeRegion || 'all',
+    sigungu: '',
     brand: 'all',
     viewY: today.getFullYear(),
     viewM: today.getMonth(),       /* 0-based */
@@ -166,6 +168,7 @@
   /* ---------------- DOM ---------------- */
   var elSummary = document.getElementById('mcSummary');
   var elRegion = document.getElementById('mcRegion');
+  var elSigungu = document.getElementById('mcSigungu');
   var elBrands = document.getElementById('mcBrands');
   var elPrev = document.getElementById('mcPrev');
   var elNext = document.getElementById('mcNext');
@@ -183,6 +186,7 @@
   function filtered() {
     return ITEMS.filter(function (it) {
       if (state.region !== 'all' && it.region !== state.region) return false;
+      if (state.sigungu && it.district !== state.sigungu) return false;
       if (state.brand !== 'all' && it.brand !== state.brand) return false;
       return true;
     });
@@ -219,6 +223,58 @@
     });
     elRegion.innerHTML = html;
     elRegion.value = state.region;
+  }
+
+  /* ---------------- 시·군·구 드롭다운 (시·도 선택 시에만) ---------------- */
+  function districtsForRegion(rid) {
+    if (!rid || rid === 'all') return [];
+    if (DISTRICT_ORDER[rid]) return DISTRICT_ORDER[rid];
+    var cnt = {};
+    ITEMS.forEach(function (it) {
+      if (it.region === rid && it.district) cnt[it.district] = (cnt[it.district] || 0) + 1;
+    });
+    DISTRICT_ORDER[rid] = Object.keys(cnt).sort(function (a, b) {
+      return (cnt[b] - cnt[a]) || a.localeCompare(b, 'ko');
+    });
+    return DISTRICT_ORDER[rid];
+  }
+
+  function renderSigunguOptions() {
+    if (!elSigungu) return;
+    var districts = districtsForRegion(state.region);
+    if (!districts.length) {
+      state.sigungu = '';
+      elSigungu.innerHTML = '';
+      elSigungu.hidden = true;
+      return;
+    }
+    if (state.sigungu && districts.indexOf(state.sigungu) === -1) state.sigungu = '';
+    var brandFiltered = ITEMS.filter(function (it) {
+      return it.region === state.region && (state.brand === 'all' || it.brand === state.brand);
+    });
+    var cnt = {};
+    brandFiltered.forEach(function (it) { cnt[it.district] = (cnt[it.district] || 0) + 1; });
+    var html = '<option value="all">전체 (' + brandFiltered.length + '곳)</option>';
+    districts.forEach(function (d) {
+      html += '<option value="' + esc(d) + '">' + esc(d) + ' (' + (cnt[d] || 0) + '곳)</option>';
+    });
+    elSigungu.innerHTML = html;
+    elSigungu.value = state.sigungu || 'all';
+    elSigungu.hidden = false;
+  }
+
+  /* ---------------- URL 파라미터 반영 (?sido=..&sigungu=..) ---------------- */
+  function syncUrl() {
+    try {
+      if (!window.history || !window.history.replaceState) return;
+      var sp = new URLSearchParams(location.search);
+      if (state.region && state.region !== 'all') sp.set('sido', state.region);
+      else sp.delete('sido');
+      if (state.region !== 'all' && state.sigungu) sp.set('sigungu', state.sigungu);
+      else sp.delete('sigungu');
+      var qs = sp.toString();
+      window.history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    } catch (e) { /* noop */ }
   }
 
   /* ---------------- 브랜드 칩 ---------------- */
@@ -440,6 +496,7 @@
   function render() {
     var list = filtered();
     renderRegionOptions();
+    renderSigunguOptions();
     renderBrandChips();
     renderSummary(list);
     renderCalendar(list);
@@ -468,9 +525,19 @@
   /* ---------------- 이벤트 ---------------- */
   elRegion.addEventListener('change', function () {
     state.region = elRegion.value;
+    state.sigungu = '';
     state.limit = PAGE;
+    syncUrl();
     render();
   });
+  if (elSigungu) {
+    elSigungu.addEventListener('change', function () {
+      state.sigungu = elSigungu.value === 'all' ? '' : elSigungu.value;
+      state.limit = PAGE;
+      syncUrl();
+      render();
+    });
+  }
   elBrands.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.mc-brand-chip') : null;
     if (!btn) return;
@@ -510,6 +577,15 @@
       elEmpty.textContent = '대형마트 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
     }
     return;
+  }
+  /* ?sido=<지역id>&sigungu=<시·군·구> 로 들어오면 그 지역을 바로 선택한다 */
+  var sp0 = null;
+  try { sp0 = new URLSearchParams(location.search); } catch (e) { sp0 = null; }
+  if (sp0) {
+    var sidoQ = sp0.get('sido') || '';
+    if (sidoQ && REG_BY_ID[sidoQ]) state.region = sidoQ;
+    var sgQ = (sp0.get('sigungu') || '').trim();
+    if (state.region !== 'all' && sgQ && districtsForRegion(state.region).indexOf(sgQ) !== -1) state.sigungu = sgQ;
   }
   state.selKey = ymd(today);
   state.seg = defaultSeg(filtered(), today);

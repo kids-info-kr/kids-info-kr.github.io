@@ -2139,11 +2139,25 @@
       }
     }
 
-    /* 🛒 다이소 바로가기 — 이 지역의 다이소 매장·영업 중으로 연결 (../daiso/?sido=<지역id>) */
+    /* 이 지역 바로가기 공통 쿼리 — 시·도를 고르고 시·군·구까지 보고 있으면 함께 넘긴다 */
+    function regionShortcutQuery() {
+      var qs = '?sido=' + encodeURIComponent(meta.id);
+      if (state.district && state.district !== 'all') qs += '&sigungu=' + encodeURIComponent(state.district);
+      return qs;
+    }
+
+    /* 🛒 다이소 바로가기 — 이 지역(시·군·구 포함)의 다이소 매장·영업 중으로 연결 (../daiso/?sido=<지역id>&sigungu=<시군구>) */
     function updateDaisoLink() {
       var link = document.getElementById('martDaisoLink');
       if (!link || !meta) return;
-      link.setAttribute('href', '../daiso/?sido=' + encodeURIComponent(meta.id));
+      link.setAttribute('href', '../daiso/' + regionShortcutQuery());
+    }
+
+    /* 📅 휴무일 달력 바로가기 — 이 지역(시·군·구 포함)의 대형마트 휴무일 달력으로 연결 (../mart/?sido=<지역id>&sigungu=<시군구>) */
+    function updateMartCalLink() {
+      var link = document.getElementById('martCalLink');
+      if (!link || !meta) return;
+      link.setAttribute('href', '../mart/' + regionShortcutQuery());
     }
 
     function renderChips() {
@@ -5434,6 +5448,8 @@
         var sel = event.target && event.target.id === 'districtSelect' ? event.target : null;
         if (!sel) return;
         state.district = sel.value || 'all';
+        updateDaisoLink();
+        updateMartCalLink();
         renderDistrictChips();
         updateOpenNowStat();
         renderChips();
@@ -5524,6 +5540,8 @@
         var npAllDist = event.target.closest ? event.target.closest('[data-nonpay-alldistrict]') : null;
         if (npAllDist) {
           state.district = 'all';
+          updateDaisoLink();
+          updateMartCalLink();
           renderDistrictChips();
           updateOpenNowStat();
           renderChips();
@@ -5659,6 +5677,8 @@
         state.vetSub = 'all';
         state.district = 'all';
         state.query = '';
+        updateDaisoLink();
+        updateMartCalLink();
         if (searchInput) searchInput.value = '';
         renderDistrictChips();
         updateOpenNowStat();
@@ -5760,6 +5780,7 @@
         meta = nextMeta;
         data = null;
         updateDaisoLink();
+        updateMartCalLink();
         if (resultArea) {
           resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(meta.name) + ' 지역 데이터를 불러오는 중…</div>';
         }
@@ -5781,6 +5802,8 @@
           wanted = String(wanted).trim();
           if (wanted && wanted !== 'all' && (data.districts || []).indexOf(wanted) !== -1) state.district = wanted;
           else state.district = 'all';
+          updateDaisoLink();
+          updateMartCalLink();
           updateOpenNowStat();
           renderDistrictChips();
           updateNearbyUi();
@@ -5834,6 +5857,8 @@
       activateTab: activateTab,
       setDistrict: function (d) {
         state.district = d || 'all';
+        updateDaisoLink();
+        updateMartCalLink();
         updateOpenNowStat();
         renderDistrictChips();
         renderChips();

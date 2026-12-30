@@ -80,8 +80,18 @@
   gap: 5px;
   margin-top: 8px;
 }
-.mc-region {
+/* 시·도 + 시·군·구 2단 드롭다운 — 모바일에서는 한 줄에 나란히 */
+.mc-region-row {
+  display: flex;
+  gap: 5px;
   width: 100%;
+  min-width: 0;
+}
+.mc-region,
+.mc-sigungu {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
   height: 40px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
@@ -93,7 +103,10 @@
   letter-spacing: -0.02em;
   box-shadow: var(--shadow-sm);
 }
-.mc-region:focus-visible { outline: 2px solid var(--mc-coral); outline-offset: 1px; }
+.mc-region[hidden],
+.mc-sigungu[hidden] { display: none; }
+.mc-region:focus-visible,
+.mc-sigungu:focus-visible { outline: 2px solid var(--mc-coral); outline-offset: 1px; }
 
 /* 브랜드 칩 1줄 — 6개가 320px에서도 가로 스크롤 없이 한 줄에 들어간다 */
 .mc-brands {
@@ -490,9 +503,11 @@
 }
 
 @media (min-width: 640px) {
-  .mc-filters { flex-direction: row; align-items: center; }
-  .mc-region { flex: 0 0 196px; width: auto; }
-  .mc-brands { flex: 1 1 auto; }
+  .mc-filters { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .mc-region-row { flex: 0 1 auto; width: auto; }
+  .mc-region { flex: 0 0 196px; }
+  .mc-sigungu { flex: 0 0 178px; }
+  .mc-brands { flex: 1 1 300px; }
   .mc-brand-chip { font-size: 0.78rem; letter-spacing: -0.03em; }
   .mc-cal-card { padding: 10px 12px 8px; }
   .mc-day { min-height: 58px; padding-top: 7px; }

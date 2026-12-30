@@ -151,12 +151,19 @@
     /* ===== 🏪 매장·영업 중 모드 ===== */
     .ds-store-pane[hidden], .ds-hot-pane[hidden] { display: none; }
     .ds-store-controls { margin-top: 9px; }
-    .ds-store-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .ds-selwrap { position: relative; flex: 0 0 auto; max-width: 46%; }
-    .ds-sido { height: 44px; max-width: 100%; padding: 0 26px 0 11px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.84rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+    .ds-store-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .ds-region-row { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+    .ds-selwrap { position: relative; flex: 1 1 0; min-width: 0; }
+    .ds-selwrap[hidden] { display: none; }
+    .ds-sido { width: 100%; height: 44px; max-width: 100%; padding: 0 26px 0 11px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.84rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
     .ds-sido:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
     .ds-selarrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; font-weight: 900; color: var(--muted); pointer-events: none; }
-    .ds-store-search { flex: 1 1 0; min-width: 0; margin-top: 0; }
+    .ds-store-search { flex: 1 1 100%; min-width: 0; margin-top: 0; }
+    @media (min-width: 620px) {
+      .ds-region-row { flex: 0 1 auto; width: auto; }
+      .ds-selwrap { flex: 0 0 170px; }
+      .ds-store-search { flex: 1 1 220px; }
+    }
     .ds-store-search .ds-q:placeholder-shown { padding-right: 13px; }
     .ds-store-tools { display: flex; align-items: center; gap: 5px; margin-top: 7px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .ds-store-tools::-webkit-scrollbar { display: none; }
@@ -231,10 +238,16 @@
     <section class="wrap ds-store-pane" id="dsStorePane" aria-label="다이소 매장 찾기">
       <div class="ds-store-controls">
         <div class="ds-store-top">
-          <span class="ds-selwrap">
-            <select id="dsSido" class="ds-sido" aria-label="시·도 선택"></select>
-            <span class="ds-selarrow" aria-hidden="true">▾</span>
-          </span>
+          <div class="ds-region-row">
+            <span class="ds-selwrap">
+              <select id="dsSido" class="ds-sido" aria-label="시·도 선택"></select>
+              <span class="ds-selarrow" aria-hidden="true">▾</span>
+            </span>
+            <span class="ds-selwrap ds-sigungu-wrap" id="dsSigunguWrap" hidden>
+              <select id="dsSigungu" class="ds-sido" aria-label="시·군·구 선택"></select>
+              <span class="ds-selarrow" aria-hidden="true">▾</span>
+            </span>
+          </div>
           <div class="ds-search ds-store-search">
             <input id="dsStoreQ" class="ds-q" type="search" placeholder="매장·동·주소 (예: 서산)" autocomplete="off" enterkeyhint="search" aria-label="다이소 매장명·동·주소 검색">
             <button type="button" id="dsStoreQClear" class="ds-qclear" aria-label="매장 검색어 지우기" hidden>✕</button>
@@ -550,7 +563,7 @@
   })();
   </script>
   <script>
-  /* 🏪 매장·영업 중 모드 + 상단 2칸 스위치 (?tab=store|hot · ?sido=<지역id>) */
+  /* 🏪 매장·영업 중 모드 + 상단 2칸 스위치 (?tab=store|hot · ?sido=<지역id>&sigungu=<시·군·구>) */
   (function () {
     'use strict';
     var DB = window.DAISO_STORES || {};
@@ -566,6 +579,8 @@
     var tabHot = document.getElementById('dsTabHot');
     var gridEl = document.getElementById('dsStoreGrid');
     var sidoEl = document.getElementById('dsSido');
+    var sigunguEl = document.getElementById('dsSigungu');
+    var sigunguWrap = document.getElementById('dsSigunguWrap');
     var qIn = document.getElementById('dsStoreQ');
     var qClear = document.getElementById('dsStoreQClear');
     var openBtn = document.getElementById('dsOpenOnly');
@@ -624,7 +639,8 @@
       return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(s[1] + ' ' + addr);
     }
 
-    var state = { sido: -1, q: '', openOnly: false, near: false, limit: PAGE, geo: null };
+    var state = { sido: -1, sigungu: '', q: '', openOnly: false, near: false, limit: PAGE, geo: null };
+    var SIGUNGU_CACHE = {};
 
     function storedAtLeast(left) { return Math.max(left, PAGE); }
 
@@ -642,6 +658,51 @@
     function sidoIdToIdx(id) {
       for (var i = 0; i < SIDOS.length; i++) if (SIDOS[i][0] === id) return i;
       return -1;
+    }
+
+    /* ── 시·군·구 드롭다운 (시·도 선택 시에만) ── */
+    function sidoDistricts(idx) {
+      if (SIGUNGU_CACHE[idx]) return SIGUNGU_CACHE[idx];
+      var cnt = {};
+      for (var i = 0; i < STORES.length; i++) {
+        if (STORES[i][2] !== idx || !STORES[i][3]) continue;
+        cnt[STORES[i][3]] = (cnt[STORES[i][3]] || 0) + 1;
+      }
+      SIGUNGU_CACHE[idx] = Object.keys(cnt).sort(function (a, b) {
+        return (cnt[b] - cnt[a]) || a.localeCompare(b, 'ko');
+      }).map(function (name) { return { name: name, n: cnt[name] }; });
+      return SIGUNGU_CACHE[idx];
+    }
+
+    function buildSigungu() {
+      if (!sigunguEl || !sigunguWrap) return;
+      if (state.sido < 0) {
+        state.sigungu = '';
+        sigunguEl.innerHTML = '';
+        sigunguWrap.hidden = true;
+        return;
+      }
+      var list = sidoDistricts(state.sido);
+      if (!list.length) {
+        state.sigungu = '';
+        sigunguEl.innerHTML = '';
+        sigunguWrap.hidden = true;
+        return;
+      }
+      var valid = false, total = 0;
+      for (var k = 0; k < list.length; k++) {
+        total += list[k].n;
+        if (list[k].name === state.sigungu) valid = true;
+      }
+      if (state.sigungu && !valid) state.sigungu = '';
+      var html = '<option value="">전체 (' + fmt(total) + ')</option>';
+      for (var j = 0; j < list.length; j++) {
+        html += '<option value="' + esc(list[j].name) + '">' + esc(list[j].name) + ' (' + fmt(list[j].n) + ')</option>';
+      }
+      sigunguEl.innerHTML = html;
+      sigunguEl.value = state.sigungu;
+      sigunguEl.setAttribute('aria-label', SIDOS[state.sido][1] + ' 시·군·구 선택');
+      sigunguWrap.hidden = false;
     }
 
     /* ── URL 파라미터 ── */
@@ -663,6 +724,7 @@
       for (var i = 0; i < STORES.length; i++) {
         var s = STORES[i];
         if (state.sido >= 0 && s[2] !== state.sido) continue;
+        if (state.sigungu && s[3] !== state.sigungu) continue;
         if (q && s._hay.indexOf(q) < 0) continue;
         var st = openState(s, nowMin);
         s._st = st;
@@ -712,7 +774,7 @@
       if (state.openOnly) {
         return '<div class="ds-empty">지금 영업 중인 매장이 없어요<small>🟢 영업 중만을 끄면 이 조건의 매장을 모두 볼 수 있어요</small></div>';
       }
-      return '<div class="ds-empty">검색 결과가 없습니다<small>매장명·동·주소를 다시 확인하거나 시·도를 ‘전체’로 바꿔 보세요</small></div>';
+      return '<div class="ds-empty">검색 결과가 없습니다<small>매장명·동·주소를 다시 확인하거나 시·도·시·군·구를 ‘전체’로 바꿔 보세요</small></div>';
     }
 
     function renderStores() {
@@ -725,6 +787,7 @@
       if (rest > 0) moreBtn.textContent = '더 보기 ▾ (' + fmt(rest) + '곳 더)';
 
       var label = state.sido >= 0 ? SIDOS[state.sido][1] : '전체';
+      if (state.sido >= 0 && state.sigungu) label += ' · ' + state.sigungu;
       var txt;
       if (state.q) {
         txt = '‘' + state.q.trim() + '’ ' + fmt(out.length) + '곳 · 🟢 영업 중 ' + fmt(r.openN) + '곳';
@@ -751,11 +814,22 @@
     sidoEl.addEventListener('change', function () {
       var v = parseInt(sidoEl.value, 10);
       state.sido = isNaN(v) ? -1 : v;
+      state.sigungu = '';
       state.limit = PAGE;
-      if (state.sido >= 0) replaceUrl({ sido: SIDOS[state.sido][0] }, []);
-      else replaceUrl({}, ['sido']);
+      if (state.sido >= 0) replaceUrl({ sido: SIDOS[state.sido][0] }, ['sigungu']);
+      else replaceUrl({}, ['sido', 'sigungu']);
+      buildSigungu();
       renderStores();
     });
+    if (sigunguEl) {
+      sigunguEl.addEventListener('change', function () {
+        state.sigungu = sigunguEl.value || '';
+        state.limit = PAGE;
+        if (state.sigungu) replaceUrl({ sigungu: state.sigungu }, []);
+        else replaceUrl({}, ['sigungu']);
+        renderStores();
+      });
+    }
     openBtn.addEventListener('click', function () {
       state.openOnly = !state.openOnly;
       state.limit = PAGE;
@@ -833,7 +907,10 @@
       var idx = sidoIdToIdx(sidoQ);
       if (idx >= 0) state.sido = idx;
     }
+    var sgQ = sp0 ? (sp0.get('sigungu') || '').trim() : '';
+    if (state.sido >= 0 && sgQ) state.sigungu = sgQ;
     sidoEl.value = String(state.sido);
+    buildSigungu(); /* 잘못된 ?sigungu 값은 여기서 '전체'로 정리된다 */
     var tabQ = sp0 ? (sp0.get('tab') || '') : '';
     var mode0 = tabQ === 'hot' ? 'hot' : tabQ === 'store' ? 'store' : ((sp0 && (sp0.get('q') || sp0.get('cat'))) ? 'hot' : 'store');
     tabStore.classList.toggle('is-on', mode0 !== 'hot');
