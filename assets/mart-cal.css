@@ -130,6 +130,41 @@
 }
 .mc-brand-chip:active { transform: translateY(1px); }
 
+/* ---------- 다이소 핫템·품번 모음 바로가기 (2026-12-30 · mart2) ----------
+   브랜드 칩 7개는 320px에서 넘치므로 칩 줄에 넣지 않고, 필터 아래 전체폭 알약 1줄 */
+.mc-daiso-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 7px;
+  padding: 7px 12px;
+  border: 1.5px solid #EE9F87;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FF7355 0%, #E8553A 100%);
+  color: #FFFFFF;
+  font-size: clamp(0.78rem, 3.6vw, 0.9rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgba(232, 85, 58, 0.28);
+  transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-daiso-pill:hover,
+.mc-daiso-pill:focus-visible { filter: brightness(1.04); box-shadow: 0 4px 11px rgba(232, 85, 58, 0.34); }
+.mc-daiso-pill:active { transform: translateY(1px); }
+.mc-daiso-pill .mc-daiso-ic { flex: 0 0 auto; font-size: 1.02em; line-height: 1; letter-spacing: 0; }
+.mc-daiso-pill .mc-daiso-tx { min-width: 0; }
+.mc-daiso-pill .mc-daiso-go { flex: 0 0 auto; margin-left: 1px; font-size: 1.3em; font-weight: 900; line-height: 1; }
+@media (min-width: 640px) {
+  .mc-daiso-pill { max-width: 420px; margin-left: auto; margin-right: auto; }
+}
+
 /* ---------- 월간 달력 카드 ---------- */
 .mc-cal-card {
   margin-top: 8px;
