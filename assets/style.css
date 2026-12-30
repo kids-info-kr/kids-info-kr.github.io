@@ -6342,8 +6342,8 @@ body.rs-open { overflow: hidden; }
    ========================================================================== */
 .mart-mode-toggle {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   min-width: 0;
   max-width: 100%;
 }
@@ -6352,27 +6352,28 @@ body.rs-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
   min-height: 46px;
-  padding: 0 8px;
+  padding: 0 4px;
   border: 1.5px solid var(--line-strong);
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink-soft);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: clamp(0.7rem, 3.15vw, 0.84rem);
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   line-height: 1.15;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .mart-mode-btn b {
   flex: 0 0 auto;
-  padding: 2px 6px;
+  padding: 2px 5px;
   border-radius: 999px;
   background: var(--bg-soft);
   color: var(--ink-soft);
@@ -6382,6 +6383,52 @@ body.rs-open { overflow: hidden; }
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
+/* 🛒 다이소 3번째 칸(바로가기 링크) · › 화살표는 코랄 */
+.mart-mode-btn .mm-go {
+  flex: 0 0 auto;
+  margin-left: 0;
+  font-size: 1.2em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--brand-dark);
+}
+.mart-mode-daiso:active { transform: translateY(1px); }
+/* 📅 대형마트 휴무일 달력 바로가기 — 3칸 스위치 바로 아래 전체폭 1줄 (2026-12-30 da1) */
+.mart-cal-link {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1.5px solid #F0D3A3;
+  border-radius: 999px;
+  background: #FFF6E4;
+  color: #6E4A12;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mart-cal-link .mc-ico { flex: 0 0 auto; font-size: 1em; line-height: 1; letter-spacing: 0; }
+.mart-cal-link .mm-go {
+  flex: 0 0 auto;
+  font-size: 1.25em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #B26A0C;
+}
+.mart-cal-link:hover,
+.mart-cal-link:focus-visible { filter: brightness(0.98); box-shadow: 0 2px 6px rgba(104, 66, 36, 0.08); }
+.mart-cal-link:active { transform: translateY(1px); }
 .mart-mode-btn.is-active {
   border-color: transparent;
   background: linear-gradient(105deg, #B8432A 0%, #E4682B 100%);
@@ -6392,9 +6439,10 @@ body.rs-open { overflow: hidden; }
 .mart-mode-btn:active { transform: translateY(1px); }
 .mart-mode-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 349px) {
-  .mart-mode-toggle { gap: 6px; }
-  .mart-mode-btn { min-height: 42px; padding: 0 5px; gap: 3px; font-size: 0.78rem; letter-spacing: -0.05em; }
-  .mart-mode-btn b { padding: 1px 4px; }
+  .mart-mode-toggle { gap: 4px; }
+  .mart-mode-btn { min-height: 42px; padding: 0 2px; gap: 2px; font-size: 0.66rem; letter-spacing: -0.06em; }
+  .mart-mode-btn b { padding: 1px 3px; }
+  .mart-cal-link { min-height: 34px; font-size: 0.75rem; }
 }
 
 /* 🏮 시장·5일장 카드 배지 (장날 상태) */
