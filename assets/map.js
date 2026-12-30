@@ -94,6 +94,35 @@
   var timeMinsEl = $('mpTimeMins');
   var timeClearBtn = $('mpTimeClear');
   var timeApplyBtn = $('mpTimeApply');
+  var tripBtn = $('mpTripBtn');
+  var tripSheet = $('mpTripSheet');
+  var tripClose = $('mpTripClose');
+  var tripScope = $('mpTripScope');
+  var tripTabCheck = $('mpTripTabCheck');
+  var tripTabBud = $('mpTripTabBud');
+  var tripCheckBadge = $('mpTripCheckBadge');
+  var tripBudBadge = $('mpTripBudBadge');
+  var tripCheckPane = $('mpTripCheckPane');
+  var tripBudPane = $('mpTripBudPane');
+  var tripTplEl = $('mpTripTpl');
+  var chkInput = $('mpChkInput');
+  var chkAddBtn = $('mpChkAdd');
+  var chkListEl = $('mpChkList');
+  var chkCountEl = $('mpChkCount');
+  var chkResetBtn = $('mpChkReset');
+  var budNameEl = $('mpBudName');
+  var budAmtEl = $('mpBudAmt');
+  var budCatEl = $('mpBudCat');
+  var budAddBtn = $('mpBudAdd');
+  var budListEl = $('mpBudList');
+  var peopleMinusBtn = $('mpPeopleMinus');
+  var peoplePlusBtn = $('mpPeoplePlus');
+  var peopleNEl = $('mpPeopleN');
+  var budTotalEl = $('mpBudTotal');
+  var budPerEl = $('mpBudPer');
+  var budPerWhoEl = $('mpBudPerWho');
+  var budPerNoteEl = $('mpBudPerNote');
+  var tripCopyBtn = $('mpTripCopy');
 
   /* ---------------- 상태 ---------------- */
   var state = {
@@ -113,6 +142,22 @@
   };
   /* 24시간 시간 선택 시트 상태 — h/m은 0~23 / 0~59, 미선택은 -1 */
   var timePick = { i: -1, h: -1, m: -1 };
+  /* 🎒 준비물 · 💰 경비 — localStorage 버킷(코스별) · 현재 탭 */
+  var TRIP_KEY = 'yookaon_map_trip_v1';
+  var TRIP_PEOPLE_MAX = 20;
+  var TRIP_TPL = [
+    { id: 'baby', label: '👶 아이랑 외출', items: ['물티슈', '여벌 옷', '기저귀/휴지', '간식·물', '돗자리', '상비약'] },
+    { id: 'rain', label: '☔ 비 오는 날', items: ['우산/우비', '여벌 양말', '방수팩', '수건'] },
+    { id: 'drive', label: '🚗 당일치기 드라이브', items: ['충전기·보조배터리', '선크림/모자', '휴지', '텀블러', '상비약'] }
+  ];
+  var TRIP_CAT = {
+    '입장': { emoji: '🎟️', cls: 'fee' },
+    '식비': { emoji: '🍽️', cls: 'food' },
+    '교통': { emoji: '🚗', cls: 'move' },
+    '기타': { emoji: '📦', cls: 'etc' }
+  };
+  var tripStore = null;
+  var tripTab = 'check';
   var regionCache = {}; /* rid -> { baseItems, extraItems, marketItems, baseLoaded, extraLoaded, marketLoaded, _loadingExtra, _loadingMarket } */
   var loadToken = 0;
   var renderSeq = 0;
@@ -988,6 +1033,7 @@
     opts = opts || {};
     state.sel = p;
     closeCourseSheet();
+    closeTripSheet();
     hideSearchList();
 
     var cat = CAT_BY_ID[p.c] || CAT_BY_ID.all;
@@ -1126,6 +1172,7 @@
     updateCourseBtn();
     if (!courseSheet.hidden) renderCourseSheet();
     if (state.sel) updateAddBtn();
+    if (tripSheet && !tripSheet.hidden) renderTripAll();
   }
 
   function updateCourseBtn() {
@@ -1323,6 +1370,7 @@
 
   function openCourseSheet() {
     closePlace();
+    closeTripSheet();
     courseSheet.hidden = false;
     renderCourseSheet();
     fitCourseView();
@@ -1371,6 +1419,310 @@
     }
     if (course.length > 1) lines.push('직선거리 합계 약 ' + fmtKm(courseTotalKm()));
     lines.push('🗺️ ' + shareUrl());
+    return lines.join('\n');
+  }
+
+  /* ---------------- 🎒 준비물 체크 + 💰 예상 경비(N빵) ----------------
+     · 로그인·서버 없이 localStorage 저장 — 현재 내 코스(장소 목록)마다 별도 버킷
+     · 기존 코스 데이터·?c= 공유 링크·시간 피커는 건드리지 않고 읽기만 한다 */
+  function tripHash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+  function tripBucketKey() {
+    if (!course.length) return 'empty';
+    var s = '';
+    for (var i = 0; i < course.length; i++) s += (i ? '\n' : '') + course[i].key;
+    return 'c' + course.length + '_' + tripHash(s);
+  }
+  function tripLoadStore() {
+    var raw = lsGet(TRIP_KEY);
+    if (raw) {
+      try {
+        var o = JSON.parse(raw);
+        if (o && o.buckets && typeof o.buckets === 'object' && !Array.isArray(o.buckets)) return o;
+      } catch (e) {}
+    }
+    return { v: 1, buckets: {} };
+  }
+  function tripSave() {
+    if (!tripStore) tripStore = { v: 1, buckets: {} };
+    lsSet(TRIP_KEY, JSON.stringify(tripStore));
+  }
+  function tripId(p) {
+    return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function tripNorm(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
+  }
+  function tripBucket() {
+    if (!tripStore) tripStore = tripLoadStore();
+    if (!tripStore.buckets || typeof tripStore.buckets !== 'object') tripStore.buckets = {};
+    var k = tripBucketKey();
+    var b = tripStore.buckets[k];
+    if (!b || typeof b !== 'object') b = tripStore.buckets[k] = { check: [], budget: [], people: 2 };
+    if (!Array.isArray(b.check)) b.check = [];
+    if (!Array.isArray(b.budget)) b.budget = [];
+    var pp = parseInt(b.people, 10);
+    b.people = (!pp || pp < 1) ? 2 : Math.min(TRIP_PEOPLE_MAX, pp);
+    /* 손상된 로컬 값 정리 */
+    var c2 = [], b2 = [], i, x;
+    for (i = 0; i < b.check.length; i++) {
+      x = b.check[i];
+      if (!x || typeof x.t !== 'string' || !x.t.trim()) continue;
+      c2.push({ id: String(x.id || tripId('c')), t: x.t.trim().slice(0, 30), d: !!x.d });
+    }
+    b.check = c2;
+    for (i = 0; i < b.budget.length; i++) {
+      x = b.budget[i];
+      if (!x || !x.n || !isFinite(+x.a)) continue;
+      b2.push({ id: String(x.id || tripId('b')), n: String(x.n).slice(0, 24), a: Math.max(0, Math.round(+x.a)), c: TRIP_CAT[x.c] ? x.c : '기타' });
+    }
+    b.budget = b2;
+    return b;
+  }
+  /* 총액 → 1인당 N빵: 나누어떨어지면 그대로, 아니면 1만원 이상은 100원 단위 · 그 아래는 1원 단위 반올림 */
+  function tripTotals(b) {
+    var total = 0;
+    for (var i = 0; i < b.budget.length; i++) total += b.budget[i].a;
+    var people = b.people || 1;
+    var raw = total / people;
+    var per, note = '';
+    if (Math.abs(raw - Math.round(raw)) < 1e-9) {
+      per = Math.round(raw);
+    } else if (raw >= 10000) {
+      per = Math.round(raw / 100) * 100;
+      note = '100원 단위 반올림';
+    } else {
+      per = Math.round(raw);
+      note = '1원 단위 반올림';
+    }
+    return { total: total, people: people, per: per, note: note };
+  }
+  function tripScopeText() {
+    return course.length ? ('📋 내 코스 ' + course.length + '곳 기준') : '📋 코스 없음 · 기본';
+  }
+  function renderTripCheck() {
+    if (!chkListEl) return;
+    var b = tripBucket();
+    var done = 0, html = '';
+    for (var i = 0; i < b.check.length; i++) {
+      var it = b.check[i];
+      if (it.d) done++;
+      html += '<li class="mp-chk-item' + (it.d ? ' is-done' : '') + '" data-id="' + esc(it.id) + '">' +
+        '<button type="button" class="mp-chk-box" data-act="toggle" role="checkbox" aria-checked="' + (it.d ? 'true' : 'false') + '" aria-label="' + esc(it.t) + ' 체크">' +
+          '<span aria-hidden="true">✓</span></button>' +
+        '<span class="mp-chk-tx">' + esc(it.t) + '</span>' +
+        '<button type="button" class="mp-chk-del" data-act="delete" aria-label="' + esc(it.t) + ' 삭제">✕</button>' +
+      '</li>';
+    }
+    if (!b.check.length) {
+      html = '<li class="mp-trip-empty">아직 준비물이 없어요.<br>위 템플릿을 누르면 한 번에 채워져요.</li>';
+    }
+    chkListEl.innerHTML = html;
+    var cnt = done + '/' + b.check.length;
+    chkCountEl.textContent = '✅ 완료 ' + cnt;
+    tripCheckBadge.textContent = cnt;
+    chkResetBtn.disabled = done === 0;
+    chkResetBtn.classList.toggle('is-off', done === 0);
+  }
+  function renderTripBudget() {
+    if (!budListEl) return;
+    var b = tripBucket();
+    var t = tripTotals(b);
+    var html = '';
+    for (var i = 0; i < b.budget.length; i++) {
+      var it = b.budget[i];
+      var cat = TRIP_CAT[it.c] || TRIP_CAT['기타'];
+      html += '<li class="mp-bud-item" data-id="' + esc(it.id) + '">' +
+        '<span class="mp-bud-cmp mp-bud-c-' + cat.cls + '">' + cat.emoji + ' ' + esc(it.c) + '</span>' +
+        '<span class="mp-bud-nm">' + esc(it.n) + '</span>' +
+        '<span class="mp-bud-amt">' + fmtNum(it.a) + '원</span>' +
+        '<button type="button" class="mp-bud-del" data-act="delete" aria-label="' + esc(it.n) + ' 삭제">✕</button>' +
+      '</li>';
+    }
+    if (!b.budget.length) {
+      html = '<li class="mp-trip-empty">예상 경비 항목을 추가해 보세요.<br>입장료 · 점심 · 주차비처럼 적으면 돼요.</li>';
+    }
+    budListEl.innerHTML = html;
+    peopleNEl.textContent = String(t.people);
+    peopleMinusBtn.disabled = t.people <= 1;
+    peoplePlusBtn.disabled = t.people >= TRIP_PEOPLE_MAX;
+    budTotalEl.textContent = fmtNum(t.total) + '원';
+    budPerEl.textContent = fmtNum(t.per) + '원';
+    budPerWhoEl.textContent = '(' + t.people + '명)';
+    budPerNoteEl.textContent = t.note ? '(' + t.note + ')' : '';
+    tripBudBadge.textContent = t.total ? fmtNum(t.total) + '원' : '';
+    tripBudBadge.hidden = !t.total;
+  }
+  function setTripTab(tab) {
+    tripTab = tab === 'budget' ? 'budget' : 'check';
+    var isCheck = tripTab === 'check';
+    tripTabCheck.classList.toggle('is-active', isCheck);
+    tripTabBud.classList.toggle('is-active', !isCheck);
+    tripTabCheck.setAttribute('aria-selected', isCheck ? 'true' : 'false');
+    tripTabBud.setAttribute('aria-selected', isCheck ? 'false' : 'true');
+    tripCheckPane.hidden = !isCheck;
+    tripBudPane.hidden = isCheck;
+  }
+  function renderTripAll() {
+    if (!tripSheet) return;
+    tripScope.textContent = tripScopeText();
+    renderTripCheck();
+    renderTripBudget();
+    setTripTab(tripTab);
+  }
+  function openTripSheet() {
+    if (!tripSheet) return;
+    closePlace();
+    closeCourseSheet();
+    tripSheet.hidden = false;
+    renderTripAll();
+  }
+  function closeTripSheet() {
+    if (!tripSheet || tripSheet.hidden) return;
+    tripSheet.hidden = true;
+  }
+  function addTripTemplate(tplId) {
+    var tpl = null;
+    for (var k = 0; k < TRIP_TPL.length; k++) if (TRIP_TPL[k].id === tplId) tpl = TRIP_TPL[k];
+    if (!tpl) return;
+    var b = tripBucket();
+    var have = {};
+    for (var i = 0; i < b.check.length; i++) have[tripNorm(b.check[i].t)] = 1;
+    var added = 0;
+    for (var j = 0; j < tpl.items.length; j++) {
+      var t = tpl.items[j];
+      var key = tripNorm(t);
+      if (have[key]) continue;
+      have[key] = 1;
+      b.check.push({ id: tripId('c'), t: t, d: false });
+      added++;
+    }
+    if (!added) { toast('이미 있는 준비물만 있어요'); return; }
+    tripSave();
+    renderTripCheck();
+    toast(tpl.label + ' ' + added + '개 추가했어요');
+  }
+  function addTripCheck(raw) {
+    var t = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!t) { toast('준비물 이름을 입력해 주세요'); return; }
+    if (t.length > 30) t = t.slice(0, 30);
+    var b = tripBucket();
+    for (var i = 0; i < b.check.length; i++) {
+      if (tripNorm(b.check[i].t) === tripNorm(t)) { toast('이미 있는 준비물이에요'); return; }
+    }
+    b.check.push({ id: tripId('c'), t: t, d: false });
+    tripSave();
+    chkInput.value = '';
+    renderTripCheck();
+    toast('준비물에 추가했어요');
+  }
+  function toggleTripCheck(id) {
+    var b = tripBucket();
+    for (var i = 0; i < b.check.length; i++) {
+      if (b.check[i].id === id) { b.check[i].d = !b.check[i].d; break; }
+    }
+    tripSave();
+    renderTripCheck();
+  }
+  function deleteTripCheck(id) {
+    var b = tripBucket();
+    var next = [], removed = false;
+    for (var i = 0; i < b.check.length; i++) {
+      if (b.check[i].id === id) { removed = true; continue; }
+      next.push(b.check[i]);
+    }
+    if (!removed) return;
+    b.check = next;
+    tripSave();
+    renderTripCheck();
+  }
+  function resetTripChecks() {
+    var b = tripBucket();
+    var any = false;
+    for (var i = 0; i < b.check.length; i++) { if (b.check[i].d) { b.check[i].d = false; any = true; } }
+    if (!any) return;
+    tripSave();
+    renderTripCheck();
+    toast('체크를 모두 풀었어요');
+  }
+  function addTripBudget() {
+    var name = String(budNameEl.value || '').replace(/\s+/g, ' ').trim();
+    var amt = parseInt(String(budAmtEl.value || '').replace(/[^\d]/g, ''), 10);
+    if (!name) { toast('항목 이름을 입력해 주세요'); try { budNameEl.focus(); } catch (e1) {} return; }
+    if (!amt || amt <= 0) { toast('금액을 숫자로 입력해 주세요'); try { budAmtEl.focus(); } catch (e2) {} return; }
+    if (amt > 999999999) amt = 999999999;
+    var cat = budCatEl.value;
+    if (!TRIP_CAT[cat]) cat = '기타';
+    var b = tripBucket();
+    b.budget.push({ id: tripId('b'), n: name.slice(0, 24), a: amt, c: cat });
+    tripSave();
+    budNameEl.value = '';
+    budAmtEl.value = '';
+    renderTripBudget();
+    toast(name + ' ' + fmtNum(amt) + '원 추가');
+  }
+  function deleteTripBudget(id) {
+    var b = tripBucket();
+    var next = [], removed = false;
+    for (var i = 0; i < b.budget.length; i++) {
+      if (b.budget[i].id === id) { removed = true; continue; }
+      next.push(b.budget[i]);
+    }
+    if (!removed) return;
+    b.budget = next;
+    tripSave();
+    renderTripBudget();
+  }
+  function stepTripPeople(dir) {
+    var b = tripBucket();
+    var n = b.people + dir;
+    if (n < 1) n = 1;
+    if (n > TRIP_PEOPLE_MAX) n = TRIP_PEOPLE_MAX;
+    if (n === b.people) return;
+    b.people = n;
+    tripSave();
+    renderTripBudget();
+  }
+  /* 📋 코스+준비물+경비 텍스트 복사 — 카톡 단톡방에 붙여넣을 깔끔 요약 */
+  function tripText() {
+    var b = tripBucket();
+    var t = tripTotals(b);
+    var lines = [];
+    if (course.length) {
+      lines.push('📋 내 코스 (' + course.length + '곳)');
+      for (var i = 0; i < course.length; i++) {
+        var c = course[i];
+        var where = [catLabel(c.c), c.rn || regionName(c.r), c.d].filter(Boolean).join(' · ');
+        var tt = normTime(c.time);
+        lines.push((i + 1) + '. ' + (tt ? tt + ' ' : '') + c.n + ' (' + where + ')' + (c.a ? ' — ' + c.a : ''));
+      }
+      if (course.length > 1) lines.push('직선거리 합계 약 ' + fmtKm(courseTotalKm()));
+      lines.push('🗺️ ' + shareUrl());
+    }
+    if (b.check.length) {
+      var done = 0;
+      for (var k = 0; k < b.check.length; k++) if (b.check[k].d) done++;
+      if (lines.length) lines.push('');
+      lines.push('🎒 준비물 (' + done + '/' + b.check.length + ')');
+      for (var m = 0; m < b.check.length; m++) {
+        lines.push((b.check[m].d ? '✅ ' : '⬜ ') + b.check[m].t);
+      }
+    }
+    if (b.budget.length) {
+      if (lines.length) lines.push('');
+      lines.push('💰 예상 경비 · ' + t.people + '명');
+      for (var n = 0; n < b.budget.length; n++) {
+        var bi = b.budget[n];
+        lines.push('· ' + bi.n + ' ' + fmtNum(bi.a) + '원 (' + bi.c + ')');
+      }
+      lines.push('총 ' + fmtNum(t.total) + '원 · 1인당 ' + fmtNum(t.per) + '원' + (t.note ? ' (' + t.note + ')' : ''));
+    }
     return lines.join('\n');
   }
 
@@ -1644,6 +1996,67 @@
       copyText(url, '코스 링크를 복사했어요');
     });
 
+    /* 🎒 준비물 · 💰 경비 */
+    if (tripBtn && tripSheet) {
+      tripBtn.addEventListener('click', function () {
+        if (!tripSheet.hidden) closeTripSheet();
+        else openTripSheet();
+      });
+      tripClose.addEventListener('click', closeTripSheet);
+      tripTabCheck.addEventListener('click', function () { setTripTab('check'); });
+      tripTabBud.addEventListener('click', function () { setTripTab('budget'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !tripSheet.hidden) closeTripSheet();
+      });
+      tripTplEl.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-tpl]') : null;
+        if (!b) return;
+        addTripTemplate(b.getAttribute('data-tpl'));
+      });
+      chkAddBtn.addEventListener('click', function () { addTripCheck(chkInput.value); });
+      chkInput.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        addTripCheck(chkInput.value);
+      });
+      chkListEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+        if (!btn) return;
+        var li = btn.closest('.mp-chk-item');
+        if (!li) return;
+        var id = li.getAttribute('data-id');
+        var act = btn.getAttribute('data-act');
+        if (act === 'toggle') toggleTripCheck(id);
+        else if (act === 'delete') deleteTripCheck(id);
+      });
+      chkResetBtn.addEventListener('click', resetTripChecks);
+
+      budAmtEl.addEventListener('input', function () {
+        var v = String(budAmtEl.value || '').replace(/[^\d]/g, '').slice(0, 9);
+        if (v !== budAmtEl.value) budAmtEl.value = v;
+      });
+      budNameEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); budAmtEl.focus(); }
+      });
+      budAmtEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTripBudget(); }
+      });
+      budAddBtn.addEventListener('click', addTripBudget);
+      budListEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('button[data-act="delete"]') : null;
+        if (!btn) return;
+        var li = btn.closest('.mp-bud-item');
+        if (li) deleteTripBudget(li.getAttribute('data-id'));
+      });
+      peopleMinusBtn.addEventListener('click', function () { stepTripPeople(-1); });
+      peoplePlusBtn.addEventListener('click', function () { stepTripPeople(1); });
+      tripCopyBtn.addEventListener('click', function () {
+        var txt = tripText();
+        if (!txt) { toast('복사할 내용이 없어요'); return; }
+        copyText(txt, '코스+준비물+경비 텍스트를 복사했어요');
+      });
+    }
+
     locateBtn.addEventListener('click', locateMe);
   }
 
@@ -1806,6 +2219,7 @@
 
     renderChips();
     updateCourseBtn();
+    tripStore = tripLoadStore();
     var okMap = initMap();
     regionSel.value = rid;
     bindEvents();
