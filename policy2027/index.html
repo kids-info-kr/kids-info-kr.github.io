@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>📋 2027년부터 바뀌는 제도 36 — 26년→27년 한눈에 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="최저임금 10,700원·국민연금 10%·월세 세액공제 1,400만 원·아동수당 10세 미만까지. 2027년부터 달라지는 제도 36가지를 26년→27년 숫자와 확정·예정·추진 상태로 한눈에 정리했어요.">
+  <title>📋 2027년부터 바뀌는 제도 38 — 26년→27년 한눈에 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="최저임금 10,700원·국민연금 10%·월세 세액공제 1,400만 원·아동수당 10세 미만까지. 소득세 과세표준·식대 비과세 추진안까지 2027년부터 달라지는 제도 38가지를 26년→27년 숫자와 확정·예정·추진 상태로 한눈에 정리했어요.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +31,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
-  <meta property="og:title" content="📋 2027년 바뀌는 제도 36 — 26년→27년 한눈에">
-  <meta property="og:description" content="최저임금·국민연금·월세 세액공제·아동수당… 2027년 달라지는 것 36가지, 확정·예정·추진 상태까지 한눈에">
+  <meta property="og:title" content="📋 2027년 바뀌는 제도 38 — 26년→27년 한눈에">
+  <meta property="og:description" content="최저임금·국민연금·월세 세액공제·아동수당… 소득세 과세표준·식대 비과세 추진안까지 2027년 달라지는 것 38가지, 확정·예정·추진 상태까지 한눈에">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="오늘 뭐하고 놀지?">
   <meta property="og:locale" content="ko_KR">
@@ -42,8 +42,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="📋 2027년 바뀌는 제도 36 — 26년→27년 한눈에">
-  <meta name="twitter:description" content="최저임금·국민연금·월세 세액공제·아동수당… 2027년 달라지는 것 36가지, 확정·예정·추진 상태까지 한눈에">
+  <meta name="twitter:title" content="📋 2027년 바뀌는 제도 38 — 26년→27년 한눈에">
+  <meta name="twitter:description" content="최저임금·국민연금·월세 세액공제·아동수당… 소득세 과세표준·식대 비과세 추진안까지 2027년 달라지는 것 38가지, 확정·예정·추진 상태까지 한눈에">
   <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
@@ -600,6 +600,203 @@
       overflow-wrap: anywhere;
     }
 
+    /* 📊 소득세 과세표준 연도별 비교(2014~2027 추진안) — 기본 접힘 */
+    .po-tax { border-color: #BFD9EE; background: linear-gradient(180deg, #F7FBFF 0%, #FFFFFF 46%); }
+    .po-tax .po-tax-h2 { display: block; margin: 0; }
+    .po-tax-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .po-tax-ttl {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-tax-ttl-sub {
+      display: inline-block;
+      color: var(--po-blue-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .po-tax-tgl {
+      flex: 0 0 auto;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border: 1px solid #F0C6A8;
+      border-radius: 999px;
+      background: #FFF0E6;
+      color: #B94A17;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .po-tax-head[aria-expanded="true"] .po-tax-tgl { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+    .po-tax-chev { display: inline-block; transition: transform 0.15s; }
+    .po-tax-head[aria-expanded="true"] .po-tax-chev { transform: rotate(180deg); }
+    .po-tax-head:focus-visible { outline: 2px solid var(--po-blue); outline-offset: 3px; border-radius: 8px; }
+
+    .po-tax-body { margin-top: 8px; }
+    .po-tax-body[hidden] { display: none; }
+
+    .po-tax-years {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .po-tax-chip {
+      min-width: 0;
+      min-height: 34px;
+      padding: 5px 2px;
+      border: 1px solid var(--po-line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .po-tax-chip.is-active { background: linear-gradient(105deg, #3F86BB 0%, #6AA7D4 100%); border-color: transparent; color: #FFFFFF; box-shadow: 0 4px 10px rgba(63, 134, 187, 0.22); }
+    .po-tax-chip.is-pending.is-active { background: linear-gradient(105deg, #A94569 0%, #C8698B 100%); box-shadow: 0 4px 10px rgba(169, 69, 105, 0.22); }
+    .po-tax-chip:active { transform: translateY(1px); }
+
+    .po-tax-state { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .po-tax-pend {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--po-rose-soft);
+      color: var(--po-rose);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .po-tax-flow { margin-left: auto; font-size: 0.68rem; font-weight: 800; color: var(--po-rose); letter-spacing: -0.02em; white-space: nowrap; }
+    .po-tax-era { font-size: 0.72rem; font-weight: 800; color: var(--po-blue-dark); letter-spacing: -0.02em; line-height: 1.4; }
+
+    .po-tax-chgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+    .po-tax-chg {
+      min-width: 0;
+      padding: 4px 6px;
+      border: 1px solid #F3C3D3;
+      border-radius: 9px;
+      background: #FFF7FA;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.03em;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .po-tax-chg b { color: var(--po-rose); font-weight: 900; }
+    .po-tax-chg em { color: var(--po-rose); font-style: normal; font-weight: 900; }
+
+    .po-tax-tbl-wrap {
+      margin-top: 7px;
+      border: 1px solid var(--po-line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .po-tax-tbl {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .po-tax-tbl thead th {
+      padding: 5px 6px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-align: left;
+      word-break: keep-all;
+    }
+    .po-tax-tbl thead th:nth-child(1) { width: 46%; }
+    .po-tax-tbl thead th:nth-child(2) { width: 20%; }
+    .po-tax-tbl thead th:nth-child(3) { width: 34%; }
+    .po-tax-tbl tbody td {
+      padding: 5px 6px;
+      vertical-align: middle;
+      text-align: left;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .po-tax-tbl tbody td + td { border-left: 1px solid var(--line); }
+    .po-tax-tbl tbody tr.is-hl td { background: #FFF3F7; }
+    .po-tax-tbl tbody tr.is-hl td:first-child { box-shadow: inset 3px 0 0 var(--po-rose); }
+    .po-tax-range { display: block; font-weight: 800; color: var(--ink); word-break: keep-all; }
+    .po-tax-delta { display: block; margin-top: 1px; font-size: 0.6rem; font-weight: 800; color: var(--po-rose); letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+    .po-tax-rate { font-size: 0.78rem; font-weight: 900; color: var(--po-blue-dark); white-space: nowrap; }
+    .po-tax-dv { display: block; font-size: 0.74rem; font-weight: 900; color: var(--ink); white-space: nowrap; }
+    .po-tax-pv { display: block; font-size: 0.58rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; }
+
+    .po-tax-notes { list-style: none; margin: 7px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .po-tax-notes li {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-tax-notes li > span { flex: 1 1 auto; min-width: 0; }
+    .po-tax-notes li::before { content: ''; flex: 0 0 auto; width: 4px; height: 4px; margin-top: 7px; border-radius: 50%; background: var(--po-rose); }
+    .po-tax-notes li b { color: var(--po-rose); font-weight: 900; }
+    .po-tax-src {
+      margin: 8px 1px 0;
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .po-tax-src a { color: var(--po-blue-dark); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+
     .po-foot {
       margin: 12px 2px 0;
       font-size: 0.69rem;
@@ -631,6 +828,14 @@
       .po-ye-name { font-size: 0.79rem; }
       .po-ye-desc { font-size: 0.74rem; }
       .po-ye-warn { font-size: 0.68rem; }
+      .po-tax-ttl { font-size: 0.86rem; }
+      .po-tax-chip { font-size: 0.65rem; padding: 5px 1px; }
+      .po-tax-chg { font-size: 0.62rem; padding: 4px 5px; }
+      .po-tax-tbl { font-size: 0.68rem; }
+      .po-tax-tbl thead th { font-size: 0.64rem; }
+      .po-tax-tbl thead th, .po-tax-tbl tbody td { padding: 5px 5px; }
+      .po-tax-delta { font-size: 0.57rem; }
+      .po-tax-pv { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -657,7 +862,7 @@
     <section class="po-hero" aria-labelledby="poTitle">
       <div class="wrap">
         <p class="eyebrow">2027년 시작 전 필독</p>
-        <h1 id="poTitle">📋 2027년 바뀌는 제도 <b>36</b></h1>
+        <h1 id="poTitle">📋 2027년 바뀌는 제도 <b>38</b></h1>
         <p class="po-sub">26년 → 27년, 숫자로 한눈에 · 상태 배지를 꼭 확인하세요</p>
 
         <div class="po-deadlines" id="poDeadlines" aria-label="마감 임박"></div>
@@ -679,6 +884,17 @@
         <div class="po-list" id="poList"></div>
         <p class="po-empty" id="poEmpty" hidden></p>
         <p class="po-foot" id="poFoot"></p>
+
+        <!-- 📊 소득세 과세표준 연도별 비교(2014~2027 추진안) — 기본 접힘, 연도 칩으로 전환 -->
+        <section class="po-bonus po-tax" aria-labelledby="poTaxTitle" id="poTax">
+          <h2 class="po-tax-h2">
+            <button type="button" class="po-tax-head" id="poTaxToggle" aria-expanded="false" aria-controls="poTaxBody">
+              <span class="po-tax-ttl" id="poTaxTitle">📊 소득세 과세표준 연도별 비교 <span class="po-tax-ttl-sub">(2014~2027 추진안)</span></span>
+              <span class="po-tax-tgl" aria-hidden="true"><span class="po-tax-tgl-txt">펼치기</span> <span class="po-tax-chev">▾</span></span>
+            </button>
+          </h2>
+          <div class="po-tax-body" id="poTaxBody" hidden></div>
+        </section>
 
         <section class="po-bonus po-isa" aria-labelledby="poIsaTitle" id="poIsa"></section>
         <section class="po-bonus po-ye" aria-labelledby="poYearEndTitle" id="poYearEnd"></section>
@@ -721,7 +937,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/policy_2027.js?v=20261229wg1"></script>
+  <script src="../assets/data/policy_2027.js?v=20261231tax1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -863,6 +1079,88 @@
         for (var ki = 0; ki < CL.length; ki++) ch += '<li>' + esc(CL[ki]) + '</li>';
         ch += '</ol>';
         checklistEl.innerHTML = ch;
+      }
+
+      /* 📊 소득세 과세표준 연도별 비교(2014~2027 추진안) — 기본 접힘, 연도 칩으로 전환 */
+      var TAX = DATA.taxBrackets;
+      var taxBody = document.getElementById('poTaxBody');
+      var taxToggle = document.getElementById('poTaxToggle');
+      var taxYear = TAX && TAX.years && TAX.years.length ? TAX.years[0].id : '';
+
+      function renderTax() {
+        if (!TAX || !taxBody) return;
+        var years = TAX.years || [];
+        var cur = null;
+        for (var i = 0; i < years.length; i++) if (years[i].id === taxYear) cur = years[i];
+        if (!cur) { cur = years[0]; taxYear = cur.id; }
+        var h = '<div class="po-tax-years" role="group" aria-label="기준 연도 선택">';
+        for (var j = 0; j < years.length; j++) {
+          var y = years[j];
+          var on = y.id === cur.id;
+          h += '<button type="button" class="po-tax-chip' + (y.pending ? ' is-pending' : '') + (on ? ' is-active' : '') +
+            '" data-year="' + esc(y.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(y.label) + '</button>';
+        }
+        h += '</div>';
+        if (cur.pending) {
+          h += '<div class="po-tax-state"><span class="po-tax-pend">' + esc(cur.stateBadge || '') + '</span>' +
+            '<span class="po-tax-flow">현행 → 추진(안)</span></div>';
+          if (cur.changes && cur.changes.length) {
+            h += '<div class="po-tax-chgs">';
+            for (var c = 0; c < cur.changes.length; c++) {
+              var ch = cur.changes[c];
+              h += '<span class="po-tax-chg"><b>' + esc(ch.rate) + '</b> ' + esc(ch.from) + ' → <em>' + esc(ch.to) + '</em></span>';
+            }
+            h += '</div>';
+          }
+        } else {
+          h += '<div class="po-tax-state"><span class="po-tax-era">' + esc(cur.caption || '') + '</span></div>';
+        }
+        h += '<div class="po-tax-tbl-wrap"><table class="po-tax-tbl"><thead><tr>' +
+          '<th scope="col">과세표준</th><th scope="col">세율</th><th scope="col">누진공제</th>' +
+          '</tr></thead><tbody>';
+        var rows = cur.rows || [];
+        for (var r = 0; r < rows.length; r++) {
+          var row = rows[r];
+          h += '<tr' + (row.hl ? ' class="is-hl"' : '') + '>' +
+            '<td><span class="po-tax-range">' + esc(row.range) + '</span>' +
+              (row.change ? '<span class="po-tax-delta">' + esc(row.change) + '</span>' : '') + '</td>' +
+            '<td class="po-tax-rate">' + esc(row.rate) + '</td>' +
+            '<td><span class="po-tax-dv">' + esc(row.ded) + '</span>' +
+              (row.prevDed ? '<span class="po-tax-pv">현행 ' + esc(row.prevDed) + '</span>' : '') + '</td></tr>';
+        }
+        h += '</tbody></table></div>';
+        if (cur.notes && cur.notes.length) {
+          h += '<ul class="po-tax-notes">';
+          for (var n = 0; n < cur.notes.length; n++) h += '<li><span>' + emph(cur.notes[n]) + '</span></li>';
+          h += '</ul>';
+        }
+        if (TAX.sources && TAX.sources.length) {
+          var srcs = [];
+          for (var s = 0; s < TAX.sources.length; s++) {
+            srcs.push('<a href="' + esc(TAX.sources[s].href) + '" target="_blank" rel="noopener noreferrer">' + esc(TAX.sources[s].label) + ' →</a>');
+          }
+          h += '<p class="po-tax-src">출처 · ' + srcs.join(' · ') + '</p>';
+        }
+        taxBody.innerHTML = h;
+      }
+
+      if (TAX && taxBody && taxToggle) {
+        renderTax();
+        taxToggle.addEventListener('click', function () {
+          var open = taxBody.hidden;
+          taxBody.hidden = !open;
+          taxToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var txt = taxToggle.querySelector('.po-tax-tgl-txt');
+          if (txt) txt.textContent = open ? '접기' : '펼치기';
+        });
+        taxBody.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.po-tax-chip') : null;
+          if (!btn) return;
+          var id = btn.getAttribute('data-year');
+          if (id === taxYear) return;
+          taxYear = id;
+          renderTax();
+        });
       }
 
       function poolByCat() {
