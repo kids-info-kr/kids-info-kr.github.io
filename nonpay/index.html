@@ -179,6 +179,28 @@
 
     .np-fire { margin: 8px 0 0; font-size: 0.72rem; font-weight: 800; color: var(--brand-dark); }
 
+    /* 📋 병원·접종 꿀팁 가이드 (기본 접힘 · 4칸 탭) */
+    .np-guide { margin-top: 9px; }
+    .np-gd { border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); }
+    .np-gd > summary { display: flex; align-items: center; gap: 5px; padding: 9px 11px; cursor: pointer; list-style: none; font-size: 0.79rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; color: var(--ink); }
+    .np-gd > summary::-webkit-details-marker { display: none; }
+    .np-gd > summary small { margin-left: auto; font-size: 0.64rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .np-gd-ar { flex: 0 0 auto; font-size: 0.66rem; color: var(--muted); transition: transform 0.15s; }
+    .np-gd[open] .np-gd-ar { transform: rotate(180deg); }
+    .np-gd-body { padding: 0 10px 10px; border-top: 1px solid var(--line); }
+    .np-gd-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 8px 0 7px; }
+    .np-gd-tab { min-width: 0; padding: 7px 4px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; font: inherit; font-size: 0.71rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.03em; line-height: 1.25; text-align: center; cursor: pointer; }
+    .np-gd-tab.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .np-gd-panel { display: none; }
+    .np-gd-panel.is-on { display: block; }
+    .np-gd-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .np-gd-list li { padding: 6px 9px; border-radius: 10px; background: var(--bg-soft); font-size: 0.72rem; font-weight: 600; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+    .np-gd-list li b { color: var(--ink); font-weight: 900; }
+    .np-gd-list li em { font-style: normal; color: var(--brand-dark); font-weight: 800; }
+    .np-gd-list li small { display: block; margin-top: 1px; font-size: 0.64rem; font-weight: 600; color: var(--muted); }
+    .np-gd-note { margin: 6px 0 0; font-size: 0.64rem; font-weight: 600; line-height: 1.4; color: var(--muted); letter-spacing: -0.01em; word-break: keep-all; }
+    .np-2sup-src a { color: var(--brand-dark); font-weight: 800; text-decoration: none; white-space: nowrap; }
+
     @media (min-width: 720px) {
       .np-banner { flex-direction: row; align-items: center; justify-content: space-between; }
       .np-sum-grid { grid-template-columns: 1fr 1.4fr 0.8fr; }
@@ -235,6 +257,62 @@
       </div>
     </section>
 
+    <section class="wrap np-guide" aria-label="병원·접종 꿀팁 가이드">
+      <details class="np-gd" id="npGuide">
+        <summary><span aria-hidden="true">📋</span> 병원·접종 꿀팁 가이드 <small>접종 횟수 · 검진 · 처방전 · 실비 서류</small><span class="np-gd-ar" aria-hidden="true">▾</span></summary>
+        <div class="np-gd-body">
+          <div class="np-gd-tabs" role="tablist" aria-label="꿀팁 주제">
+            <button type="button" class="np-gd-tab is-on" data-gd="vax" role="tab" aria-selected="true">💉 접종 횟수·간격</button>
+            <button type="button" class="np-gd-tab" data-gd="check" role="tab" aria-selected="false">🩺 2026 검진·폐렴구균</button>
+            <button type="button" class="np-gd-tab" data-gd="rx" role="tab" aria-selected="false">📄 처방전 대리 수령</button>
+            <button type="button" class="np-gd-tab" data-gd="ins" role="tab" aria-selected="false">🧾 실비 청구 서류</button>
+          </div>
+          <div class="np-gd-panel is-on" data-gdpanel="vax" role="tabpanel">
+            <ul class="np-gd-list">
+              <li><b>대상포진</b> — 스카이조스터·조스타박스 <b>1회</b> / 싱그릭스 <b>2회</b> <em>(2~6개월 간격, 보통 6개월 후)</em><small>※ 2회 총액은 가격표의 ‘2회 예상’으로 자동 계산</small></li>
+              <li><b>B형간염</b> — <b>3회</b> (0 · 1 · 6개월)</li>
+              <li><b>A형간염</b> — <b>2회</b> (6개월 후)</li>
+              <li><b>폐렴구균</b> — 박스뉴반스 15가·캡박시브 21가 등 <b>1회</b><small>※ 만 65세 이상은 국가 무료 폐렴구균 접종 대상</small></li>
+              <li><b>Td</b>(파상풍·디프테리아) / <b>아다셀</b>(Tdap, 백일해 포함) — <b>1회</b></li>
+            </ul>
+            <p class="np-gd-note">백신 종류·접종 간격은 건강 상태에 따라 달라질 수 있어요 — 접종 전 의료진과 상담하세요.</p>
+          </div>
+          <div class="np-gd-panel" data-gdpanel="check" role="tabpanel">
+            <ul class="np-gd-list">
+              <li><b>만 65세 이상</b>(2026년 기준 1961년생↑) — 국가 <b>무료 폐렴구균</b> 접종 대상</li>
+              <li><b>고지혈증(이상지질혈증) 검사</b> — <em>4년에 1회</em> · 남성 24세↑ · 여성 40세↑<small>※ 2026년 기준 짝수년생</small></li>
+              <li><b>40세(86년생)</b> — B형간염</li>
+              <li><b>54세(72년생) 여성</b> — 골밀도</li>
+              <li><b>56세(70년생)</b> — C형간염 · 폐기능 · 지질(Lip)</li>
+              <li><b>60세(66년생) 여성</b> — 골밀도 · 지질(Lip)</li>
+              <li><b>66세(60년생)</b> — 남성 폐기능 / 여성 폐기능 · 골밀도</li>
+            </ul>
+            <p class="np-gd-note">2026년 기준 안내입니다. 정확한 본인 대상 여부는 국민건강보험공단(1577-1000)·앱에서 확인하세요.</p>
+          </div>
+          <div class="np-gd-panel" data-gdpanel="rx" role="tabpanel">
+            <ul class="np-gd-list">
+              <li><b>가능 대상</b> — 직계가족 · 배우자 · 형제자매 · 손자·손녀 · 노인의료복지시설 종사자<small>그 외에는 대리 수령 불가</small></li>
+              <li><b>대리자 신분증</b>(또는 사본)</li>
+              <li><b>환자 신분증</b>(또는 사본) — 17세 미만 제외</li>
+              <li><b>가족관계증명서 또는 주민등록표등본</b><small>노인의료복지시설 종사자는 재직증명서</small></li>
+              <li><b>대리처방 확인서</b> — 14세 미만 제외</li>
+            </ul>
+            <p class="np-gd-note">2020년 2월 시행, 의료법 기준입니다.</p>
+          </div>
+          <div class="np-gd-panel" data-gdpanel="ins" role="tabpanel">
+            <ul class="np-gd-list">
+              <li><b>기본 필수</b> — 진료비 계산서·영수증 <small>병원 발급</small></li>
+              <li><b>비급여·주사·검사 포함 시 필수</b> — 진료비 세부내역서</li>
+              <li><b>약국 처방 시</b> — 약제비 영수증 · 처방전</li>
+              <li><b>금액이 크거나 진단명 필요 시</b> — 진단서 · 소견서 · 진료확인서<small>※ 영수증으로 확인 불가 시</small></li>
+              <li><b>입원·통원 확인 필요 시</b> — 입퇴원확인서 · 통원확인서</li>
+            </ul>
+            <p class="np-gd-note">소멸시효 3년 이내 청구 가능 · 병원 수납 시 ‘실비 청구용 서류(영수증+세부내역서)’로 요청하면 한 번에 챙겨 줍니다 · 보험사·가입 시기에 따라 추가 서류가 달라질 수 있어요.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <section class="wrap np-body" aria-label="비급여 가격 검색 결과">
       <div id="npOut" aria-live="polite"></div>
     </section>
@@ -265,6 +343,7 @@
   <!-- 첫 로드에는 인덱스(≈6KB gz)만 — 항목 선택 시 hira_<항목>.js + 고른 시·도의 hira_dict_<시도>.js 를 지연 로드 -->
   <script src="../assets/data/nonpay/hira_index.js?v=20261230hi1"></script>
   <script src="../assets/nonpay-map.js?v=20261230npm1"></script>
+  <script src="../assets/data/nonpay/shingles_support.js?v=20261230sh1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
   (function () {
@@ -329,14 +408,18 @@
       var c = CODES[r[2]];
       return !!(c && String(c[1] || '').indexOf('싱그릭') >= 0);
     }
-    /* 🎁 대상포진 지원내역 안내 (서산시일 때만 서산시 기준 · 다른 지역은 일반 안내만) */
-    function shinglesInfoHtml(it, isSeosan, isChungnam) {
-      if (!it || it.id !== 'shingles' || !window.NPSHINGLES) return '';
-      var out2 = '';
-      var codeNameNow = ST.code >= 0 ? ((CODES[ST.code] || [])[1] || '') : '';
-      if (ST.code < 0 || codeNameNow.indexOf('싱그릭') >= 0) out2 += NPSHINGLES.tipHtml();
-      out2 += NPSHINGLES.supportHtml({ seosan: !!isSeosan, chungnam: !!isChungnam });
-      return out2;
+    /* 🎁 예방접종 항목: 1줄 꿀팁 + (대상포진) 지금 고른 시·군·구의 공식 지원내역 카드 — 미수록 지역은 일반 안내 1줄 */
+    function shinglesInfoHtml(it, ctx) {
+      if (!it) return '';
+      if (it.id === 'shingles') {
+        if (!window.NPSHINGLES) return '';
+        var out2 = '';
+        var codeNameNow = ST.code >= 0 ? ((CODES[ST.code] || [])[1] || '') : '';
+        if (ST.code < 0 || codeNameNow.indexOf('싱그릭') >= 0) out2 += NPSHINGLES.tipHtml();
+        out2 += NPSHINGLES.supportHtml(ctx || {});
+        return out2;
+      }
+      return (window.NPVAXTIP && window.NPVAXTIP.html(it)) || '';
     }
     /* 상태: item = ITEMS 인덱스, sido = SIDO 인덱스(-1 전국), sggu = SGGU 인덱스(-1 전체), code = CODES 인덱스(-1), cl = CLS 인덱스(-1) */
     /* view: 'list' 목록 | 'map' 🗺️ 지도 (결과 병원을 가격 말풍선 핀으로) */
@@ -631,8 +714,8 @@
         '</dl><p class="np-sum-note">신고 적용일 ' + fmtDate(IDX.adt) + ' 기준(공개 ' + IDX.pub.slice(0, 4) + '.' + IDX.pub.slice(4) + ') · ' + fmt(it.rows) + '건' +
         (codeNames ? ' · 세부 코드: ' + esc(codeNames) : '') + (it.z ? ' · 0원 신고 ' + fmt(it.z) + '건 제외' : '') + '</p></div>';
 
-      /* 💉 대상포진: 상단 1줄 꿀팁 + 지원내역 안내 (전국 화면 = 일반 안내만) */
-      html += shinglesInfoHtml(it, false, false);
+      /* 💉 예방접종: 상단 1줄 꿀팁 + (대상포진) 지원내역 안내 (전국 화면 = 일반 안내만) */
+      html += shinglesInfoHtml(it, {});
 
       html += '<div class="np-pick"><p class="np-pick-t">📍 시·도를 고르면 ' + (ST.ftoks ? '‘' + esc(ST.ftoks.join(' ')) + '’ 병원을 ' : '') + '병원별 가격을 보여 드려요</p><div class="np-pick-grid">';
       for (var a = 0; a < SIDO.length; a++) {
@@ -750,9 +833,8 @@
       }
       html += '</div>';
 
-      /* 💉 대상포진: 상단 1줄 꿀팁 + 연도별 지원내역 (서산시일 때만 서산시 기준 · 다른 지역은 일반 안내만) */
-      var isSeosan = (ST.sggu >= 0 && SGGU[ST.sggu].indexOf('서산') >= 0) || !!(ftoks && ftoks.join(' ').indexOf('서산') >= 0);
-      html += shinglesInfoHtml(it, isSeosan, sd.id === 'chungnam');
+      /* 💉 예방접종: 상단 1줄 꿀팁 + (대상포진) 고른 시·군·구의 공식 지원내역 카드 — 미수록 지역은 일반 안내 1줄 */
+      html += shinglesInfoHtml(it, { sido: sd.id, sggu: ST.sggu >= 0 ? SGGU[ST.sggu] : '', tokens: ftoks || [], chungnam: sd.id === 'chungnam' });
 
       /* 필터 1줄: 시·도 · 시·군·구 */
       var sidoOpts = '<option value="-1"' + (ST.sido < 0 ? ' selected' : '') + '>전국 (요약)</option>';
@@ -1005,6 +1087,28 @@
     render();
   })();
   </script>
+  <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
   <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+  <script>
+  (function () {
+    var root = document.getElementById('npGuide');
+    if (!root || !root.querySelectorAll) return;
+    var tabs = root.querySelectorAll('.np-gd-tab');
+    var panels = root.querySelectorAll('.np-gd-panel');
+    Array.prototype.forEach.call(tabs, function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-gd');
+        Array.prototype.forEach.call(tabs, function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(panels, function (p) {
+          p.classList.toggle('is-on', p.getAttribute('data-gdpanel') === key);
+        });
+      });
+    });
+  })();
+  </script>
 </body>
 </html>

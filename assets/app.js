@@ -3232,12 +3232,18 @@
       return !!(c && String(c[1] || '').indexOf('싱그릭') >= 0);
     }
     function nonpayShinglesInfoHtml(idx, it, district, restToks) {
-      if (!it || it.id !== 'shingles' || !window.NPSHINGLES) return '';
+      if (!it) return '';
+      var vaxItem = (it.id === 'shingles' || it.id === 'hepa' || it.id === 'hepb' || it.id === 'pneumo');
+      /* 지자체 지원내역·예방접종 1줄 팁 데이터(shingles_support.js)는 대상포진·예방접종 항목을 열 때만 지연 로드 */
+      if (vaxItem && !window.NPSHINGLES_SUPPORT && !hiraFailed['shg']) {
+        hiraLoad('shg', hiraUrl('shingles_support'), function () { return !!window.NPSHINGLES_SUPPORT; }, function (ok) { if (ok) rerenderNonpay(); });
+      }
+      if (it.id !== 'shingles') return (window.NPVAXTIP && window.NPVAXTIP.html(it)) || '';
+      if (!window.NPSHINGLES) return '';
       var out2 = '';
       var codeNameNow = nonpayCode >= 0 ? ((idx.CODES[nonpayCode] || [])[1] || '') : '';
       if (nonpayCode < 0 || codeNameNow.indexOf('싱그릭') >= 0) out2 += NPSHINGLES.tipHtml();
-      var seosan = (district && district.indexOf('서산') >= 0) || ((restToks || []).join(' ').indexOf('서산') >= 0);
-      out2 += NPSHINGLES.supportHtml({ seosan: !!seosan, chungnam: idx.regionId === 'chungnam' });
+      out2 += NPSHINGLES.supportHtml({ sido: idx.regionId, district: district || '', tokens: restToks || [], chungnam: idx.regionId === 'chungnam' });
       return out2;
     }
     function npRequestGeo(ok, fail) {
