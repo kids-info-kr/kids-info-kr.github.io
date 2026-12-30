@@ -138,23 +138,6 @@
 .hub-quick-btn.is-forest { background: #EEF8F0; border-color: #C8E6CD; }
 .hub-quick-btn.is-market { background: #FFF8E6; border-color: #F2DDA8; }
 .hub-quick-btn.is-babyfree { background: #EEF6FF; border-color: #C6DEF7; }
-.hub-quick-btn.is-nonpay { background: #F5F0FD; border-color: #D6C8F2; }
-
-/* 5번째 칸 — /nonpay/ 병원 비급여 가격 비교 (4칸 아래 전체폭 알약 1줄 · np3) */
-.hub-quick-btn.is-wide {
-  grid-column: 1 / -1;
-  gap: 4px;
-  letter-spacing: -0.03em;
-}
-.hub-quick-btn.is-wide .hq-go {
-  flex-shrink: 0;
-  font-size: 1.28em;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0;
-  margin-left: 1px;
-  color: #6B4E9E;
-}
 
 .hub-quick-btn:hover,
 .hub-quick-btn:focus-visible {

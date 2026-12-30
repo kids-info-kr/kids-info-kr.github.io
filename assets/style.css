@@ -6452,6 +6452,61 @@ body.rs-open { overflow: hidden; }
   color: var(--muted);
 }
 
+/* 💉 병원 비급여·대상포진 가격 비교 전체폭 알약 — 병원·약국 탭 기본 화면 상단 · 검색창 위 (2026-12-30 hs1 · 메인홈에서 이동)
+   메인홈 .hub-quick-btn.is-nonpay.is-wide와 같은 연보라 틴트. 검색어가 있거나 다른 탭이면 app.js가 hidden을 켠다. */
+.nonpay-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1.5px solid #D6C8F2;
+  border-radius: 999px;
+  background: #F5F0FD;
+  box-shadow: 0 2px 6px rgba(104, 66, 36, 0.05);
+  color: #3B3129;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nonpay-shortcut[hidden] { display: none; }
+.nonpay-shortcut .np-shortcut-ico {
+  flex-shrink: 0;
+  font-size: 1.02em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.nonpay-shortcut .np-shortcut-label { min-width: 0; }
+.nonpay-shortcut .np-shortcut-go {
+  flex-shrink: 0;
+  margin-left: 1px;
+  font-size: 1.28em;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #6B4E9E;
+}
+.nonpay-shortcut:hover,
+.nonpay-shortcut:focus-visible {
+  filter: brightness(0.975);
+  box-shadow: 0 3px 8px rgba(104, 66, 36, 0.10);
+}
+.nonpay-shortcut:active { transform: translateY(1px); }
+@media (min-width: 800px) {
+  .nonpay-shortcut { grid-column: 1 / -1; justify-self: start; max-width: 520px; }
+}
+@media (max-width: 349px) {
+  .nonpay-shortcut { padding: 7px 8px; font-size: 0.82rem; gap: 3px; }
+}
+
 .nonpay-inline { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
 .nonpay-inline-summary {
   border-radius: 16px;

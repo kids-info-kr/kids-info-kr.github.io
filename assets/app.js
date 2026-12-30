@@ -1249,6 +1249,7 @@
     var statEl = $('#statChips', root);
     var countEl = $('#resultCount', root);
     var toolbar = $('#toolbar', root);
+    var nonpayShortcutEl = $('#nonpayShortcut', root);
     var hashEnabled = document.body.getAttribute('data-page') === 'region';
 
     var data = null;
@@ -3172,6 +3173,20 @@
       mids.sort(function (x, y) { return x - y; });
       var med = n % 2 ? mids[(n - 1) / 2] : (mids[n / 2 - 1] + mids[n / 2]) / 2;
       return { med: Math.round(med), lo: lo, hi: hi, n: n };
+    }
+
+    /* 💉 병원·약국 탭 기본 화면 상단 전체폭 알약 (2026-12-30 hs1 · 메인홈에서 이동)
+       병원·약국 탭 + 검색어 없음 + 비급여 인라인 검색 아닐 때만 보여 준다.
+       링크는 지금 보고 있는 시·도가 바로 선택된 /nonpay/ 대상포진 목록(?q=대상포진&sido=<시·도 id>)으로 간다.
+       — /nonpay/는 sido만 있으면 요약 화면 그대로라서, 항목(q=대상포진)을 함께 넘겨야 그 시·도 선택 상태로 열린다. */
+    function updateNonpayShortcut(npPlan) {
+      if (!nonpayShortcutEl) return;
+      var tabDef = TAB_MAP[state.tab];
+      var show = !!(tabDef && tabDef.kind === 'medical' && meta && !npPlan && !String(state.query || '').trim());
+      nonpayShortcutEl.hidden = !show;
+      if (show) {
+        nonpayShortcutEl.setAttribute('href', '../nonpay/?q=' + encodeURIComponent('대상포진') + '&sido=' + encodeURIComponent(meta.id));
+      }
     }
 
     function nonpayCtaHtml() {
@@ -5309,6 +5324,7 @@
       var q = normalize(state.query);
       var npPlan = tabDef.kind === 'medical' ? nonpayPlan() : null;
       if (toolbar) toolbar.classList.toggle('is-nonpay', !!npPlan);
+      updateNonpayShortcut(npPlan);
       if (tabDef.kind === 'play') renderPlay(tabDef, q);
       else if (tabDef.kind === 'food') renderFood(tabDef, q);
       else if (tabDef.kind === 'medical') {
