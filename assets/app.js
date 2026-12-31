@@ -167,18 +167,39 @@
     '산부인과', '한의원', '신경외과·재활', '비뇨기과·외과', '정신건강·가정의학과', '기타 의원'];
   var CLINIC_NOTE = '국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)에 등록된 병·의원이고, 운영시간은 같은 조회 결과 기준이에요. 실제 진료시간·휴진은 방문 전 병원에 확인하세요.';
   var CLINIC_SOURCE = '공공데이터포털 · 국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)';
-  /* 병원·약국 탭 조건 칩 (첫 줄 3칸: 전체 · 영업중 병원 · 영업중 약국) */
+  /* 병원·약국 탭 조건 칩 (첫 줄 3칸: 전체 · 영업중 병원 · 영업중 약국)
+     2026-12-31 gd1: 진료과(소아청소년과·약국)는 '진료과' 칩 그룹으로 옮기고,
+     '주말' 칩은 운영시간표 기준 '📅 일요일·공휴일'로, '🌙 야간'은 운영시간표(저녁 8시 이후까지) 기준으로 바꿨다. */
   var MED_FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'openHospital', label: '🟢 영업중 병원' },
     { id: 'openPharmacy', label: '🟢 영업중 약국' },
     { id: '병원', label: '종합·어린이병원' },
-    { id: '소아과', label: '소아청소년과' },
     { id: '소아치과', label: '소아치과' },
     { id: '응급', label: '응급(24시간)' },
-    { id: '야간', label: '야간' },
-    { id: '주말', label: '주말' },
+    { id: 'night', label: '🌙 야간' },
+    { id: 'sunhol', label: '📅 일요일·공휴일' }
+  ];
+  /* 병원·약국 '진료과' 필터 칩 — 전국 병·의원(<region>_clinics.js, 국립중앙의료원)의 13개 진료과 가운데
+     자주 찾는 9개 + 약국을 2줄로 보여 주고, 나머지 5개는 '더보기 ▾'로 펼친다. */
+  var MED_DEPT_CHIPS = [
+    { id: 'all', label: '전체 진료과' },
+    { id: '소아청소년과', label: '소아과' },
+    { id: '내과', label: '내과' },
+    { id: '치과', label: '치과' },
+    { id: '정형외과', label: '정형외과' },
+    { id: '이비인후과', label: '이비인후과' },
+    { id: '피부과', label: '피부과' },
+    { id: '안과', label: '안과' },
+    { id: '한의원', label: '한의원' },
     { id: '약국', label: '약국' }
+  ];
+  var MED_DEPT_MORE = [
+    { id: '산부인과', label: '산부인과' },
+    { id: '신경외과·재활', label: '신경외과·재활' },
+    { id: '비뇨기과·외과', label: '비뇨기과·외과' },
+    { id: '정신건강·가정의학과', label: '정신건강·가정의학과' },
+    { id: '기타 의원', label: '기타 의원' }
   ];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -211,6 +232,26 @@
     return new Date(d.getTime() + 9 * 3600000 + d.getTimezoneOffset() * 60000);
   }
 
+  /* 관공서 공휴일 — 우주항공청 「2027년 월력요항」·「관공서의 공휴일에 관한 규정」(대체공휴일 포함).
+     (2026-12-31 기준, 2027년 공휴일만 수록 — 해가 바뀌면 이 표만 늘리면 된다.)
+     병원·약국 '🟢 지금 영업 중' 판정에서 공휴일에는 운영시간표의 '공휴일' 칸을 쓴다. */
+  var KR_HOLIDAYS = {
+    '2027-01-01': '신정',
+    '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴', '2027-02-09': '설날 대체공휴일',
+    '2027-03-01': '삼일절',
+    '2027-05-01': '노동절', '2027-05-03': '노동절 대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일',
+    '2027-07-17': '제헌절', '2027-07-19': '제헌절 대체공휴일',
+    '2027-08-15': '광복절', '2027-08-16': '광복절 대체공휴일',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절', '2027-10-04': '개천절 대체공휴일', '2027-10-09': '한글날', '2027-10-11': '한글날 대체공휴일',
+    '2027-12-25': '성탄절', '2027-12-27': '성탄절 대체공휴일'
+  };
+  function holidayNameOf(d) {
+    if (!d) return '';
+    return KR_HOLIDAYS[d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())] || '';
+  }
+
   /*
     지금 시각(now) 기준 영업 상태를 계산합니다.
     반환: { state: 'open'|'closing'|'break'|'open24'|'closed'|'unknown', isOpen, label, cls, detail }
@@ -231,7 +272,7 @@
   function getOpenStatus(item, now) {
     if (!item) return null;
     now = now || nowSeoul();
-    var ck = now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes();
+    var ck = (holidayNameOf(now) ? 'H' : '') + (now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes());
     if (item._osk === ck && item._ost) return item._ost;
     var st = computeOpenStatus(item, now);
     if (st) { item._osk = ck; item._ost = st; }
@@ -252,21 +293,26 @@
     }
     now = now || nowSeoul();
     var cur = now.getHours() * 60 + now.getMinutes();
+    var holiday = holidayNameOf(now);
 
     if (sch.is24h) {
-      return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: '' };
+      return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: holiday ? '공휴일(' + holiday + ')에도 24시간 운영' : '' };
     }
 
-    var today = scheduleIntervalForDay(sch, now.getDay());
-    var prev = scheduleIntervalForDay(sch, (now.getDay() + 6) % 7);
-    var brk = scheduleBreakForDay(sch, now.getDay());
+    /* 공휴일에는 운영시간표의 '공휴일' 칸을 쓴다. 공휴일 칸이 없으면 휴진(일요일과 겹치면 일요일 시간). */
+    var today = holiday
+      ? (sch.holiday || (now.getDay() === 0 ? scheduleIntervalForDay(sch, 0) : null))
+      : scheduleIntervalForDay(sch, now.getDay());
+    var prev = holiday ? null : scheduleIntervalForDay(sch, (now.getDay() + 6) % 7);
+    var brk = holiday ? null : scheduleBreakForDay(sch, now.getDay());
+    var dayWord = holiday ? '공휴일' : '오늘';
     var lunchTxt = brk ? '점심시간 ' + minutesToHHMM(brk[0]) + '~' + minutesToHHMM(brk[1]) : '';
     var active = null;
     if (today && cur >= today[0] && cur < today[1]) active = today;
     else if (prev && prev[1] > 1440 && cur < prev[1] - 1440) active = [0, prev[1] - 1440];
     if (active) {
       var remain = active[1] - cur;
-      var closeTxt = active[1] > 1440 ? '내일 ' + minutesToHHMM(active[1]) : '오늘 ' + minutesToHHMM(active[1]);
+      var closeTxt = active[1] > 1440 ? '내일 ' + minutesToHHMM(active[1]) : dayWord + ' ' + minutesToHHMM(active[1]);
       if (brk && cur >= brk[0] && cur < brk[1]) {
         /* 점심시간 중: 배지를 주황색으로 강조하고, 점심시간대·재개 시각·오늘 마감 시각을 함께 보여 준다. */
         return {
@@ -289,14 +335,14 @@
 
     var detail = '';
     if (today && cur < today[0]) {
-      var todayClose = today[1] > 1440 ? '내일 ' + minutesToHHMM(today[1]) : '오늘 ' + minutesToHHMM(today[1]);
-      detail = '오늘 ' + minutesToHHMM(today[0]) + ' 오픈' + (lunchTxt ? ' · ' + lunchTxt : '') + ' · ' + todayClose + '까지';
+      var todayClose = today[1] > 1440 ? '내일 ' + minutesToHHMM(today[1]) : dayWord + ' ' + minutesToHHMM(today[1]);
+      detail = dayWord + ' ' + minutesToHHMM(today[0]) + ' 오픈' + (holiday ? ' (' + holiday + ')' : '') + (lunchTxt ? ' · ' + lunchTxt : '') + ' · ' + todayClose + '까지';
     } else if (today) {
       var nextAfter = nextOpenText(sch, now);
-      detail = '오늘 ' + minutesToHHMM(today[1]) + ' 마감' + (nextAfter ? ' · ' + nextAfter : '');
+      detail = dayWord + ' ' + minutesToHHMM(today[1]) + ' 마감' + (nextAfter ? ' · ' + nextAfter : '');
     } else {
       var nextOnly = nextOpenText(sch, now);
-      detail = '오늘 휴진' + (nextOnly ? ' · ' + nextOnly : '');
+      detail = (holiday ? '공휴일(' + holiday + ') 휴진' : '오늘 휴진') + (nextOnly ? ' · ' + nextOnly : '');
     }
     return { state: 'closed', isOpen: false, label: '⚪ 영업 종료', cls: 'status-closed', detail: detail };
   }
@@ -472,7 +518,26 @@
     return String(it.type || '').indexOf('약국') !== -1;
   }
 
-  /* 병원·약국 필터: 전체 / 🟢 영업중 병원 / 🟢 영업중 약국 / 태그
+  /* 운영시간표 기준 '🌙 야간': 어느 요일이든 저녁 8시(20:00) 이후까지 진료·영업하거나 24시간 운영 */
+  var MED_NIGHT_FROM = 20 * 60;
+  function scheduleHasNight(schedule) {
+    if (!schedule) return false;
+    if (schedule.is24h) return true;
+    for (var d = 0; d < 7; d++) {
+      var iv = scheduleIntervalForDay(schedule, d);
+      if (iv && iv[1] >= MED_NIGHT_FROM) return true;
+    }
+    return false;
+  }
+  /* 운영시간표 기준 '📅 일요일·공휴일': 일요일 칸 또는 공휴일 칸에 시간이 있거나 24시간 운영 */
+  function scheduleHasSunHol(schedule) {
+    if (!schedule) return false;
+    if (schedule.is24h) return true;
+    if (schedule.holiday) return true;
+    return !!scheduleIntervalForDay(schedule, 0);
+  }
+
+  /* 병원·약국 필터: 전체 / 🟢 영업중 병원 / 🟢 영업중 약국 / 태그 / 🌙 야간 · 📅 일요일·공휴일(운영시간표 기준)
      · 점심시간(곧 재개)·곧 마감·24시간 영업도 '영업 중'에 포함한다.
      · 'open'은 상단 '영업 중인 병원·약국' 통계 칩으로 들어올 때 쓰는 내부 상태(병원+약국 전체). */
   function medFilterMatch(id, it, now) {
@@ -484,12 +549,14 @@
       if (id === 'openPharmacy') return isPharmacyItem(it);
       return true;
     }
+    if (id === 'night') return scheduleHasNight(it.schedule);
+    if (id === 'sunhol') return scheduleHasSunHol(it.schedule);
     return (it.tags || []).indexOf(id) !== -1;
   }
 
-  /* 병원·약국 진료과 필터 (진료과 드롭다운)
-     · 새로 불러온 전국 병·의원은 item.dept, 기존 심평원·E-Gen 병원(소아청소년과)은 태그로 판별한다.
-     · 약국은 진료과가 없어 진료과 필터에서 제외된다. 치과에는 소아치과도 포함된다. */
+  /* 병원·약국 진료과 필터 ('진료과' 칩 그룹)
+     · 새로 불러온 전국 병·의원(<region>_clinics.js)은 item.dept, 기존 심평원·E-Gen 병원(소아청소년과)은 태그로 판별한다.
+     · '약국' 칩은 약국 항목(태그/종별/유형)을 모은다. 치과에는 소아치과도 포함된다. */
   function medDeptOf(it) {
     if (!it) return '';
     if (it.dept) return it.dept;
@@ -499,6 +566,7 @@
   }
   function medDeptMatch(id, it) {
     if (!id || id === 'all') return true;
+    if (id === '약국') return isPharmacyItem(it);
     return medDeptOf(it) === id;
   }
 
@@ -1256,7 +1324,6 @@
     var martModeEl = $('#martModeToggle', root);
     var regionEl = $('#regionSelect', root);
     var districtEl = $('#districtChips', root);
-    var deptEl = $('#deptChips', root);
     var nearbyToggle = $('#nearbyToggle', root);
     var nearbyNote = $('#nearbyNote', root);
     var statEl = $('#statChips', root);
@@ -1267,7 +1334,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -1950,6 +2017,7 @@
       state.kind = opts.kind || 'all';
       state.medical = opts.medical || 'all';
       state.dept = 'all';
+      state.medDeptMore = false;
       state.price = 'all';
       state.priceTheme = 'all';
       state.foodKind = 'all';
@@ -2106,9 +2174,10 @@
         var active = f.id === current;
         var n = counts && counts[f.id] != null ? counts[f.id] : null;
         var countHtml = n != null ? '<span class="chip-count">' + esc(Number(n).toLocaleString('ko-KR')) + '</span>' : '';
-        return '<button type="button" class="chip' + (active ? ' is-active' : '') + (f.trust ? ' is-trust' : '') +
+        return '<button type="button" class="chip' + (active ? ' is-active' : '') + (f.trust ? ' is-trust' : '') + (f.more ? ' chip-more' : '') +
           '" data-filter-group="' + esc(groupKey) + '" data-filter="' + esc(f.id) +
-          '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(f.label) + countHtml + '</button>';
+          '" ' + (f.more ? ('aria-expanded="' + (f.expanded ? 'true' : 'false') + '"') : ('aria-pressed="' + (active ? 'true' : 'false') + '"')) +
+          '>' + esc(f.label) + countHtml + '</button>';
       });
       var inner;
       if (splitAfter > 0 && splitAfter < buttons.length) {
@@ -2152,25 +2221,7 @@
       return out;
     }
 
-    /* 병원·약국 탭 전용 진료과 드롭다운 (지역 선택 옆에 붙는다) */
-    function renderDeptSelect() {
-      if (!deptEl) return;
-      var tabDef = TAB_MAP[state.tab];
-      /* 💉 비급여 가격 검색 중에는 진료과 드롭다운을 숨긴다(비급여 항목 검색과 무관). */
-      if (!data || !tabDef || tabDef.kind !== 'medical' || nonpayPlan()) {
-        deptEl.hidden = true;
-        deptEl.innerHTML = '';
-        return;
-      }
-      var opts = '<option value="all"' + (state.dept === 'all' ? ' selected' : '') + '>전체 진료과</option>';
-      CLINIC_DEPTS.forEach(function (d) {
-        opts += '<option value="' + esc(d) + '"' + (state.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>';
-      });
-      /* 2026-12-31 rg1: 1줄 [시·도 ▾] [시·군·구 ▾] 아래 2줄에 [전체 진료과 ▾]가 전체 폭으로 내려간다(글자 라벨 없음). */
-      deptEl.innerHTML = '<div class="district-select-box"><select id="deptSelect" class="district-select" aria-label="진료과 선택">' + opts +
-        '</select><span class="district-select-arrow" aria-hidden="true">▾</span></div>';
-      deptEl.hidden = false;
-    }
+    /* 진료과 필터는 '진료과' 칩 그룹(renderChips)으로 보여 준다 — 예전 '전체 진료과 ▾' 드롭다운은 2026-12-31 gd1에서 칩으로 대체. */
 
     /* 🏬 복합몰·마트·시장 상단 2분류 토글 (🏬 복합몰·마트 / 🏮 시장·5일장)
        · 복합몰·마트 탭에서 시장 데이터까지 불러왔을 때만 보인다(다른 탭에서는 숨김).
@@ -2283,7 +2334,6 @@
     function renderChips() {
       if (!chipsEl || !data) return;
       var tabDef = TAB_MAP[state.tab];
-      renderDeptSelect();
       updateMartModeToggle();
       updateMartDealsLink();
       var npPlan = tabDef.kind === 'medical' ? nonpayPlan() : null;
@@ -2340,6 +2390,12 @@
           });
           /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
           html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
+          /* 진료과 칩(2줄): 전체 진료과 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 · 피부과 · 안과 · 한의원 · 약국
+             + '더보기 ▾'를 누르면 나머지 5개 진료과(산부인과·신경외과·재활·비뇨기과·외과·정신건강·가정의학과·기타 의원)를 펼친다. */
+          var deptMoreOpen = !!state.medDeptMore || MED_DEPT_MORE.some(function (d) { return d.id === state.dept; });
+          var deptFilters = MED_DEPT_CHIPS.concat(deptMoreOpen ? MED_DEPT_MORE : [])
+            .concat([{ id: '__more', label: deptMoreOpen ? '접기 ▴' : '더보기 ▾', more: true, expanded: deptMoreOpen }]);
+          html += chipGroupHtml('진료과', deptFilters, 'medDept', state.dept, null);
         }
       } else if (tabDef.kind === 'parking') {
         var parkingBase = districtQueryItems('parking', parkingHay);
@@ -5509,6 +5565,11 @@
         if (group === 'tier') state.tier = val;
         else if (group === 'kind') state.kind = val;
         else if (group === 'medical') state.medical = val;
+        else if (group === 'medDept') {
+          /* '더보기 ▾'는 진료과 필터를 바꾸지 않고 나머지 5개 진료과 칩만 펼치거나 접는다. */
+          if (val === '__more') { state.medDeptMore = !state.medDeptMore; renderChips(); return; }
+          state.dept = val;
+        }
         else if (group === 'price') state.price = val;
         else if (group === 'priceTheme') state.priceTheme = val;
         else if (group === 'foodKind') state.foodKind = val;
@@ -5594,16 +5655,6 @@
         renderChips();
         renderResults();
         syncDistrictUrl();
-      });
-    }
-
-    if (deptEl) {
-      deptEl.addEventListener('change', function (event) {
-        var sel = event.target && event.target.id === 'deptSelect' ? event.target : null;
-        if (!sel) return;
-        state.dept = sel.value || 'all';
-        renderChips();
-        renderResults();
       });
     }
 
@@ -5798,6 +5849,7 @@
         state.kind = 'all';
         state.medical = 'all';
         state.dept = 'all';
+        state.medDeptMore = false;
         state.price = 'all';
         state.foodKind = 'all';
         state.foodReview = 'all';

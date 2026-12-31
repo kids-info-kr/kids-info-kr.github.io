@@ -2300,6 +2300,37 @@ img {
   min-width: 22px;
 }
 
+/* 🏥 병원·약국 '진료과' 칩(2026-12-31 gd1): 전체 진료과 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 ·
+   피부과 · 안과 · 한의원 · 약국 + '더보기 ▾' — 360·320px에서 2줄에 들어가게 조이고,
+   430px 이하에서는 '진료과' 라벨을 숨겨(전체 진료과 칩이 있어 이름은 칩이 알려 준다) 한 줄을 더 아낀다. */
+.chip-group[data-chip-group="medDept"] { gap: 4px; }
+.chip-group[data-chip-group="medDept"] .chip-group-label {
+  min-width: 24px;
+  padding-top: 6px;
+}
+.chip-group[data-chip-group="medDept"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="medDept"] .chip {
+  min-height: 27px;
+  padding: 4px 6px;
+  font-size: 0.66rem;
+  letter-spacing: -0.03em;
+}
+.chip-group[data-chip-group="medDept"] .chip.chip-more {
+  border-style: dashed;
+  color: var(--muted);
+  background: transparent;
+}
+@media (max-width: 430px) {
+  .chip-group[data-chip-group="medDept"] .chip-group-label { display: none; }
+}
+@media (max-width: 359px) {
+  .chip-group[data-chip-group="medDept"] .chip {
+    padding: 4px 5px;
+    font-size: 0.63rem;
+    letter-spacing: -0.04em;
+  }
+}
+
 /* 관광지 탭 '구분' 칩: 360px 모바일에서 여러 줄을 차지하던 것을 줄이도록
    이 그룹은 글자·안쪽 여백·칸 사이를 한 번 더 조인다(칩 높이는 29px 이상 유지). */
 .chip-group[data-chip-group="tourKind"] { gap: 4px; }
