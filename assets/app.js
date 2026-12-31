@@ -32,6 +32,18 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* 홈페이지 주소(home) 정규화 — 일부 지역 데이터에 스킴 없는 도메인(예: www.gaplib.go.kr)이 있어
+     그대로 href에 쓰면 /region/ 기준 상대 경로(404)가 된다. 스킴이 없으면 https://를 붙이고,
+     빈 값·'-' 같은 자리표시자는 링크를 만들지 않는다. (2026-12-31 QA) */
+  function homeHref(value) {
+    var h = String(value == null ? '' : value).trim();
+    if (!h || h === '-' || h === '#') return '';
+    if (/^https?:\/\//i.test(h)) return h;
+    if (h.indexOf('//') === 0) return 'https:' + h;
+    if (/^(mailto:|tel:)/i.test(h)) return h;
+    return 'https://' + h.replace(/^\/+/, '');
+  }
+
   function normalize(str) {
     return String(str == null ? '' : str).toLowerCase();
   }
@@ -3807,8 +3819,9 @@
         item.books ? ['장서', '도서 ' + Number(item.books).toLocaleString('ko-KR') + '권'] : null,
         item.phone ? ['문의', item.phone] : null
       ]);
-      var homeLink = item.home
-        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(item.home) + '">도서관 홈페이지</a></div>'
+      var libHome = homeHref(item.home);
+      var homeLink = libHome
+        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(libHome) + '">도서관 홈페이지</a></div>'
         : '';
       var saveRow = cardSaveRow('library', item, item.ltype || '도서관');
       var librarySummary = cardSummaryHtml('', item.address, '', reviewSummaryHtml(item));
@@ -4318,8 +4331,9 @@
       ]);
       var homeText = !item.homeName ? '🔗 공식 안내'
         : (item.homeName === '공연장 홈페이지' ? '🔗 공연장 홈페이지' : '🎟 ' + esc(item.homeName) + ' 예매');
-      var homeLink = item.home
-        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline btn-fest-home" href="' + esc(item.home) + '">' + homeText + '</a></div>'
+      var festHome = homeHref(item.home);
+      var homeLink = festHome
+        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline btn-fest-home" href="' + esc(festHome) + '">' + homeText + '</a></div>'
         : '';
       var mapItem = festivalMapItem(item);
       var saveRow = cardSaveRow('festival', item, '축제·공연', mapItem);
@@ -4669,8 +4683,9 @@
         products.length ? ['취급품목', products.join(' · ')] : null,
         item.opened ? ['개설연도', item.opened + '년'] : null
       ]);
-      var homeLink = item.home
-        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(item.home) + '" target="_blank" rel="noopener noreferrer">시장 홈페이지</a></div>'
+      var mktHome = homeHref(item.home);
+      var homeLink = mktHome
+        ? '<div class="card-actions card-actions-sub"><a class="btn btn-outline" href="' + esc(mktHome) + '" target="_blank" rel="noopener noreferrer">시장 홈페이지</a></div>'
         : '';
       var detail = (detailRows ? '<dl class="info-list">' + detailRows + '</dl>' : '') +
         nearbyParkingHtml(item) + homeLink;

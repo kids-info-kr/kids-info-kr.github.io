@@ -1,29 +1,42 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 방문은 집계에서 뺀다 -->
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
   <script>
-    if (!navigator.webdriver && !/[?&]noga=1(&|$)/.test(location.search)) {
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
       var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      window.gtag = function () { window.dataLayer.push(arguments); };
       gtag('js', new Date());
       gtag('config', 'G-R4KBYZNQVJ');
-    }
+    })();
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>서울 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 육아온</title>
-  <meta name="description" content="서울 공공·가성비 놀이터·키즈카페, 소아과·야간/주말 병원·약국, 입장료·이용요금 비교를 한눈에. 공공데이터 기준(2026.12.20 확인) 육아온 서울 상세 페이지로 이동합니다.">
+  <title>서울 육아 생활정보 — 무료·1만원 이하·1만원 초과 놀이터·키즈카페·소아과·약국 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="서울 공공·가성비 놀이터·키즈카페, 소아과·야간/주말 병원·약국, 입장료·이용요금 비교를 한눈에. 오늘 뭐하고 놀지? 서울 지역 상세 페이지로 이동합니다.">
   <meta name="theme-color" content="#F26B4E">
   <meta http-equiv="refresh" content="0; url=../region/index.html?id=seoul">
-  <link rel="canonical" href="../region/index.html?id=seoul">
+  <link rel="canonical" href="https://kids-info-kr.github.io/region/index.html?id=seoul">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png?v=20261224w">
   <link rel="stylesheet" href="../assets/style.css">
   <script>
-    /* 예전 서울 페이지 주소(seoul/)를 새 지역 상세 페이지(region/index.html?id=seoul)로 연결 */
+    /* 예전 서울 페이지 주소(seoul/)를 새 지역 상세 페이지(region/index.html?id=seoul)로 연결.
+       집계 제외(?noga=1 · localStorage yookaon_noga) 상태면 목적지에도 noga=1을 붙인다. */
     (function () {
-      var target = '../region/index.html?id=seoul' + (window.location.hash || '');
+      var noGa = false;
+      try { noGa = localStorage.getItem('yookaon_noga') === '1' || /[?&]noga=1(&|$)/.test(location.search); }
+      catch (e) { noGa = /[?&]noga=1(&|$)/.test(location.search); }
+      var target = '../region/index.html?id=seoul' + (noGa ? '&noga=1' : '') + (window.location.hash || '');
       window.location.replace(target);
     })();
   </script>
