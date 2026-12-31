@@ -1254,6 +1254,7 @@
     var searchInput = $('#itemSearch', root);
     var chipsEl = $('#filterChips', root);
     var martModeEl = $('#martModeToggle', root);
+    var regionEl = $('#regionSelect', root);
     var districtEl = $('#districtChips', root);
     var deptEl = $('#deptChips', root);
     var nearbyToggle = $('#nearbyToggle', root);
@@ -1690,6 +1691,7 @@
       setText('#regionEyebrow', meta.group + ' · ' + meta.fullName);
       setText('#regionTitle', meta.name + ' 생활정보');
       setText('#breadcrumbCurrent', meta.name);
+      if (regionEl && regionEl.value !== meta.id) renderRegionSelect();
 
       /* SEO canonical·og:url 은 지금 열린 지역(?id=<meta.id>)으로 맞춘다.
          정적 기본값은 ?id=seoul 이지만 17개 지역이 region/index.html 하나를 같이 쓰므로
@@ -1861,6 +1863,48 @@
       return { total: list.length, counts: counts };
     }
 
+    /* ----- 시·도 선택 드롭다운 ([시·도 ▾] [시·군·구 ▾] 1줄 2단 · 2026-12-31 rg1) -----
+       · 17개 시·도는 common.js의 window.YOOKAON_REGIONS(짧은 이름 서울·경기·충남…) 순서 그대로 쓴다.
+       · 지금 열린 지역(meta.id)을 자동 선택하고, 다른 시·도를 고르면 지금 보던 탭 해시를 그대로
+         달고 region/index.html?id=<새 지역>#<현재 탭> 으로 이동한다(region-switcher.js와 같은 방식).
+       · 최근 지역(localStorage yookaon_home_region_v1)도 함께 맞춘다. */
+    var REGION_SELECT_FALLBACK = [
+      { id: 'seoul', name: '서울' }, { id: 'gyeonggi', name: '경기' }, { id: 'incheon', name: '인천' },
+      { id: 'gangwon', name: '강원' },
+      { id: 'chungnam', name: '충남' }, { id: 'chungbuk', name: '충북' }, { id: 'daejeon', name: '대전' }, { id: 'sejong', name: '세종' },
+      { id: 'jeonbuk', name: '전북' }, { id: 'jeonnam', name: '전남' }, { id: 'gwangju', name: '광주' },
+      { id: 'gyeongbuk', name: '경북' }, { id: 'gyeongnam', name: '경남' }, { id: 'busan', name: '부산' }, { id: 'daegu', name: '대구' }, { id: 'ulsan', name: '울산' },
+      { id: 'jeju', name: '제주' }
+    ];
+    function regionSelectList() {
+      var list = window.YOOKAON_REGIONS;
+      var out = [];
+      if (list && list.length) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id && list[i].name) out.push({ id: String(list[i].id).toLowerCase(), name: list[i].name });
+        }
+      }
+      return out.length ? out : REGION_SELECT_FALLBACK;
+    }
+    function renderRegionSelect() {
+      if (!regionEl) return;
+      var list = regionSelectList();
+      if (!list.length) return;
+      if (!regionEl.options.length) {
+        var html = '', i;
+        for (i = 0; i < list.length; i++) {
+          html += '<option value="' + esc(list[i].id) + '">' + esc(list[i].name) + '</option>';
+        }
+        regionEl.innerHTML = html;
+      }
+      var curId = (meta && meta.id) || String((document.body && document.body.getAttribute('data-region')) || '').toLowerCase();
+      var curName = '';
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].id === curId) { regionEl.value = curId; curName = list[j].name; break; }
+      }
+      regionEl.setAttribute('aria-label', '시·도 선택' + (curName ? ' — 현재 ' + curName : ''));
+    }
+
     function renderDistrictChips() {
       if (!districtEl) return;
       if (!data) { districtEl.innerHTML = ''; return; }
@@ -1870,8 +1914,8 @@
       if (activeDistrict !== 'all' && districts.indexOf(activeDistrict) === -1) activeDistrict = 'all';
       var dc = districtCountsForCurrentTab();
       var fmtN = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
-      var html = '<label class="district-select-label" for="districtSelect">📍 지역</label>' +
-        '<div class="district-select-box">' +
+      /* 2026-12-31 rg1: 왼쪽에 [시·도 ▾]가 나란히 붙어 1줄 2단이 되므로 '📍 지역' 글자 라벨은 뺀다(폭 절약). */
+      var html = '<div class="district-select-box">' +
         '<select id="districtSelect" class="district-select" aria-label="시·군·구 지역 선택">' +
         '<option value="all"' + (activeDistrict === 'all' ? ' selected' : '') + '>전체 (' + fmtN(dc.total) + ')</option>';
       districts.forEach(function (d) {
@@ -2122,8 +2166,8 @@
       CLINIC_DEPTS.forEach(function (d) {
         opts += '<option value="' + esc(d) + '"' + (state.dept === d ? ' selected' : '') + '>' + esc(d) + '</option>';
       });
-      deptEl.innerHTML = '<label class="district-select-label" for="deptSelect">🩺 진료과</label>' +
-        '<div class="district-select-box"><select id="deptSelect" class="district-select" aria-label="진료과 선택">' + opts +
+      /* 2026-12-31 rg1: 1줄 [시·도 ▾] [시·군·구 ▾] 아래 2줄에 [전체 진료과 ▾]가 전체 폭으로 내려간다(글자 라벨 없음). */
+      deptEl.innerHTML = '<div class="district-select-box"><select id="deptSelect" class="district-select" aria-label="진료과 선택">' + opts +
         '</select><span class="district-select-arrow" aria-hidden="true">▾</span></div>';
       deptEl.hidden = false;
     }
@@ -5523,6 +5567,21 @@
       });
     }
 
+    if (regionEl) {
+      regionEl.addEventListener('change', function () {
+        var id = String(regionEl.value || '').toLowerCase();
+        var curId = (meta && meta.id) || '';
+        if (!id || id === curId) return;
+        var list = regionSelectList(), found = false;
+        for (var i = 0; i < list.length; i++) { if (list[i].id === id) { found = true; break; } }
+        if (!found) { if (curId) regionEl.value = curId; return; }
+        /* 최근 지역을 먼저 저장하고(home-region.js도 ?id= 를 보고 저장한다) 지금 보던 탭 해시를 그대로 달아 이동 */
+        try { window.localStorage.setItem('yookaon_home_region_v1', id); } catch (e) { /* noop */ }
+        var hash = window.location.hash || ('#' + state.tab);
+        window.location.href = 'index.html?id=' + encodeURIComponent(id) + hash;
+      });
+    }
+
     if (districtEl) {
       districtEl.addEventListener('change', function (event) {
         var sel = event.target && event.target.id === 'districtSelect' ? event.target : null;
@@ -5859,6 +5918,7 @@
         }
         meta = nextMeta;
         data = null;
+        renderRegionSelect();
         updateDaisoLink();
         updateMartCalLink();
         if (resultArea) {

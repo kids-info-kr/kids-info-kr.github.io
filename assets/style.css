@@ -7342,3 +7342,35 @@ body.rs-open { overflow: hidden; }
   line-height: 1.35;
   color: var(--muted);
 }
+
+/* ==========================================================================
+   🗺️ 지역 페이지 툴바 1줄 2단 — [시·도 ▾] [전체 시·군·구 ▾] (2026-12-31 rg1)
+   — 큰 지역을 맨 위 히어로까지 올라가지 않고 툴바에서 바로 전환한다.
+   — 일반 탭: 한 줄(시·도는 글자에 딱 맞게 · 시·군·구는 남는 폭 전부)
+   — 병원·약국 탭: 둘째 줄 [진료과 ▾]가 전체 폭으로 자연스럽게 내려간다.
+   — 높이·테두리·폰트·배경은 기존 #districtChips select(.district-select)와 똑같다.
+   ========================================================================== */
+.toolbar-selects .district-select-wrap {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 420px;
+}
+.toolbar-selects .region-select-wrap {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+}
+.toolbar-selects .region-select-wrap .district-select-box {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+}
+.toolbar-selects .region-select-wrap .district-select {
+  width: auto;
+  max-width: none;
+}
+.toolbar-selects .dept-select-wrap {
+  flex: 1 1 100%;
+  max-width: 420px;
+}
