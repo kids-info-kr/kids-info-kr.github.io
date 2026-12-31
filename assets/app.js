@@ -18,7 +18,7 @@
   }
   var DATA_BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/app\.js(\?.*)?$/, 'data/') : 'assets/data/';
   /* 2026-12-29 좌표(lat/lng) 보강 — 수정된 지역 데이터 파일만 캐시버스터를 올린다(지역별 버전 맵). */
-  var REGION_DATA_VER = {"chungnam":"20261231fs1","seoul":"20261231em1","gyeonggi":"20261231fs1","incheon":"20261231fs1","busan":"20261231fs1","daegu":"20261231fs1","daejeon":"20261231fs1","gwangju":"20261231fs1","ulsan":"20261231fs1","sejong":"20261231fs1","gangwon":"20261231fs1","chungbuk":"20261231em1","jeonbuk":"20261231fs1","jeonnam":"20261231fs1","gyeongbuk":"20261231em1","gyeongnam":"20261231fs1","jeju":"20261231fs1"};
+  var REGION_DATA_VER = {"chungnam":"20261231fs1","seoul":"20261231em2","gyeonggi":"20261231em2","incheon":"20261231fs1","busan":"20261231em2","daegu":"20261231fs1","daejeon":"20261231em2","gwangju":"20261231fs1","ulsan":"20261231fs1","sejong":"20261231fs1","gangwon":"20261231em2","chungbuk":"20261231em1","jeonbuk":"20261231em2","jeonnam":"20261231fs1","gyeongbuk":"20261231em1","gyeongnam":"20261231fs1","jeju":"20261231fs1"};
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
