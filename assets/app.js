@@ -269,16 +269,16 @@
   }
   /* 카드·칩 개수 계산에서 같은 항목의 운영 상태를 여러 번 다시 계산하지 않도록
      같은 분(한국 시각 기준 분 단위) 안에서는 결과를 항목에 캐시한다. */
-  function getOpenStatus(item, now) {
+  function getOpenStatus(item, now, ignoreHoliday) {
     if (!item) return null;
     now = now || nowSeoul();
-    var ck = (holidayNameOf(now) ? 'H' : '') + (now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes());
+    var ck = (ignoreHoliday ? 'N' : (holidayNameOf(now) ? 'H' : '')) + (now.getDay() * 1440 + now.getHours() * 60 + now.getMinutes());
     if (item._osk === ck && item._ost) return item._ost;
-    var st = computeOpenStatus(item, now);
+    var st = computeOpenStatus(item, now, ignoreHoliday);
     if (st) { item._osk = ck; item._ost = st; }
     return st;
   }
-  function computeOpenStatus(item, now) {
+  function computeOpenStatus(item, now, ignoreHoliday) {
     var sch = item && item.schedule;
     if (!sch) {
       if (item && item.hoursUnknown) {
@@ -293,7 +293,7 @@
     }
     now = now || nowSeoul();
     var cur = now.getHours() * 60 + now.getMinutes();
-    var holiday = holidayNameOf(now);
+    var holiday = ignoreHoliday ? '' : holidayNameOf(now);
 
     if (sch.is24h) {
       return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: holiday ? '공휴일(' + holiday + ')에도 24시간 운영' : '' };
@@ -4952,13 +4952,14 @@
       return false;
     }
     /* 동물병원 지금 영업 상태 — 24시(h24) 병원은 항상 영업 중, 그 밖에는 네이버 플레이스에서
-       받아 둔 요일별 영업시간(schedule)으로 계산한다. schedule 이 없으면 표시하지 않는다(null). */
+       받아 둔 요일별 영업시간(schedule)으로 계산한다. schedule 이 없으면 표시하지 않는다(null).
+       · 동물병원 시간표엔 '공휴일' 칸이 없으므로 공휴일 보정은 쓰지 않는다(ignoreHoliday). */
     function vetOpenStatus(item, now) {
       if (!item) return null;
       if (item.h24) {
         return { state: 'open24', isOpen: true, label: '🟢 24시간 영업', cls: 'status-open', detail: '' };
       }
-      if (item.schedule) return getOpenStatus(item, now || nowSeoul());
+      if (item.schedule) return getOpenStatus(item, now || nowSeoul(), true);
       return null;
     }
     /* 기존 동물병원 조건 필터(반려동물·24시·농장동물 + 🟢 영업 중) — 동물병원에만 적용된다. */
