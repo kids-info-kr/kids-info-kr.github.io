@@ -113,6 +113,28 @@
     }
     .cd-tab:active { transform: translateY(1px); }
 
+    /* 📞 고객센터 상담사 바로 연결 배너 — /ars/ 56곳 (360·320px 1줄 고정) */
+    .mn-arslink {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 8px;
+      border: 1px solid #F3C4B5;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: clamp(0.74rem, 3.5vw, 0.86rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .mn-arslink:active { transform: translateY(1px); }
+    .mn-arslink:hover, .mn-arslink:focus-visible { background: #FFDCD1; }
+
     /* 🚗 자동차 서브 토글 — 🔍 보험료 조회 포인트 | 🚘 신차 오토캐시백 */
     .mn-subtabs {
       display: grid;
@@ -927,6 +949,7 @@
           <button type="button" class="cd-tab" role="tab" id="tab-tax" aria-selected="false" aria-controls="panel-tax" data-tab="tax" tabindex="-1">🎁 기부·절세</button>
           <button type="button" class="cd-tab" role="tab" id="tab-rate" aria-selected="false" aria-controls="panel-rate" data-tab="rate" tabindex="-1">🏦 금리</button>
         </div>
+        <a class="mn-arslink" href="../ars/" aria-label="고객센터 상담사 바로 연결 56곳 보기">📞 고객센터 상담사 바로 연결 (56곳) ›</a>
       </div>
     </section>
 
