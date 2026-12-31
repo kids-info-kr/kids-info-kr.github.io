@@ -1,5 +1,5 @@
 /* ==========================================================================
-   오늘 뭐하고 놀지? — 전국 육아 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
+   오늘 뭐하고 놀지? — 전국 생활정보 (실제 공공데이터 + 공식 홈페이지 확인판 v0.4, 2026-12-20)
    공통 스크립트:
    - 지역별 데이터(assets/data/<region_id>.js) 동적 로딩
    - 지역 상세 페이지: 탭·시·군·구 필터·검색·가격 2단(무료·유료)·현재 운영 상태·입장료 비교표
@@ -1691,8 +1691,19 @@
       setText('#regionTitle', meta.name + ' 생활정보');
       setText('#breadcrumbCurrent', meta.name);
 
+      /* SEO canonical·og:url 은 지금 열린 지역(?id=<meta.id>)으로 맞춘다.
+         정적 기본값은 ?id=seoul 이지만 17개 지역이 region/index.html 하나를 같이 쓰므로
+         다른 지역이 열리면 ?id=값을 실제 지역으로 바꿔 색인이 서울로 모이지 않게 한다. */
+      if (hashEnabled) {
+        var canonUrl = 'https://kids-info-kr.github.io/region/index.html?id=' + encodeURIComponent(meta.id);
+        var canonLink = document.querySelector('link[rel="canonical"]');
+        if (canonLink) canonLink.setAttribute('href', canonUrl);
+        var ogUrlMeta = document.querySelector('meta[property="og:url"]');
+        if (ogUrlMeta) ogUrlMeta.setAttribute('content', canonUrl);
+      }
+
       var tabbar = $('#tabbar', root);
-      if (tabbar) tabbar.setAttribute('aria-label', meta.name + ' 육아 정보 카테고리');
+      if (tabbar) tabbar.setAttribute('aria-label', meta.name + ' 생활정보 카테고리');
       var content = $('#regionContent', root);
       if (content) content.setAttribute('aria-label', meta.name + ' 상세 정보');
       var stats = $('#statChips', root);
