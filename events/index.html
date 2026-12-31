@@ -72,7 +72,7 @@
       letter-spacing: -0.01em;
     }
 
-    /* 분류 칩 — 3×2 균일 격자(이모지+라벨+숫자) + 3번째 줄 2칸(🎢 테마파크)+1칸(💰 금융·혜택), 320px에서도 줄바꿈 없이 한 칸에 들어간다 */
+    /* 분류 칩 — 3×2 균일 격자(이모지+라벨+숫자) + 3번째 줄 2칸(💰 금융·혜택)+1칸(🎢 테마파크), 320px에서도 줄바꿈 없이 한 칸에 들어간다 */
     .ev-chips {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -109,7 +109,7 @@
       color: #FFFFFF;
     }
     .ev-chip.is-active b { opacity: 0.9; }
-    /* 8칩: 7번째(🎢 테마파크)가 2칸, 8번째(💰 금융·혜택)가 1칸으로 마지막 줄을 채운다 */
+    /* 8칩: 7번째(💰 금융·혜택)가 2칸, 8번째(🎢 테마파크)가 1칸으로 마지막 줄을 채운다 */
     .ev-chip:nth-last-child(2):nth-child(3n+1) { grid-column: span 2; }
     .ev-chip:active { transform: translateY(1px); }
     @media (max-width: 335px) {
@@ -362,8 +362,8 @@
         { id: 'mart', label: '편의점·마트', emoji: '🏪' },
         { id: 'fuel', label: '주유', emoji: '⛽' },
         { id: 'membership', label: '멤버십', emoji: '📱' },
-        { id: 'theme', label: '테마파크', emoji: '🎢' },
-        { id: 'benefit', label: '금융·혜택', emoji: '💰' }
+        { id: 'benefit', label: '금융·혜택', emoji: '💰' },
+        { id: 'theme', label: '테마파크', emoji: '🎢' }
       ];
       var CAT_LABEL = {};
       for (var i = 0; i < CATS.length; i++) CAT_LABEL[CATS[i].id] = CATS[i].label;
