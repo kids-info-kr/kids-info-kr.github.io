@@ -1432,9 +1432,9 @@
     .yv-kids { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
     .yv-kid { padding: 6px 1px; border: 1.5px solid var(--line-strong); border-radius: 9px; background: var(--bg-soft); color: var(--ink-soft); font: inherit; font-size: 0.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; cursor: pointer; }
     .yv-kid.is-active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); font-weight: 900; box-shadow: var(--shadow-sm); }
-    .yv-btns { display: flex; gap: 5px; margin-top: 6px; }
-    .yv-ex { flex: 1; padding: 6px 8px; border: 0; border-radius: 9px; background: var(--brand); color: #FFFFFF; font: inherit; font-size: 0.68rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; cursor: pointer; }
-    .yv-reset { flex: 0 0 auto; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 0.68rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; cursor: pointer; }
+    .yv-btns { display: flex; gap: 4px; margin-top: 6px; align-items: stretch; }
+    .yv-ex { flex: 1 1 0; min-width: 0; padding: 6px 3px; border: 0; border-radius: 9px; background: var(--brand); color: #FFFFFF; font: inherit; font-size: 0.63rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; cursor: pointer; }
+    .yv-reset { flex: 0 0 auto; padding: 6px 7px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 0.63rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; cursor: pointer; }
     .yv-ex:active, .yv-reset:active { transform: translateY(1px); }
     .yv-out { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
     .yv-card { padding: 5px 7px 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-soft); }
@@ -1445,6 +1445,8 @@
     .yv-b em { font-style: normal; color: var(--brand-dark); font-weight: 900; }
     .yv-s { margin: 2px 0 0; font-size: 0.62rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.42; word-break: keep-all; }
     .yv-s b { color: var(--brand-dark); font-weight: 900; }
+    .yv-w { margin: 3px 0 0; padding-top: 3px; border-top: 1px dashed var(--line); font-size: 0.6rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.38; word-break: keep-all; }
+    .yv-w b { margin-right: 1px; color: var(--brand-dark); font-weight: 900; }
     .yv-note { margin: 5px 0 0; font-size: 0.6rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
     /* 🎯 연봉별 절세 우선순위 (5칩) */
     .ys-box { margin-top: 8px; padding: 7px 8px 6px; border: 1.5px solid #F0B89E; border-radius: 12px; background: var(--surface); }
@@ -1823,7 +1825,7 @@
             <h2 class="ye-h" id="yeDualH">👫 맞벌이 몰아주기 1표</h2>
             <p class="ye-mini">8항목 · 누구 쪽으로 몰아줄지 (누르면 이유)</p>
             <div class="yv-box" id="yeVs">
-              <p class="yv-h">⚖️ 맞벌이 몰아주기 VS 계산기 <small>2026년 귀속 기준 · 둘 중 유리한 쪽 비교</small></p>
+              <p class="yv-h">⚖️ 맞벌이 몰아주기 VS 계산기 <small>2026년 귀속 기준 · 6항목 비교</small></p>
               <div class="yv-form">
                 <label class="yv-f"><span>A 총급여 <small>(만 원)</small></span><input id="yeVsA" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 8000" autocomplete="off"></label>
                 <label class="yv-f"><span>B 총급여 <small>(만 원)</small></span><input id="yeVsB" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 4000" autocomplete="off"></label>
@@ -1839,11 +1841,12 @@
                 </div>
               </div>
               <div class="yv-btns">
-                <button type="button" class="yv-ex" id="yeVsEx">예시 8,000 / 4,000 넣어보기</button>
+                <button type="button" class="yv-ex" id="yeVsEx" data-vsa="8000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 8,000 / 4,000</button>
+                <button type="button" class="yv-ex" id="yeVsEx2" data-vsa="13000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 1.3억 / 4천</button>
                 <button type="button" class="yv-reset" id="yeVsReset">지우기</button>
               </div>
               <div class="yv-out" id="yeVsOut" aria-live="polite"></div>
-              <p class="yv-note">결정세액이 부족하면 공제액이 잘릴 수 있어요 · 최종 확정은 홈택스 ‘맞벌이 근로자 절세안내’에서!</p>
+              <p class="yv-note">결정세액이 부족하면 공제액이 잘릴 수 있어요 · 최종 확정은 홈택스 ‘맞벌이 근로자 절세안내’에서! 세율은 총급여 − 근로소득공제 − 본인 기본공제 150만 − 4대보험료 어림(10%)으로 구한 어림 과표 기준이에요.</p>
             </div>
             <div class="ye-dual" id="yeDualList"></div>
           </section>
@@ -3409,18 +3412,53 @@
         var kbtns = Array.prototype.slice.call(document.querySelectorAll('.yv-kid'));
         function viv(el) { return el ? yeNum(String(el.value).replace(/,/g, '')) : 0; }
         function vn(v) { var r = Math.round(v * 10) / 10; try { return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }); } catch (e) { return String(r); } }
-        function vcard(cls, title, big, small) {
-          return '<div class="yv-card' + (cls ? ' ' + cls : '') + '"><p class="yv-t">' + title + '</p><p class="yv-b">' + big + '</p>' + (small ? '<p class="yv-s">' + small + '</p>' : '') + '</div>';
+        function vn2(v) { var r = Math.round(v * 100) / 100; try { return r.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); } catch (e) { return String(r); } }
+        /* 2026년 귀속 소득세 누진세율(지방세 포함) — 총급여로 어림 최고 세율 구간 추정 */
+        var VBR = [[1400, 6.6], [5000, 16.5], [8800, 26.4], [15000, 38.5], [30000, 41.8], [50000, 44], [100000, 46.2], [Infinity, 49.5]];
+        function vLabor(g) {
+          if (g <= 500) return g * 0.7;
+          if (g <= 1500) return 350 + (g - 500) * 0.4;
+          if (g <= 4500) return 750 + (g - 1500) * 0.15;
+          if (g <= 10000) return 1200 + (g - 4500) * 0.05;
+          return Math.min(2000, 1475 + (g - 10000) * 0.02);
+        }
+        function vBracket(g) {
+          /* 어림 과표 = 총급여 − 근로소득공제 − 본인 기본공제 150만 − 4대보험료 어림(총급여 10%) */
+          var base = Math.max(0, g - vLabor(g) - 150 - g * 0.1);
+          for (var vb = 0; vb < VBR.length; vb++) if (base <= VBR[vb][0]) return VBR[vb][1];
+          return 49.5;
+        }
+        function vRentRate(g) { return g <= 5500 ? 17 : (g <= 8000 ? 15 : 0); }
+        function vcard(cls, title, big, small, why) {
+          return '<div class="yv-card' + (cls ? ' ' + cls : '') + '"><p class="yv-t">' + title + '</p><p class="yv-b">' + big + '</p>' + (small ? '<p class="yv-s">' + small + '</p>' : '') + (why ? '<p class="yv-w"><b>왜?</b> ' + why + '</p>' : '') + '</div>';
         }
         function vdraw() {
           var A = viv(aEl), B = viv(bEl), M = viv(mEl);
           var hasAB = A > 0 && B > 0;
           var h = '';
 
+          /* 👶 인적공제 (신규) */
+          var tv0 = '👶 인적공제 <small>· 자녀·부양가족 1명당 150만</small>';
+          var wy0 = '소득공제는 세율 높은 쪽에 몰수록 효과↑ (자녀 기본공제자가 자녀 교육비·의료비도 함께 받아요)';
+          if (!hasAB) {
+            h += vcard('', tv0, 'A·B 총급여를 넣으면 세율 차이를 비교해요', '같은 150만 원 공제도 세율 높은 쪽에서 빼야 더 많이 돌려받아요. 배우자 공제는 연소득 100만 이하일 때만!', wy0);
+          } else {
+            var brA = vBracket(A), brB = vBracket(B);
+            var pA = Math.round(150 * brA) / 100, pB = Math.round(150 * brB) / 100;
+            if (brA === brB) {
+              h += vcard('', tv0, '둘 다 ' + vn(brA) + '% — 1명당 ' + vn2(pA) + '만 원으로 같아요', '세율이 같으면 어느 쪽에 몰아도 효과는 같아요. 공제는 한 사람만 받을 수 있으니 결정세액 남는 쪽으로.', wy0);
+            } else {
+              var bHi = brA > brB ? 'A' : 'B', bLo = bHi === 'A' ? 'B' : 'A';
+              var pHi = Math.max(pA, pB), pLo = Math.min(pA, pB), pGap = Math.round((pHi - pLo) * 100) / 100;
+              h += vcard('is-win', tv0, bHi + '(' + vn(Math.max(brA, brB)) + '%) ' + vn2(pHi) + '만 <em>VS</em> ' + bLo + '(' + vn(Math.min(brA, brB)) + '%) ' + vn2(pLo) + '만', '→ 높은 쪽(' + bHi + ')에 몰면 1명당 <b>+' + vn2(pGap) + '만 원</b> 이득 (150만 × ' + vn(Math.max(brA, brB)) + '% vs × ' + vn(Math.min(brA, brB)) + '%)', wy0);
+            }
+          }
+
           /* 🏥 의료비 */
           var tv1 = '🏥 의료비 <small>· 총급여 3% 문턱 (일반 의료비 연 700만 한도)</small>';
+          var wy1 = '문턱(총급여 3%)을 더 빨리 넘는 낮은 쪽이 유리 · 단, 자녀 의료비는 자녀 기본공제자가 결제!';
           if (!hasAB) {
-            h += vcard('', tv1, 'A·B 총급여를 넣으면 문턱을 비교해요', '총급여 3%를 넘는 부분부터 세액공제 15% — 총급여가 낮은 쪽에 몰아주는 게 유리해요.');
+            h += vcard('', tv1, 'A·B 총급여를 넣으면 문턱을 비교해요', '총급여 3%를 넘는 부분부터 세액공제 15% — 총급여가 낮은 쪽에 몰아주는 게 유리해요.', wy1);
           } else {
             var lowIsA = A <= B;
             var lo = Math.min(A, B), hi = Math.max(A, B);
@@ -3432,50 +3470,86 @@
               var dHi = Math.min(700, Math.max(0, M - thrHi));
               var gv = Math.round((dLo - dHi) * 10) / 10;
               if (gv > 0.05) {
-                h += vcard('is-win', tv1 + ' · ' + vhead, '낮은 쪽(' + lowName + ' ' + vn(lo) + '만)에 몰면 <em>+' + vn(gv) + '만 원</em> 더 공제', '공제 ' + vn(dLo) + '만 vs ' + vn(dHi) + '만 → <b>세액공제 15% 기준 +' + vn(gv * 0.15) + '만 원 실환급</b> (지방세 포함 +' + vn(gv * 0.165) + '만)');
+                h += vcard('is-win', tv1 + ' · ' + vhead, '낮은 쪽(' + lowName + ' ' + vn(lo) + '만)에 몰면 <em>+' + vn(gv) + '만 원</em> 더 공제', '공제 ' + vn(dLo) + '만 vs ' + vn(dHi) + '만 → <b>세액공제 15% 기준 +' + vn2(gv * 0.15) + '만 원 실환급</b> (지방세 포함 +' + vn2(gv * 0.165) + '만)', wy1);
               } else if (dLo < 0.05) {
-                h += vcard('', tv1 + ' · ' + vhead, '지금 의료비(' + vn(M) + '만)로는 어느 쪽에 몰아도 공제 0', '낮은 쪽 문턱 ' + vn(thrLo) + '만 원을 넘어야 시작돼요. (배우자 의료비는 실제 낸 사람, 자녀 의료비는 자녀 기본공제 받는 사람이 결제)');
+                h += vcard('', tv1 + ' · ' + vhead, '지금 의료비(' + vn(M) + '만)로는 어느 쪽에 몰아도 공제 0', '낮은 쪽 문턱 ' + vn(thrLo) + '만 원을 넘어야 시작돼요. (배우자 의료비는 실제 낸 사람, 자녀 의료비는 자녀 기본공제 받는 사람이 결제)', wy1);
               } else {
-                h += vcard('', tv1 + ' · ' + vhead, '어느 쪽에 몰아도 공제 ' + vn(dLo) + '만 원으로 똑같아요', '일반 의료비 연 700만 한도에 둘 다 닿았어요. (한도 없는 장애인·중증 의료비는 따로 계산)');
+                h += vcard('', tv1 + ' · ' + vhead, '어느 쪽에 몰아도 공제 ' + vn(dLo) + '만 원으로 똑같아요', '일반 의료비 연 700만 한도에 둘 다 닿았어요. (한도 없는 장애인·중증 의료비는 따로 계산)', wy1);
               }
             } else {
-              h += vcard('', tv1 + ' · ' + vhead, '낮은 쪽(' + lowName + ' ' + vn(lo) + '만)에 몰아주세요', '의료비를 넣으면 몰아주기 이득을 계산해요. 문턱이 낮은 <b>' + lowName + ' 쪽</b>이 유리해요.');
+              h += vcard('', tv1 + ' · ' + vhead, '낮은 쪽(' + lowName + ' ' + vn(lo) + '만)에 몰아주세요', '의료비를 넣으면 몰아주기 이득을 계산해요. 문턱이 낮은 <b>' + lowName + ' 쪽</b>이 유리해요.', wy1);
+            }
+          }
+
+          /* 🏠 월세 세액공제 (신규) */
+          var tv2 = '🏠 월세 세액공제 <small>· 총급여 8,000만 기준 (연 1,000만 한도)</small>';
+          var wy2 = '한쪽이 8,000만 초과면 낮은 쪽 명의로 계약·전입해야 세액공제!';
+          if (!hasAB) {
+            h += vcard('', tv2, 'A·B 총급여를 넣으면 월세 자격을 비교해요', '총급여 5,500만↓ 17% · 5,500~8,000만 15% · 8,000만↑ 탈락 → 현금영수증 30% 소득공제로!', wy2);
+          } else {
+            var wA = vRentRate(A), wB = vRentRate(B);
+            var wAm = 1000 * wA / 100, wBm = 1000 * wB / 100;
+            if (wA === wB) {
+              if (wA === 0) {
+                h += vcard('', tv2, '둘 다 8,000만↑ — 월세 세액공제 <em>탈락</em>', '세액공제 0원. 무주택이면 <b>현금영수증 30% 소득공제</b>로 돌리세요 (카드 문턱 25%를 넘겨야 효과 · 세율 높은 쪽이 유리).', wy2);
+              } else {
+                h += vcard('is-win', tv2, '둘 다 ' + wA + '% — 어느 쪽이든 ' + vn(wAm) + '만 원', '월세 1,000만 원 한도 × ' + wA + '% = ' + vn(wAm) + '만(지방세 포함 ' + vn(wAm * 1.1) + '만). 결정세액이 남는 쪽 명의가 안전해요.', wy2);
+              }
+            } else if (wA === 0 || wB === 0) {
+              var wElig = wA === 0 ? 'B' : 'A', wOver = wElig === 'A' ? 'B' : 'A';
+              var wEr = wElig === 'A' ? wA : wB, wEm = 1000 * wEr / 100;
+              var wOr = vBracket(wOver === 'A' ? A : B);
+              var wCash = Math.round(300 * wOr) / 100;
+              h += vcard('is-win', tv2, wElig + ' ' + wEr + '% ' + vn(wEm) + '만 <em>VS</em> ' + wOver + ' 8,000만↑ 탈락', '→ ' + wOver + '는 총급여 8,000만 초과로 탈락! 무주택 세대주면 <b>' + wElig + ' 명의로 계약·전입</b> → 월세 1,000만 한도 × ' + wEr + '% = 최대 ' + vn(wEm) + '만 원(지방세 포함 ' + vn(wEm * 1.1) + '만). ' + wOver + ' 몫은 현금영수증 30% 소득공제(' + vn(wOr) + '% 구간이면 한도까지 최대 ' + vn2(wCash) + '만)로.', wy2);
+            } else {
+              var wHi = wA > wB ? 'A' : 'B', wLo = wHi === 'A' ? 'B' : 'A';
+              var wHr = Math.max(wA, wB), wLr = Math.min(wA, wB);
+              h += vcard('is-win', tv2, wHi + ' ' + wHr + '% ' + vn(1000 * wHr / 100) + '만 <em>VS</em> ' + wLo + ' ' + wLr + '% ' + vn(1000 * wLr / 100) + '만', '→ 낮은 쪽(' + wHi + ') 명의로 계약·전입하면 <b>+' + vn(1000 * (wHr - wLr) / 100) + '만 원</b> 유리 (월세 1,000만 한도 · 지방세 포함 ' + vn(11 * wHr) + ' vs ' + vn(11 * wLr) + '만)', wy2);
             }
           }
 
           /* 👶 자녀세액공제 */
-          var tv2 = '👶 자녀세액공제 <small>· 2026년 귀속 (9세 이상)</small>';
+          var tv3 = '👶 자녀세액공제 <small>· 2026년 귀속 (9세 이상)</small>';
+          var wy3 = '한쪽으로 몰아야 누진 보너스(+5/+15만 원) 챙김!';
           if (vkids === 0) {
-            h += vcard('', tv2, '자녀 0명 — 해당 없음', '1명 25만 · 2명 55만 · 3명 이상 55만+1명당 40만 원. 기본공제·교육비는 세율 높은 쪽에 몰아주세요.');
+            h += vcard('', tv3, '자녀 0명 — 해당 없음', '1명 25만 · 2명 55만 · 3명 이상 55만+1명당 40만 원. 기본공제·교육비는 세율 높은 쪽에 몰아주세요.', wy3);
           } else if (vkids === 1) {
-            h += vcard('', tv2, '1명 25만 원 — 어느 쪽이든 동일', '쪼개도 1명이라 그대로 25만 원. 기본공제·교육비·자녀 카드는 세율 높은 쪽에.');
+            h += vcard('', tv3, '1명 25만 원 — 어느 쪽이든 동일', '쪼개도 1명이라 그대로 25만 원. 기본공제·교육비·자녀 카드는 세율 높은 쪽에.', wy3);
           } else if (vkids === 2) {
-            h += vcard('is-win', tv2, '한쪽 55만 <em>VS</em> 1명씩 50만', '→ 한쪽에 모으면 <b>+5만 원 이득!</b> (25+25=50 < 55)');
+            h += vcard('is-win', tv3, '한쪽 55만 <em>VS</em> 1명씩 50만', '→ 한쪽에 모으면 <b>+5만 원 이득!</b> (25+25=50 < 55)', wy3);
           } else {
-            h += vcard('is-win', tv2, '한쪽 95만 <em>VS</em> 2+1 쪼개기 80만', '→ 3명 다 한쪽에 모으면 <b>+15만 원 이득!</b> (55+25=80 < 95)');
+            h += vcard('is-win', tv3, '한쪽 95만 <em>VS</em> 2+1 쪼개기 80만', '→ 3명 다 한쪽에 모으면 <b>+15만 원 이득!</b> (55+25=80 < 95)', wy3);
           }
 
           /* 🏦 연금저축·IRP */
-          var tv3 = '🏦 연금저축·IRP <small>· 900만 원 세액공제 환급률</small>';
+          var tv4 = '🏦 연금저축·IRP <small>· 900만 원 세액공제 환급률</small>';
+          var wy4 = '낮은 쪽 결정세액 남는 만큼 먼저 채우고 남으면 높은 쪽!';
           if (!hasAB) {
-            h += vcard('', tv3, 'A·B 총급여를 넣으면 16.5% vs 13.2%를 비교해요', '총급여 5,500만 원 이하 16.5% · 초과 13.2%.');
+            h += vcard('', tv4, 'A·B 총급여를 넣으면 16.5% vs 13.2%를 비교해요', '총급여 5,500만 원 이하 16.5% · 초과 13.2%.', wy4);
           } else {
             var rA = A <= 5500 ? 16.5 : 13.2, rB = B <= 5500 ? 16.5 : 13.2;
             if (rA !== rB) {
               var lowR = rA === 16.5 ? 'A' : 'B';
-              h += vcard('is-win', tv3, '16.5% 쪽(' + lowR + ') 148.5만 <em>VS</em> 118.8만', '→ 5,500만 원 이하 쪽에 900만 원 넣으면 <b>+29.7만 원 이득!</b> 단 55세까지 묶임·해지 시 16.5% 주의');
+              h += vcard('is-win', tv4, '16.5% 쪽(' + lowR + ') 148.5만 <em>VS</em> 118.8만', '→ 5,500만 원 이하 쪽에 900만 원 넣으면 <b>+29.7만 원 이득!</b> 단 55세까지 묶임·해지 시 16.5% 주의', wy4);
             } else {
-              h += vcard('', tv3, '둘 다 ' + rA + '% 구간 — 환급률은 같아요', '결정세액이 남는 쪽에 넣어야 공제가 안 잘려요. (900만 원 → ' + (rA === 16.5 ? '148.5만' : '118.8만') + ' 원)');
+              h += vcard('', tv4, '둘 다 ' + rA + '% 구간 — 환급률은 같아요', '결정세액이 남는 쪽에 넣어야 공제가 안 잘려요. (900만 원 → ' + (rA === 16.5 ? '148.5만' : '118.8만') + ' 원)', wy4);
             }
           }
 
           /* 💳 카드 문턱 */
-          var tv4 = '💳 카드 문턱 <small>· 총급여 25%</small>';
+          var tv5 = '💳 카드 문턱 <small>· 총급여 25%</small>';
+          var wy5 = '적게 쓰면 문턱 낮은 쪽, 아주 많이 쓰면 세율 높은 쪽(예: 38.5%)이 유리!';
           if (!hasAB) {
-            h += vcard('', tv4, 'A·B 총급여를 넣으면 25% 문턱을 비교해요', '문턱을 넘어야 소득공제가 시작돼요.');
+            h += vcard('', tv5, 'A·B 총급여를 넣으면 25% 문턱을 비교해요', '문턱을 넘어야 소득공제가 시작돼요.', wy5);
           } else {
             var lowK = A <= B ? 'A' : 'B';
-            h += vcard('', tv4, 'A 문턱 ' + vn(A * 0.25) + '만 <em>VS</em> B 문턱 ' + vn(B * 0.25) + '만', '낮은 쪽(<b>' + lowK + '</b>) 카드로 먼저 문턱을 넘기고, 기본한도(자녀 수 가산)를 채웠으면 다른 쪽 카드로!');
+            var kA = vBracket(A), kB = vBracket(B);
+            var limA = A > 7000 ? 450 : 600, limB = B > 7000 ? 450 : 600;
+            var ksA = Math.round(limA * kA) / 100, ksB = Math.round(limB * kB) / 100;
+            var kTail = kA === kB
+              ? '아주 많이 쓰면 한도(기본+추가)까지 같은 세율이라 차이 없어요.'
+              : '한도(기본+추가)까지 다 채우면 A ' + vn(ksA) + '만 vs B ' + vn(ksB) + '만 → 많이 쓸수록 높은 쪽(' + (kA > kB ? 'A ' : 'B ') + vn(Math.max(kA, kB)) + '%)이 유리!';
+            h += vcard('', tv5, 'A 문턱 ' + vn(A * 0.25) + '만 <em>VS</em> B 문턱 ' + vn(B * 0.25) + '만', '낮은 쪽(<b>' + lowK + '</b>) 카드로 먼저 문턱을 넘기고, 기본한도(자녀 수 가산)를 채웠으면 다른 쪽 카드로! ' + kTail, wy5);
           }
 
           vout.innerHTML = h;
@@ -3494,30 +3568,30 @@
         if (aEl) aEl.addEventListener('input', vdraw);
         if (bEl) bEl.addEventListener('input', vdraw);
         if (mEl) mEl.addEventListener('input', vdraw);
-        var vex = document.getElementById('yeVsEx');
-        if (vex) vex.addEventListener('click', function () {
-          if (aEl) aEl.value = '8000';
-          if (bEl) bEl.value = '4000';
-          if (mEl) mEl.value = '500';
-          vkids = 2;
+        function vsetKids(k) {
+          vkids = k;
           for (var vkx = 0; vkx < kbtns.length; vkx++) {
-            var vonx = kbtns[vkx].getAttribute('data-vkids') === '2';
+            var vonx = kbtns[vkx].getAttribute('data-vkids') === String(k);
             kbtns[vkx].classList.toggle('is-active', vonx);
             kbtns[vkx].setAttribute('aria-pressed', vonx ? 'true' : 'false');
           }
-          vdraw();
-        });
+        }
+        var vexs = Array.prototype.slice.call(document.querySelectorAll('#yeVs .yv-ex'));
+        for (var vei = 0; vei < vexs.length; vei++) {
+          vexs[vei].addEventListener('click', function () {
+            if (aEl) aEl.value = this.getAttribute('data-vsa') || '';
+            if (bEl) bEl.value = this.getAttribute('data-vsb') || '';
+            if (mEl) mEl.value = this.getAttribute('data-vsm') || '';
+            vsetKids(Number(this.getAttribute('data-vsk')) || 0);
+            vdraw();
+          });
+        }
         var vrs = document.getElementById('yeVsReset');
         if (vrs) vrs.addEventListener('click', function () {
           if (aEl) aEl.value = '';
           if (bEl) bEl.value = '';
           if (mEl) mEl.value = '';
-          vkids = 0;
-          for (var vkz = 0; vkz < kbtns.length; vkz++) {
-            var vonz = kbtns[vkz].getAttribute('data-vkids') === '0';
-            kbtns[vkz].classList.toggle('is-active', vonz);
-            kbtns[vkz].setAttribute('aria-pressed', vonz ? 'true' : 'false');
-          }
+          vsetKids(0);
           vdraw();
         });
         vdraw();
