@@ -70,6 +70,22 @@
       letter-spacing: -0.01em;
     }
     .mk-updated b { color: var(--ink-soft); font-weight: 800; }
+    /* 🌸 꽃 시세 — 갱신 주기 배지 (매주 일요일 갱신) */
+    .mk-fl-cycle {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 1px 7px;
+      border: 1px solid #F3B4CD;
+      border-radius: 999px;
+      background: #FDF0F5;
+      color: #A8245C;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
 
     /* 소매가 / 도매가 / 🐟 활어시세 — 1줄 3칸 큰 알약 전환 토글 */
     .mk-toggle {
@@ -844,6 +860,7 @@
       .mk-fly-intro { font-size: 0.62rem; letter-spacing: -0.02em; }
       .mk-fly-name { font-size: 0.8rem; }
       .mk-fly-link { min-height: 54px; padding: 7px 3px 6px; gap: 1px; }
+      .mk-fl-cycle { font-size: 0.64rem; padding: 1px 5px; }
       .mk-fl-chip { font-size: 0.76rem; }
       .mk-fl-chip b { font-size: 0.84em; }
       .mk-hint { font-size: 0.66rem; padding: 4px 8px; }
@@ -1188,9 +1205,9 @@
           }
         } else if (isFl()) {
           if (FL.updatedAt) {
-            updateEl.innerHTML = '기준일 <b>' + esc(FL.updatedAt) + ' (' + esc(weekdayKo(FL.updatedAt)) + ')</b> · 공판장·부류별 최근 경매일 · aT 화훼유통정보시스템';
+            updateEl.innerHTML = '기준일 <b>' + esc(FL.updatedAt) + ' (' + esc(weekdayKo(FL.updatedAt)) + ')</b><span class="mk-fl-cycle">매주 일요일 갱신</span> · 공판장·부류별 최근 경매일 · aT 화훼유통정보시스템';
           } else {
-            updateEl.textContent = '기준일 불러오는 중… · aT 화훼유통정보시스템';
+            updateEl.innerHTML = '기준일 불러오는 중…<span class="mk-fl-cycle">매주 일요일 갱신</span> · aT 화훼유통정보시스템';
           }
         } else if (state.cat === 'meat' && LV.updatedAt) {
           updateEl.innerHTML = '기준일 <b>' + esc(LV.updatedAt) + ' (' + esc(weekdayKo(LV.updatedAt)) + ')</b> · 축산물품질평가원';
