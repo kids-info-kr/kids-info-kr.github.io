@@ -3188,7 +3188,7 @@
        · 검색어가 비급여 항목과 무관하면(소아과·약국·천안 등) 기존 병원·약국
          목록을 그대로 보여 준다.
        ====================================================================== */
-    var HIRA_VER = '20261230hi1';
+    var HIRA_VER = '20270101hi1';
     /* 지역 id → hira_index.js 의 시·도 id (2026-12-30 부터 전남·광주를 나눠 17개 시·도) */
     var NONPAY_SIDO_BY_REGION = {
       seoul: 'seoul', busan: 'busan', daegu: 'daegu', incheon: 'incheon', daejeon: 'daejeon', ulsan: 'ulsan',

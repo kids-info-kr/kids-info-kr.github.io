@@ -4,7 +4,7 @@
 
 원본: tmp-work/npay-hira/raw/<id>.json
   (심평원 비급여 진료비용 공개 웹 selectNpayDamtPubList.do · 수집기 tmp-work/npay-hira/collect_npay.py)
-  전국 381,757행 · 기관 70,383곳 · 의원급 포함 · pubYm=202608 · adtFrDd=20260903(대부분)
+  전국 381,346행(0원 773 제외 380,573행) · 기관 70,312곳 · 의원급 포함 · pubYm=202608 · adtFrDd=20260903(대부분) — 2027-01-01 재수집
 
 출력: assets/data/nonpay/
   hira_index.js          — 항목 카탈로그(25개)·시·도(17개)·종별·시군구·세부코드·전국 통계 (≈10KB gz)
@@ -30,7 +30,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-BUILD_VER = "2026-12-29"
+BUILD_VER = "2027-01-01"
 
 # ── 25개 핵심 항목 (id · 묶음 g · 항목명 n · 검색 보조 키워드 q) ────────────────
 # 세부 코드(npayDtlDivCd)는 원본에서 읽는다(심평원이 코드를 바꾸는 경우가 있어 하드코딩하지 않음).
