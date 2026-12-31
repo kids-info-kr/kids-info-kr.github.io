@@ -170,6 +170,13 @@
     }
     .mn-subtab:active { transform: translateY(1px); }
     .mn-subtabs.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* 📊 연말정산 4칸 탭 — 🎯 전략·계산기 | 🏦 절세통장 | 👫 맞벌이 | 📅 일정·체크 (360·320px 1줄 고정) */
+    .mn-subtabs.ye-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+    .ye-tabs .mn-subtab {
+      padding: 5px 0;
+      font-size: clamp(0.62rem, 2.95vw, 0.76rem);
+      letter-spacing: -0.055em;
+    }
 
     /* ⚠️ 신청 전 필수 체크 3줄 · 자동차보험 주의 4줄 공용 */
     .cd-checks {
@@ -1712,288 +1719,304 @@
         </div>
 
         <div id="tsub-yearend" role="tabpanel" aria-labelledby="tsubtab-yearend">
+          <div class="mn-subtabs ye-tabs" role="tablist" aria-label="연말정산 항목 선택">
+            <button type="button" class="mn-subtab is-active" role="tab" id="yetab-calc" aria-selected="true" aria-controls="yepane-calc" data-yetab="calc">🎯 전략·계산기</button>
+            <button type="button" class="mn-subtab" role="tab" id="yetab-acct" aria-selected="false" aria-controls="yepane-acct" data-yetab="acct" tabindex="-1">🏦 절세통장</button>
+            <button type="button" class="mn-subtab" role="tab" id="yetab-dual" aria-selected="false" aria-controls="yepane-dual" data-yetab="dual" tabindex="-1">👫 맞벌이</button>
+            <button type="button" class="mn-subtab" role="tab" id="yetab-plan" aria-selected="false" aria-controls="yepane-plan" data-yetab="plan" tabindex="-1">📅 일정·체크</button>
+          </div>
+
           <p class="ye-head" id="yeHead">📌 <b>2026년 귀속</b> · 2027년 1~2월 회사 제출 · 간소화 2027-01-15 개통</p>
 
-          <section class="ye-box" id="yeCalc" aria-labelledby="yeCalcH">
-            <h2 class="ye-h" id="yeCalcH">🧮 신용·체크카드 황금비율 계산기</h2>
-            <p class="ye-sub">브라우저 안에서만 계산 · 입력값은 어디에도 전송되지 않아요</p>
-            <div class="ye-form">
-              <label class="ye-f ye-f-gross"><span>총급여 <small>(만 원)</small></span><input id="yeGross" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 6800" autocomplete="off"></label>
-              <div class="ye-f ye-f-kids">
-                <span>자녀 수 <small>(기본공제)</small></span>
-                <div class="ye-kids" id="yeKids" role="group" aria-label="자녀 수">
-                  <button type="button" class="ye-kid is-active" data-kids="0" aria-pressed="true">0</button>
-                  <button type="button" class="ye-kid" data-kids="1" aria-pressed="false">1</button>
-                  <button type="button" class="ye-kid" data-kids="2" aria-pressed="false">2+</button>
+          <div class="ye-pane" id="yepane-calc" role="tabpanel" aria-labelledby="yetab-calc" data-yepane="calc">
+              <div class="ys-box" id="yeSalary">
+                <p class="ys-h">🎯 연봉별 절세 우선순위 <small>칩을 누르면 1순위부터 바로</small></p>
+                <div class="ys-chips" id="yeSalaryChips" role="group" aria-label="총급여 구간">
+                  <button type="button" class="ys-chip" data-sal="3500" aria-pressed="false">~3,500만</button>
+                  <button type="button" class="ys-chip is-on" data-sal="5500" aria-pressed="true">~5,500만</button>
+                  <button type="button" class="ys-chip" data-sal="8000" aria-pressed="false">~8,000만</button>
+                  <button type="button" class="ys-chip" data-sal="10000" aria-pressed="false">1억 원+</button>
+                  <button type="button" class="ys-chip" data-sal="13000" aria-pressed="false">1.3억+</button>
                 </div>
+                <div class="ys-out" id="yeSalaryOut" aria-live="polite"></div>
               </div>
-              <label class="ye-f"><span>신용카드</span><input id="yeCredit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
-              <label class="ye-f"><span>체크·현금영수증</span><input id="yeDebit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
-              <label class="ye-f"><span>전통시장</span><input id="yeTrad" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
-              <label class="ye-f"><span>대중교통</span><input id="yeTransit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
-              <label class="ye-f"><span>문화·체육</span><input id="yeCulture" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
-            </div>
-            <p class="ye-formnote">전통시장·대중교통·문화·체육은 결제수단과 상관없이 <b>사용처 기준</b>으로 나눠 적어요. 문화·체육 30%는 총급여 7천 이하만.</p>
-            <div class="ye-out" id="yeOut" aria-live="polite"></div>
-            <div class="ye-kind" id="yeKind">
-              <p class="ye-kind-l1">💡 <b>소득공제 ≠ 통장에 꽂히는 돈</b> — 신용카드·인적공제는 <b>과세표준(연봉 기준)을 낮추는 소득공제</b>, 연금저축·IRP·월세·의료비·교육비·자녀세액·기부금은 <b>세금에서 바로 빼는 세액공제</b>예요.</p>
-              <div class="ye-kind-row">
-                <span class="ye-kind-lb">내 과표 구간</span>
-                <div class="ye-kind-chips" id="yeKindChips" role="group" aria-label="과세표준 구간별 세율">
-                  <button type="button" class="ye-kind-chip" data-krate="6.6" aria-pressed="false">6.6%</button>
-                  <button type="button" class="ye-kind-chip is-on" data-krate="16.5" aria-pressed="true">16.5%</button>
-                  <button type="button" class="ye-kind-chip" data-krate="26.4" aria-pressed="false">26.4%</button>
-                  <button type="button" class="ye-kind-chip" data-krate="38.5" aria-pressed="false">38.5%</button>
-                </div>
-              </div>
-              <p class="ye-kind-out" id="yeKindOut">과표 1,400~5,000만(16.5%) · 예: 소득공제 300만 원 → <b>약 49.5만 원</b> 절세 (소득공제액 × 내 세율)</p>
-              <div class="ye-kind-vs" id="yeKindVs">
-                <p class="ye-kind-vh">⚖️ 세율 경계선 VS 비교 <small>과표 5,200만 원 예시 · 세율은 국세 기준, 지방세 10% 포함 병기</small></p>
-                <p class="ye-kind-vp">“과표 5,001만 원이면 5,001만 원 <b>전체</b>에 24%?” <b>아니에요!</b> 5,000만 원을 넘은 <b>1만 원에만</b> 24%를 매겨요.</p>
-                <div class="ye-kvs-w">
-                  <table class="ye-kvs-t">
-                    <colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>
-                    <thead><tr><th scope="col">과세표준</th><th scope="col">국세</th><th scope="col">지방세 포함</th></tr></thead>
-                    <tbody>
-                      <tr><th scope="row">공제 전 5,200만</th><td>672만</td><td>739.2만</td></tr>
-                      <tr class="is-win"><th scope="row">200만 공제 → 5,000만</th><td>624만</td><td>686.4만</td></tr>
-                      <tr class="is-diff"><th scope="row">→ 200만 공제 절세</th><td>48만</td><td>52.8만</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p class="ye-kind-vp2">5,200만 = 1,400만까지 6%(84만) + 3,600만 15%(540만) + 넘은 200만 24%(48만). 200만 원을 깎으면 <b>맨 위 24% 구간 200만 원이 통째로</b> 사라져요.</p>
-                <div class="ye-kvs-row"><span class="ye-kvs-tag">VS</span><span class="ye-kvs-txt">같은 200만 원을 <b>4,800만 → 4,600만</b>에서 공제하면 15% 구간이라 <b>국세 30만 · 지방세 포함 33만 원</b>만 절세</span></div>
-                <p class="ye-kvs-out">→ 경계선 <b>위</b>에서 깎을수록(24%→15%) 같은 공제액도 절세 효율이 약 <b>1.6배</b>!</p>
-              </div>
-              <div class="ye-kind-calc" id="yeKindCalc">
-                <p class="ye-kind-vh">⚖️ 소득공제 → 실환급 계산기 <small>2026년 귀속 누진세율 · 지방세 포함</small></p>
-                <div class="ye-kind-cform">
-                  <label class="ye-kind-f"><span>내 과세표준 <small>(만 원)</small></span><input id="yeKindBase" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 5200" autocomplete="off"></label>
-                  <label class="ye-kind-f"><span>소득공제액 <small>(만 원)</small></span><input id="yeKindDed" type="number" inputmode="numeric" min="0" step="10" value="300" autocomplete="off"></label>
-                </div>
-                <p class="ye-kind-vp2">과세표준 = 총급여 − 근로소득공제 − 인적공제 − 연금저축 등 소득공제 (신용카드·인적공제 모두 여기서 깎여요)</p>
-                <div class="ye-kind-cbtns">
-                  <button type="button" class="ye-kind-ex" id="yeKindEx">5,200 / 300만 넣어보기</button>
-                </div>
-                <div class="ye-kind-cout" id="yeKindCout" aria-live="polite"></div>
-              </div>
-            </div>
-            <div class="ye-cbtns">
-              <button type="button" class="ye-ex" id="yeExample">국세청 사례 넣어 보기 (총급여 6,800만)</button>
-              <button type="button" class="ye-reset" id="yeReset">지우기</button>
-            </div>
-            <details class="ye-det" id="yeCalcDet">
-              <summary>계산 산식·제외 대상 보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
-              <div class="ye-detbody" id="yeCalcDetBody"></div>
-            </details>
-          </section>
 
-          <section class="ye-box" id="yeTime" aria-labelledby="yeTimeH">
-            <h2 class="ye-h" id="yeTimeH">📅 2026년 귀속 일정</h2>
-            <p class="ye-mini" id="yeTimeMini"></p>
-            <div id="yeNextCard"></div>
-            <ol class="ye-tl" id="yeTl"></ol>
-            <details class="ye-det ye-tl-full" id="yeTimeAll">
-              <summary id="yeTimeAllSum">전체 일정 더보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
-              <ol class="ye-tl" id="yeTlAll"></ol>
-            </details>
-          </section>
-
-          <section class="ye-box" id="yeCheck" aria-labelledby="yeCheckH">
-            <div class="ye-checkhead">
-              <h2 class="ye-h" id="yeCheckH">📋 간소화 누락 체크리스트</h2>
-              <span class="ye-prog" id="yeCheckProg">0/16 챙김</span>
-            </div>
-            <p class="ye-mini">간소화에 자동으로 안 뜼는 항목 위주 · 체크하면 이 기기에만 저장돼요</p>
-            <div class="cd-chips is-two" id="yeCheckChips" role="group" aria-label="체크리스트 필터"></div>
-            <div class="ye-cklist" id="yeCheckList"></div>
-            <p class="ye-ckempty" id="yeCheckEmpty" hidden>안 챙긴 항목이 없어요! 🎉</p>
-          </section>
-
-          <section class="ye-box" id="yeChanges" aria-labelledby="yeChangesH">
-            <h2 class="ye-h" id="yeChangesH">✨ 2026년 귀속 달라진 점</h2>
-            <p class="ye-mini">2027년 1~2월 정산에 적용 · 국세청 개정세법 요약과 대조</p>
-            <div class="ye-chlist" id="yeChangesList"></div>
-            <details class="ye-2027" id="yeNext2027">
-              <summary>⚠️ 2027년 귀속부터 바뀌는 점 (올해 정산 X!) <b id="yeNext2027N"></b><span class="cd-caret" aria-hidden="true">▾</span></summary>
-              <p class="ye-2027warn" id="ye2027Warn"></p>
-              <div class="ye-27list" id="ye2027List"></div>
-            </details>
-          </section>
-
-          <section class="ye-box" id="yeDual" aria-labelledby="yeDualH">
-            <h2 class="ye-h" id="yeDualH">👫 맞벌이 몰아주기 1표</h2>
-            <p class="ye-mini">8항목 · 누구 쪽으로 몰아줄지 (누르면 이유)</p>
-            <div class="yv-box" id="yeVs">
-              <p class="yv-h">⚖️ 맞벌이 몰아주기 VS 계산기 <small>2026년 귀속 기준 · 6항목 비교</small></p>
-              <div class="yv-form">
-                <label class="yv-f"><span>A 총급여 <small>(만 원)</small></span><input id="yeVsA" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 8000" autocomplete="off"></label>
-                <label class="yv-f"><span>B 총급여 <small>(만 원)</small></span><input id="yeVsB" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 4000" autocomplete="off"></label>
-                <label class="yv-f"><span>부부 합산 의료비 <small>(만 원)</small></span><input id="yeVsMed" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 500" autocomplete="off"></label>
-                <div class="yv-f">
-                  <span>자녀 수 <small>(9세 이상)</small></span>
-                  <div class="yv-kids" id="yeVsKids" role="group" aria-label="자녀 수">
-                    <button type="button" class="yv-kid is-active" data-vkids="0" aria-pressed="true">0</button>
-                    <button type="button" class="yv-kid" data-vkids="1" aria-pressed="false">1</button>
-                    <button type="button" class="yv-kid" data-vkids="2" aria-pressed="false">2</button>
-                    <button type="button" class="yv-kid" data-vkids="3" aria-pressed="false">3+</button>
+            <section class="ye-box" id="yeCalc" aria-labelledby="yeCalcH">
+              <h2 class="ye-h" id="yeCalcH">🧮 신용·체크카드 황금비율 계산기</h2>
+              <p class="ye-sub">브라우저 안에서만 계산 · 입력값은 어디에도 전송되지 않아요</p>
+              <div class="ye-form">
+                <label class="ye-f ye-f-gross"><span>총급여 <small>(만 원)</small></span><input id="yeGross" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 6800" autocomplete="off"></label>
+                <div class="ye-f ye-f-kids">
+                  <span>자녀 수 <small>(기본공제)</small></span>
+                  <div class="ye-kids" id="yeKids" role="group" aria-label="자녀 수">
+                    <button type="button" class="ye-kid is-active" data-kids="0" aria-pressed="true">0</button>
+                    <button type="button" class="ye-kid" data-kids="1" aria-pressed="false">1</button>
+                    <button type="button" class="ye-kid" data-kids="2" aria-pressed="false">2+</button>
                   </div>
                 </div>
+                <label class="ye-f"><span>신용카드</span><input id="yeCredit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+                <label class="ye-f"><span>체크·현금영수증</span><input id="yeDebit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+                <label class="ye-f"><span>전통시장</span><input id="yeTrad" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+                <label class="ye-f"><span>대중교통</span><input id="yeTransit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+                <label class="ye-f"><span>문화·체육</span><input id="yeCulture" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
               </div>
-              <div class="yv-btns">
-                <button type="button" class="yv-ex" id="yeVsEx" data-vsa="8000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 8,000 / 4,000</button>
-                <button type="button" class="yv-ex" id="yeVsEx2" data-vsa="13000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 1.3억 / 4천</button>
-                <button type="button" class="yv-reset" id="yeVsReset">지우기</button>
-              </div>
-              <div class="yv-out" id="yeVsOut" aria-live="polite"></div>
-              <p class="yv-note">결정세액이 부족하면 공제액이 잘릴 수 있어요 · 최종 확정은 홈택스 ‘맞벌이 근로자 절세안내’에서! 세율은 총급여 − 근로소득공제 − 본인 기본공제 150만 − 4대보험료 어림(10%)으로 구한 어림 과표 기준이에요.</p>
-            </div>
-            <div class="ye-dual" id="yeDualList"></div>
-          </section>
-
-          <section class="ye-box" id="yeAcct" aria-labelledby="yeAcctH">
-            <h2 class="ye-h" id="yeAcctH">🏦 3대 절세 통장 1장 요약</h2>
-            <p class="ye-mini">연금저축 · IRP · ISA — 넣는 돈과 환급·비과세 비교</p>
-            <div class="ye-accts">
-              <article class="ye-acct">
-                <div class="ye-acct-h"><b>연금저축</b><span>노후 + 연말정산 환급</span></div>
-                <ul>
-                  <li><b>세액공제</b> 연 600만 원까지 (총 납입은 1,800만 원 가능)</li>
-                  <li><b>투자</b> 주식형 ETF 등 100% 자유롭게 투자</li>
-                  <li><b>주의</b> 만 55세 전 중도해지하면 세금 16.5%</li>
-                </ul>
-              </article>
-              <article class="ye-acct">
-                <div class="ye-acct-h"><b>IRP</b><span>개인형 퇴직연금</span></div>
-                <ul>
-                  <li><b>세액공제</b> 연금저축과 합쳐 연 900만 원 (예: 연금저축 600 + IRP 300)</li>
-                  <li><b>환급</b> 900만 원 꽉 채우면 총급여 5,500만 이하 약 148.5만 원 / 조과 약 118.8만 원</li>
-                  <li><b>제약</b> 위험자산 70% 제한(안전자산 30% 의무) · 퇴직금도 여기로 · 중도인출 거의 불가</li>
-                </ul>
-              </article>
-              <article class="ye-acct">
-                <div class="ye-acct-h"><b>ISA</b><span>만능 절세 통장 · 3년 이상</span></div>
-                <ul>
-                  <li><b>한도</b> 연 2,000만 원(총 1억 원) · 3년 이상 유지하면 해지 자유</li>
-                  <li><b>혜택</b> 순수익 200만 원(서민형 400만 원)까지 비과세 · 조과분도 9.9%(일반 계좌 15.4%)</li>
-                  <li><b>꽁팁</b> 연말정산 환급은 없음 — 만기 후 60일 이내 연금저축·IRP로 이체할 때만 이체액 10%(최대 300만 원) 추가 세액공제</li>
-                </ul>
-              </article>
-            </div>
-            <p class="ye-acct-sum">💡 <b>목돈 꺼내 쓸 일 있으면 ISA</b> · <b>연말정산 환급이면 연금저축 600 + IRP 300 = 900만 원</b></p>
-            <p class="ye-lock">🔒 <b>연금저축·IRP는 55세까지 묶이는 돈!</b> 중도 해지하면 세액공제 받은 원금+운용수익에 <b>16.5% 환수</b>. <b>총급여 5,500만 초과자는 13.2%만 돌려받고 해지 땐 16.5%</b> → <strong>−3.3%p 생손해!</strong> 900만 원 넣었다 해지하면 118.8만 원 받았는데 148.5만 원+수익 16.5%를 토해냄 = <strong>−29.7만 원+α 손해!</strong></p>
-            <details class="yea-more" id="yeAcctMore">
-              <summary>📖 자세히 보기 <small>연봉별 환급액 · 해지 손익 · 넣는 순서 · 55세 세금</small><span class="cd-caret" aria-hidden="true">▾</span></summary>
-              <div class="yea-body">
-
-                <div class="yea-lock">🔒 <b>55세까지 묶이는 돈!</b> 연금저축·IRP는 세액공제 받은 원금+운용수익을 55세 전에 해지하면 <b>16.5% 환수</b>. <b>총급여 5,500만 초과자는 13.2%만 돌려받고 중도 해지하면 16.5%</b>를 떼여 <strong>−3.3%p 생손해!</strong> 예: 900만 원 넣고 해지 → 118.8만 원 받았는데 해지 세금 148.5만 원+수익 16.5% 토해냄 = <strong>−29.7만 원+α 손해!</strong></div>
-
-                <h3 class="yea-h">💰 연봉(총급여)별 실제 내 통장 환급액</h3>
-                <p class="yea-p">세액공제는 <b>낸 세금에서 빼 주는 것</b>이라, 아래 표가 <b>내 통장에 돌려받는 최대 금액</b>이에요.</p>
-                <div class="yea-tw">
-                  <table class="yea-t">
-                    <colgroup><col class="c-l"><col class="c-r"><col class="c-r"></colgroup>
-                    <thead>
-                      <tr><th scope="col">연간 납입액</th><th scope="col">총급여 5,500만 이하<b>16.5%</b></th><th scope="col">총급여 5,500만 초과<b>13.2%</b></th></tr>
-                    </thead>
-                    <tbody>
-                      <tr><th scope="row">연 300만 원</th><td class="is-hot">49.5만 원</td><td>39.6만 원</td></tr>
-                      <tr><th scope="row">연 600만 원<small>연금저축 한도</small></th><td class="is-hot">99만 원</td><td>79.2만 원</td></tr>
-                      <tr><th scope="row">연 900만 원<small>연금저축+IRP 합산</small></th><td class="is-hot">148.5만 원</td><td>118.8만 원</td></tr>
-                      <tr class="is-top"><th scope="row">900만 + ISA 3,000만 이체<small>추가 300만 원 공제</small></th><td class="is-hot">198만 원</td><td>158.4만 원</td></tr>
-                    </tbody>
-                  </table>
+              <p class="ye-formnote">전통시장·대중교통·문화·체육은 결제수단과 상관없이 <b>사용처 기준</b>으로 나눠 적어요. 문화·체육 30%는 총급여 7천 이하만.</p>
+              <div class="ye-out" id="yeOut" aria-live="polite"></div>
+              <div class="ye-kind" id="yeKind">
+                <p class="ye-kind-l1">💡 <b>소득공제 ≠ 통장에 꽂히는 돈</b> — 신용카드·인적공제는 <b>과세표준(연봉 기준)을 낮추는 소득공제</b>, 연금저축·IRP·월세·의료비·교육비·자녀세액·기부금은 <b>세금에서 바로 빼는 세액공제</b>예요.</p>
+                <div class="ye-kind-row">
+                  <span class="ye-kind-lb">내 과표 구간</span>
+                  <div class="ye-kind-chips" id="yeKindChips" role="group" aria-label="과세표준 구간별 세율">
+                    <button type="button" class="ye-kind-chip" data-krate="6.6" aria-pressed="false">6.6%</button>
+                    <button type="button" class="ye-kind-chip is-on" data-krate="16.5" aria-pressed="true">16.5%</button>
+                    <button type="button" class="ye-kind-chip" data-krate="26.4" aria-pressed="false">26.4%</button>
+                    <button type="button" class="ye-kind-chip" data-krate="38.5" aria-pressed="false">38.5%</button>
+                  </div>
                 </div>
-                <p class="yea-note"><b>16.5%</b> = 국세 15% + 지방소득세 1.5% · <b>13.2%</b> = 국세 12% + 지방소득세 1.2%. 근로소득만 있으면 총급여 기준, 사업소득 등이 있으면 <b>종합소득금액 4,500만 원</b> 기준이에요. 납입은 그해 <b>12/31</b>까지 — 2026년 귀속은 마감됐고, 지금 넣는 돈은 2027년 귀속(2028년 초 연말정산)이에요.</p>
-                <p class="yea-warn">⚠️ <b>낼 세금만큼만 돌려받아요!</b> 세액공제는 결정세액(원래 낼 세금)에서 빼는 것이라, 낼 세금이 50만 원뿐이면 900만 원을 넣어도 환급은 <b>50만 원</b>이 끝! 공제가 많아 낼 세금이 적은 분은 홈택스 ‘연말정산 미리보기’로 먼저 확인하세요.</p>
+                <p class="ye-kind-out" id="yeKindOut">과표 1,400~5,000만(16.5%) · 예: 소득공제 300만 원 → <b>약 49.5만 원</b> 절세 (소득공제액 × 내 세율)</p>
+                <div class="ye-kind-vs" id="yeKindVs">
+                  <p class="ye-kind-vh">⚖️ 세율 경계선 VS 비교 <small>과표 5,200만 원 예시 · 세율은 국세 기준, 지방세 10% 포함 병기</small></p>
+                  <p class="ye-kind-vp">“과표 5,001만 원이면 5,001만 원 <b>전체</b>에 24%?” <b>아니에요!</b> 5,000만 원을 넘은 <b>1만 원에만</b> 24%를 매겨요.</p>
+                  <div class="ye-kvs-w">
+                    <table class="ye-kvs-t">
+                      <colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>
+                      <thead><tr><th scope="col">과세표준</th><th scope="col">국세</th><th scope="col">지방세 포함</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">공제 전 5,200만</th><td>672만</td><td>739.2만</td></tr>
+                        <tr class="is-win"><th scope="row">200만 공제 → 5,000만</th><td>624만</td><td>686.4만</td></tr>
+                        <tr class="is-diff"><th scope="row">→ 200만 공제 절세</th><td>48만</td><td>52.8만</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="ye-kind-vp2">5,200만 = 1,400만까지 6%(84만) + 3,600만 15%(540만) + 넘은 200만 24%(48만). 200만 원을 깎으면 <b>맨 위 24% 구간 200만 원이 통째로</b> 사라져요.</p>
+                  <div class="ye-kvs-row"><span class="ye-kvs-tag">VS</span><span class="ye-kvs-txt">같은 200만 원을 <b>4,800만 → 4,600만</b>에서 공제하면 15% 구간이라 <b>국세 30만 · 지방세 포함 33만 원</b>만 절세</span></div>
+                  <p class="ye-kvs-out">→ 경계선 <b>위</b>에서 깎을수록(24%→15%) 같은 공제액도 절세 효율이 약 <b>1.6배</b>!</p>
+                </div>
+                <div class="ye-kind-calc" id="yeKindCalc">
+                  <p class="ye-kind-vh">⚖️ 소득공제 → 실환급 계산기 <small>2026년 귀속 누진세율 · 지방세 포함</small></p>
+                  <div class="ye-kind-cform">
+                    <label class="ye-kind-f"><span>내 과세표준 <small>(만 원)</small></span><input id="yeKindBase" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 5200" autocomplete="off"></label>
+                    <label class="ye-kind-f"><span>소득공제액 <small>(만 원)</small></span><input id="yeKindDed" type="number" inputmode="numeric" min="0" step="10" value="300" autocomplete="off"></label>
+                  </div>
+                  <p class="ye-kind-vp2">과세표준 = 총급여 − 근로소득공제 − 인적공제 − 연금저축 등 소득공제 (신용카드·인적공제 모두 여기서 깎여요)</p>
+                  <div class="ye-kind-cbtns">
+                    <button type="button" class="ye-kind-ex" id="yeKindEx">5,200 / 300만 넣어보기</button>
+                  </div>
+                  <div class="ye-kind-cout" id="yeKindCout" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="ye-cbtns">
+                <button type="button" class="ye-ex" id="yeExample">국세청 사례 넣어 보기 (총급여 6,800만)</button>
+                <button type="button" class="ye-reset" id="yeReset">지우기</button>
+              </div>
+              <details class="ye-det" id="yeCalcDet">
+                <summary>계산 산식·제외 대상 보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
+                <div class="ye-detbody" id="yeCalcDetBody"></div>
+              </details>
+            </section>
+          </div>
 
-                <div class="yea-sim" id="yeSim">
-                  <p class="yea-p"><b>🧮 내 환급액 바로 계산</b></p>
-                  <div class="yea-sim-row">
-                    <span class="yea-sim-lb">내 구간</span>
-                    <div class="yea-sim-chips" role="group" aria-label="총급여 구간">
-                      <button type="button" class="yea-sim-chip is-on" data-rate="16.5" aria-pressed="true">5,500만 이하 16.5%</button>
-                      <button type="button" class="yea-sim-chip" data-rate="13.2" aria-pressed="false">5,500만 초과 13.2%</button>
+          <div class="ye-pane" id="yepane-acct" role="tabpanel" aria-labelledby="yetab-acct" data-yepane="acct" hidden>
+            <section class="ye-box" id="yeAcct" aria-labelledby="yeAcctH">
+              <h2 class="ye-h" id="yeAcctH">🏦 3대 절세 통장 1장 요약</h2>
+              <p class="ye-mini">연금저축 · IRP · ISA — 넣는 돈과 환급·비과세 비교</p>
+              <div class="ye-accts">
+                <article class="ye-acct">
+                  <div class="ye-acct-h"><b>연금저축</b><span>노후 + 연말정산 환급</span></div>
+                  <ul>
+                    <li><b>세액공제</b> 연 600만 원까지 (총 납입은 1,800만 원 가능)</li>
+                    <li><b>투자</b> 주식형 ETF 등 100% 자유롭게 투자</li>
+                    <li><b>주의</b> 만 55세 전 중도해지하면 세금 16.5%</li>
+                  </ul>
+                </article>
+                <article class="ye-acct">
+                  <div class="ye-acct-h"><b>IRP</b><span>개인형 퇴직연금</span></div>
+                  <ul>
+                    <li><b>세액공제</b> 연금저축과 합쳐 연 900만 원 (예: 연금저축 600 + IRP 300)</li>
+                    <li><b>환급</b> 900만 원 꽉 채우면 총급여 5,500만 이하 약 148.5만 원 / 조과 약 118.8만 원</li>
+                    <li><b>제약</b> 위험자산 70% 제한(안전자산 30% 의무) · 퇴직금도 여기로 · 중도인출 거의 불가</li>
+                  </ul>
+                </article>
+                <article class="ye-acct">
+                  <div class="ye-acct-h"><b>ISA</b><span>만능 절세 통장 · 3년 이상</span></div>
+                  <ul>
+                    <li><b>한도</b> 연 2,000만 원(총 1억 원) · 3년 이상 유지하면 해지 자유</li>
+                    <li><b>혜택</b> 순수익 200만 원(서민형 400만 원)까지 비과세 · 조과분도 9.9%(일반 계좌 15.4%)</li>
+                    <li><b>꽁팁</b> 연말정산 환급은 없음 — 만기 후 60일 이내 연금저축·IRP로 이체할 때만 이체액 10%(최대 300만 원) 추가 세액공제</li>
+                  </ul>
+                </article>
+              </div>
+              <p class="ye-acct-sum">💡 <b>목돈 꺼내 쓸 일 있으면 ISA</b> · <b>연말정산 환급이면 연금저축 600 + IRP 300 = 900만 원</b></p>
+              <p class="ye-lock">🔒 <b>연금저축·IRP는 55세까지 묶이는 돈!</b> 중도 해지하면 세액공제 받은 원금+운용수익에 <b>16.5% 환수</b>. <b>총급여 5,500만 초과자는 13.2%만 돌려받고 해지 땐 16.5%</b> → <strong>−3.3%p 생손해!</strong> 900만 원 넣었다 해지하면 118.8만 원 받았는데 148.5만 원+수익 16.5%를 토해냄 = <strong>−29.7만 원+α 손해!</strong></p>
+              <details class="yea-more" id="yeAcctMore">
+                <summary>📖 자세히 보기 <small>연봉별 환급액 · 해지 손익 · 넣는 순서 · 55세 세금</small><span class="cd-caret" aria-hidden="true">▾</span></summary>
+                <div class="yea-body">
+
+                  <div class="yea-lock">🔒 <b>55세까지 묶이는 돈!</b> 연금저축·IRP는 세액공제 받은 원금+운용수익을 55세 전에 해지하면 <b>16.5% 환수</b>. <b>총급여 5,500만 초과자는 13.2%만 돌려받고 중도 해지하면 16.5%</b>를 떼여 <strong>−3.3%p 생손해!</strong> 예: 900만 원 넣고 해지 → 118.8만 원 받았는데 해지 세금 148.5만 원+수익 16.5% 토해냄 = <strong>−29.7만 원+α 손해!</strong></div>
+
+                  <h3 class="yea-h">💰 연봉(총급여)별 실제 내 통장 환급액</h3>
+                  <p class="yea-p">세액공제는 <b>낸 세금에서 빼 주는 것</b>이라, 아래 표가 <b>내 통장에 돌려받는 최대 금액</b>이에요.</p>
+                  <div class="yea-tw">
+                    <table class="yea-t">
+                      <colgroup><col class="c-l"><col class="c-r"><col class="c-r"></colgroup>
+                      <thead>
+                        <tr><th scope="col">연간 납입액</th><th scope="col">총급여 5,500만 이하<b>16.5%</b></th><th scope="col">총급여 5,500만 초과<b>13.2%</b></th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row">연 300만 원</th><td class="is-hot">49.5만 원</td><td>39.6만 원</td></tr>
+                        <tr><th scope="row">연 600만 원<small>연금저축 한도</small></th><td class="is-hot">99만 원</td><td>79.2만 원</td></tr>
+                        <tr><th scope="row">연 900만 원<small>연금저축+IRP 합산</small></th><td class="is-hot">148.5만 원</td><td>118.8만 원</td></tr>
+                        <tr class="is-top"><th scope="row">900만 + ISA 3,000만 이체<small>추가 300만 원 공제</small></th><td class="is-hot">198만 원</td><td>158.4만 원</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="yea-note"><b>16.5%</b> = 국세 15% + 지방소득세 1.5% · <b>13.2%</b> = 국세 12% + 지방소득세 1.2%. 근로소득만 있으면 총급여 기준, 사업소득 등이 있으면 <b>종합소득금액 4,500만 원</b> 기준이에요. 납입은 그해 <b>12/31</b>까지 — 2026년 귀속은 마감됐고, 지금 넣는 돈은 2027년 귀속(2028년 초 연말정산)이에요.</p>
+                  <p class="yea-warn">⚠️ <b>낼 세금만큼만 돌려받아요!</b> 세액공제는 결정세액(원래 낼 세금)에서 빼는 것이라, 낼 세금이 50만 원뿐이면 900만 원을 넣어도 환급은 <b>50만 원</b>이 끝! 공제가 많아 낼 세금이 적은 분은 홈택스 ‘연말정산 미리보기’로 먼저 확인하세요.</p>
+
+                  <div class="yea-sim" id="yeSim">
+                    <p class="yea-p"><b>🧮 내 환급액 바로 계산</b></p>
+                    <div class="yea-sim-row">
+                      <span class="yea-sim-lb">내 구간</span>
+                      <div class="yea-sim-chips" role="group" aria-label="총급여 구간">
+                        <button type="button" class="yea-sim-chip is-on" data-rate="16.5" aria-pressed="true">5,500만 이하 16.5%</button>
+                        <button type="button" class="yea-sim-chip" data-rate="13.2" aria-pressed="false">5,500만 초과 13.2%</button>
+                      </div>
+                    </div>
+                    <div class="yea-sim-row">
+                      <span class="yea-sim-lb">납입액</span>
+                      <select class="yea-sim-sel" id="yeSimAmt" aria-label="연간 납입액">
+                        <option value="300">연 300만 원</option>
+                        <option value="600">연 600만 원 (연금저축)</option>
+                        <option value="900" selected>연 900만 원 (연금저축+IRP)</option>
+                        <option value="1200">연 1,200만 원 (900 + ISA 3,000 이체)</option>
+                      </select>
+                    </div>
+                    <div class="yea-sim-out" id="yeSimOut" aria-live="polite"></div>
+                  </div>
+
+                  <h3 class="yea-h">💸 중도 해지·인출하면 얼마나 손해? <small>지방세 포함 · 수익 0%라고 치고 계산</small></h3>
+                  <p class="yea-sub">연금저축 · IRP</p>
+                  <ul class="yea-ul">
+                    <li><b>세액공제 받은 원금 + 운용수익</b>을 55세 전에 해지·인출 → <b>기타소득세 16.5%</b> 한 번에 차감. 900만 원 기준 16.5% 구간은 환급 148.5만 원을 그대로 토해내고, 13.2% 구간은 환급 118.8만 원인데 세금은 148.5만 원 → <b>29.7만 원 손해</b>(3.3%p 차이) + 수익의 16.5%.</li>
+                    <li><b>세액공제 안 받은 원금</b>(연 900만 원 초과 납입분·ISA 이체 중 공제 초과분) → <b>세금 0원</b>. 인출할 때 이 돈부터 먼저 빠져나와요.</li>
+                    <li><b>IRP</b>는 법정 사유(무주택자 주택구입·전세금, 6개월 이상 요양, 파산·개인회생, 천재지변)가 아니면 <b>부분 인출 자체가 안 되고 해지(전액)</b>만 돼요. <b>연금저축</b>은 부분 인출이 자유롭지만 역시 16.5%.</li>
+                    <li><b>부득이한 사유</b>(6개월 이상 요양 — 연금저축은 3개월 이상, 파산·개인회생, 천재지변, 사망·해외이주 등)로 인출하면 16.5% 대신 <b>연금소득세 3.3~5.5%</b>. 단 <b>주택구입·전세금</b>은 IRP 중도인출이 되긴 해도 부득이한 사유로 안 쳐서 <b>16.5% 그대로</b>예요.</li>
+                  </ul>
+                  <p class="yea-sub">ISA (중개형)</p>
+                  <ul class="yea-ul">
+                    <li><b>원금 범위 안 인출</b> → 3년이 안 돼도 <b>세금 0원·불이익 0원</b>(계좌 유지). 단 뺀 금액만큼 <b>납입 한도는 복구 안 돼요</b>.</li>
+                    <li><b>원금을 넘겨 인출하거나 3년 전에 해지</b> → 비과세·9.9% 특례 회수, 이익에 일반 계좌처럼 <b>15.4%</b> 과세(손익통산도 안 됨). 기타소득세 16.5% 같은 <b>추가 페널티는 없어요</b>.</li>
+                    <li>예: 일반형(비과세 200만 원)에서 이익 500만 원 → 3년 채우고 해지하면 <b>29.7만 원</b>, 3년 전 해지하면 <b>77만 원</b> (차이 47.3만 원).</li>
+                    <li>사망·해외이주, 6개월 안 <b>퇴직·폐업·3개월 이상 입원·요양</b>, 천재지변은 특별해지 사유로 회수 없음. <b>주택 구입은 해당 안 돼요.</b></li>
+                  </ul>
+
+                  <h3 class="yea-h">🧭 어떤 순서로 넣는 게 가장 이득?</h3>
+                  <ol class="yea-steps">
+                    <li><b>① ISA 먼저 개설</b> — 1만 원이라도 넣어 <b>3년 시계</b>부터 시작! 연 2,000만 원 한도는 못 채우면 다음 해로 넘어가요. (1인 1계좌 · 직전년도 총급여 5,000만 원↓·종합소득 3,800만 원↓이면 가입 때 <b>서민형</b>으로 → 비과세 400만 원)</li>
+                    <li><b>② 연금저축 연 600만 원</b> — 환급 99만 / 79.2만 원. 주식형 ETF 100% 투자, 부분 인출 가능이라 IRP보다 자유로워요.</li>
+                    <li><b>③ IRP +300만 원 (합산 900만 원)</b> — 환급 148.5만 / 118.8만 원. <b>안전자산 30% 의무 · 부분 인출 불가</b>라 연금저축 다음 순서!</li>
+                    <li><b>④ 여유 자금은 ISA</b> — 연 2,000만 원까지. 배당·이자·국내 상장 해외 ETF 수익은 200만(서민형 400만) 원까지 비과세, 넘으면 <b>9.9%</b>(일반 계좌 15.4%). <b>미국 주식 직접 투자는 안 돼요.</b></li>
+                    <li><b>⑤ ISA 3년 만기 → 60일 안에 연금계좌로 이체</b> — 이체액의 10%(최대 300만 원) 추가 세액공제 → <b>+49.5만 / +39.6만 원</b> 더! 일반 계좌이체 말고 금융사의 ‘연금 전환’으로 신청해야 해요.</li>
+                  </ol>
+                  <p class="yea-warn is-mint">💡 다 채우면 900만 + ISA 3,000만 이체 = 공제 대상 1,200만 원 → <b>16.5% 구간 최대 198만 원 / 13.2% 구간 158.4만 원</b> 환급!</p>
+
+                  <h3 class="yea-h">👴 55세 이후 연금으로 받을 때 세금 <small>55세 이상 + 가입 5년 + 연금수령한도 안에서</small></h3>
+                  <div class="yea-ages">
+                    <div class="yea-age"><b>5.5%</b><span>70세 미만</span></div>
+                    <div class="yea-age"><b>4.4%</b><span>70~79세</span></div>
+                    <div class="yea-age"><b>3.3%</b><span>80세 이상</span></div>
+                    <div class="yea-age"><b>3.3%</b><span>종신형</span></div>
+                  </div>
+                  <ul class="yea-ul">
+                    <li>55세가 지나면 <b>10년 이상 나눠 받는 게 유리</b> — 나눠 받을수록 나이별 낮은 세율(5.5~3.3%)이 유지되고 연 1,500만 원 문턱도 안 넘어요.</li>
+                    <li><b>연 1,500만 원 이하</b>면 위 세율로 끝(분리과세). 넘으면 그해 연금 <b>전액</b>에 대해 16.5% 분리과세 vs 다른 소득과 합친 종합과세 중 유리한 쪽을 골라요.</li>
+                    <li>같은 1,000만 원도 연금으로 받으면 <b>55만 원</b>(70세 미만), 그냥 해지하면 <b>165만 원</b>. 매년 일정 한도(연금수령한도) 안에서 받아야 연금으로 인정되고, 11년 차부터는 한도가 없어요.</li>
+                    <li>종신형 3.3%는 2026년 수령분부터. IRP에 있는 <b>퇴직금 몫</b>은 따로 계산해 퇴직소득세의 70%(10년 초과 60%, 20년 초과 50%)를 내요.</li>
+                  </ul>
+
+                  <h3 class="yea-h">⚠️ 헷갈리기 쉬운 것 · 자주 묻는 질문</h3>
+                  <div class="yea-faq">
+                    <div class="yea-q"><b>Q. 세액공제 안 받고 연 1,800만 원까지 넣는 이유는?</b><p>세액공제 대상은 900만 원까지지만 연금저축+IRP <b>납입한도는 합쳐 연 1,800만 원</b>이에요. 900만 원 초과분은 세액공제가 없어도 운용수익 과세가 미뤄지고, 꺼낼 때 세액공제 안 받은 원금은 세금 0원이라 먼저 빠져나와요.</p></div>
+                    <div class="yea-q"><b>Q. ISA에서 해외주식 직접 투자 되나요?</b><p>미국 주식 직접 투자는 안 되고, <b>국내 상장 S&amp;P500·나스닥100 ETF</b>는 중개형 ISA에서 가능해요. 대신 2027년 새로 생기는 생산적금융 ISA는 국내 주식·국내 주식형 펀드 전용이라 해외지수 ETF·예금은 담을 수 없어요.</p></div>
+                    <div class="yea-q"><b>Q. ISA가 연 4,000만·비과세 500만 원으로 늘었던데요?</b><p>그건 2024년 정부안이 국회에서 빠져 <b>시행된 적 없어요</b>. 지금은 일반 ISA <b>연 2,000만(총 1억)·비과세 200만</b>(서민형 400만) 그대로, 초과분은 9.9% 분리과세예요.</p></div>
+                    <div class="yea-q"><b>Q. 13.2% 구간은 해지해도 손해가 없나요?</b><p>받은 환급(118.8만 원)을 그대로 토해내는 것뿐 <b>원금 손해는 0</b>이에요. 다만 운용수익에 16.5%가 붙어 일반 계좌(15.4%)보다 1.1%p 더 내니 수익이 크면 손해. 13.2% 구간만 3.3%p 손해라고 기억하면 돼요.</p></div>
+                    <div class="yea-q"><b>Q. ISA 만기 이체 300만 원 공제는 900만 원 한도와 별도인가요?</b><p>별도예요. 900만 원을 다 채우고 ISA 만기 자금 3,000만 원을 60일 안에 옮기면 300만 원이 추가 공제돼 공제 대상이 <b>1,200만 원</b>이 돼요(최대 198만 / 158.4만 원). 단 이체금 중 공제받은 300만 원은 연금계좌에 묶여 해지하면 16.5%.</p></div>
+                    <div class="yea-q"><b>Q. 2027년부터 뭐가 바뀌나요?</b><p><b>생산적금융 ISA</b>가 새로 생겨요. 법 시행은 2027-01-01(확정), 계좌 출시는 시행령 개정·금융사 준비 후 <b>2027년 상반기 목표</b>(일정은 확정 전). 국내 주식·국내 주식형 펀드의 이자·배당 <b>전액 비과세</b>, 연 2,000만·총 2억 원, 3년 이상. 청년(정부안 만 15~34세, 총급여 7,500만 원 이하)은 납입액 10%(연 200만 원) 소득공제. 기존 ISA와 별도 계좌라 중복 가입 가능해요.</p></div>
+                  </div>
+                  <p class="yea-note">근거: 소득세법 제59조의3·제129조, 조세특례제한법 제91조의18·제91조의29(2026-12-22 공포), 국세청·금융감독원 안내 — 2027-01-01 확인. 세제혜택·선택은 투자 권유가 아니며, 최종 세액은 회사·세무서 확정 결과를 확인하세요.</p>
+
+                </div>
+              </details>
+            </section>
+          </div>
+
+          <div class="ye-pane" id="yepane-dual" role="tabpanel" aria-labelledby="yetab-dual" data-yepane="dual" hidden>
+            <section class="ye-box" id="yeDual" aria-labelledby="yeDualH">
+              <h2 class="ye-h" id="yeDualH">👫 맞벌이 몰아주기 1표</h2>
+              <p class="ye-mini">8항목 · 누구 쪽으로 몰아줄지 (누르면 이유)</p>
+              <div class="yv-box" id="yeVs">
+                <p class="yv-h">⚖️ 맞벌이 몰아주기 VS 계산기 <small>2026년 귀속 기준 · 6항목 비교</small></p>
+                <div class="yv-form">
+                  <label class="yv-f"><span>A 총급여 <small>(만 원)</small></span><input id="yeVsA" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 8000" autocomplete="off"></label>
+                  <label class="yv-f"><span>B 총급여 <small>(만 원)</small></span><input id="yeVsB" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 4000" autocomplete="off"></label>
+                  <label class="yv-f"><span>부부 합산 의료비 <small>(만 원)</small></span><input id="yeVsMed" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 500" autocomplete="off"></label>
+                  <div class="yv-f">
+                    <span>자녀 수 <small>(9세 이상)</small></span>
+                    <div class="yv-kids" id="yeVsKids" role="group" aria-label="자녀 수">
+                      <button type="button" class="yv-kid is-active" data-vkids="0" aria-pressed="true">0</button>
+                      <button type="button" class="yv-kid" data-vkids="1" aria-pressed="false">1</button>
+                      <button type="button" class="yv-kid" data-vkids="2" aria-pressed="false">2</button>
+                      <button type="button" class="yv-kid" data-vkids="3" aria-pressed="false">3+</button>
                     </div>
                   </div>
-                  <div class="yea-sim-row">
-                    <span class="yea-sim-lb">납입액</span>
-                    <select class="yea-sim-sel" id="yeSimAmt" aria-label="연간 납입액">
-                      <option value="300">연 300만 원</option>
-                      <option value="600">연 600만 원 (연금저축)</option>
-                      <option value="900" selected>연 900만 원 (연금저축+IRP)</option>
-                      <option value="1200">연 1,200만 원 (900 + ISA 3,000 이체)</option>
-                    </select>
-                  </div>
-                  <div class="yea-sim-out" id="yeSimOut" aria-live="polite"></div>
                 </div>
-
-                <h3 class="yea-h">💸 중도 해지·인출하면 얼마나 손해? <small>지방세 포함 · 수익 0%라고 치고 계산</small></h3>
-                <p class="yea-sub">연금저축 · IRP</p>
-                <ul class="yea-ul">
-                  <li><b>세액공제 받은 원금 + 운용수익</b>을 55세 전에 해지·인출 → <b>기타소득세 16.5%</b> 한 번에 차감. 900만 원 기준 16.5% 구간은 환급 148.5만 원을 그대로 토해내고, 13.2% 구간은 환급 118.8만 원인데 세금은 148.5만 원 → <b>29.7만 원 손해</b>(3.3%p 차이) + 수익의 16.5%.</li>
-                  <li><b>세액공제 안 받은 원금</b>(연 900만 원 초과 납입분·ISA 이체 중 공제 초과분) → <b>세금 0원</b>. 인출할 때 이 돈부터 먼저 빠져나와요.</li>
-                  <li><b>IRP</b>는 법정 사유(무주택자 주택구입·전세금, 6개월 이상 요양, 파산·개인회생, 천재지변)가 아니면 <b>부분 인출 자체가 안 되고 해지(전액)</b>만 돼요. <b>연금저축</b>은 부분 인출이 자유롭지만 역시 16.5%.</li>
-                  <li><b>부득이한 사유</b>(6개월 이상 요양 — 연금저축은 3개월 이상, 파산·개인회생, 천재지변, 사망·해외이주 등)로 인출하면 16.5% 대신 <b>연금소득세 3.3~5.5%</b>. 단 <b>주택구입·전세금</b>은 IRP 중도인출이 되긴 해도 부득이한 사유로 안 쳐서 <b>16.5% 그대로</b>예요.</li>
-                </ul>
-                <p class="yea-sub">ISA (중개형)</p>
-                <ul class="yea-ul">
-                  <li><b>원금 범위 안 인출</b> → 3년이 안 돼도 <b>세금 0원·불이익 0원</b>(계좌 유지). 단 뺀 금액만큼 <b>납입 한도는 복구 안 돼요</b>.</li>
-                  <li><b>원금을 넘겨 인출하거나 3년 전에 해지</b> → 비과세·9.9% 특례 회수, 이익에 일반 계좌처럼 <b>15.4%</b> 과세(손익통산도 안 됨). 기타소득세 16.5% 같은 <b>추가 페널티는 없어요</b>.</li>
-                  <li>예: 일반형(비과세 200만 원)에서 이익 500만 원 → 3년 채우고 해지하면 <b>29.7만 원</b>, 3년 전 해지하면 <b>77만 원</b> (차이 47.3만 원).</li>
-                  <li>사망·해외이주, 6개월 안 <b>퇴직·폐업·3개월 이상 입원·요양</b>, 천재지변은 특별해지 사유로 회수 없음. <b>주택 구입은 해당 안 돼요.</b></li>
-                </ul>
-
-                <h3 class="yea-h">🧭 어떤 순서로 넣는 게 가장 이득?</h3>
-                <ol class="yea-steps">
-                  <li><b>① ISA 먼저 개설</b> — 1만 원이라도 넣어 <b>3년 시계</b>부터 시작! 연 2,000만 원 한도는 못 채우면 다음 해로 넘어가요. (1인 1계좌 · 직전년도 총급여 5,000만 원↓·종합소득 3,800만 원↓이면 가입 때 <b>서민형</b>으로 → 비과세 400만 원)</li>
-                  <li><b>② 연금저축 연 600만 원</b> — 환급 99만 / 79.2만 원. 주식형 ETF 100% 투자, 부분 인출 가능이라 IRP보다 자유로워요.</li>
-                  <li><b>③ IRP +300만 원 (합산 900만 원)</b> — 환급 148.5만 / 118.8만 원. <b>안전자산 30% 의무 · 부분 인출 불가</b>라 연금저축 다음 순서!</li>
-                  <li><b>④ 여유 자금은 ISA</b> — 연 2,000만 원까지. 배당·이자·국내 상장 해외 ETF 수익은 200만(서민형 400만) 원까지 비과세, 넘으면 <b>9.9%</b>(일반 계좌 15.4%). <b>미국 주식 직접 투자는 안 돼요.</b></li>
-                  <li><b>⑤ ISA 3년 만기 → 60일 안에 연금계좌로 이체</b> — 이체액의 10%(최대 300만 원) 추가 세액공제 → <b>+49.5만 / +39.6만 원</b> 더! 일반 계좌이체 말고 금융사의 ‘연금 전환’으로 신청해야 해요.</li>
-                </ol>
-                <p class="yea-warn is-mint">💡 다 채우면 900만 + ISA 3,000만 이체 = 공제 대상 1,200만 원 → <b>16.5% 구간 최대 198만 원 / 13.2% 구간 158.4만 원</b> 환급!</p>
-
-                <h3 class="yea-h">👴 55세 이후 연금으로 받을 때 세금 <small>55세 이상 + 가입 5년 + 연금수령한도 안에서</small></h3>
-                <div class="yea-ages">
-                  <div class="yea-age"><b>5.5%</b><span>70세 미만</span></div>
-                  <div class="yea-age"><b>4.4%</b><span>70~79세</span></div>
-                  <div class="yea-age"><b>3.3%</b><span>80세 이상</span></div>
-                  <div class="yea-age"><b>3.3%</b><span>종신형</span></div>
+                <div class="yv-btns">
+                  <button type="button" class="yv-ex" id="yeVsEx" data-vsa="8000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 8,000 / 4,000</button>
+                  <button type="button" class="yv-ex" id="yeVsEx2" data-vsa="13000" data-vsb="4000" data-vsm="500" data-vsk="2">예시 1.3억 / 4천</button>
+                  <button type="button" class="yv-reset" id="yeVsReset">지우기</button>
                 </div>
-                <ul class="yea-ul">
-                  <li>55세가 지나면 <b>10년 이상 나눠 받는 게 유리</b> — 나눠 받을수록 나이별 낮은 세율(5.5~3.3%)이 유지되고 연 1,500만 원 문턱도 안 넘어요.</li>
-                  <li><b>연 1,500만 원 이하</b>면 위 세율로 끝(분리과세). 넘으면 그해 연금 <b>전액</b>에 대해 16.5% 분리과세 vs 다른 소득과 합친 종합과세 중 유리한 쪽을 골라요.</li>
-                  <li>같은 1,000만 원도 연금으로 받으면 <b>55만 원</b>(70세 미만), 그냥 해지하면 <b>165만 원</b>. 매년 일정 한도(연금수령한도) 안에서 받아야 연금으로 인정되고, 11년 차부터는 한도가 없어요.</li>
-                  <li>종신형 3.3%는 2026년 수령분부터. IRP에 있는 <b>퇴직금 몫</b>은 따로 계산해 퇴직소득세의 70%(10년 초과 60%, 20년 초과 50%)를 내요.</li>
-                </ul>
-
-                <h3 class="yea-h">⚠️ 헷갈리기 쉬운 것 · 자주 묻는 질문</h3>
-                <div class="yea-faq">
-                  <div class="yea-q"><b>Q. 세액공제 안 받고 연 1,800만 원까지 넣는 이유는?</b><p>세액공제 대상은 900만 원까지지만 연금저축+IRP <b>납입한도는 합쳐 연 1,800만 원</b>이에요. 900만 원 초과분은 세액공제가 없어도 운용수익 과세가 미뤄지고, 꺼낼 때 세액공제 안 받은 원금은 세금 0원이라 먼저 빠져나와요.</p></div>
-                  <div class="yea-q"><b>Q. ISA에서 해외주식 직접 투자 되나요?</b><p>미국 주식 직접 투자는 안 되고, <b>국내 상장 S&amp;P500·나스닥100 ETF</b>는 중개형 ISA에서 가능해요. 대신 2027년 새로 생기는 생산적금융 ISA는 국내 주식·국내 주식형 펀드 전용이라 해외지수 ETF·예금은 담을 수 없어요.</p></div>
-                  <div class="yea-q"><b>Q. ISA가 연 4,000만·비과세 500만 원으로 늘었던데요?</b><p>그건 2024년 정부안이 국회에서 빠져 <b>시행된 적 없어요</b>. 지금은 일반 ISA <b>연 2,000만(총 1억)·비과세 200만</b>(서민형 400만) 그대로, 초과분은 9.9% 분리과세예요.</p></div>
-                  <div class="yea-q"><b>Q. 13.2% 구간은 해지해도 손해가 없나요?</b><p>받은 환급(118.8만 원)을 그대로 토해내는 것뿐 <b>원금 손해는 0</b>이에요. 다만 운용수익에 16.5%가 붙어 일반 계좌(15.4%)보다 1.1%p 더 내니 수익이 크면 손해. 13.2% 구간만 3.3%p 손해라고 기억하면 돼요.</p></div>
-                  <div class="yea-q"><b>Q. ISA 만기 이체 300만 원 공제는 900만 원 한도와 별도인가요?</b><p>별도예요. 900만 원을 다 채우고 ISA 만기 자금 3,000만 원을 60일 안에 옮기면 300만 원이 추가 공제돼 공제 대상이 <b>1,200만 원</b>이 돼요(최대 198만 / 158.4만 원). 단 이체금 중 공제받은 300만 원은 연금계좌에 묶여 해지하면 16.5%.</p></div>
-                  <div class="yea-q"><b>Q. 2027년부터 뭐가 바뀌나요?</b><p><b>생산적금융 ISA</b>가 새로 생겨요. 법 시행은 2027-01-01(확정), 계좌 출시는 시행령 개정·금융사 준비 후 <b>2027년 상반기 목표</b>(일정은 확정 전). 국내 주식·국내 주식형 펀드의 이자·배당 <b>전액 비과세</b>, 연 2,000만·총 2억 원, 3년 이상. 청년(정부안 만 15~34세, 총급여 7,500만 원 이하)은 납입액 10%(연 200만 원) 소득공제. 기존 ISA와 별도 계좌라 중복 가입 가능해요.</p></div>
-                </div>
-                <p class="yea-note">근거: 소득세법 제59조의3·제129조, 조세특례제한법 제91조의18·제91조의29(2026-12-22 공포), 국세청·금융감독원 안내 — 2027-01-01 확인. 세제혜택·선택은 투자 권유가 아니며, 최종 세액은 회사·세무서 확정 결과를 확인하세요.</p>
-
+                <div class="yv-out" id="yeVsOut" aria-live="polite"></div>
+                <p class="yv-note">결정세액이 부족하면 공제액이 잘릴 수 있어요 · 최종 확정은 홈택스 ‘맞벌이 근로자 절세안내’에서! 세율은 총급여 − 근로소득공제 − 본인 기본공제 150만 − 4대보험료 어림(10%)으로 구한 어림 과표 기준이에요.</p>
               </div>
-            </details>
+              <div class="ye-dual" id="yeDualList"></div>
+            </section>
+          </div>
 
-            <div class="ys-box" id="yeSalary">
-              <p class="ys-h">🎯 연봉별 절세 우선순위 <small>칩을 누르면 1순위부터 바로</small></p>
-              <div class="ys-chips" id="yeSalaryChips" role="group" aria-label="총급여 구간">
-                <button type="button" class="ys-chip" data-sal="3500" aria-pressed="false">~3,500만</button>
-                <button type="button" class="ys-chip is-on" data-sal="5500" aria-pressed="true">~5,500만</button>
-                <button type="button" class="ys-chip" data-sal="8000" aria-pressed="false">~8,000만</button>
-                <button type="button" class="ys-chip" data-sal="10000" aria-pressed="false">1억 원+</button>
-                <button type="button" class="ys-chip" data-sal="13000" aria-pressed="false">1.3억+</button>
+          <div class="ye-pane" id="yepane-plan" role="tabpanel" aria-labelledby="yetab-plan" data-yepane="plan" hidden>
+            <section class="ye-box" id="yeTime" aria-labelledby="yeTimeH">
+              <h2 class="ye-h" id="yeTimeH">📅 2026년 귀속 일정</h2>
+              <p class="ye-mini" id="yeTimeMini"></p>
+              <div id="yeNextCard"></div>
+              <ol class="ye-tl" id="yeTl"></ol>
+              <details class="ye-det ye-tl-full" id="yeTimeAll">
+                <summary id="yeTimeAllSum">전체 일정 더보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
+                <ol class="ye-tl" id="yeTlAll"></ol>
+              </details>
+            </section>
+
+            <section class="ye-box" id="yeCheck" aria-labelledby="yeCheckH">
+              <div class="ye-checkhead">
+                <h2 class="ye-h" id="yeCheckH">📋 간소화 누락 체크리스트</h2>
+                <span class="ye-prog" id="yeCheckProg">0/16 챙김</span>
               </div>
-              <div class="ys-out" id="yeSalaryOut" aria-live="polite"></div>
-            </div>
-          </section>
+              <p class="ye-mini">간소화에 자동으로 안 뜼는 항목 위주 · 체크하면 이 기기에만 저장돼요</p>
+              <div class="cd-chips is-two" id="yeCheckChips" role="group" aria-label="체크리스트 필터"></div>
+              <div class="ye-cklist" id="yeCheckList"></div>
+              <p class="ye-ckempty" id="yeCheckEmpty" hidden>안 챙긴 항목이 없어요! 🎉</p>
+            </section>
+
+            <section class="ye-box" id="yeChanges" aria-labelledby="yeChangesH">
+              <h2 class="ye-h" id="yeChangesH">✨ 2026년 귀속 달라진 점</h2>
+              <p class="ye-mini">2027년 1~2월 정산에 적용 · 국세청 개정세법 요약과 대조</p>
+              <div class="ye-chlist" id="yeChangesList"></div>
+              <details class="ye-2027" id="yeNext2027">
+                <summary>⚠️ 2027년 귀속부터 바뀌는 점 (올해 정산 X!) <b id="yeNext2027N"></b><span class="cd-caret" aria-hidden="true">▾</span></summary>
+                <p class="ye-2027warn" id="ye2027Warn"></p>
+                <div class="ye-27list" id="ye2027List"></div>
+              </details>
+            </section>
+          </div>
+
 
           <section class="tx-caution" id="yeCaution" aria-label="확인 안내">
             <p>ℹ️ <b>단정하지 않았어요</b> — 배우자 교육비 세액공제 가능 여부, 산후조리원 비용의 총급여 요건은 자료마다 해석이 갈려요. 헷갈리면 <b>국세상담센터 126</b>에 확인하세요.</p>
@@ -3125,6 +3148,42 @@
         })(tSubBtns[tsi]);
       }
 
+      /* ── 📊 연말정산 4칸 탭: 🎯 전략·계산기 | 🏦 절세통장 | 👫 맞벌이 | 📅 일정·체크 ── */
+      var yeTabBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab[data-yetab]'));
+      var yePanes = Array.prototype.slice.call(document.querySelectorAll('[data-yepane]'));
+      var YE_TABS = ['calc', 'acct', 'dual', 'plan'];
+      function setYeTab(tab, focus) {
+        if (YE_TABS.indexOf(tab) < 0) tab = 'calc';
+        for (var i = 0; i < yeTabBtns.length; i++) {
+          var b = yeTabBtns[i];
+          var on = b.getAttribute('data-yetab') === tab;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        }
+        for (var k = 0; k < yePanes.length; k++) {
+          yePanes[k].hidden = yePanes[k].getAttribute('data-yepane') !== tab;
+        }
+        if (focus) {
+          var fb = document.getElementById('yetab-' + tab);
+          if (fb) fb.focus();
+        }
+      }
+      for (var yti = 0; yti < yeTabBtns.length; yti++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setYeTab(btn.getAttribute('data-yetab'), false); });
+          btn.addEventListener('keydown', function (e) {
+            var key = e.key;
+            if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return;
+            e.preventDefault();
+            var idx = YE_TABS.indexOf(btn.getAttribute('data-yetab'));
+            var next = key === 'Home' ? 0 : key === 'End' ? YE_TABS.length - 1
+              : (idx + (key === 'ArrowRight' ? 1 : YE_TABS.length - 1)) % YE_TABS.length;
+            setYeTab(YE_TABS[next], true);
+          });
+        })(yeTabBtns[yti]);
+      }
+
       function renderYearend() {
         if (!YR) return;
         var head = document.getElementById('yeHead');
@@ -3693,6 +3752,7 @@
       setRateSub('parking');
       setSub(String(location.hash || '').replace('#', '').toLowerCase() === 'auto' ? 'auto' : 'ins', true);
       setTaxSub(String(location.hash || '').replace('#', '').toLowerCase() === 'donation' ? 'donation' : 'yearend', true);
+      setYeTab('calc');
       setTab(hashTab(), true);
     })();
   </script>
