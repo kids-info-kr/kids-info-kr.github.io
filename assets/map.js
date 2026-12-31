@@ -841,6 +841,49 @@
 
   /* ---------------- 지역 불러오기 ---------------- */
   /* 같은 파일을 두 번 불러오지 않도록 진행 중 콜백을 모아 두는 로더 */
+  /* 🍽️ 맛집·카페는 <region>_food.js · <region>_cafe.js 로 나누어 둔 지연 로딩 파일.
+     <region>.js 를 읽은 뒤 두 파일을 함께 불러와 tabs.food.items 에 원래 순서대로 병합한다. */
+  var FOOD_SPLIT_VER = '20261231fs1';
+  function loadRegionFood(rid, cb) {
+    var d = window.YOOKAON_DATA && window.YOOKAON_DATA[rid];
+    var foodTab = d && d.tabs && d.tabs.food;
+    if (!foodTab) { cb(true); return; }
+    var items = foodTab.items || [];
+    var want = (d.counts && d.counts.food) || 0;
+    /* 분리 전 <region>.js 캐시(맛집·카페가 이미 다 들어 있음)라면 그대로 쓴다. */
+    if (items.length && items.length >= want) { d._foodSplit = true; cb(true); return; }
+    if (d._foodSplit) { cb(true); return; }
+    if (d._foodCbs) { d._foodCbs.push(cb); return; }
+    d._foodCbs = [cb];
+    var left = 2;
+    var finish = function () {
+      if (--left > 0) return;
+      var R = window.YOOKAON_FOOD && window.YOOKAON_FOOD[rid];
+      var okAll = !!(R && R.food && R.cafe);
+      var cbs = d._foodCbs || [];
+      d._foodCbs = null;
+      if (okAll) {
+        var food = R.food, cafe = R.cafe, fp = R.foodPos || [], cp = R.cafePos || [];
+        var out = [];
+        if (fp.length === food.length && cp.length === cafe.length) {
+          var i = 0, j = 0;
+          while (i < food.length || j < cafe.length) {
+            if (j >= cafe.length || (i < food.length && fp[i] < cp[j])) out.push(food[i++]);
+            else out.push(cafe[j++]);
+          }
+        } else {
+          out = food.concat(cafe);
+        }
+        if (!foodTab.items) foodTab.items = [];
+        for (var k = 0; k < out.length; k++) foodTab.items.push(out[k]);
+        d._foodSplit = true;
+      }
+      for (var c = 0; c < cbs.length; c++) { try { cbs[c](okAll); } catch (e) {} }
+    };
+    loadScript(DATA_BASE + rid + '_food.js?v=' + FOOD_SPLIT_VER, finish);
+    loadScript(DATA_BASE + rid + '_cafe.js?v=' + FOOD_SPLIT_VER, finish);
+  }
+
   function loadRegionBase(rid, cb) {
     var rc = regionCache[rid] || (regionCache[rid] = {});
     if (rc.baseLoaded) { cb(!rc.baseFailed); return; }
@@ -848,22 +891,26 @@
     rc._baseCbs = [cb];
     loadScript(DATA_BASE + rid + '.js', function (ok) {
       var okData = !!(ok && window.YOOKAON_DATA && window.YOOKAON_DATA[rid]);
-      var cbs = rc._baseCbs || [];
-      rc._baseCbs = null;
-      if (okData) {
-        rc.baseItems = buildBase(rid);
-        rc.baseLoaded = true;
-        rc.baseFailed = false;
-      } else {
-        rc.baseLoaded = true;
-        rc.baseFailed = true;
-        rc.extraLoaded = true;
-        rc.marketLoaded = true;
-        rc.baseItems = [];
-        rc.extraItems = [];
-        rc.marketItems = [];
-      }
-      for (var i = 0; i < cbs.length; i++) { try { cbs[i](okData); } catch (e) {} }
+      var finish = function () {
+        var cbs = rc._baseCbs || [];
+        rc._baseCbs = null;
+        if (okData) {
+          rc.baseItems = buildBase(rid);
+          rc.baseLoaded = true;
+          rc.baseFailed = false;
+        } else {
+          rc.baseLoaded = true;
+          rc.baseFailed = true;
+          rc.extraLoaded = true;
+          rc.marketLoaded = true;
+          rc.baseItems = [];
+          rc.extraItems = [];
+          rc.marketItems = [];
+        }
+        for (var i = 0; i < cbs.length; i++) { try { cbs[i](okData); } catch (e) {} }
+      };
+      if (okData) loadRegionFood(rid, function () { finish(); });
+      else finish();
     });
   }
 

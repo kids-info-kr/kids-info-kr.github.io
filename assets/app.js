@@ -18,7 +18,7 @@
   }
   var DATA_BASE = SCRIPT_SRC ? SCRIPT_SRC.replace(/app\.js(\?.*)?$/, 'data/') : 'assets/data/';
   /* 2026-12-29 좌표(lat/lng) 보강 — 수정된 지역 데이터 파일만 캐시버스터를 올린다(지역별 버전 맵). */
-  var REGION_DATA_VER = {"chungnam":"20261231fb12","seoul":"20261231fb3","gyeonggi":"20261231fb3","incheon":"20261231fb4","busan":"20261231fb3","daegu":"20261231fb5","daejeon":"20261231fb6","gwangju":"20261231fb7","ulsan":"20261231fb8","sejong":"20261231fb9","gangwon":"20261231fb10","chungbuk":"20261231fb11","jeonbuk":"20261231fb13","jeonnam":"20261231fb14","gyeongbuk":"20261231fb15","gyeongnam":"20261231fb16","jeju":"20261231fb17"};
+  var REGION_DATA_VER = {"chungnam":"20261231fs1","seoul":"20261231fs1","gyeonggi":"20261231fs1","incheon":"20261231fs1","busan":"20261231fs1","daegu":"20261231fs1","daejeon":"20261231fs1","gwangju":"20261231fs1","ulsan":"20261231fs1","sejong":"20261231fs1","gangwon":"20261231fs1","chungbuk":"20261231fs1","jeonbuk":"20261231fs1","jeonnam":"20261231fs1","gyeongbuk":"20261231fs1","gyeongnam":"20261231fs1","jeju":"20261231fs1"};
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -1304,6 +1304,65 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
+  /* ======================================================================
+     🍽️ 맛집·카페 지연 로딩 — tabs.food.items 는 <region>_food.js(맛집) · <region>_cafe.js(카페)
+     두 파일로 나누어 두고, 맛집·카페 탭을 처음 열 때만 불러와 원래 순서대로 병합한다.
+     (지역 첫 로딩 때 받는 <region>.js 에서 맛집·카페 88,134곳을 덜어 파일을 크게 줄였다.
+      counts.food 와 탭 메타는 <region>.js 에 그대로 남아 있어 탭 숫자는 로딩 전에도 같다.)
+     ====================================================================== */
+  var FOOD_SPLIT_VER = '20261231fs1';
+  var foodPartWaiters = {};
+  function loadFoodPartScript(regionId, part, cb) {
+    var R = window.YOOKAON_FOOD && window.YOOKAON_FOOD[regionId];
+    if (R && R[part]) { cb(true); return; }
+    var key = regionId + '|' + part;
+    if (foodPartWaiters[key]) { foodPartWaiters[key].push(cb); return; }
+    foodPartWaiters[key] = [cb];
+    var finish = function (ok) {
+      var list = foodPartWaiters[key] || [];
+      delete foodPartWaiters[key];
+      list.forEach(function (fn) { try { fn(ok); } catch (e) { /* noop */ } });
+    };
+    var s = document.createElement('script');
+    s.src = (window.YookaonData && window.YookaonData.dataBase)
+      ? (window.YookaonData.dataBase + regionId + '_' + part + '.js?v=' + FOOD_SPLIT_VER)
+      : (DATA_BASE + regionId + '_' + part + '.js?v=' + FOOD_SPLIT_VER);
+    s.async = true;
+    s.onload = function () {
+      var r = window.YOOKAON_FOOD && window.YOOKAON_FOOD[regionId];
+      finish(!!(r && r[part]));
+    };
+    s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  /* 두 파일을 tabs.food.items 에 원래 순서(foodPos/cafePos)대로 병합한다. */
+  function mergeFoodSplit(regionId) {
+    var store = window.YookaonData;
+    var d = store && store.getRegion(regionId);
+    var tab = d && d.tabs && d.tabs.food;
+    if (!tab) return 0;
+    var items = tab.items || (tab.items = []);
+    if (d._foodSplit) return items.length;
+    /* 분리 전 <region>.js 캐시(맛집·카페가 이미 다 들어 있음)라면 중복으로 넣지 않는다. */
+    if (items.length && items.length >= ((d.counts && d.counts.food) || 0)) { d._foodSplit = true; return items.length; }
+    var R = window.YOOKAON_FOOD && window.YOOKAON_FOOD[regionId];
+    if (!R || !R.food || !R.cafe) return 0;
+    var food = R.food, cafe = R.cafe, fp = R.foodPos || [], cp = R.cafePos || [];
+    var out = [];
+    var i = 0, j = 0;
+    if (fp.length === food.length && cp.length === cafe.length) {
+      while (i < food.length || j < cafe.length) {
+        if (j >= cafe.length || (i < food.length && fp[i] < cp[j])) out.push(food[i++]);
+        else out.push(cafe[j++]);
+      }
+    } else {
+      out = food.concat(cafe);
+    }
+    for (var k = 0; k < out.length; k++) items.push(out[k]);
+    d._foodSplit = true;
+    return items.length;
+  }
+
   function createRegionController(root) {
     root = root || document;
 
@@ -1608,6 +1667,43 @@
           renderResults();
         }
       });
+    }
+
+    /* 🍽️ 맛집·카페 데이터(탭을 처음 열 때 지연 로딩) */
+    function foodDataReady() {
+      if (!data || !data.tabs || !data.tabs.food) return true;
+      if (data._foodSplit) return true;
+      var items = data.tabs.food.items || [];
+      var want = (data.counts && data.counts.food) || 0;
+      if (items.length && items.length >= want) { data._foodSplit = true; return true; }
+      return false;
+    }
+    function startFoodLoad() {
+      if (!data || !meta || data._foodLoading) return;
+      var reqRegion = meta.id;
+      var reqData = data;
+      var pending = 2, okFood = false, okCafe = false;
+      reqData._foodLoading = true;
+      reqData._foodFailed = false;
+      var done = function () {
+        reqData._foodLoading = false;
+        if (!data || data !== reqData || !meta || meta.id !== reqRegion) return;
+        if (!okFood || !okCafe) {
+          reqData._foodFailed = true;
+          if (TAB_MAP[state.tab] && TAB_MAP[state.tab].kind === 'food') renderResults();
+          return;
+        }
+        mergeFoodSplit(reqRegion);
+        if (TAB_MAP[state.tab] && TAB_MAP[state.tab].kind === 'food') {
+          fillHeader();
+          renderDistrictChips();
+          renderChips();
+          renderResults();
+        }
+      };
+      var tick = function () { if (--pending <= 0) done(); };
+      loadFoodPartScript(reqRegion, 'food', function (ok) { okFood = ok; tick(); });
+      loadFoodPartScript(reqRegion, 'cafe', function (ok) { okCafe = ok; tick(); });
     }
 
     /* ----- 🅿️ 주변 1km 주차장 계산 도우미 -----
@@ -2142,6 +2238,12 @@
         renderChips();
         renderResults();
         ensurePricesSources();
+      } else if (data && tabDef.kind === 'food' && meta && !foodDataReady()) {
+        /* 🍽️ 맛집·카페는 <region>_food.js · <region>_cafe.js 로 나누어 두고 이 탭을 처음 열 때 불러온다. */
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        if (resultArea) resultArea.innerHTML = '<div class="loading-state" role="status">⏳ ' + esc(label || '') + ' 데이터를 불러오는 중…</div>';
+        startFoodLoad();
       } else {
         renderDistrictChips();
         renderChips();
@@ -2359,6 +2461,11 @@
           function (it) { return activeTier === 'all' || it.tier === activeTier; });
         html += chipGroupHtml('종류', kindFilters, 'kind', state.kind, kindCounts);
       } else if (tabDef.kind === 'food') {
+        if (!foodDataReady()) {
+          chipsEl.innerHTML = '';
+          chipsEl.classList.remove('is-vet-grid');
+          return;
+        }
         var foodTab = data.tabs.food || {};
         var foodBase = districtQueryItems('food', foodHay);
         var foodKindFilters = (foodTab.filters && foodTab.filters.kind) || [
@@ -2971,6 +3078,13 @@
 
     function renderFood(tabDef, q) {
       var food = data.tabs.food || {};
+      if (!foodDataReady()) {
+        if (countEl) countEl.textContent = '';
+        resultArea.innerHTML = data._foodFailed
+          ? emptyStateHtml('맛집·카페 데이터를 불러오지 못했어요. 잠시 후 맛집·카페 탭을 다시 열어 주세요.')
+          : '<div class="loading-state" role="status">⏳ 맛집·카페 데이터를 불러오는 중…</div>';
+        return;
+      }
       var items = (food.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         if (state.foodKind !== 'all' && item.kind !== state.foodKind) return false;

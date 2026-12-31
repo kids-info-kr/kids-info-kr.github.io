@@ -290,7 +290,7 @@
     'use strict';
 
     var DATA_BASE = '../assets/data/';
-    var DATA_VER = '20261230pk1';
+    var DATA_VER = '20261231fs1';
     var RECENT_KEY = 'yookaon_pick_recent_v1';
     var COND_KEY = 'yookaon_pick_cond_v1';
     var MAX_RECENT = 5;
@@ -300,7 +300,7 @@
       play:     { id: 'play',     tab: 'play',     label: '🛝 놀이터·키즈카페', short: '놀이터',    group: 'main',  hash: 'play-all' },
       tour:     { id: 'tour',     tab: 'tour',     label: '🎡 관광지·나들이',   short: '관광지',    group: 'extra', hash: 'tour' },
       park:     { id: 'park',     tab: 'park',     label: '🌳 공원',            short: '공원',      group: 'extra', hash: 'park' },
-      food:     { id: 'food',     tab: 'food',     label: '☕ 맛집·카페',       short: '맛집',      group: 'main',  hash: 'food' },
+      food:     { id: 'food',     tab: 'food',     label: '☕ 맛집·카페',       short: '맛집',      group: 'food',  hash: 'food' },
       festival: { id: 'festival', tab: 'festival', label: '🎟️ 축제·공연',       short: '축제·공연', group: 'extra', hash: 'festival' },
       library:  { id: 'library',  tab: 'library',  label: '📚 도서관',          short: '도서관',    group: 'extra', hash: 'library' }
     };
@@ -354,7 +354,7 @@
     var DISTRICT_PLACEHOLDER = '시·군·구 (시·도 선택)';
 
     /* 로딩 상태 — 지역 파일은 조건에 필요할 때만 하나씩 지연 로드 */
-    var loaded = { main: {}, extra: {}, extraTabs: {} };
+    var loaded = { main: {}, extra: {}, extraTabs: {}, food: {} };
 
     function esc(s) {
       return String(s == null ? '' : s)
@@ -416,8 +416,51 @@
     /* group: 'main' → <지역>.js / 'extra' → <지역>_extra.js
        extra만 먼저 불러올 때는 자리표시 객체를 만들어 두어 registerExtra가 받을 수 있게 하고,
        나중에 main이 로드되면 저장해 둔 extra 탭을 다시 합친다. */
+    /* group 'food' → <지역>.js(main) 를 먼저 읽은 뒤 <지역>_food.js(맛집)·<지역>_cafe.js(카페)를 함께 읽어
+       tabs.food.items 에 원래 순서(foodPos/cafePos)대로 병합한다. (맛집·카페 탭 지연 로딩) */
+    function ensureFoodData(regionId, cb) {
+      ensureData(regionId, 'main', function (okMain) {
+        if (!okMain) { cb(false); return; }
+        var d = store.getRegion(regionId);
+        var ft = d && d.tabs && d.tabs.food;
+        if (!ft) { cb(false); return; }
+        var cur = ft.items || [];
+        var want = (d.counts && d.counts.food) || 0;
+        if (loaded.food[regionId] || (cur.length && cur.length >= want)) { loaded.food[regionId] = true; cb(true); return; }
+        var left = 2, okF = false, okC = false;
+        var finish = function () {
+          if (--left > 0) return;
+          if (!okF || !okC) { cb(false); return; }
+          var R = window.YOOKAON_FOOD && window.YOOKAON_FOOD[regionId];
+          if (!R || !R.food || !R.cafe) { cb(false); return; }
+          var food = R.food, cafe = R.cafe, fp = R.foodPos || [], cp = R.cafePos || [];
+          var out = [];
+          if (fp.length === food.length && cp.length === cafe.length) {
+            var i = 0, j = 0;
+            while (i < food.length || j < cafe.length) {
+              if (j >= cafe.length || (i < food.length && fp[i] < cp[j])) out.push(food[i++]);
+              else out.push(cafe[j++]);
+            }
+          } else {
+            out = food.concat(cafe);
+          }
+          if (!ft.items) ft.items = [];
+          for (var k = 0; k < out.length; k++) ft.items.push(out[k]);
+          loaded.food[regionId] = true;
+          refreshDistrictList(regionId);
+          cb(true);
+        };
+        var loadPart = function (part, done) {
+          if (window.YOOKAON_FOOD && window.YOOKAON_FOOD[regionId] && window.YOOKAON_FOOD[regionId][part]) { done(true); return; }
+          loadScript(DATA_BASE + regionId + '_' + part + '.js?v=' + DATA_VER, done);
+        };
+        loadPart('food', function (ok) { okF = ok; finish(); });
+        loadPart('cafe', function (ok) { okC = ok; finish(); });
+      });
+    }
     function ensureData(regionId, group, cb) {
       if (!store) { cb(false); return; }
+      if (group === 'food') { ensureFoodData(regionId, cb); return; }
       if (group === 'main') {
         if (loaded.main[regionId]) { cb(true); return; }
         loadScript(DATA_BASE + regionId + '.js?v=' + DATA_VER, function (ok) {
@@ -844,7 +887,9 @@
     function ensureCourseData(regionId, cb) {
       ensureData(regionId, 'main', function (okMain) {
         ensureData(regionId, 'extra', function (okExtra) {
-          cb(okMain || okExtra);
+          ensureData(regionId, 'food', function () {
+            cb(okMain || okExtra);
+          });
         });
       });
     }
