@@ -107,6 +107,26 @@
     }
     .po-deadline .dl-emoji { flex: 0 0 auto; line-height: 1.4; }
     .po-deadline b { color: #8F5A12; font-weight: 900; }
+    .po-deadline .dl-off {
+      flex: 0 0 auto;
+      align-self: flex-start;
+      margin-top: 1px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #DDE2E8;
+      color: #56616F;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .po-deadline.is-closed {
+      border-color: var(--line);
+      background: var(--bg-soft);
+      color: var(--muted);
+    }
+    .po-deadline.is-closed b { color: #6B7480; }
     .po-deadline .dl-more {
       display: inline-block;
       margin-left: 2px;
@@ -281,6 +301,12 @@
     .po-badge.is-confirmed { background: var(--po-mint-soft); color: var(--po-mint); }
     .po-badge.is-scheduled { background: var(--po-honey-soft); color: var(--po-honey); }
     .po-badge.is-pending { background: var(--po-rose-soft); color: var(--po-rose); }
+    .po-badge.is-closed { background: #E4E8ED; color: #5F6B7A; }
+    .po-badges { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+    .po-badges .po-badge { margin-left: 0; }
+    .po-card.is-closed .po-side.is-new { background: var(--bg-soft); border-color: var(--line); }
+    .po-card.is-closed .po-side.is-new .po-year,
+    .po-card.is-closed .po-side.is-new .po-val { color: var(--muted); }
 
     /* 26년 → 27년 굵은 비교 칩 */
     .po-cmp {
@@ -878,7 +904,7 @@
         <h1 id="poTitle">📋 2027년 바뀌는 제도 <b>48</b></h1>
         <p class="po-sub">26년 → 27년, 숫자로 한눈에 · 상태 배지를 꼭 확인하세요</p>
 
-        <div class="po-deadlines" id="poDeadlines" aria-label="마감 임박"></div>
+        <div class="po-deadlines" id="poDeadlines" aria-label="마감 임박·마감 안내"></div>
 
         <label class="po-search">
           <span aria-hidden="true">🔍</span>
@@ -951,7 +977,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/policy_2027.js?v=20261231off1"></script>
+  <script src="../assets/data/policy_2027.js?v=20261231off2"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -994,11 +1020,12 @@
       }
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-      /* ⏰ 12/31 마감 임박 */
+      /* ⏰ 12/31 마감 임박 (closed:true는 마감 배지로 전환) */
       var dlHtml = '';
       var DL = DATA.deadlines || [];
       for (var di = 0; di < DL.length; di++) {
-        dlHtml += '<p class="po-deadline"><span class="dl-emoji" aria-hidden="true">' + esc(DL[di].emoji) + '</span>' +
+        dlHtml += '<p class="po-deadline' + (DL[di].closed ? ' is-closed' : '') + '"><span class="dl-emoji" aria-hidden="true">' + esc(DL[di].emoji) + '</span>' +
+          (DL[di].closed ? '<span class="dl-off">마감</span>' : '') +
           '<span><b>' + esc(DL[di].title) + '</b> · ' + emph(DL[di].desc) +
           (DL[di].more ? ' <a class="dl-more" href="' + esc(DL[di].more.href) + '">' + esc(DL[di].more.label) + '</a>' : '') +
           '</span></p>';
@@ -1234,11 +1261,15 @@
 
       function cardHtml(it) {
         var st = it.status;
-        return '<article class="po-card" data-cat="' + esc(it.cat) + '" data-status="' + esc(st) + '">' +
+        var stBadge = '<span class="po-badge is-' + esc(st) + '">' + esc(ST_EMOJI[st] || '') + ' ' + esc(ST_LABEL[st] || st) + '</span>';
+        var badges = it.closed
+          ? '<span class="po-badges"><span class="po-badge is-closed">⏹ 마감</span>' + stBadge + '</span>'
+          : stBadge;
+        return '<article class="po-card' + (it.closed ? ' is-closed' : '') + '" data-cat="' + esc(it.cat) + '" data-status="' + esc(st) + '">' +
           '<div class="po-top">' +
             '<span class="po-no">' + pad2(Number(it.no) || 0) + '</span>' +
             '<h2 class="po-name">' + esc(it.name) + '</h2>' +
-            '<span class="po-badge is-' + esc(st) + '">' + esc(ST_EMOJI[st] || '') + ' ' + esc(ST_LABEL[st] || st) + '</span>' +
+            badges +
           '</div>' +
           '<div class="po-cmp" role="group" aria-label="2026년과 2027년 비교">' +
             '<div class="po-side is-old"><span class="po-year">26년</span><span class="po-val">' + esc(it.before) + '</span></div>' +
