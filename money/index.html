@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>💰 금융·혜택 — 신용카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장·정기예금·적금 금리 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 128장 경로별 실수령, 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부 위기브·신한 SOL페이·웰로 추가 혜택(12/31 23:30 마감), 파킹통장 TOP 10 실효금리와 금감원 금융상품한눈에 12개월 정기예금·적금 TOP 10을 한 화면에.">
+  <title>💰 금융·혜택 — 신용·체크카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장·정기예금·적금 금리 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 신용카드 128장 경로별 실수령과 2027년 1월 체크카드 신규 발급 혜택(KB국민 4.5만P·신한 최대 2만P·생애최초/탈회 조건 비교), 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부, 파킹통장 TOP 10 실효금리와 금감원 금융상품한눈에 12개월 정기예금·적금 TOP 10을 한 화면에.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -914,6 +914,136 @@
     .fl-detail p { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
     .fl-detail p + p { margin-top: 3px; }
     .fl-detail b { display: inline-block; margin-right: 4px; color: var(--brand-dark); font-weight: 900; }
+
+    /* 🏧 체크카드 신규 조건 필터 — 전체 | 탈회 OK | 생애최초만 | 기간 내 신규 (1줄 4칸) */
+    .cd-chips.is-cond { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cd-chips.is-cond .cd-chip { font-size: clamp(0.63rem, 2.95vw, 0.74rem); letter-spacing: -0.045em; }
+    .cd-chips.is-cond .cd-chip[data-cond="rejoin"].is-active { background: #1F8A5B; border-color: #1F8A5B; }
+    .cd-chips.is-cond .cd-chip[data-cond="first"].is-active { background: #D9432B; border-color: #D9432B; }
+    .cd-chips.is-cond .cd-chip[data-cond="open"].is-active { background: #2C6B9B; border-color: #2C6B9B; }
+
+    /* 🏧 체크카드 신규 발급 혜택 카드 */
+    .db-list { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .db-card {
+      min-width: 0;
+      padding: 8px 11px 9px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .db-card.is-top { border-color: #F5B9A2; background: linear-gradient(180deg, #FFF6F0 0%, #FFFFFF 55%); }
+    .db-ch {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .db-ben em { font-style: normal; font-size: 0.64rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.03em; }
+    .db-cond {
+      margin-top: 6px;
+      padding: 7px 8px;
+      border: 2px solid #1F8A5B;
+      border-radius: 11px;
+      background: #E1F6EA;
+      color: #0B5334;
+      font-size: clamp(0.8rem, 3.7vw, 0.94rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .db-cond strong { font-weight: 900; }
+    .db-title { margin-top: 7px; }
+    .db-cond.is-first { border-color: #D9432B; background: #FFE4D9; color: #99210B; }
+    .db-cond.is-open { border-color: #2C6B9B; background: #E4F1FB; color: #1B4B70; }
+    .db-box {
+      margin: 5px 0 0;
+      padding: 5px 8px;
+      border-left: 4px solid #1F8A5B;
+      border-radius: 0 8px 8px 0;
+      background: #EEF9F2;
+      color: #123F2B;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .db-box b { font-weight: 900; margin-right: 3px; }
+    .db-box.is-first { border-left-color: #D9432B; background: #FFF0EA; color: #7A1F0D; }
+    .db-box.is-open { border-left-color: #2C6B9B; background: #EDF5FC; color: #1B4B70; }
+    .db-benefit {
+      margin: 6px 0 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: -0.015em;
+      line-height: 1.42;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .db-benefit b { font-weight: 900; color: var(--ink); }
+    .db-periods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .db-period {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 3px 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      font-size: 0.66rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .db-period i { font-style: normal; font-weight: 800; color: var(--muted); }
+    .db-period b { font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .db-cards { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .db-cardchip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .db-cardchip i { font-style: normal; font-weight: 700; font-size: 0.9em; opacity: 0.78; }
+    .db-cardsnote { margin: 4px 0 0; font-size: 0.64rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.35; word-break: keep-all; }
+    .db-how { margin: 4px 0 0; font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+    .db-det { margin: 6px 0 0; padding-top: 5px; border-top: 1px dashed var(--line); }
+    .db-det > summary {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .db-det > summary::-webkit-details-marker { display: none; }
+    .db-det[open] .cd-caret { transform: rotate(180deg); }
+    .db-detbody { margin-top: 5px; }
+    .db-det-h { margin: 0 0 2px; font-size: 0.66rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+    .db-detbody ul { margin: 0 0 5px; padding-left: 14px; font-size: 0.68rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
+    .db-detbody li + li { margin-top: 1px; }
+    .db-src { margin: 0; font-size: 0.62rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
   </style>
 </head>
 <body data-page="money">
@@ -939,7 +1069,7 @@
     <section class="cd-hero" aria-labelledby="mnTitle">
       <div class="wrap">
         <p class="cd-crumb"><a href="../events/index.html">← 오늘의 할인·행사</a></p>
-        <p class="eyebrow">2026년 12월 · 금융·혜택 한눈에</p>
+        <p class="eyebrow">2027년 1월 · 금융·혜택 한눈에</p>
         <h1 id="mnTitle">💰 금융·혜택 <b>4칸 비교</b></h1>
         <p class="cd-sub" id="mnUpdated">2026-12-28 기준 · 실수령(기본 혜택 − 연회비) 높은 순</p>
 
@@ -955,6 +1085,12 @@
 
     <section class="cd-panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card">
       <div class="wrap">
+        <div class="mn-subtabs" role="tablist" aria-label="카드 종류 선택">
+          <button type="button" class="mn-subtab is-active" role="tab" id="csubtab-credit" aria-selected="true" aria-controls="csub-credit" data-cardsub="credit">💳 신용카드 <span id="csubCreditN">128</span></button>
+          <button type="button" class="mn-subtab" role="tab" id="csubtab-debit" aria-selected="false" aria-controls="csub-debit" data-cardsub="debit" tabindex="-1">🏧 체크카드 <span id="csubDebitN">8</span></button>
+        </div>
+
+        <div id="csub-credit" role="tabpanel" aria-labelledby="csubtab-credit">
         <section class="cd-checks" aria-label="신청 전 필수 체크">
           <h2 class="cd-checks-title">⚠️ 신청 전 필수 체크 3줄</h2>
           <ol class="cd-checks-list">
@@ -984,6 +1120,30 @@
 
         <p class="cd-foot">※ 2026년 12월 공개 자료(2026-12-28 기준) 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 최종 조건은 신청 전 각 공식 이벤트 페이지에서 확인하세요.</p>
         <p class="cd-foot">※ 응모·신청은 각 카드사 또는 다이렉트·카카오페이·네이버페이·토스·뱅크샐러드·카드고릴라·카카오뱅크·케이뱅크 앱의 공식 이벤트 화면에서 진행하세요. 응모 마감(대부분 ~12/31)·이용 기간·이용금액 조건은 카드·경로별로 달라요.</p>
+        </div>
+
+        <div id="csub-debit" role="tabpanel" aria-labelledby="csubtab-debit" hidden>
+          <section class="cd-checks" aria-label="체크카드 신규 조건">
+            <h2 class="cd-checks-title">⚠️ 체크카드 핵심은 ‘신규 조건’</h2>
+            <ol class="cd-checks-list">
+              <li><b>🟢 KB국민 — 작년 말 탈회 OK</b> · 2026.12.31까지 탈회했으면 재참여 가능 (신용카드 보유 무관)</li>
+              <li><b>🟠 신한 — 생애최초·만료만</b> · 단순 해지·탈회는 불가 (심사 완료 기준)</li>
+            </ol>
+            <p class="cd-checks-warn">이벤트 페이지(앱)를 통해 <b>발급·신청</b>해야 혜택이 들어와요. 이용금액 조건·지급일은 카드마다 달라요.</p>
+          </section>
+
+          <div class="cd-filter">
+            <div class="cd-chips is-cond" id="dbConds" role="group" aria-label="신규 조건 선택"></div>
+          </div>
+
+          <p class="cd-count" id="dbCount" aria-live="polite"></p>
+
+          <div class="db-list" id="dbList"></div>
+          <p class="cd-empty" id="dbEmpty" hidden>조건에 맞는 체크카드가 없어요.</p>
+
+          <p class="cd-foot">※ 2027년 1월 공개 자료(2027-01-01 02시 기준) 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 최종 조건은 신청 전 각 앱·공식 이벤트 페이지에서 확인하세요.</p>
+          <p class="cd-foot">※ 🏧 체크카드는 연회비 없음 · 소득공제 30%(신용카드 15%). 출처: PAYCO 앱 캡처 2건 + 카드사 공식·공개 집계 6건.</p>
+        </div>
       </div>
     </section>
 
@@ -1201,6 +1361,7 @@
   </footer>
 
   <script src="../assets/data/card_events.js?v=20261229ok1"></script>
+  <script src="../assets/data/debit_card_events.js?v=20270101db1"></script>
   <script src="../assets/data/donation_tax.js?v=20261229money1"></script>
   <script src="../assets/data/parking_rates.js?v=20261229money1"></script>
   <script src="../assets/data/finlife_rates.js?v=20261229fss1"></script>
@@ -1241,7 +1402,14 @@
         rate: '2026-12-29 기준 · 세전 연이율 · 파킹통장·정기예금·적금'
       };
       var state = { tab: 'card' };
+      var cardSub = 'credit'; /* 💳 카드 탭 서브: credit(신용카드) | debit(체크카드) */
+      var DEBIT_UPDATED = (window.DEBIT_CARD_EVENTS && window.DEBIT_CARD_EVENTS.updatedAt) || '2027-01-01';
+      var DEBIT_TEXT = DEBIT_UPDATED + ' 기준 · 체크카드 신규 발급 혜택 큰 순';
 
+      function updateUpdText() {
+        if (!updEl) return;
+        updEl.textContent = (state.tab === 'card' && cardSub === 'debit') ? DEBIT_TEXT : (UPDATE_TEXT[state.tab] || '');
+      }
       function hashTab() {
         var h = String(location.hash || '').replace('#', '').toLowerCase();
         if (h === 'auto') return 'car'; /* #auto = 🚗 자동차 탭 + 🚘 신차 오토캐시백 서브 탭 */
@@ -1260,9 +1428,10 @@
         for (var k = 0; k < TABS.length; k++) {
           PANELS[TABS[k]].hidden = TABS[k] !== tab;
         }
-        if (updEl) updEl.textContent = UPDATE_TEXT[tab] || '';
+        updateUpdText();
         if (!fromHash) {
-          try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+          var hh = (tab === 'card' && cardSub === 'debit') ? 'debit' : tab;
+          try { history.replaceState(null, '', '#' + hh); } catch (e) {}
         }
       }
       for (var ti = 0; ti < tabBtns.length; ti++) {
@@ -1281,6 +1450,7 @@
       }
       window.addEventListener('hashchange', function () {
         var h = String(location.hash || '').replace('#', '').toLowerCase();
+        setCardSub(h === 'debit' ? 'debit' : 'credit', true);
         setTab(hashTab(), true);
         if (h === 'auto') setSub('auto', true);
         else if (h === 'car') setSub('ins', true);
@@ -1448,6 +1618,144 @@
         cardState.q = searchEl.value.trim();
         renderList();
       });
+
+      /* ───────────── 💳 카드 서브 토글 — 신용카드 | 🏧 체크카드 ───────────── */
+      var cSubBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab[data-cardsub]'));
+      var subCredit = document.getElementById('csub-credit');
+      var subDebit = document.getElementById('csub-debit');
+      function setCardSub(sub, fromHash) {
+        sub = sub === 'debit' ? 'debit' : 'credit';
+        if (!subCredit || !subDebit) return;
+        cardSub = sub;
+        for (var i = 0; i < cSubBtns.length; i++) {
+          var b = cSubBtns[i];
+          var on = b.getAttribute('data-cardsub') === sub;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        }
+        subCredit.hidden = sub !== 'credit';
+        subDebit.hidden = sub !== 'debit';
+        updateUpdText();
+        if (!fromHash && state.tab === 'card') {
+          try { history.replaceState(null, '', sub === 'debit' ? '#debit' : '#card'); } catch (e) {}
+        }
+      }
+      for (var csi = 0; csi < cSubBtns.length; csi++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setCardSub(btn.getAttribute('data-cardsub'), false); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            var next = btn.getAttribute('data-cardsub') === 'credit' ? 'debit' : 'credit';
+            setCardSub(next, false);
+            var nb = document.getElementById('csubtab-' + next);
+            if (nb) nb.focus();
+          });
+        })(cSubBtns[csi]);
+      }
+
+      /* ───────────── 🏧 체크카드 신규 발급 혜택 (debit_card_events.js) ───────────── */
+      var DEBIT = window.DEBIT_CARD_EVENTS || { items: [], conditions: [] };
+      var DB_ITEMS = (DEBIT.items || []).slice();
+      var DB_CONDS = [{ id: 'all', label: '전체' }].concat((DEBIT.conditions || []).map(function (c) {
+        return { id: c.id, label: c.label, badge: c.badge, strong: c.strong };
+      }));
+      var dbState = { cond: 'all' };
+      var dbListEl = document.getElementById('dbList');
+      var dbEmptyEl = document.getElementById('dbEmpty');
+      var dbCountEl = document.getElementById('dbCount');
+      var dbCondsEl = document.getElementById('dbConds');
+      var csubCreditN = document.getElementById('csubCreditN');
+      var csubDebitN = document.getElementById('csubDebitN');
+
+      function dbCondDef(id) {
+        for (var i = 0; i < DB_CONDS.length; i++) {
+          if (DB_CONDS[i].id === id) return DB_CONDS[i];
+        }
+        return { id: id, label: id, badge: id, strong: '' };
+      }
+      function dbCondCount(id) {
+        return DB_ITEMS.filter(function (it) { return id === 'all' || it.condition === id; }).length;
+      }
+      function renderDbChips() {
+        var html = '';
+        for (var i = 0; i < DB_CONDS.length; i++) {
+          var d = DB_CONDS[i];
+          var on = dbState.cond === d.id;
+          html += '<button type="button" class="cd-chip' + (on ? ' is-active' : '') + '" data-cond="' + esc(d.id) +
+            '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(d.label) + ' <b>' + dbCondCount(d.id) + '</b></button>';
+        }
+        dbCondsEl.innerHTML = html;
+      }
+      function dbCardHtml(it, rank) {
+        var cd = dbCondDef(it.condition);
+        var cards = '';
+        for (var i = 0; i < (it.cards || []).length; i++) {
+          var c = it.cards[i];
+          cards += '<span class="db-cardchip">' + esc(c.name) + (c.sub ? ' <i>' + esc(c.sub) + '</i>' : '') + '</span>';
+        }
+        var periods = '';
+        for (var pi = 0; pi < (it.periods || []).length; pi++) {
+          var p = it.periods[pi];
+          periods += '<span class="db-period"><i>' + esc(p.k) + '</i><b>' + esc(p.v) + '</b></span>';
+        }
+        var conds = '';
+        for (var li = 0; li < (it.condLines || []).length; li++) conds += '<li>' + esc(it.condLines[li]) + '</li>';
+        var cauts = '';
+        for (var ci = 0; ci < (it.cautions || []).length; ci++) cauts += '<li>' + esc(it.cautions[ci]) + '</li>';
+        return '<article class="db-card' + (rank === 1 ? ' is-top' : '') + '" data-id="' + esc(it.id) + '">' +
+          '<div class="cd-top">' +
+            '<span class="cd-rank">' + rank + '</span>' +
+            '<span class="cd-issuer">' + esc(it.issuer) + '</span>' +
+            '<span class="db-ch">' + esc(it.channel) + '</span>' +
+            '<span class="cd-net db-ben">' + (it.prefix ? '<small>' + esc(it.prefix) + '</small>' : '') +
+              '<b>' + esc(it.big) + '</b><em>' + esc(it.unit) + '</em></span>' +
+          '</div>' +
+          '<div class="db-cond is-' + esc(it.condition) + '">' + esc(cd.badge) + ' <strong>' + esc(cd.strong) + '</strong></div>' +
+          '<h2 class="cd-name db-title">' + esc(it.name) + '</h2>' +
+          '<p class="db-box is-' + esc(it.condition) + '"><b>신규 조건</b>' + esc(it.condBox) + '</p>' +
+          '<p class="db-benefit">' + it.benefit + '</p>' +
+          '<div class="db-periods">' + periods + '</div>' +
+          '<div class="db-cards">' + cards + '</div>' +
+          (it.cardsNote ? '<p class="db-cardsnote">' + esc(it.cardsNote) + '</p>' : '') +
+          (it.note ? '<p class="cd-note">' + it.note + '</p>' : '') +
+          '<p class="db-how">📱 ' + esc(it.how) + '</p>' +
+          '<details class="db-det">' +
+            '<summary>신규 조건·유의사항 자세히<span class="cd-caret" aria-hidden="true">▾</span></summary>' +
+            '<div class="db-detbody">' +
+              '<p class="db-det-h">대상 조건</p><ul>' + conds + '</ul>' +
+              (cauts ? '<p class="db-det-h">꼭 확인하세요</p><ul>' + cauts + '</ul>' : '') +
+              '<p class="db-src">출처: ' + esc(it.source) + '</p>' +
+            '</div>' +
+          '</details>' +
+        '</article>';
+      }
+      function renderDbList() {
+        if (!dbListEl) return;
+        var list = DB_ITEMS.filter(function (it) { return dbState.cond === 'all' || it.condition === dbState.cond; });
+        list.sort(function (a, b) { return (Number(b.benefitMax) || 0) - (Number(a.benefitMax) || 0); });
+        var html = '';
+        for (var i = 0; i < list.length; i++) html += dbCardHtml(list[i], i + 1);
+        dbListEl.innerHTML = html;
+        dbEmptyEl.hidden = list.length > 0;
+        var condLabel = dbState.cond === 'all' ? '' : (dbCondDef(dbState.cond).label + ' ');
+        dbCountEl.innerHTML = condLabel + '혜택 큰 순 <b>' + list.length + '</b>개' +
+          (dbState.cond !== 'all'
+            ? ' <span style="font-weight:600;color:var(--muted)">/ 전체 ' + DB_ITEMS.length + '개</span>'
+            : ' <span style="font-weight:600;color:var(--muted)">· 2027-01-01 기준</span>');
+      }
+      if (dbCondsEl) {
+        dbCondsEl.addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.cd-chip') : null;
+          if (!btn) return;
+          var id = btn.getAttribute('data-cond');
+          if (!id || id === dbState.cond) return;
+          dbState.cond = id;
+          renderDbChips();
+          renderDbList();
+        });
+      }
 
       /* ───────────── 🚗 자동차 서브 토글 ───────────── */
       var subBtns = Array.prototype.slice.call(document.querySelectorAll('#panel-car .mn-subtab'));
@@ -1754,8 +2062,13 @@
       }
 
       /* 초기 렌더 */
+      if (csubCreditN) csubCreditN.textContent = ITEMS.length;
+      if (csubDebitN) csubDebitN.textContent = DB_ITEMS.length;
       renderChips();
       renderList();
+      renderDbChips();
+      renderDbList();
+      setCardSub(String(location.hash || '').replace('#', '').toLowerCase() === 'debit' ? 'debit' : 'credit', true);
       renderAuto();
       renderTax();
       renderRates();

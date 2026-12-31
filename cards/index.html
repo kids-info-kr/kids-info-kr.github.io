@@ -27,7 +27,7 @@
   <script>
     /* /cards/ → /money/ 통합 리다이렉트 (#car 는 /money/#car 로 유지) */
     (function () {
-      var h = location.hash === '#car' ? '#car' : '#card';
+      var h = (location.hash === '#car' || location.hash === '#debit') ? location.hash : '#card';
       var q = /[?&]noga=1(&|$)/.test(location.search) ? '?noga=1' : '';
       location.replace('../money/' + q + h);
     })();
