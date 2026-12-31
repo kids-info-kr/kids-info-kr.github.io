@@ -2577,6 +2577,42 @@ img {
   opacity: 1;
 }
 
+/* ↕️ 맛집·카페 정렬 칩 1줄(2026-12-31 fs1): 합산순 · 블로그순 · 방문자순 — /nonpay/ 정렬 버튼과 같은 알약 스타일.
+   고른 정렬만 브랜드(코랄)로 켜지고, 360·320px에서 3칸이 한 줄에 꽉 차게 flex: 1 1 0 (줄바꿈·가로 넘침 0). */
+.chip-group[data-chip-group="foodSort"] { gap: 5px; }
+.chip-group[data-chip-group="foodSort"] .food-sort-row {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.chip-group[data-chip-group="foodSort"] .food-sort-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 180px;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  padding: 5px 2px;
+  border-width: 1px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.chip-group[data-chip-group="foodSort"] .food-sort-chip.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.chip-group[data-chip-group="foodSort"] .food-sort-chip.is-active:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+
 /* 가격 안내 · 기준 시각 안내 */
 .tier-guide,
 .status-time {

@@ -1197,6 +1197,17 @@
   };
   var FOOD_REVIEW_TRUST_ID = 'blog3000';
 
+  /* ↕️ 맛집·카페 정렬 칩(2026-12-31 fs1): 합산순(기본) · 블로그순 · 방문자순.
+     어느 종류(전체·맛집·카페)·후기 필터·검색어·시·군·구에서도 고른 정렬이 바로 적용되고 유지된다.
+       합산순  = (블로그+방문자) 내림차순 → 동점 시 블로그 내림차순 (기존 기본 정렬 그대로)
+       블로그순 = 블로그 내림차순 → 동점 시 방문자 내림차순
+       방문자순 = 방문자 내림차순 → 동점 시 블로그 내림차순 */
+  var FOOD_SORT_LIST = [
+    { id: 'sum', label: '합산순' },
+    { id: 'blog', label: '블로그순' },
+    { id: 'visitor', label: '방문자순' }
+  ];
+
   /* ======================================================================
      📸 사진관 — 전국 사진관(사진관 · 셀프사진관 · 베이비·가족) 데이터는
      assets/data/studios_all.js 한 파일에 지역(시·도)별로 모아 두고
@@ -1393,7 +1404,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2118,6 +2129,7 @@
       state.priceTheme = 'all';
       state.foodKind = 'all';
       state.foodReview = 'all';
+      state.foodSort = 'sum';
       state.parkingKind = 'all';
       state.parkingFee = 'all';
       state.parkType = 'all';
@@ -2485,6 +2497,16 @@
         html += chipGroupHtml('종류', foodKindFilters, 'foodKind', state.foodKind, foodKindCounts);
         /* 첫 줄: 합산 1,000↑ · 합산 2,000↑ / 둘째 줄: ⭐ 블로그 단독 3,000↑ (따로 한 줄) */
         html += chipGroupHtml('후기', foodReviewFilters, 'foodReview', state.foodReview, foodReviewCounts, 2);
+        /* ↕️ 정렬 칩 1줄(fs1): 합산순(기본) · 블로그순 · 방문자순 — /nonpay/ 1줄 정렬 버튼과 같은 알약 스타일.
+           종류·후기 필터·검색어·시·군·구 어느 조합에서도 바로 눌러 정렬하고, 고른 정렬은 필터를 바꿔도 유지된다. */
+        html += '<div class="chip-group food-sort-group" data-chip-group="foodSort">' +
+          '<span class="chip-group-label">정렬</span>' +
+          '<div class="chip-row food-sort-row" role="group" aria-label="정렬" data-chip-group="foodSort">' +
+          FOOD_SORT_LIST.map(function (s) {
+            var sOn = state.foodSort === s.id;
+            return '<button type="button" class="chip food-sort-chip' + (sOn ? ' is-active' : '') + '" data-filter-group="foodSort" data-filter="' + s.id +
+              '" aria-pressed="' + (sOn ? 'true' : 'false') + '">' + esc(s.label) + '</button>';
+          }).join('') + '</div></div>';
       } else if (tabDef.kind === 'medical') {
         if (!npPlan) {
           var now = nowSeoul();
@@ -3091,11 +3113,23 @@
         if (!foodReviewMatch(state.foodReview, item)) return false;
         return matchHay(foodHay(item), q);
       });
+      /* ↕️ 정렬: 합산순(기본, 기존과 동일) · 블로그순 · 방문자순 (fs1) */
+      var foodSort = state.foodSort || 'sum';
       items.sort(function (a, b) {
-        var ta = (a.blogReviews || 0) + (a.visitorReviews || 0);
-        var tb = (b.blogReviews || 0) + (b.visitorReviews || 0);
+        var ab = a.blogReviews || 0, av = a.visitorReviews || 0;
+        var bb = b.blogReviews || 0, bv = b.visitorReviews || 0;
+        if (foodSort === 'blog') {
+          if (bb !== ab) return bb - ab;
+          return bv - av;
+        }
+        if (foodSort === 'visitor') {
+          if (bv !== av) return bv - av;
+          return bb - ab;
+        }
+        var ta = ab + av;
+        var tb = bb + bv;
         if (tb !== ta) return tb - ta;
-        return (b.blogReviews || 0) - (a.blogReviews || 0);
+        return bb - ab;
       });
       items = orderByNear(items);
       items = visitedLast(items, 'food');
@@ -3116,7 +3150,7 @@
     function listPageSignature() {
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
-        state.price, state.foodKind, state.foodReview, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
+        state.price, state.foodKind, state.foodReview, state.foodSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
         state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
@@ -5689,6 +5723,15 @@
         else if (group === 'priceTheme') state.priceTheme = val;
         else if (group === 'foodKind') state.foodKind = val;
         else if (group === 'foodReview') state.foodReview = val;
+        else if (group === 'foodSort') {
+          state.foodSort = val;
+          /* 📍 내 주변순(거리순)이 켜져 있으면 거리순이 정렬을 덮어쓰므로, 정렬 칩을 누르면 거리순을 해제해
+             고른 정렬(합산순·블로그순·방문자순)이 바로 보이게 한다. */
+          if (nearbyActive()) {
+            geo = { mode: '', name: '', lat: null, lng: null };
+            updateNearbyUi();
+          }
+        }
         else if (group === 'parkingKind') state.parkingKind = val;
         else if (group === 'parkingFee') state.parkingFee = val;
         else if (group === 'parkType') state.parkType = val;
@@ -5968,6 +6011,7 @@
         state.price = 'all';
         state.foodKind = 'all';
         state.foodReview = 'all';
+        state.foodSort = 'sum';
         state.parkingKind = 'all';
         state.parkingFee = 'all';
         state.parkType = 'all';
