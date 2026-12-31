@@ -133,6 +133,30 @@ window.EVENTS_TODAY = {
       source: '배스킨라빈스 공식·보도자료'
     },
 
+    {
+      id: 'mega-shinhan-supersol-jan',
+      brand: '메가MGC커피',
+      cat: 'bakery',
+      title: '신한 슈퍼SOL·SOL페이 500P — 1,000원↑ 결제 + 5만원권 200명 추첨',
+      condition: '매장에서 신한 슈퍼SOL/SOL페이(터치·바코드·QR)로 1,000원↑ 결제 시 500 마이신한포인트(월 1인 1회) · 결제할 때마다 5만원 모바일금액권 200명 추첨 자동 응모 · 포인트 2/13 지급 · IC·스와이프·삼성페이·네이버페이·카카오페이 등 간편결제와 메가오더·배달 제외',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "🏪 메가MGC커피 매장 · 📱 신한 슈퍼SOL·SOL페이",
+      url: 'https://www.shinhancard.com/pconts/html/benefit/event/2015225_2239.html',
+      source: '신한카드 공식'
+    },
+    {
+      id: 'starbucks-card-charge-1plus1',
+      brand: '스타벅스',
+      cat: 'bakery',
+      title: '스타벅스 카드 5만원 이상 첫 충전 — 제조음료 1+1 쿠폰',
+      condition: '매장 POS에서 실물 카드 1장에 5만원 이상 최초 충전 후 계정 등록 · 계정당 최대 3회 · 쿠폰 1/19 일괄 발급·유효 30일 · 모바일 카드·기존 카드 추가 충전·카드 교체·모바일 상품권 적립 제외',
+      startDate: '2026-12-21',
+      endDate: '2027-01-03',
+      where: "🏪 매장 POS · 📱 스타벅스 앱 계정 등록",
+      url: 'https://franchideal.com/events/starbucks-20261221-%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4-%EC%B9%B4%EB%93%9C-%EC%B6%A9%EC%A0%84-%EC%9D%B4%EB%B2%A4%ED%8A%B8',
+      source: '스타벅스 공식 안내'
+    },
     /* ── 🍔 외식 ──────────────────────────────────────────────────── */
     {
       id: 'mcd-lucky-burger',
@@ -304,6 +328,18 @@ window.EVENTS_TODAY = {
       source: '도미노피자·뉴스1'
     },
 
+    {
+      id: 'mcd-happysnack-jan',
+      brand: '맥도날드',
+      cat: 'food',
+      title: '해피 스낵 — 아이스 드립커피 M 1,000원·불고기버거 2,500원',
+      condition: '매장 방문만(딜리버리·양주휴게소 제외) · 아이스 드립커피 M·스프라이트 제로 M 1,000원 · 애플파이·드립커피 L 1,500원 · 불고기버거·맥너겟 4조각·치킨 모짜렐라 스낵랩 2,500원 · 1/20까지 · 애플파이·스낵랩은 한정 판매로 조기 종료 가능',
+      startDate: '2026-10-12',
+      endDate: '2027-01-20',
+      where: "🏪 매장 방문 주문 (딜리버리 제외)",
+      url: 'https://www.mcdonalds.co.kr/kor/promotion/detail/C57502',
+      source: '맥도날드 공식'
+    },
     /* ── 🛒 편의점·마트 ──────────────────────────────────────────── */
     {
       id: 'cu-plus-event',
@@ -462,6 +498,30 @@ window.EVENTS_TODAY = {
       source: '홈플러스 익스프레스 발표·파이낸셜뉴스'
     },
 
+    {
+      id: 'gs25-cafe25-ice-1500',
+      brand: 'GS25',
+      cat: 'mart',
+      title: '카페25 아이스 아메리카노 L 1,800→1,500원 (300원 인하)',
+      condition: '1/1부터 판매가 자체 인하(한시 할인 아님) · 가격 인하에 동의한 가맹점만 적용 · 다른 커피 메뉴는 제외 · 핫 아메리카노 M은 1,000원 유지',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: "🏪 GS25 매장 (인하 동의 점포)",
+      url: 'https://www.newsis.com/view/NISX20261217_0003913633',
+      source: 'GS리테일 발표·뉴시스'
+    },
+    {
+      id: 'cu-cheatkey-ramen-50',
+      brand: 'CU',
+      cat: 'mart',
+      title: '치트키 라면 4종 50% — 2+1 겹치면 최대 약 66%',
+      condition: '1/1~31 · 포켓CU 멤버십 QR을 먼저 스캔하고 우리카드로 결제 시 4종 50% · 진한 새우탕면·튀김폭탄 튀김우동·진한멸치칼국수(1/6 출시)는 2+1 중복 최대 약 66% · 리얼 크림 불닭맛은 20% 추가 · 일반 라면 50여 종 2+1·3+1 병행',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "🏪 CU 매장 · 📱 포켓CU QR + 💳 우리카드",
+      url: 'https://zdnet.co.kr/view/?no=20261229085924',
+      source: 'BGF리테일(CU) 발표·ZDNet'
+    },
     /* ── ⛽ 주유 ──────────────────────────────────────────────────── */
     {
       id: 'soil-50th-quiz',
@@ -512,6 +572,30 @@ window.EVENTS_TODAY = {
       source: '네이버페이·SK에너지'
     },
 
+    {
+      id: 'skenergy-npay-launch-2027',
+      brand: 'SK에너지',
+      cat: 'fuel',
+      title: 'SK주유소 Npay 포인트 적립 오픈 — 사전동의 3,000원·2배 적립',
+      condition: '1/12까지 사전동의 후 3/31까지 첫 적립 시 선착순 1만 명 3,000원 · 1/13~3/31 주유 후 휴대폰 번호만 입력하면 기본 2원/L + 추가 2원/L(월 최대 1,000원) · 첫 적립 고객 1,000명 1만원 추첨 · Npay 결제 아니어도 적립 · 일부 주유소 제외',
+      startDate: '2026-12-09',
+      endDate: '2027-03-31',
+      where: "📱 네이버페이 사전동의 · ⛽ SK주유소",
+      url: 'https://campaign.nbilly.pay.naver.com/skoil_open_promo27',
+      source: '네이버페이·SK에너지 공식'
+    },
+    {
+      id: 'gs-caltex-hyundai-80',
+      brand: 'GS칼텍스',
+      cat: 'fuel',
+      title: '에너지플러스 현대카드 최대 80만원 캐시백 (신규)',
+      condition: '7/1~12/31 현대카드 결제 이력 없는 회원 · 1/1~2/28 누적 20만원↑(바로주유 10만원↑ 포함) 시 최대 10만원 · Visa 해외 결제 50/300/500/700만원 시 3/30/50/70만원 추가 · 3월 말 지급',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "💳 현대카드 신규 발급 · ⛽ GS칼텍스",
+      url: 'https://www.hyundaicard.com/cpb/ev/CPBEV0101_06.hc?bnftWebEvntCd=CNE507',
+      source: '현대카드 공식'
+    },
     /* ── 📱 멤버십 ────────────────────────────────────────────────── */
     {
       id: 'kt-daldal-dec',
@@ -780,6 +864,78 @@ window.EVENTS_TODAY = {
       source: '대전오월드 공식 공지'
     },
 
+    {
+      id: 'seoulland-kt-jan-40',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: 'KT 멤버십 본인 40%·동반 2인 30% — 어른 31,200원',
+      condition: '1/1~31 · 종일권 본인 40%(어른 31,200·청소년 27,600·어린이 25,800원)·동반 2인 30%(36,400원) · 야간권 본인 27,000원 · 매표소 KT 멤버십 카드·모바일 제시 + 본인 결제 · 캡처 불가·타 할인 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "🎟️ 현장 매표소 · 📱 KT 멤버십",
+      url: 'https://seoulland.co.kr/promotions/258',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'seoulland-preschool-jan',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: '미취학 어린이 20,900원 — 카카오채널 친구 추가 (1~2월)',
+      condition: '36개월~초등 입학 전 미취학 어린이 종일 평일 20,900·주말 21,500원 · 서울랜드 카카오채널 팔로우 + 증빙서류 · 야간 17,900·18,500원 · 타 할인 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-02-28',
+      where: "🎟️ 현장 매표소 · 💬 카카오채널",
+      url: 'https://seoulland.co.kr/promotions/450',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'seoulland-yangtti-22000',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: '정미년 양띠 22,000원 — 본인·동반 1인 (1~2월)',
+      condition: '1943·1955·1967·1979·1991·2003·2015년생(빠른년생 1월 양띠 포함) · 종일권 22,000·야간 18,900원 · 양띠 확인 신분증 매표소 제시 · 타 할인 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-02-28',
+      where: "🎟️ 현장 매표소 · 🪪 신분증 지참",
+      url: 'https://seoulland.co.kr/promotions/448',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'seoulland-lgu-jan',
+      brand: '서울랜드',
+      cat: 'theme',
+      title: 'LG U+ 멤버십 최대 50% — VIP 26,000원·일반 31,200원',
+      condition: '12/28~1/31 · 파크이용권 VIP 본인 50%(26,000원)·일반 본인 40%(31,200원) · 동반 1인 30% 36,400원 · 매표소 멤버십 카드 제시 + 본인 결제 · 타 할인 중복 불가',
+      startDate: '2026-12-28',
+      endDate: '2027-01-31',
+      where: "🎟️ 현장 매표소 · 📱 LG U+ 멤버십",
+      url: 'https://seoulland.co.kr/promotions/259',
+      source: '서울랜드 공식 프로모션'
+    },
+    {
+      id: 'lotteworld-jan-kb',
+      brand: '롯데월드 어드벤처',
+      cat: 'theme',
+      title: 'KB국민카드 1월 — 온라인 종일권 32,500원·현장 33,500원',
+      condition: '1/1~31 · 종합이용권 어른 본인 우대가 온라인 32,500·현장 33,500원(정상 67,000원) · 온라인 동반 1인 46,900원 · KB국민카드 40종·실적 충족·1일 1매 월 2매 연 5매 · 타 할인 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "🎟️ 온라인 예매 · 현장 매표소 · 💳 KB국민카드",
+      url: 'https://card.kbcard.com/BON/DVIEW/HBBMCXCRVNEC0001?eventNum=1002944&mainCC=a',
+      source: 'KB국민카드 공식'
+    },
+    {
+      id: 'lotteworld-busan-jan-kb',
+      brand: '롯데월드 어드벤처 부산',
+      cat: 'theme',
+      title: 'KB국민카드 1월 — 온라인 종일권 24,500원·현장 25,500원',
+      condition: '1/1~31 · 종합이용권 어른 본인 우대가 온라인 24,500·현장 25,500원(정상 51,000원) · 온라인 동반 1인 35,700원 · KB국민카드 40종·실적 충족·1일 1매 월 2매 연 5매 · 타 할인 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "🎟️ 온라인 예매 · 현장 매표소 · 💳 KB국민카드",
+      url: 'https://card.kbcard.com/BON/DVIEW/HBBMCXCRVNEC0001?eventNum=1002944&mainCC=a',
+      source: 'KB국민카드 공식'
+    },
     /* ── 💰 금융·혜택 ────────────────────────────────────────────── */
     {
       id: 'dec-card-issuance-cashback',
@@ -799,7 +955,7 @@ window.EVENTS_TODAY = {
       brand: '위기브',
       cat: 'benefit',
       title: '고향사랑기부제 10만 원 → 최대 15만 원 혜택 (위기브·신한 SOL페이·웰로 3플랫폼 비교)',
-      condition: '12/31 23:30 결제 마감(자정 아님) · 10만→15만 원(N페이 2만 전원: 광산·동구·남구·영주·은평) · 위기브 이벤트 페이지 적용하기 후 결제 · 논산 1만·영월 +5천 · 세액공제 10만+답례품 3만 · 주민등록 주소지 제외 · 조기 종료 가능',
+      condition: '12/31 23:30 결제 마감(자정 아님) · 10만→15만 원(N페이 2만 전원: 광산·동구·남구·영주·은평) · 위기브 이벤트 페이지 적용하기 후 결제 · 논산 1만·영월 +5천 · 세액공제 10만+답례품 3만 · 주민등록 주소지 제외 · 조기 종료 가능 · 2027-01-01 기부분부터 지방우대권역 세액공제 확대(3·4권역 10만 초과~20만 55%·4권역 20만 초과 27.5%)',
       startDate: '2026-12-22',
       endDate: '2026-12-31',
       where: "💳 우리 사이트에서 한눈에 비교",
@@ -845,6 +1001,18 @@ window.EVENTS_TODAY = {
       url: '../money/#rate',
       linkText: '금리 비교표 →',
       source: '각 은행 공시 기준'
+    },
+    {
+      id: 'lotte-loca-1_5-jan-cashback',
+      brand: '롯데카드 LOCA LIKIT 1.5',
+      cat: 'benefit',
+      title: '1월 10만원 이용 시 1만원 캐시백 (12/31 응모 마감)',
+      condition: '12/31까지 응모 후 1/1~31 카드로 10만원 이상 이용 시 1만원 캐시백(2월 말 지급) · 시작일 직전 6개월 이 카드 결제 이력 없는 소지자·가족카드 제외 · 1년 600만원 이용 시 내년 연회비 면제 · 다른 롯데카드 이벤트와 중복 불가',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: "📱 롯데카드 앱·홈페이지 응모 · 💳 LOCA LIKIT 1.5",
+      url: 'https://cardtyranno.com/issuer-events-1fff6af3-7587-50f0-bf61-d095c73faf80',
+      source: '롯데카드 이벤트 안내문(심의필)'
     }
   ]
 };
