@@ -22,8 +22,8 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>💰 금융·혜택 — 신용·체크카드 캐시백·자동차보험·신차 오토캐시백·고향사랑기부·파킹통장·정기예금·적금 금리 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="KB국민·삼성·신한·현대·롯데·하나 6개 카드사 신용카드 128장 경로별 실수령과 2027년 1월 체크카드 신규 발급 혜택(KB국민 4.5만P·신한 최대 2만P·생애최초/탈회 조건 비교), 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부, 파킹통장 TOP 10 실효금리와 금감원 금융상품한눈에 12개월 정기예금·적금 TOP 10을 한 화면에.">
+  <title>💰 금융·혜택 — 2026년 귀속 연말정산·절세 계산기·신용·체크카드 캐시백·자동차보험·고향사랑기부·파킹통장·정기예금·적금 금리 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="2026년 귀속 연말정산 절세 가이드(신용·체크카드 황금비율 계산기·간소화 누락 체크리스트 16건·일정·달라진 점 13건·3대 절세 통장 연금저축·IRP·ISA), KB국민·삼성·신한·현대·롯데·하나 6개 카드사 신용카드 128장 경로별 실수령과 2027년 1월 체크카드 신규 발급 혜택, 자동차보험료 조회 포인트(최대 36,000원)와 신차 오토캐시백(최고 2.1%), 고향사랑기부, 파킹통장 TOP 10 실효금리와 금감원 금융상품한눈에 12개월 정기예금·적금 TOP 10을 한 화면에.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@
       line-height: 1.4;
     }
 
-    /* 상단 4칸 탭 — 💳 카드 | 🚗 자동차 | 🎁 기부·절세 | 🏦 금리 (360·320px 1줄 고정) */
+    /* 상단 4칸 탭 — 💳 카드 | 🚗 자동차 | 📊 절세·연말 | 🏦 금리 (360·320px 1줄 고정) */
     .cd-tabs {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1044,6 +1044,260 @@
     .db-detbody ul { margin: 0 0 5px; padding-left: 14px; font-size: 0.68rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
     .db-detbody li + li { margin-top: 1px; }
     .db-src { margin: 0; font-size: 0.62rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+
+    /* ===== 📊 연말정산·절세 (2026년 귀속 · #yearend) ===== */
+    .ye-head {
+      margin: 8px 0 0;
+      padding: 7px 10px;
+      border: 1px solid #F3C4B5;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .ye-head b { font-weight: 900; }
+    .ye-donend {
+      margin: 8px 0 0;
+      padding: 7px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.71rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .ye-box {
+      margin-top: 9px;
+      padding: 10px 10px 9px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .ye-h { margin: 0; font-size: 0.9rem; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); line-height: 1.3; }
+    .ye-h small { font-size: 0.64rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
+    .ye-sub { margin: 1px 0 0; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.38; word-break: keep-all; }
+    .ye-mini { margin: 2px 0 0; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+
+    /* 🧮 계산기 */
+    .ye-form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+    .ye-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; grid-column: span 2; }
+    .ye-f-gross { grid-column: span 3; }
+    .ye-f-kids { grid-column: span 3; }
+    .ye-f > span { font-size: 0.62rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ye-f > span small { font-size: 0.9em; font-weight: 600; color: var(--muted); }
+    .ye-f input {
+      width: 100%;
+      height: 34px;
+      padding: 0 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: var(--bg-soft);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      text-align: right;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .ye-f input::placeholder { color: var(--muted); font-weight: 600; }
+    .ye-f input:focus { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px rgba(242, 107, 78, 0.14); }
+    .ye-kids {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: var(--bg-soft);
+    }
+    .ye-kid {
+      min-width: 0;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .ye-kid.is-active { background: var(--surface); border-color: var(--brand); color: var(--brand-dark); box-shadow: var(--shadow-sm); }
+    .ye-formnote { margin: 6px 1px 0; font-size: 0.62rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+    .ye-formnote b { color: var(--ink-soft); font-weight: 800; }
+    .ye-out { margin-top: 8px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); }
+    .ye-out-empty { margin: 0; font-size: 0.69rem; font-weight: 600; color: var(--ink-soft); line-height: 1.45; letter-spacing: -0.015em; word-break: keep-all; }
+    .ye-out-empty b { color: var(--brand-dark); font-weight: 900; }
+    .ye-gt { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 0.66rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.3; }
+    .ye-gt b { color: var(--ink); font-weight: 900; }
+    .ye-bar { position: relative; height: 8px; margin-top: 4px; border-radius: 999px; background: #F3E1D2; overflow: hidden; }
+    .ye-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); transition: width 0.2s ease; }
+    .ye-bar.is-over i { background: #2C9E86; }
+    .ye-pass { margin: 4px 0 0; font-size: 0.7rem; font-weight: 900; color: #B4471F; letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; }
+    .ye-pass.is-over { color: #1F7F6C; }
+    .ye-amt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line-strong); }
+    .ye-amt small { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; }
+    .ye-amt b { font-size: 1.24rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.045em; line-height: 1.1; }
+    .ye-amt b span { font-size: 0.72rem; font-weight: 800; margin-left: 1px; letter-spacing: -0.02em; }
+    .ye-amt em { font-style: normal; font-size: 0.62rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.3; }
+    .ye-next { margin: 5px 0 0; padding: 5px 7px; border-radius: 8px; background: var(--honey-soft); color: #7C4A00; font-size: 0.67rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
+    .ye-next b { font-weight: 900; }
+    .ye-next.is-max { background: var(--mint-soft); color: #145A4B; }
+    .ye-note { margin: 4px 0 0; font-size: 0.62rem; font-weight: 600; color: var(--muted); letter-spacing: -0.015em; line-height: 1.4; word-break: keep-all; }
+    .ye-cbtns { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+    .ye-ex {
+      flex: 1;
+      min-width: 0;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--brand-dark);
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .ye-reset {
+      flex: 0 0 auto;
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ye-ex:active, .ye-reset:active { transform: translateY(1px); }
+
+    /* 공통 접이식 */
+    .ye-det { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--line); }
+    .ye-det > summary {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .ye-det > summary::-webkit-details-marker { display: none; }
+    .ye-det[open] > summary .cd-caret { transform: rotate(180deg); }
+    .ye-detbody { margin-top: 5px; }
+    .ye-detbody p { margin: 0; font-size: 0.66rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
+    .ye-detbody p + p { margin-top: 3px; }
+    .ye-detbody ol, .ye-detbody ul { margin: 0; padding-left: 14px; font-size: 0.66rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.45; word-break: keep-all; }
+    .ye-detbody li + li { margin-top: 1px; }
+    .ye-detbody h4 { margin: 6px 0 2px; font-size: 0.66rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+    .ye-detbody h4:first-child { margin-top: 0; }
+    .ye-basis { color: var(--muted) !important; font-size: 0.62rem !important; }
+
+    /* 📅 일정 */
+    .ye-nextcard { margin-top: 7px; padding: 8px 9px; border: 1.5px solid #F0B89E; border-radius: 12px; background: linear-gradient(105deg, #FFF4EC 0%, #FFFDF9 100%); }
+    .ye-nc-top { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .ye-nc-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; background: var(--brand); color: #FFFFFF; font-size: 0.6rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; }
+    .ye-nc-date { font-size: 0.7rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.02em; }
+    .ye-nc-dday { margin-left: auto; font-size: 0.66rem; font-weight: 900; color: var(--brand-dark); white-space: nowrap; }
+    .ye-nextcard h3 { margin: 3px 0 0; font-size: 0.86rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
+    .ye-nextcard p { margin: 2px 0 0; font-size: 0.66rem; font-weight: 600; color: var(--ink-soft); line-height: 1.42; letter-spacing: -0.015em; word-break: keep-all; }
+    .ye-tl { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .ye-tl li { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 5px 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-soft); font-size: 0.7rem; line-height: 1.35; letter-spacing: -0.02em; }
+    .ye-tl .ye-d { flex: 0 0 auto; font-size: 0.63rem; font-weight: 900; color: var(--brand-dark); white-space: nowrap; }
+    .ye-tl .ye-t { min-width: 0; flex: 1; font-weight: 800; color: var(--ink); word-break: keep-all; }
+    .ye-tl .ye-w { flex: 0 0 auto; padding: 1px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 0.55rem; font-weight: 800; white-space: nowrap; }
+    .ye-tl li.is-past { opacity: 0.52; }
+    .ye-tl li.is-past .ye-t { text-decoration: line-through; }
+    .ye-tl-full { margin-top: 7px; }
+
+    /* 📋 체크리스트 */
+    .cd-chips.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ye-checkhead { display: flex; align-items: center; gap: 6px; }
+    .ye-prog { margin-left: auto; flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); font-size: 0.66rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.4; white-space: nowrap; }
+    .ye-cklist { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+    .ye-ck { padding: 6px 8px 5px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-soft); }
+    .ye-ck.is-done { background: var(--surface); border-color: var(--line-strong); }
+    .ye-ck-top { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+    .ye-ck-top input { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); }
+    .ye-ck-main { min-width: 0; flex: 1; }
+    .ye-ck-name { display: block; font-size: 0.77rem; font-weight: 900; color: var(--ink); letter-spacing: -0.025em; line-height: 1.32; word-break: keep-all; }
+    .ye-ck.is-done .ye-ck-name { color: var(--muted); text-decoration: line-through; }
+    .ye-ck-amt { display: block; margin-top: 1px; font-size: 0.63rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.35; word-break: keep-all; }
+    .ye-cat { display: inline-block; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 0.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; vertical-align: 1px; }
+    .ye-new { display: inline-block; margin-left: 3px; padding: 1px 5px; border-radius: 999px; background: var(--brand); color: #FFFFFF; font-size: 0.55rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; vertical-align: 1px; }
+    .ye-ck .ye-det { margin-top: 4px; padding-top: 4px; }
+    .ye-ckempty { margin: 10px 0 2px; text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+
+    /* ✨ 달라진 점 */
+    .ye-chlist { display: flex; flex-direction: column; gap: 6px; margin-top: 7px; }
+    .ye-ch { padding: 7px 8px 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-soft); }
+    .ye-ch-top { display: flex; align-items: flex-start; gap: 5px; }
+    .ye-ch-emoji { flex: 0 0 auto; font-size: 0.86rem; line-height: 1.25; }
+    .ye-ch h3 { margin: 0; min-width: 0; font-size: 0.77rem; font-weight: 900; color: var(--ink); letter-spacing: -0.025em; line-height: 1.32; word-break: keep-all; }
+    .ye-ch-ba { margin: 4px 0 0; font-size: 0.65rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.42; word-break: keep-all; }
+    .ye-ch-before { color: var(--muted); }
+    .ye-ch-after { color: var(--brand-dark); font-weight: 900; }
+    .ye-ch .ye-det { margin-top: 4px; padding-top: 4px; }
+    .ye-2027 { margin-top: 9px; padding: 8px 9px 7px; border: 1.5px dashed #E8B04A; border-radius: 12px; background: #FFF8E8; }
+    .ye-2027 > summary { display: flex; align-items: center; gap: 4px; list-style: none; cursor: pointer; font-size: 0.75rem; font-weight: 900; color: #8F5A12; letter-spacing: -0.02em; line-height: 1.35; }
+    .ye-2027 > summary::-webkit-details-marker { display: none; }
+    .ye-2027 > summary b { font-weight: 900; }
+    .ye-2027[open] > summary .cd-caret { transform: rotate(180deg); }
+    .ye-2027warn { margin: 6px 0 0; font-size: 0.65rem; font-weight: 700; color: #7C5A2A; line-height: 1.42; letter-spacing: -0.015em; word-break: keep-all; }
+    .ye-27list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .ye-27 { padding: 6px 8px; border: 1px solid #F0D59E; border-radius: 9px; background: var(--surface); }
+    .ye-27 b { display: block; font-size: 0.71rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.32; word-break: keep-all; }
+    .ye-27 p { margin: 2px 0 0; font-size: 0.65rem; font-weight: 600; color: var(--ink-soft); line-height: 1.42; letter-spacing: -0.015em; word-break: keep-all; }
+    .ye-27 small { display: block; margin-top: 2px; font-size: 0.6rem; font-weight: 700; color: #8F5A12; line-height: 1.35; word-break: keep-all; }
+
+    /* 👫 맞벌이 */
+    .ye-dual { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+    .ye-dual-row { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); }
+    .ye-dual-row > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 5px; padding: 5px 8px; list-style: none; cursor: pointer; }
+    .ye-dual-row > summary::-webkit-details-marker { display: none; }
+    .ye-dual-row[open] > summary .cd-caret { transform: rotate(180deg); }
+    .ye-dual-item { font-size: 0.72rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+    .ye-dual-who { font-size: 0.65rem; font-weight: 800; color: var(--brand-dark); letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; }
+    .ye-dual-row .ye-detbody { padding: 0 8px 6px; }
+
+    /* 🏦 3대 절세 통장 */
+    .ye-accts { display: flex; flex-direction: column; gap: 6px; margin-top: 7px; }
+    .ye-acct { padding: 7px 8px 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-soft); }
+    .ye-acct-h { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .ye-acct-h b { font-size: 0.84rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.03em; line-height: 1.3; }
+    .ye-acct-h span { font-size: 0.61rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
+    .ye-acct ul { margin: 3px 0 0; padding-left: 13px; font-size: 0.68rem; font-weight: 600; color: var(--ink-soft); letter-spacing: -0.015em; line-height: 1.42; word-break: keep-all; }
+    .ye-acct li + li { margin-top: 2px; }
+    .ye-acct li b { color: var(--ink); font-weight: 900; }
+    .ye-acct-sum { margin: 7px 0 0; padding: 6px 8px; border-radius: 9px; background: var(--brand-soft); color: var(--brand-dark); font-size: 0.69rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
+    .ye-acct-sum b { font-weight: 900; }
+
+    /* 공식 링크 */
+    .ye-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
+    .ye-link { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 5px 6px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink-soft); font-size: 0.63rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-align: center; text-decoration: none; word-break: keep-all; box-shadow: var(--shadow-sm); }
+    .ye-link:hover, .ye-link:focus-visible { border-color: var(--brand); color: var(--brand-dark); }
   </style>
 </head>
 <body data-page="money">
@@ -1076,7 +1330,7 @@
         <div class="cd-tabs" role="tablist" aria-label="금융·혜택 항목 선택">
           <button type="button" class="cd-tab is-active" role="tab" id="tab-card" aria-selected="true" aria-controls="panel-card" data-tab="card">💳 카드</button>
           <button type="button" class="cd-tab" role="tab" id="tab-car" aria-selected="false" aria-controls="panel-car" data-tab="car" tabindex="-1">🚗 자동차</button>
-          <button type="button" class="cd-tab" role="tab" id="tab-tax" aria-selected="false" aria-controls="panel-tax" data-tab="tax" tabindex="-1">🎁 기부·절세</button>
+          <button type="button" class="cd-tab" role="tab" id="tab-tax" aria-selected="false" aria-controls="panel-tax" data-tab="tax" tabindex="-1">📊 절세·연말</button>
           <button type="button" class="cd-tab" role="tab" id="tab-rate" aria-selected="false" aria-controls="panel-rate" data-tab="rate" tabindex="-1">🏦 금리</button>
         </div>
         <a class="mn-arslink" href="../ars/" aria-label="고객센터 상담사 바로 연결 56곳 보기">📞 고객센터 상담사 바로 연결 (56곳) ›</a>
@@ -1279,21 +1533,143 @@
 
     <section class="cd-panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax" hidden>
       <div class="wrap">
-        <section class="tx-deadline" aria-label="결제 마감 시한">
-          <h2 id="txDeadline">⏰ 12/31 23:30 결제 마감 <small>(자정 아님!)</small></h2>
-          <p id="txDeadlineNote">자정(24:00)이 아닌 23:30 결제 마감! 예산 소진 시 조기 종료될 수 있어요.</p>
-        </section>
+        <div class="mn-subtabs" role="tablist" aria-label="절세 항목 선택">
+          <button type="button" class="mn-subtab is-active" role="tab" id="tsubtab-yearend" aria-selected="true" aria-controls="tsub-yearend" data-taxsub="yearend">📊 연말정산 (2026 귀속)</button>
+          <button type="button" class="mn-subtab" role="tab" id="tsubtab-donation" aria-selected="false" aria-controls="tsub-donation" data-taxsub="donation" tabindex="-1">🎁 고향사랑기부</button>
+        </div>
 
-        <section class="tx-box" aria-label="2026 세액공제 요약">
-          <h2>2026 세액공제 한눈에</h2>
-          <div class="tx-credit" id="txCredit"></div>
-        </section>
+        <div id="tsub-yearend" role="tabpanel" aria-labelledby="tsubtab-yearend">
+          <p class="ye-head" id="yeHead">📌 <b>2026년 귀속</b> · 2027년 1~2월 회사 제출 · 간소화 2027-01-15 개통</p>
 
-        <div id="txPlatforms"></div>
+          <section class="ye-box" id="yeCalc" aria-labelledby="yeCalcH">
+            <h2 class="ye-h" id="yeCalcH">🧮 신용·체크카드 황금비율 계산기</h2>
+            <p class="ye-sub">브라우저 안에서만 계산 · 입력값은 어디에도 전송되지 않아요</p>
+            <div class="ye-form">
+              <label class="ye-f ye-f-gross"><span>총급여 <small>(만 원)</small></span><input id="yeGross" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 6800" autocomplete="off"></label>
+              <div class="ye-f ye-f-kids">
+                <span>자녀 수 <small>(기본공제)</small></span>
+                <div class="ye-kids" id="yeKids" role="group" aria-label="자녀 수">
+                  <button type="button" class="ye-kid is-active" data-kids="0" aria-pressed="true">0</button>
+                  <button type="button" class="ye-kid" data-kids="1" aria-pressed="false">1</button>
+                  <button type="button" class="ye-kid" data-kids="2" aria-pressed="false">2+</button>
+                </div>
+              </div>
+              <label class="ye-f"><span>신용카드</span><input id="yeCredit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+              <label class="ye-f"><span>체크·현금영수증</span><input id="yeDebit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+              <label class="ye-f"><span>전통시장</span><input id="yeTrad" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+              <label class="ye-f"><span>대중교통</span><input id="yeTransit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+              <label class="ye-f"><span>문화·체육</span><input id="yeCulture" type="number" inputmode="numeric" min="0" step="10" placeholder="0" autocomplete="off"></label>
+            </div>
+            <p class="ye-formnote">전통시장·대중교통·문화·체육은 결제수단과 상관없이 <b>사용처 기준</b>으로 나눠 적어요. 문화·체육 30%는 총급여 7천 이하만.</p>
+            <div class="ye-out" id="yeOut" aria-live="polite"></div>
+            <div class="ye-cbtns">
+              <button type="button" class="ye-ex" id="yeExample">국세청 사례 넣어 보기 (총급여 6,800만)</button>
+              <button type="button" class="ye-reset" id="yeReset">지우기</button>
+            </div>
+            <details class="ye-det" id="yeCalcDet">
+              <summary>계산 산식·제외 대상 보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
+              <div class="ye-detbody" id="yeCalcDetBody"></div>
+            </details>
+          </section>
 
-        <section class="tx-caution" aria-label="참여 주의" id="txCaution"></section>
+          <section class="ye-box" id="yeTime" aria-labelledby="yeTimeH">
+            <h2 class="ye-h" id="yeTimeH">📅 2026년 귀속 일정</h2>
+            <p class="ye-mini" id="yeTimeMini"></p>
+            <div id="yeNextCard"></div>
+            <ol class="ye-tl" id="yeTl"></ol>
+            <details class="ye-det ye-tl-full" id="yeTimeAll">
+              <summary id="yeTimeAllSum">전체 일정 더보기<span class="cd-caret" aria-hidden="true">▾</span></summary>
+              <ol class="ye-tl" id="yeTlAll"></ol>
+            </details>
+          </section>
 
-        <p class="cd-foot">※ 2026-12-29 공개 자료 기준 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 기간·혜택은 조기 종료되거나 변경될 수 있어 참여 전 각 공식 페이지에서 확인하세요.</p>
+          <section class="ye-box" id="yeCheck" aria-labelledby="yeCheckH">
+            <div class="ye-checkhead">
+              <h2 class="ye-h" id="yeCheckH">📋 간소화 누락 체크리스트</h2>
+              <span class="ye-prog" id="yeCheckProg">0/16 챙김</span>
+            </div>
+            <p class="ye-mini">간소화에 자동으로 안 뜼는 항목 위주 · 체크하면 이 기기에만 저장돼요</p>
+            <div class="cd-chips is-two" id="yeCheckChips" role="group" aria-label="체크리스트 필터"></div>
+            <div class="ye-cklist" id="yeCheckList"></div>
+            <p class="ye-ckempty" id="yeCheckEmpty" hidden>안 챙긴 항목이 없어요! 🎉</p>
+          </section>
+
+          <section class="ye-box" id="yeChanges" aria-labelledby="yeChangesH">
+            <h2 class="ye-h" id="yeChangesH">✨ 2026년 귀속 달라진 점</h2>
+            <p class="ye-mini">2027년 1~2월 정산에 적용 · 국세청 개정세법 요약과 대조</p>
+            <div class="ye-chlist" id="yeChangesList"></div>
+            <details class="ye-2027" id="yeNext2027">
+              <summary>⚠️ 2027년 귀속부터 바뀌는 점 (올해 정산 X!) <b id="yeNext2027N"></b><span class="cd-caret" aria-hidden="true">▾</span></summary>
+              <p class="ye-2027warn" id="ye2027Warn"></p>
+              <div class="ye-27list" id="ye2027List"></div>
+            </details>
+          </section>
+
+          <section class="ye-box" id="yeDual" aria-labelledby="yeDualH">
+            <h2 class="ye-h" id="yeDualH">👫 맞벌이 몰아주기 1표</h2>
+            <p class="ye-mini">8항목 · 누구 쪽으로 몰아줄지 (누르면 이유)</p>
+            <div class="ye-dual" id="yeDualList"></div>
+          </section>
+
+          <section class="ye-box" id="yeAcct" aria-labelledby="yeAcctH">
+            <h2 class="ye-h" id="yeAcctH">🏦 3대 절세 통장 1장 요약</h2>
+            <p class="ye-mini">연금저축 · IRP · ISA — 넣는 돈과 환급·비과세 비교</p>
+            <div class="ye-accts">
+              <article class="ye-acct">
+                <div class="ye-acct-h"><b>연금저축</b><span>노후 + 연말정산 환급</span></div>
+                <ul>
+                  <li><b>세액공제</b> 연 600만 원까지 (총 납입은 1,800만 원 가능)</li>
+                  <li><b>투자</b> 주식형 ETF 등 100% 자유롭게 투자</li>
+                  <li><b>주의</b> 만 55세 전 중도해지하면 세금 16.5%</li>
+                </ul>
+              </article>
+              <article class="ye-acct">
+                <div class="ye-acct-h"><b>IRP</b><span>개인형 퇴직연금</span></div>
+                <ul>
+                  <li><b>세액공제</b> 연금저축과 합쳐 연 900만 원 (예: 연금저축 600 + IRP 300)</li>
+                  <li><b>환급</b> 900만 원 꽉 채우면 총급여 5,500만 이하 약 148.5만 원 / 조과 약 118.8만 원</li>
+                  <li><b>제약</b> 위험자산 70% 제한(안전자산 30% 의무) · 퇴직금도 여기로 · 중도인출 거의 불가</li>
+                </ul>
+              </article>
+              <article class="ye-acct">
+                <div class="ye-acct-h"><b>ISA</b><span>만능 절세 통장 · 3년 이상</span></div>
+                <ul>
+                  <li><b>한도</b> 연 2,000만 원(총 1억 원) · 3년 이상 유지하면 해지 자유</li>
+                  <li><b>혜택</b> 순수익 200만 원(서민형 400만 원)까지 비과세 · 조과분도 9.9%(일반 계좌 15.4%)</li>
+                  <li><b>꽁팁</b> 연말정산 환급은 없음 — 만기 후 60일 이내 연금저축·IRP로 이체할 때만 이체액 10%(최대 300만 원) 추가 세액공제</li>
+                </ul>
+              </article>
+            </div>
+            <p class="ye-acct-sum">💡 <b>목돈 꺼내 쓸 일 있으면 ISA</b> · <b>연말정산 환급이면 연금저축 600 + IRP 300 = 900만 원</b></p>
+          </section>
+
+          <section class="tx-caution" id="yeCaution" aria-label="확인 안내">
+            <p>ℹ️ <b>단정하지 않았어요</b> — 배우자 교육비 세액공제 가능 여부, 산후조리원 비용의 총급여 요건은 자료마다 해석이 갈려요. 헷갈리면 <b>국세상담센터 126</b>에 확인하세요.</p>
+            <p>⚠️ 이 탭은 <b>2026년 귀속</b>(2027년 1~2월 정산) 기준이에요. 2027년 귀속 개정은 위 <b>‘2027년 귀속부터 바뀌는 점’</b> 박스에만 담았어요.</p>
+          </section>
+
+          <div class="ye-links" id="yeLinks"></div>
+          <p class="cd-foot">※ 2027-01-01 기준 국세청·법령정보센터·정책브리핑 공식 자료로 정리한 정보 제공용 안내입니다. 최종 공제·환급액은 회사·세무서 확정 결과를 확인하세요.</p>
+        </div>
+
+        <div id="tsub-donation" role="tabpanel" aria-labelledby="tsubtab-donation" hidden>
+          <p class="ye-donend">✅ 2026년 귀속 12/31 마감 완료 · 2027년 기부분부터 지방우대 확대</p>
+          <section class="tx-deadline" aria-label="결제 마감 시한">
+            <h2 id="txDeadline">⏰ 12/31 23:30 결제 마감 <small>(자정 아님!)</small></h2>
+            <p id="txDeadlineNote">자정(24:00)이 아닌 23:30 결제 마감! 예산 소진 시 조기 종료될 수 있어요.</p>
+          </section>
+
+          <section class="tx-box" aria-label="2026 세액공제 요약">
+            <h2>2026 세액공제 한눈에</h2>
+            <div class="tx-credit" id="txCredit"></div>
+          </section>
+
+          <div id="txPlatforms"></div>
+
+          <section class="tx-caution" aria-label="참여 주의" id="txCaution"></section>
+
+          <p class="cd-foot">※ 2026-12-29 공개 자료 기준 정보 제공용이며 제휴·가입 권유 목적이 아닙니다. 기간·혜택은 조기 종료되거나 변경될 수 있어 참여 전 각 공식 페이지에서 확인하세요.</p>
+        </div>
       </div>
     </section>
 
@@ -1363,6 +1739,7 @@
   <script src="../assets/data/card_events.js?v=20261229ok1"></script>
   <script src="../assets/data/debit_card_events.js?v=20270101db1"></script>
   <script src="../assets/data/donation_tax.js?v=20261229money1"></script>
+  <script src="../assets/data/yearend_2026.js?v=20270101ye1"></script>
   <script src="../assets/data/parking_rates.js?v=20261229money1"></script>
   <script src="../assets/data/finlife_rates.js?v=20261229fss1"></script>
   <script src="../assets/data/auto_cashback.js?v=20261229money1"></script>
@@ -1405,14 +1782,20 @@
       var cardSub = 'credit'; /* 💳 카드 탭 서브: credit(신용카드) | debit(체크카드) */
       var DEBIT_UPDATED = (window.DEBIT_CARD_EVENTS && window.DEBIT_CARD_EVENTS.updatedAt) || '2027-01-01';
       var DEBIT_TEXT = DEBIT_UPDATED + ' 기준 · 체크카드 신규 발급 혜택 큰 순';
+      var taxSub = 'yearend'; /* 📊 절세·연말 서브: yearend(연말정산) | donation(고향사랑기부) */
+      var TAX_YE_TEXT = '2027-01-01 기준 · 2026년 귀속 연말정산 · 간소화 1/15 개통';
+      var TAX_DON_TEXT = UPDATE_TEXT.tax;
 
       function updateUpdText() {
         if (!updEl) return;
-        updEl.textContent = (state.tab === 'card' && cardSub === 'debit') ? DEBIT_TEXT : (UPDATE_TEXT[state.tab] || '');
+        if (state.tab === 'card') { updEl.textContent = cardSub === 'debit' ? DEBIT_TEXT : UPDATE_TEXT.card; return; }
+        if (state.tab === 'tax') { updEl.textContent = taxSub === 'donation' ? TAX_DON_TEXT : TAX_YE_TEXT; return; }
+        updEl.textContent = UPDATE_TEXT[state.tab] || '';
       }
       function hashTab() {
         var h = String(location.hash || '').replace('#', '').toLowerCase();
         if (h === 'auto') return 'car'; /* #auto = 🚗 자동차 탭 + 🚘 신차 오토캐시백 서브 탭 */
+        if (h === 'yearend' || h === 'donation') return 'tax'; /* #yearend = 📊 연말정산 서브 · #donation = 🎁 고향사랑기부 서브 · #tax 호환 */
         return TABS.indexOf(h) >= 0 ? h : 'card';
       }
       function setTab(tab, fromHash) {
@@ -1430,7 +1813,7 @@
         }
         updateUpdText();
         if (!fromHash) {
-          var hh = (tab === 'card' && cardSub === 'debit') ? 'debit' : tab;
+          var hh = (tab === 'card' && cardSub === 'debit') ? 'debit' : (tab === 'tax' ? (taxSub === 'donation' ? 'donation' : 'yearend') : tab);
           try { history.replaceState(null, '', '#' + hh); } catch (e) {}
         }
       }
@@ -1451,6 +1834,8 @@
       window.addEventListener('hashchange', function () {
         var h = String(location.hash || '').replace('#', '').toLowerCase();
         setCardSub(h === 'debit' ? 'debit' : 'credit', true);
+        if (h === 'donation') setTaxSub('donation', true);
+        else if (h === 'tax' || h === 'yearend') setTaxSub('yearend', true);
         setTab(hashTab(), true);
         if (h === 'auto') setSub('auto', true);
         else if (h === 'car') setSub('ins', true);
@@ -1926,6 +2311,465 @@
         }
       }
 
+      /* ───────────── 📊 연말정산·절세 (yearend_2026.js) ───────────── */
+      var YR = window.YEAREND_2026 || null;
+      var YE_CHECK_KEY = 'yookaon_yearend_2026_check_v1';
+      var yeState = { kids: 0, ckFilter: 'all', ck: {} };
+
+      function yeNum(v) { var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+      function yeFmt(v) {
+        var r = Math.round((Number(v) || 0) * 10) / 10;
+        try { return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만 원'; } catch (e) { return String(r) + '만 원'; }
+      }
+      function yeFmtN(v) {
+        var r = Math.round((Number(v) || 0) * 10) / 10;
+        try { return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 }); } catch (e) { return String(r); }
+      }
+      function yeParseDate(s) { var p = String(s || '').split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+      function yeMD(s) { var d = yeParseDate(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
+      function yeDOW(s) { return '(' + ['일', '월', '화', '수', '목', '금', '토'][yeParseDate(s).getDay()] + ')'; }
+      function yeDateLabel(it) { return it.end ? yeMD(it.date) + '~' + yeMD(it.end) : yeMD(it.date); }
+
+      /* ── 🧮 신용·체크카드 소득공제 계산 (조특법 제126조의2 · 2026년 귀속) ── */
+      function yeCardCalc(gross, kids, credit, debit, trad, transit, culture) {
+        var cr = (YR && YR.cardRules) || {};
+        var bl = cr.baseLimit || [{ le7000: 300, gt7000: 250 }, { le7000: 350, gt7000: 275 }, { le7000: 400, gt7000: 300 }];
+        var el = cr.extraLimit || { le7000: 300, gt7000: 200 };
+        var thRate = (cr.threshold && Number(cr.threshold.rate)) || 0.25;
+        var le7 = gross <= 7000;
+        var th = gross * thRate;
+        var cul = le7 ? culture : 0;
+        var total = credit + debit + trad + transit + cul;
+        var baseLimit = le7 ? Number(bl[kids].le7000) : Number(bl[kids].gt7000);
+        var extraLimit = le7 ? Number(el.le7000) : Number(el.gt7000);
+        var res = { le7: le7, th: th, total: total, pass: total > th + 1e-9, gap: Math.max(0, th - total), baseLimit: baseLimit, extraLimit: extraLimit, eligible: 0, base: 0, extra: 0, ded: 0, cultureIgnored: !le7 && culture > 0 };
+        if (total <= 0 || !res.pass) return res;
+        var sum = credit * 0.15 + debit * 0.30 + trad * 0.40 + transit * 0.40 + cul * 0.30;
+        /* ⑥ 최저사용금액 해당분은 낮은 공제율(15% → 30% → 40%)부터 차감 */
+        var t = th;
+        var a1 = Math.min(t, credit); t -= a1;
+        var a2 = Math.min(t, debit + cul); t -= a2;
+        var a3 = Math.min(t, trad + transit); t -= a3;
+        var six = a1 * 0.15 + a2 * 0.30 + a3 * 0.40;
+        var eligible = Math.max(0, sum - six);
+        var base = Math.min(eligible, baseLimit);
+        var tt = trad * 0.40 + transit * 0.40; /* 전통시장+대중교통 40% 공제액 */
+        var extraEligible = Math.min(tt, 200) + (le7 ? cul * 0.30 : 0); /* 7천 이하도 전통시장+대중교통 몫은 200만까지 */
+        var extra = Math.max(0, Math.min(eligible - base, extraEligible, extraLimit));
+        res.eligible = eligible; res.base = base; res.extra = extra; res.ded = base + extra;
+        return res;
+      }
+      function yeReadInputs() {
+        function iv(id) { var el = document.getElementById(id); return el ? yeNum(String(el.value).replace(/,/g, '')) : 0; }
+        return { gross: iv('yeGross'), credit: iv('yeCredit'), debit: iv('yeDebit'), trad: iv('yeTrad'), transit: iv('yeTransit'), culture: iv('yeCulture') };
+      }
+      function yeGuide(v, r) {
+        if (!r.pass) {
+          return { max: false, html: '💳 문턱까지 ' + yeFmt(r.gap) + ' 남음 — <b>신용카드</b>로 먼저 채우면 카드 혜택까지 같이 챙겨요 (문턱을 넘어야 공제 시작)' };
+        }
+        if (r.eligible < r.baseLimit - 1e-9) {
+          var room = r.baseLimit - r.eligible;
+          var gain = Math.min(3, room);
+          var html = '💳 문턱 통과! 다음 10만 원은 <b>체크·현금영수증</b>(30%) → 소득공제 <b>+' + yeFmt(gain) + '</b>';
+          if (gain >= 2.999) html += ' (신용카드 15%보다 +' + yeFmt(1.5) + ' 더)';
+          return { max: false, html: html };
+        }
+        /* 기본한도가 꽉 찬 뒤엔 추가한도(전통시장·대중교통 40% / 문화·체육 30%)만 계산 */
+        var opts = [
+          { key: 'trad', label: '전통시장', rate: '40%' },
+          { key: 'transit', label: '대중교통', rate: '40%' },
+          { key: 'culture', label: '문화·체육', rate: '30%' }
+        ];
+        var best = null;
+        for (var i = 0; i < opts.length; i++) {
+          var o = opts[i];
+          if (o.key === 'culture' && v.gross > 7000) continue;
+          var w = { credit: v.credit, debit: v.debit, trad: v.trad, transit: v.transit, culture: v.culture };
+          w[o.key] += 10;
+          var nxt = yeCardCalc(v.gross, yeState.kids, w.credit, w.debit, w.trad, w.transit, w.culture);
+          var g = Math.round((nxt.ded - r.ded) * 100) / 100;
+          if (!best || g > best.gain + 1e-9) best = { label: o.label, rate: o.rate, gain: g };
+        }
+        if (best && best.gain > 0) {
+          return { max: false, html: '💳 기본한도 꽉 참! 다음 10만 원은 <b>' + best.label + '</b>(' + best.rate + ') → 소득공제 <b>+' + yeFmt(best.gain) + '</b>' };
+        }
+        return { max: true, html: '✅ 소득공제 한도 다 채웠어요 — 남은 결제는 카드 혜택·포인트 위주로!' };
+      }
+      function yeRenderOut() {
+        var out = document.getElementById('yeOut');
+        if (!out) return;
+        var v = yeReadInputs();
+        if (!(v.gross > 0)) {
+          out.innerHTML = '<p class="ye-out-empty">총급여와 카드 사용액을 넣으면 <b>25% 문턱 통과 여부</b>와 <b>예상 소득공제</b>를 바로 계산해요. <b>국세청 사례</b> 버튼으로도 확인할 수 있어요.</p>';
+          return;
+        }
+        var r = yeCardCalc(v.gross, yeState.kids, v.credit, v.debit, v.trad, v.transit, v.culture);
+        var pct = r.th > 0 ? Math.min(100, r.total / r.th * 100) : 0;
+        var h = '<div class="ye-gt"><span>총 사용액 <b>' + yeFmt(r.total) + '</b></span><span>문턱 25% = <b>' + yeFmt(r.th) + '</b></span></div>';
+        h += '<div class="ye-bar' + (r.pass ? ' is-over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+        if (r.pass) h += '<p class="ye-pass is-over">✓ 문턱 통과! 문턱 넘은 금액 +' + yeFmt(r.total - r.th) + '</p>';
+        else if (r.gap <= 0.0001) h += '<p class="ye-pass">문턱에 딱! 다음 결제부터 공제가 시작돼요</p>';
+        else h += '<p class="ye-pass">문턱까지 ' + yeFmt(r.gap) + ' 남음 (' + Math.floor(pct) + '%)</p>';
+        if (r.pass) {
+          h += '<div class="ye-amt"><small>예상 소득공제</small><b>' + yeFmtN(r.ded) + '<span>만 원</span></b><em>기본 ' + yeFmtN(r.base) + ' + 추가 ' + yeFmtN(r.extra) + ' · 한도 기본 ' + yeFmtN(r.baseLimit) + ' / 추가 ' + yeFmtN(r.extraLimit) + '</em></div>';
+        } else {
+          h += '<div class="ye-amt"><small>예상 소득공제</small><b>0<span>만 원</span></b><em>총 사용액이 총급여 25%를 넘어야 시작돼요</em></div>';
+        }
+        var gd = yeGuide(v, r);
+        h += '<p class="ye-next' + (gd.max ? ' is-max' : '') + '">' + gd.html + '</p>';
+        if (r.cultureIgnored) h += '<p class="ye-note">총급여 7천 초과 — 문화·체육 사용액은 공제 대상이 아니라 계산에서 뺐어요.</p>';
+        out.innerHTML = h;
+      }
+      function yeSetKids(k) {
+        yeState.kids = k;
+        var btns = Array.prototype.slice.call(document.querySelectorAll('.ye-kid'));
+        for (var i = 0; i < btns.length; i++) {
+          var on = Number(btns[i].getAttribute('data-kids')) === k;
+          btns[i].classList.toggle('is-active', on);
+          btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      }
+      function yeBindCalc() {
+        var ids = ['yeGross', 'yeCredit', 'yeDebit', 'yeTrad', 'yeTransit', 'yeCulture'];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el) el.addEventListener('input', yeRenderOut);
+        }
+        var kids = document.getElementById('yeKids');
+        if (kids) kids.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('.ye-kid') : null;
+          if (!b) return;
+          var k = Number(b.getAttribute('data-kids'));
+          if (k === yeState.kids) return;
+          yeSetKids(k);
+          yeRenderOut();
+        });
+        var ex = document.getElementById('yeExample');
+        if (ex) ex.addEventListener('click', function () {
+          var vals = { yeGross: 6800, yeCredit: 3000, yeDebit: 700, yeTrad: 300, yeTransit: 200, yeCulture: 100 };
+          for (var k in vals) { var e2 = document.getElementById(k); if (e2) e2.value = vals[k]; }
+          yeSetKids(0);
+          yeRenderOut();
+        });
+        var rs = document.getElementById('yeReset');
+        if (rs) rs.addEventListener('click', function () {
+          for (var j = 0; j < ids.length; j++) { var e3 = document.getElementById(ids[j]); if (e3) e3.value = ''; }
+          yeSetKids(0);
+          yeRenderOut();
+        });
+      }
+      function yeRenderCalcDet() {
+        var el = document.getElementById('yeCalcDetBody');
+        if (!el || !YR || !YR.cardRules) return;
+        var cr = YR.cardRules;
+        var h = '', i;
+        if (cr.steps && cr.steps.length) {
+          h += '<h4>계산 순서</h4><ol>';
+          for (i = 0; i < cr.steps.length; i++) h += '<li>' + esc(cr.steps[i]) + '</li>';
+          h += '</ol>';
+        }
+        if (cr.formula6 && cr.formula6.length) {
+          h += '<h4>문턱 해당분 차감(⑥) — 낮은 공제율부터</h4><ul>';
+          for (i = 0; i < cr.formula6.length; i++) h += '<li>' + esc(cr.formula6[i]) + '</li>';
+          h += '</ul>';
+        }
+        if (cr.canInclude && cr.canInclude.length) {
+          h += '<h4>합산 가능</h4><ul>';
+          for (i = 0; i < cr.canInclude.length; i++) h += '<li>' + esc(cr.canInclude[i]) + '</li>';
+          h += '</ul>';
+        }
+        if (cr.exclusions && cr.exclusions.length) {
+          h += '<h4>공제 제외 대상</h4><ul>';
+          for (i = 0; i < cr.exclusions.length; i++) h += '<li>' + esc(cr.exclusions[i]) + '</li>';
+          h += '</ul>';
+        }
+        if (cr.workedExample && cr.workedExample.steps) {
+          h += '<h4>국세청 계산 사례</h4><p>예시 버튼 입력(총급여 6,800 / 신용 3,000 / 체크·현금 700 / 전통시장 300 / 대중교통 200 / 문화·체육 100) → ' + esc(cr.workedExample.steps) + '</p>' +
+            '<p>결과: 자녀 없음 530만 · 1명 580만 · 2명 이상 630만 원</p>';
+        }
+        if (cr.law) h += '<p class="ye-basis">근거: ' + esc(cr.law) + '</p>';
+        el.innerHTML = h;
+      }
+
+      /* ── 📅 일정 ── */
+      function yeRenderTime() {
+        if (!YR || !YR.schedule) return;
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var items = [];
+        var i;
+        for (i = 0; i < YR.schedule.length; i++) {
+          var it = YR.schedule[i];
+          var d = yeParseDate(it.date);
+          var e = it.end ? yeParseDate(it.end) : d;
+          items.push({ date: it.date, end: it.end || '', title: it.title, who: it.who || '', desc: it.desc || '', key: !!it.key, d: d, e: e, upcoming: e >= today });
+        }
+        items.sort(function (a, b) { return a.d - b.d; });
+        var up = [];
+        for (i = 0; i < items.length; i++) if (items[i].upcoming) up.push(items[i]);
+        var next = null;
+        for (i = 0; i < up.length; i++) { if (up[i].key && up[i].who.indexOf('근로자') >= 0) { next = up[i]; break; } }
+        if (!next) { for (i = 0; i < up.length; i++) { if (up[i].key) { next = up[i]; break; } } }
+        if (!next && up.length) next = up[0];
+        var mini = document.getElementById('yeTimeMini');
+        if (mini) mini.textContent = '오늘 ' + (today.getMonth() + 1) + '/' + today.getDate() + ' 기준 · 2026년 귀속 일정 ' + items.length + '개';
+        var card = document.getElementById('yeNextCard');
+        if (card) {
+          if (!next) {
+            card.innerHTML = '<div class="ye-nextcard"><h3>2026년 귀속 일정이 모두 지났어요</h3><p>아래 전체 일정에서 지난 날짜를 확인할 수 있어요.</p></div>';
+          } else {
+            var dd = Math.round((next.d - today) / 86400000);
+            var dday = next.d < today ? '진행 중' : (dd === 0 ? '오늘' : 'D-' + dd);
+            card.innerHTML = '<div class="ye-nextcard">' +
+              '<div class="ye-nc-top"><span class="ye-nc-badge">다음 일정</span><span class="ye-nc-date">' + yeMD(next.date) + yeDOW(next.date) + '</span><span class="ye-nc-dday">' + dday + '</span></div>' +
+              '<h3>' + esc(next.title) + '</h3>' + (next.desc ? '<p>' + esc(next.desc) + '</p>' : '') +
+            '</div>';
+          }
+        }
+        function tlHtml(arr) {
+          var h = '';
+          for (var j = 0; j < arr.length; j++) {
+            var x = arr[j];
+            h += '<li class="' + (x.upcoming ? '' : 'is-past') + '"><span class="ye-d">' + yeDateLabel(x) + '</span><span class="ye-t">' + esc(x.title) + '</span>' + (x.who ? '<span class="ye-w">' + esc(x.who) + '</span>' : '') + '</li>';
+          }
+          return h;
+        }
+        var tl = document.getElementById('yeTl');
+        if (tl) {
+          var vis = [];
+          if (next) {
+            for (i = 0; i < up.length; i++) {
+              var x = up[i];
+              if (x === next) continue;
+              if (x.d < next.d) continue;
+              if (x.key || x.title.indexOf('최종자료') >= 0 || i === up.length - 1) vis.push(x);
+            }
+          }
+          tl.innerHTML = tlHtml(vis);
+        }
+        var all = document.getElementById('yeTlAll');
+        if (all) all.innerHTML = tlHtml(items);
+        var sum = document.getElementById('yeTimeAllSum');
+        if (sum) sum.innerHTML = '전체 ' + items.length + '개 일정 더보기 (지난 일정 포함)<span class="cd-caret" aria-hidden="true">▾</span>';
+      }
+
+      /* ── 📋 체크리스트 ── */
+      function yeLoadCheck() {
+        try {
+          var raw = localStorage.getItem(YE_CHECK_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          var o = {};
+          if (arr && arr.length) for (var i = 0; i < arr.length; i++) o[arr[i]] = true;
+          return o;
+        } catch (e) { return {}; }
+      }
+      function yeSaveCheck() {
+        try {
+          var arr = [];
+          for (var k in yeState.ck) if (Object.prototype.hasOwnProperty.call(yeState.ck, k) && yeState.ck[k]) arr.push(k);
+          localStorage.setItem(YE_CHECK_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+      function yeDoneCount() {
+        var items = (YR && YR.checklist) || [];
+        var n = 0;
+        for (var i = 0; i < items.length; i++) if (Object.prototype.hasOwnProperty.call(yeState.ck, items[i].id) && yeState.ck[items[i].id]) n++;
+        return n;
+      }
+      function yeRenderCheckHead() {
+        var items = (YR && YR.checklist) || [];
+        var done = yeDoneCount();
+        var prog = document.getElementById('yeCheckProg');
+        if (prog) prog.textContent = done + '/' + items.length + ' 챙김';
+        var chips = document.getElementById('yeCheckChips');
+        if (chips) {
+          chips.innerHTML =
+            '<button type="button" class="cd-chip' + (yeState.ckFilter === 'all' ? ' is-active' : '') + '" data-ckfilter="all" aria-pressed="' + (yeState.ckFilter === 'all' ? 'true' : 'false') + '">전체 <b>' + items.length + '</b></button>' +
+            '<button type="button" class="cd-chip' + (yeState.ckFilter === 'todo' ? ' is-active' : '') + '" data-ckfilter="todo" aria-pressed="' + (yeState.ckFilter === 'todo' ? 'true' : 'false') + '">안 챙긴 것 <b>' + (items.length - done) + '</b></button>';
+        }
+      }
+      function yeRenderCheck() {
+        var list = document.getElementById('yeCheckList');
+        if (!list || !YR || !YR.checklist) return;
+        var items = YR.checklist;
+        var h = '';
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var done = !!(Object.prototype.hasOwnProperty.call(yeState.ck, it.id) && yeState.ck[it.id]);
+          if (yeState.ckFilter === 'todo' && done) continue;
+          h += '<article class="ye-ck' + (done ? ' is-done' : '') + '" data-ckid="' + esc(it.id) + '">' +
+            '<label class="ye-ck-top">' +
+              '<input type="checkbox" data-ck="' + esc(it.id) + '"' + (done ? ' checked' : '') + '>' +
+              '<span class="ye-ck-main">' +
+                '<span class="ye-ck-name"><span class="ye-cat">' + esc(it.cat) + '</span>' + esc(it.name) + (it.id === 'elementary_arts' ? '<span class="ye-new">🆕 2026 신설</span>' : '') + '</span>' +
+                '<span class="ye-ck-amt">' + esc(it.amount) + '</span>' +
+              '</span>' +
+            '</label>' +
+            '<details class="ye-det">' +
+              '<summary>조회·서류·팁<span class="cd-caret" aria-hidden="true">▾</span></summary>' +
+              '<div class="ye-detbody">' +
+                '<p><b>공제</b> ' + esc(it.rate) + '</p>' +
+                '<p><b>간소화</b> ' + esc(it.lookup) + '</p>' +
+                '<p><b>서류</b> ' + esc(it.docs) + '</p>' +
+                '<p><b>팁</b> ' + esc(it.tip) + '</p>' +
+                '<p class="ye-basis">근거: ' + esc(it.basis) + '</p>' +
+              '</div>' +
+            '</details>' +
+          '</article>';
+        }
+        list.innerHTML = h;
+        var empty = document.getElementById('yeCheckEmpty');
+        if (empty) empty.hidden = !(yeState.ckFilter === 'todo' && h === '');
+        yeRenderCheckHead();
+      }
+      function yeBindCheck() {
+        var list = document.getElementById('yeCheckList');
+        if (list) {
+          list.addEventListener('change', function (e) {
+            var t = e.target;
+            if (!t || !t.getAttribute) return;
+            var id = t.getAttribute('data-ck');
+            if (!id) return;
+            yeState.ck[id] = !!t.checked;
+            yeSaveCheck();
+            if (yeState.ckFilter === 'todo') { yeRenderCheck(); return; }
+            var row = t.closest ? t.closest('.ye-ck') : null;
+            if (row) row.classList.toggle('is-done', !!t.checked);
+            yeRenderCheckHead();
+          });
+        }
+        var chips = document.getElementById('yeCheckChips');
+        if (chips) {
+          chips.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('.cd-chip') : null;
+            if (!btn) return;
+            var f = btn.getAttribute('data-ckfilter');
+            if (!f || f === yeState.ckFilter) return;
+            yeState.ckFilter = f;
+            yeRenderCheck();
+          });
+        }
+      }
+
+      /* ── ✨ 달라진 점 + 2027년 박스 ── */
+      function yeRenderChanges() {
+        if (!YR) return;
+        var i;
+        var list = document.getElementById('yeChangesList');
+        var ch = YR.changes || [];
+        if (list) {
+          var h = '';
+          for (i = 0; i < ch.length; i++) {
+            var c = ch[i];
+            h += '<article class="ye-ch">' +
+              '<div class="ye-ch-top"><span class="ye-ch-emoji" aria-hidden="true">' + esc(c.emoji || '•') + '</span><h3>' + esc(c.title) + '</h3></div>' +
+              '<p class="ye-ch-ba"><span class="ye-ch-before">전 ' + esc(c.before || '—') + '</span> → <span class="ye-ch-after">' + esc(c.after || '') + '</span></p>' +
+              '<details class="ye-det"><summary>자세히·근거<span class="cd-caret" aria-hidden="true">▾</span></summary><div class="ye-detbody">' +
+                (c.detail ? '<p>' + esc(c.detail) + '</p>' : '') +
+                (c.basis ? '<p class="ye-basis">근거: ' + esc(c.basis) + '</p>' : '') +
+              '</div></details>' +
+            '</article>';
+          }
+          list.innerHTML = h;
+        }
+        var f27 = YR.from2027 || [];
+        var n27 = document.getElementById('yeNext2027N');
+        if (n27) n27.textContent = f27.length + '건';
+        var w27 = document.getElementById('ye2027Warn');
+        if (w27) w27.textContent = YR.warn || '';
+        var l27 = document.getElementById('ye2027List');
+        if (l27) {
+          var h2 = '';
+          for (i = 0; i < f27.length; i++) {
+            var f = f27[i];
+            h2 += '<div class="ye-27"><b>' + esc(f.title) + '</b><p>' + esc(f.detail) + '</p><small>적용: ' + esc(f.applyFrom || '') + (f.basis ? ' · ' + esc(f.basis) : '') + '</small></div>';
+          }
+          l27.innerHTML = h2;
+        }
+      }
+
+      /* ── 👫 맞벌이 몰아주기 ── */
+      function yeRenderDual() {
+        if (!YR) return;
+        var el = document.getElementById('yeDualList');
+        if (!el) return;
+        var d = YR.dualIncome || [];
+        var h = '';
+        for (var i = 0; i < d.length; i++) {
+          var x = d[i];
+          h += '<details class="ye-dual-row"><summary><span class="ye-dual-item">' + esc(x.item) + '</span><span class="ye-dual-who">→ ' + esc(x.who) + '</span><span class="cd-caret" aria-hidden="true">▾</span></summary>' +
+            '<div class="ye-detbody"><p>' + esc(x.why) + '</p>' + (x.basis ? '<p class="ye-basis">근거: ' + esc(x.basis) + '</p>' : '') + '</div></details>';
+        }
+        el.innerHTML = h;
+      }
+
+      /* ── 공식 링크 ── */
+      function yeRenderLinks() {
+        var el = document.getElementById('yeLinks');
+        if (!el || !YR) return;
+        var src = YR.links || [];
+        var seen = {}, h = '';
+        for (var i = 0; i < src.length; i++) {
+          var l = src[i];
+          if (!l || !l.url || seen[l.url]) continue;
+          seen[l.url] = true;
+          h += '<a class="ye-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + ' ↗</a>';
+        }
+        el.innerHTML = h;
+      }
+
+      /* ── 절세·연말 서브탭: 📊 연말정산 | 🎁 고향사랑기부 ── */
+      var tSubBtns = Array.prototype.slice.call(document.querySelectorAll('.mn-subtab[data-taxsub]'));
+      var tSubYe = document.getElementById('tsub-yearend');
+      var tSubDon = document.getElementById('tsub-donation');
+      function setTaxSub(sub, fromHash) {
+        sub = sub === 'donation' ? 'donation' : 'yearend';
+        if (!tSubYe || !tSubDon) return;
+        taxSub = sub;
+        for (var i = 0; i < tSubBtns.length; i++) {
+          var b = tSubBtns[i];
+          var on = b.getAttribute('data-taxsub') === sub;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
+        }
+        tSubYe.hidden = sub !== 'yearend';
+        tSubDon.hidden = sub !== 'donation';
+        updateUpdText();
+        if (!fromHash && state.tab === 'tax') {
+          try { history.replaceState(null, '', sub === 'donation' ? '#donation' : '#yearend'); } catch (e) {}
+        }
+      }
+      for (var tsi = 0; tsi < tSubBtns.length; tsi++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { setTaxSub(btn.getAttribute('data-taxsub'), false); });
+          btn.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            var next = btn.getAttribute('data-taxsub') === 'yearend' ? 'donation' : 'yearend';
+            setTaxSub(next, false);
+            var nb = document.getElementById('tsubtab-' + next);
+            if (nb) nb.focus();
+          });
+        })(tSubBtns[tsi]);
+      }
+
+      function renderYearend() {
+        if (!YR) return;
+        var head = document.getElementById('yeHead');
+        if (head) head.innerHTML = '📌 <b>' + esc(YR.label || '2026년 귀속') + '</b> · ' + esc(YR.sub || '');
+        yeState.ck = yeLoadCheck();
+        yeRenderCalcDet();
+        yeBindCalc();
+        yeRenderOut();
+        yeRenderTime();
+        yeBindCheck();
+        yeRenderCheck();
+        yeRenderChanges();
+        yeRenderDual();
+        yeRenderLinks();
+      }
+
       /* ───────────── 🏦 금리 (parking_rates.js) ───────────── */
       function renderRates() {
         var R = window.PARKING_RATES;
@@ -2071,11 +2915,13 @@
       setCardSub(String(location.hash || '').replace('#', '').toLowerCase() === 'debit' ? 'debit' : 'credit', true);
       renderAuto();
       renderTax();
+      renderYearend();
       renderRates();
       renderFlList('deposit');
       renderFlList('saving');
       setRateSub('parking');
       setSub(String(location.hash || '').replace('#', '').toLowerCase() === 'auto' ? 'auto' : 'ins', true);
+      setTaxSub(String(location.hash || '').replace('#', '').toLowerCase() === 'donation' ? 'donation' : 'yearend', true);
       setTab(hashTab(), true);
     })();
   </script>
