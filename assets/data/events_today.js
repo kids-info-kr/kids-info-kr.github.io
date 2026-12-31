@@ -1,5 +1,5 @@
 /* ==========================================================================
-   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-30 KST 확인)
+   오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2026-12-31 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
    · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|theme|benefit) · title
@@ -9,7 +9,7 @@
      updatedAt 을 바꾸고, 끝난 행사는 지우지 말고 새 행사를 더한다(자동 숨김).
    ========================================================================== */
 window.EVENTS_TODAY = {
-  updatedAt: '2026-12-30',
+  updatedAt: '2026-12-31',
   items: [
     /* ── ☕ 카페·디저트 ───────────────────────────────────────────── */
     {
@@ -23,30 +23,6 @@ window.EVENTS_TODAY = {
       where: "🏪 매장 POS · 네이버페이 QR",
       url: 'https://mkt.naver.com/event/mo/starbucksevent',
       source: '네이버페이·스타벅스'
-    },
-    {
-      id: 'starbucks-kakaopay-1plus1',
-      brand: '스타벅스',
-      cat: 'bakery',
-      title: '블랙 글레이즈드 라떼 1+1 (카카오페이 쿠폰)',
-      condition: '동일 사이즈 2잔 주문 시 1잔 무료(톨 6,700원→1잔당 3,350원) · 카카오페이 앱 쿠폰 선착순 · 매장 POS 직접 주문만 · 사이렌 오더 제외 · 1인 1회',
-      startDate: '2026-12-21',
-      endDate: '2026-12-30',
-      where: "🏪 매장 POS · 📱 카카오페이 앱 쿠폰",
-      url: 'https://gauntlet.kakaopay.com/promotion/starbucks_2612offline',
-      source: '카카오페이·스타벅스'
-    },
-    {
-      id: 'mega-winter-300',
-      brand: '메가MGC커피',
-      cat: 'bakery',
-      title: '겨울 신메뉴 7종 단품 300원 할인',
-      condition: '딸기라떼 3,400원 · 꿀홍삼차 3,600원 · 컵어묵탕 3,000원 · 호떡모찌 베이글 2,200원 등 7종 · 키오스크·메가오더만',
-      startDate: '2026-12-24',
-      endDate: '2026-12-30',
-      where: "🏪 매장 키오스크 · 📱 메가오더",
-      url: 'https://www.fnnews.com/news/202612100851393852',
-      source: '메가MGC커피 발표'
     },
     {
       id: 'mega-yogiyo-1900',
@@ -97,42 +73,6 @@ window.EVENTS_TODAY = {
       source: '컴포즈커피 공식'
     },
     {
-      id: 'br-31day-preorder',
-      brand: '배스킨라빈스',
-      cat: 'bakery',
-      title: '31데이 사전예약 — 패밀리→하프갤론 사이즈업·버라이어티 6팩 31%',
-      condition: '사전예약 픽업 주문 · 패밀리 33,900→27,900원(하프갤론) · 버라이어티 6팩 25,800→17,800원 · 픽업 12/31 · 결제금액 5% 해피포인트 적립 · 카카오페이 앱 페이-득 쿠폰 + 배라앱 카카오페이머니 전액 결제 시 3,000원 추가 할인(사전예약·31일 본 행사 모두) · 타 할인 중복 불가 · 일부 점포 제외',
-      startDate: '2026-12-24',
-      endDate: '2026-12-30',
-      where: "📱 해피오더·배스킨라빈스 앱 사전예약 → 매장 픽업 · 💳 카카오페이 페이-득 쿠폰",
-      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=684',
-      source: '배스킨라빈스 공식'
-    },
-    {
-      id: 'br-diy-mochi',
-      brand: '배스킨라빈스',
-      cat: 'bakery',
-      title: 'DIY 모찌 플레이 파티 사전예약 5천원 OFF',
-      condition: '정가 28,000원→사전예약 23,000원 · 싱글레귤러 2+주니어 2스쿱·모찌피 4장·카다이프·팝핑캔디·데코펜 구성 · 픽업 12/31~1/3 · 결제금액 1% 해피포인트 · 타 할인 중복 불가 · 일부 점포 제외',
-      startDate: '2026-12-23',
-      endDate: '2026-12-30',
-      where: "📱 해피오더·배스킨라빈스 앱 사전예약 → 매장 픽업",
-      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=681',
-      source: '배스킨라빈스 공식'
-    },
-    {
-      id: 'br-npay-flavmvp',
-      brand: '배스킨라빈스',
-      cat: 'bakery',
-      title: 'N.Pay FlavMVP — 패밀리 6,000원 할인',
-      condition: '2026 베스트 플레이버 3종(길리안 헤이즐넛 프랄린·두바이에서 온 엄마는 외계인·민트초코봉봉) 중 1개 이상 담은 패밀리(27,900원) · 네이버페이 QR(머니·포인트·카드) 전액 결제 시 6,000원 할인 / 그 외 결제 2,000원 할인 · 계정당 기간 내 3회 · 복합결제·타 쿠폰·제휴할인 중복 불가 · 해당 맛 품절 시 적용 불가 · 일부 매장 제외 · 예산 소진 시 조기 마감',
-      startDate: '2026-12-28',
-      endDate: '2026-12-30',
-      where: "🏪 매장 현장결제 · 📱 네이버페이 QR(머니·포인트·카드)",
-      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?category=ALL&seq=682',
-      source: '배스킨라빈스 공식'
-    },
-    {
       id: 'starbucks-sweet-delights',
       brand: '스타벅스',
       cat: 'bakery',
@@ -155,18 +95,6 @@ window.EVENTS_TODAY = {
       where: "🏪 뚜레쥬르 매장 · 📱 토스페이 QR(머니·계좌·카드)",
       url: 'https://www.tlj.co.kr/community/event_tpl/view.asp?eventkey=922',
       source: '뚜레쥬르 공식'
-    },
-    {
-      id: 'parisbaguette-one-day-pbplus-50',
-      brand: '파리바게뜨',
-      cat: 'bakery',
-      title: 'ONE DAY 파바플러스 50% — 매장 전 제품 반값(최대 1만원)',
-      condition: '12/30(수) 단 하루 · 12/26~30 해피포인트플러스 계좌 신규 연결 고객 · 해피포인트 앱에서 해피페이머니 가입·계좌 연결 후 12/30 08:00부터 선착순 쿠폰 다운로드 · 매장에서 쿠폰 + 해피포인트플러스 결제 바코드 함께 제시 · 베이커리·케이크(생크림샤르르·베리밤·복떡이) 포함 · 쿠폰 소진 시 종료',
-      startDate: '2026-12-30',
-      endDate: '2026-12-30',
-      where: "📱 해피포인트 앱 쿠폰 · 🏪 파리바게뜨 매장 해피포인트플러스 바코드 결제",
-      url: 'https://www.paris.co.kr/promotion/261230-one-day-pb-plus/',
-      source: '파리바게뜨·해피포인트 공식'
     },
     {
       id: 'dunkin-adieu-2026-pickup-7000',
@@ -197,12 +125,12 @@ window.EVENTS_TODAY = {
       brand: '배스킨라빈스',
       cat: 'bakery',
       title: '31데이 — 패밀리 사면 하프갤론으로 사이즈업 (+카카오페이 3,000원)',
-      condition: '12/31(목) 단 하루 · 매장에서 패밀리(27,900원·989g·5가지 맛) 구매 시 하프갤론(33,900원·1,237g·6가지 맛)으로 무료 사이즈업(6,000원 절약) · 카카오페이 앱에서 페이-득 쿠폰 받고 배라앱에서 카카오페이머니 전액 결제 시 3,000원 추가 할인 → 하프갤론 24,900원 · 사전예약 특가(버라이어티 6팩 17,800원 등)는 12/30 마감 · 타 쿠폰·제휴할인 중복 불가 · 일부 매장 제외',
+      condition: '12/31(목) 단 하루 · 매장에서 패밀리(27,900원·989g·5가지 맛) 구매 시 하프갤론(33,900원·1,237g·6가지 맛)으로 무료 사이즈업(6,000원 절약) · 카카오페이 앱에서 페이-득 쿠폰 받고 배라앱에서 카카오페이머니 전액 결제 시 3,000원 추가 할인 → 하프갤론 24,900원 · 사전예약 특가(버라이어티 6팩 17,800원 등)는 12/30 마감 · 포스 주문 시 직원에게 31데이 요청, 배라앱은 하프갤론 선택 후 장바구니에서 캠페인 선택, 무인주문기(해피스테이션)는 하프갤론 결제로만 참여 · 타 쿠폰·제휴할인 중복 불가 · 일부 매장 제외',
       startDate: '2026-12-31',
       endDate: '2026-12-31',
       where: "🏪 배스킨라빈스 매장 · 📱 배라앱 · 💳 카카오페이 페이-득 쿠폰 + 카카오페이머니 전액 결제",
-      url: 'https://www.diarypoint.com/news/articleView.html?idxno=8984',
-      source: '배스킨라빈스 발표·다이어리포인트'
+      url: 'https://www.baskinrobbins.co.kr/play/event/view.php?seq=694',
+      source: '배스킨라빈스 공식·보도자료'
     },
 
     /* ── 🍔 외식 ──────────────────────────────────────────────────── */
@@ -486,30 +414,6 @@ window.EVENTS_TODAY = {
       source: '세븐일레븐·아시아경제'
     },
     {
-      id: 'emart-33rd-2',
-      brand: '이마트',
-      cat: 'mart',
-      title: '창립 33주년 2차 할인행사',
-      condition: '탄탄포크 삼겹살·목심 30% · 특선 홈파티 모둠회 89,800원 · 29~30일 18~23시 타임특가 · 신세계포인트 적립 · 일부 점포 휴무일 확인',
-      startDate: '2026-12-24',
-      endDate: '2026-12-30',
-      where: "🏪 이마트 매장 · 신세계포인트",
-      url: 'https://www.yna.co.kr/view/AKR20261222171200030',
-      source: '이마트 발표'
-    },
-    {
-      id: 'lottemart-homeparty',
-      brand: '롯데마트',
-      cat: 'mart',
-      title: '2026 연말 홈파티 최대 40% 할인',
-      condition: 'L.POINT 회원 한우·미국산 스테이크 40% · 제주 GAP 감귤 9,990원 · 생연어 행사카드 40%',
-      startDate: '2026-12-24',
-      endDate: '2026-12-30',
-      where: "🏪 롯데마트 매장 · L.POINT 회원",
-      url: 'https://www.newspim.com/news/view/20261224000083',
-      source: '롯데마트 발표'
-    },
-    {
       id: 'gs25-chicken-pizza-yearend',
       brand: 'GS25',
       cat: 'mart',
@@ -544,6 +448,18 @@ window.EVENTS_TODAY = {
       where: "🏪 롯데마트·롯데슈퍼·롯데마트 맥스·제타 매장 · 💳 행사카드 · 🅻 엘포인트(L.POINT) · 📱 롯데마트GO 앱 룰렛 쿠폰",
       url: 'https://www.newspim.com/news/view/20261230000098',
       source: '롯데마트 발표·뉴스핌'
+    },
+    {
+      id: 'homeplus-express-newyear-2027',
+      brand: '홈플러스 익스프레스',
+      cat: 'mart',
+      title: '새해에도 맛잇쇼 — 만감류 5천원·딸기 3천원 할인, 떡국 재료 2천원 추가 할인',
+      condition: '12/31~1/6 · 마이홈플러스 멤버십 회원 제철 만감류 각 5,000원·딸기 각 3,000원 할인(일부 품목 제외) · 제주당근 3,990원, 남해시금치·봄동 각 2,990원 회원 특가 · 12/30~1/3 옥수수먹인돼지 삼겹살·목심 구이용(미국산 1kg) 12,900원 · 떡국떡·한우 국거리·대파·달걀·사골곰탕 등 행사 상품을 5대 카드(삼성·KB국민·BC·우리·하나)로 2만원↑ 결제 시 2,000원 추가 할인(법인·선불·기프트카드 제외) · 가공식품 1+1, 장류·면류 최대 50%, 인기 스낵 6개 골라담기 9,990원',
+      startDate: '2026-12-31',
+      endDate: '2027-01-06',
+      where: "🏪 홈플러스 익스프레스 매장 · 🏷️ 마이홈플러스 멤버십 · 💳 삼성·KB국민·BC·우리·하나카드",
+      url: 'https://www.fnnews.com/news/202612310913456491',
+      source: '홈플러스 익스프레스 발표·파이낸셜뉴스'
     },
 
     /* ── ⛽ 주유 ──────────────────────────────────────────────────── */
