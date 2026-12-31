@@ -348,7 +348,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20261229tp1"></script>
+  <script src="../assets/data/events_today.js?v=20270101ev1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -397,6 +397,7 @@
         return it && it.endDate && it.endDate >= today;
       });
       live.sort(function (a, b) {
+        if ((b.pin || 0) !== (a.pin || 0)) return (b.pin || 0) - (a.pin || 0);
         if (a.endDate !== b.endDate) return a.endDate < b.endDate ? -1 : 1;
         var ca = CATS.map(function (c) { return c.id; }).indexOf(a.cat);
         var cb = CATS.map(function (c) { return c.id; }).indexOf(b.cat);
