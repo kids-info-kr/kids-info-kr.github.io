@@ -470,8 +470,8 @@ window.EVENTS_TODAY = {
       startDate: '2026-12-31',
       endDate: '2027-01-03',
       where: "🏪 이마트 매장 · 💳 행사카드 전액 결제 · 🟥 신세계포인트 적립",
-      url: 'https://www.etnews.com/20261230000068',
-      source: '이마트 발표·전자신문'
+      url: 'https://eapp.emart.com/leaflet/leafletView_EL.do?trcknCode=etc',
+      source: '이마트 공식 전단'
     },
     {
       id: 'lottemart-tteukday-2027-01',
@@ -494,8 +494,8 @@ window.EVENTS_TODAY = {
       startDate: '2026-12-31',
       endDate: '2027-01-06',
       where: "🏪 홈플러스 익스프레스 매장 · 🏷️ 마이홈플러스 멤버십 · 💳 삼성·KB국민·BC·우리·하나카드",
-      url: 'https://www.fnnews.com/news/202612310913456491',
-      source: '홈플러스 익스프레스 발표·파이낸셜뉴스'
+      url: 'https://my.homeplus.co.kr/leaflet?storDivCd=E&storId=1019',
+      source: '홈플러스 익스프레스 공식 전단'
     },
 
     {
