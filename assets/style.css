@@ -2282,33 +2282,42 @@ img {
   min-width: 0;
 }
 
-/* 병원·약국 탭 칩: 360px 모바일에서 첫 줄 3칸(전체 · 🟢 영업중 병원 · 🟢 영업중 약국)이
-   줄바꿈 없이 한 줄에 들어가도록 이 탭만 살짝 조이한다. */
-.chip-group[data-chip-group="medical"] .chip-rows { gap: 4px; }
-.chip-group[data-chip-group="medical"] .chip-row { gap: 4px; }
-.chip-group[data-chip-group="medical"] .chip {
-  padding: 5px 6px;
-  font-size: 0.7rem;
-  letter-spacing: -0.01em;
+/* 🏥 병원·약국 탭 필터 3그룹(2027-01-01 med1) — '운영' · '유형' · '진료과'
+   세 그룹 모두 왼쪽 라벨 칸(운영·유형·진료과)을 같은 폭(34px)으로 맞춰 칩 시작선을 나란히 맞추고,
+   360·320px 모바일에서도 라벨이 잘리거나 가로로 넘치지 않게 이 탭만 살짝 조인다. */
+.chip-group[data-chip-group="medical"],
+.chip-group[data-chip-group="medType"],
+.chip-group[data-chip-group="medDept"] { gap: 4px; }
+.chip-group[data-chip-group="medical"] .chip-group-label,
+.chip-group[data-chip-group="medType"] .chip-group-label,
+.chip-group[data-chip-group="medDept"] .chip-group-label {
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  padding-top: 6px;
+  font-size: 0.68rem;
+  letter-spacing: -0.03em;
 }
-.chip-group[data-chip-group="medical"] .chip-count {
-  margin-left: 3px;
-  padding: 1px 4px 2px;
-  font-size: 0.64rem;
+.chip-group[data-chip-group="medical"] .chip-row,
+.chip-group[data-chip-group="medType"] .chip-row,
+.chip-group[data-chip-group="medDept"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="medical"] .chip,
+.chip-group[data-chip-group="medType"] .chip {
+  min-height: 27px;
+  padding: 4px 6px;
+  font-size: 0.68rem;
+  letter-spacing: -0.02em;
 }
-.chip-group[data-chip-group="medical"] .chip-group-label {
-  min-width: 22px;
+.chip-group[data-chip-group="medical"] .chip-count,
+.chip-group[data-chip-group="medType"] .chip-count {
+  margin-left: 2px;
+  padding: 0 4px 1px;
+  font-size: 0.61rem;
 }
 
-/* 🏥 병원·약국 '진료과' 칩(2026-12-31 gd1): 전체 진료과 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 ·
-   피부과 · 안과 · 한의원 · 약국 + '더보기 ▾' — 360·320px에서 2줄에 들어가게 조이고,
-   430px 이하에서는 '진료과' 라벨을 숨겨(전체 진료과 칩이 있어 이름은 칩이 알려 준다) 한 줄을 더 아낀다. */
-.chip-group[data-chip-group="medDept"] { gap: 4px; }
-.chip-group[data-chip-group="medDept"] .chip-group-label {
-  min-width: 24px;
-  padding-top: 6px;
-}
-.chip-group[data-chip-group="medDept"] .chip-row { gap: 3px; }
+/* 진료과: 전체 진료과 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 · 피부과 · 안과 · 한의원 · 산부인과
+   + '더보기 ▾'(나머지 4개: 신경외과·재활 · 비뇨기과·외과 · 정신건강·가정의학과 · 기타 의원).
+   약국은 유형으로 올라갔고 산부인과가 이 줄로 나왔다. 좁은 화면에서도 '진료과' 라벨을 그대로 보여 준다. */
 .chip-group[data-chip-group="medDept"] .chip {
   min-height: 27px;
   padding: 4px 6px;
@@ -2320,14 +2329,27 @@ img {
   color: var(--muted);
   background: transparent;
 }
-@media (max-width: 430px) {
-  .chip-group[data-chip-group="medDept"] .chip-group-label { display: none; }
-}
 @media (max-width: 359px) {
+  .chip-group[data-chip-group="medical"] .chip-group-label,
+  .chip-group[data-chip-group="medType"] .chip-group-label,
+  .chip-group[data-chip-group="medDept"] .chip-group-label {
+    flex-basis: 31px;
+    width: 31px;
+    min-width: 31px;
+    font-size: 0.64rem;
+  }
+  .chip-group[data-chip-group="medical"] .chip,
+  .chip-group[data-chip-group="medType"] .chip,
   .chip-group[data-chip-group="medDept"] .chip {
     padding: 4px 5px;
     font-size: 0.63rem;
     letter-spacing: -0.04em;
+  }
+  .chip-group[data-chip-group="medical"] .chip-count,
+  .chip-group[data-chip-group="medType"] .chip-count {
+    margin-left: 2px;
+    padding: 0 3px 1px;
+    font-size: 0.58rem;
   }
 }
 

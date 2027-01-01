@@ -167,23 +167,28 @@
     '산부인과', '한의원', '신경외과·재활', '비뇨기과·외과', '정신건강·가정의학과', '기타 의원'];
   var CLINIC_NOTE = '국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)에 등록된 병·의원이고, 운영시간은 같은 조회 결과 기준이에요. 실제 진료시간·휴진은 방문 전 병원에 확인하세요.';
   var CLINIC_SOURCE = '공공데이터포털 · 국립중앙의료원 전국 병·의원 찾기 서비스(2026-12-22 조회)';
-  /* 병원·약국 탭 조건 칩 (첫 줄 3칸: 전체 · 영업중 병원 · 영업중 약국)
-     2026-12-31 gd1: 진료과(소아청소년과·약국)는 '진료과' 칩 그룹으로 옮기고,
-     '주말' 칩은 운영시간표 기준 '📅 일요일·공휴일'로, '🌙 야간'은 운영시간표(저녁 8시 이후까지) 기준으로 바꿨다. */
+  /* 병원·약국 탭 필터 3그룹(2027-01-01 med1) — '운영' / '유형' / '진료과'.
+     · 운영(단일 선택): 영업 상태·시간 조건만 — 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 · 🌙 야간 · 📅 일요일·공휴일
+       ('주말' 칩은 운영시간표 기준 '📅 일요일·공휴일'로, '🌙 야간'은 운영시간표(저녁 8시 이후까지) 기준 — 2026-12-31 gd1) */
   var MED_FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'openHospital', label: '🟢 영업중 병원' },
     { id: 'openPharmacy', label: '🟢 영업중 약국' },
-    { id: '병원', label: '종합·어린이병원' },
-    { id: '소아치과', label: '소아치과' },
-    { id: '응급', label: '응급(24시간)' },
     { id: 'night', label: '🌙 야간' },
     { id: 'sunhol', label: '📅 일요일·공휴일' }
   ];
-  /* 병원·약국 '진료과' 필터 칩 — 전국 병·의원(<region>_clinics.js, 국립중앙의료원)의 13개 진료과 가운데
-     자주 찾는 9개 + 약국을 2줄로 보여 주고, 나머지 5개는 '더보기 ▾'로 펼친다. */
+  /* 유형(단일 선택): 급한 순서 우선 — 🚨 응급(24시간) · 종합·어린이병원 · 소아치과 · 약국(진료과 줄에서 위로 이동). */
+  var MED_TYPE_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: '응급', label: '🚨 응급(24시간)' },
+    { id: '병원', label: '종합·어린이병원' },
+    { id: '소아치과', label: '소아치과' },
+    { id: '약국', label: '약국' }
+  ];
+  /* 진료과(단일 선택): 자주 찾는 9개(약국은 유형으로 이동)에 산부인과를 더해 바로 보여 주고,
+     나머지 4개는 '더보기 ▾'로 펼친다. */
   var MED_DEPT_CHIPS = [
-    { id: 'all', label: '전체 진료과' },
+    { id: 'all', label: '전체' },
     { id: '소아청소년과', label: '소아과' },
     { id: '내과', label: '내과' },
     { id: '치과', label: '치과' },
@@ -192,10 +197,9 @@
     { id: '피부과', label: '피부과' },
     { id: '안과', label: '안과' },
     { id: '한의원', label: '한의원' },
-    { id: '약국', label: '약국' }
+    { id: '산부인과', label: '산부인과' }
   ];
   var MED_DEPT_MORE = [
-    { id: '산부인과', label: '산부인과' },
     { id: '신경외과·재활', label: '신경외과·재활' },
     { id: '비뇨기과·외과', label: '비뇨기과·외과' },
     { id: '정신건강·가정의학과', label: '정신건강·가정의학과' },
@@ -537,7 +541,7 @@
     return !!scheduleIntervalForDay(schedule, 0);
   }
 
-  /* 병원·약국 필터: 전체 / 🟢 영업중 병원 / 🟢 영업중 약국 / 태그 / 🌙 야간 · 📅 일요일·공휴일(운영시간표 기준)
+  /* 병원·약국 '운영' 필터: 전체 / 🟢 영업중 병원 / 🟢 영업중 약국 / 🌙 야간 · 📅 일요일·공휴일(운영시간표 기준)
      · 점심시간(곧 재개)·곧 마감·24시간 영업도 '영업 중'에 포함한다.
      · 'open'은 상단 '영업 중인 병원·약국' 통계 칩으로 들어올 때 쓰는 내부 상태(병원+약국 전체). */
   function medFilterMatch(id, it, now) {
@@ -551,6 +555,14 @@
     }
     if (id === 'night') return scheduleHasNight(it.schedule);
     if (id === 'sunhol') return scheduleHasSunHol(it.schedule);
+    /* 예전 '조건' 줄에 있던 유형 칩(병원·소아치과·응급)은 medTypeMatch가 맡는다. */
+    return medTypeMatch(id, it);
+  }
+  /* 병원·약국 '유형' 필터(2027-01-01 med1): 🚨 응급(24시간) · 종합·어린이병원 · 소아치과는 태그,
+     약국은 약국 항목(태그/종별/유형 — isPharmacyItem)으로 판별한다. */
+  function medTypeMatch(id, it) {
+    if (!id || id === 'all') return true;
+    if (id === '약국') return isPharmacyItem(it);
     return (it.tags || []).indexOf(id) !== -1;
   }
 
@@ -1448,7 +1460,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', playSub: 'all', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourSub: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', medType: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', playSub: 'all', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourSub: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2006,7 +2018,7 @@
         }
         var now = nowSeoul();
         collect(data.tabs.medical && data.tabs.medical.items, medHay, function (it) {
-          return medFilterMatch(state.medical, it, now);
+          return medFilterMatch(state.medical, it, now) && medTypeMatch(state.medType, it);
         });
       } else if (kind === 'parking') {
         collect(data.tabs.parking && data.tabs.parking.items, parkingHay, function (it) {
@@ -2168,6 +2180,7 @@
       state.tier = opts.tier || 'all';
       state.kind = opts.kind || 'all';
       state.medical = opts.medical || 'all';
+      state.medType = 'all';
       state.dept = 'all';
       state.medDeptMore = false;
       state.price = 'all';
@@ -2598,16 +2611,24 @@
         if (!npPlan) {
           var now = nowSeoul();
           var medBase = districtQueryItems('medical', medHay);
+          /* 3그룹(2027-01-01 med1): 운영(state.medical) · 유형(state.medType) · 진료과(state.dept).
+             세 그룹은 서로 독립으로 교차하고(운영 × 유형 × 진료과), 자기 그룹의 선택은 자기 건수에 반영하지 않는다. */
           var medFilters = MED_FILTERS;
           var medCounts = countChipOptions(medBase, medFilters, function (id, it) {
             return medFilterMatch(id, it, now);
           }, function (it) {
-            return medDeptMatch(state.dept, it);
+            return medTypeMatch(state.medType, it) && medDeptMatch(state.dept, it);
           });
-          /* 첫 줄: 전체 · 🟢 영업중 병원 · 🟢 영업중 약국 (3칸), 둘째 줄: 종합·어린이병원부터 */
-          html += chipGroupHtml('조건', medFilters, 'medical', state.medical, medCounts, 3);
-          /* 진료과 칩(2줄): 전체 진료과 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 · 피부과 · 안과 · 한의원 · 약국
-             + '더보기 ▾'를 누르면 나머지 5개 진료과(산부인과·신경외과·재활·비뇨기과·외과·정신건강·가정의학과·기타 의원)를 펼친다. */
+          html += chipGroupHtml('운영', medFilters, 'medical', state.medical, medCounts);
+          var medTypeFilters = MED_TYPE_FILTERS;
+          var medTypeCounts = countChipOptions(medBase, medTypeFilters, function (id, it) {
+            return medTypeMatch(id, it);
+          }, function (it) {
+            return medFilterMatch(state.medical, it, now) && medDeptMatch(state.dept, it);
+          });
+          html += chipGroupHtml('유형', medTypeFilters, 'medType', state.medType, medTypeCounts);
+          /* 진료과: 전체 · 소아과 · 내과 · 치과 · 정형외과 · 이비인후과 · 피부과 · 안과 · 한의원 · 산부인과
+             + '더보기 ▾'를 누르면 나머지 4개 진료과(신경외과·재활·비뇨기과·외과·정신건강·가정의학과·기타 의원)를 펼친다. */
           var deptMoreOpen = !!state.medDeptMore || MED_DEPT_MORE.some(function (d) { return d.id === state.dept; });
           var deptFilters = MED_DEPT_CHIPS.concat(deptMoreOpen ? MED_DEPT_MORE : [])
             .concat([{ id: '__more', label: deptMoreOpen ? '접기 ▴' : '더보기 ▾', more: true, expanded: deptMoreOpen }]);
@@ -3279,7 +3300,7 @@
        같은 조건에서 '더 보기'를 누르면 60곳씩 늘린다. */
     function listPageSignature() {
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
-      return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.playSub, state.medical, state.dept,
+      return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.playSub, state.medical, state.medType, state.dept,
         state.price, state.foodKind, state.foodReview, state.foodSort, state.playSort, state.tourSort, state.vetSort, state.studioSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
         state.tourKind, state.tourSub, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
@@ -4002,6 +4023,7 @@
       var items = (data.tabs.medical.items || []).filter(function (item) {
         if (!districtMatch(item)) return false;
         if (!medFilterMatch(state.medical, item, now)) return false;
+        if (!medTypeMatch(state.medType, item)) return false;
         if (!medDeptMatch(state.dept, item)) return false;
         return q ? matchHay(medHay(item), q) : true;
       });
@@ -6073,10 +6095,18 @@
         }
         else if (group === 'playSub') state.playSub = val;
         else if (group === 'medical') state.medical = val;
+        else if (group === 'medType') {
+          state.medType = val;
+          /* 약국은 진료과가 따로 없으므로, '약국'을 고르면 진료과 선택을 '전체 진료과'로 되돌린다
+             (예전 진료과 줄에 약국이 있던 때와 같은 동작). */
+          if (val === '약국') state.dept = 'all';
+        }
         else if (group === 'medDept') {
-          /* '더보기 ▾'는 진료과 필터를 바꾸지 않고 나머지 5개 진료과 칩만 펼치거나 접는다. */
+          /* '더보기 ▾'는 진료과 필터를 바꾸지 않고 나머지 4개 진료과 칩만 펼치거나 접는다. */
           if (val === '__more') { state.medDeptMore = !state.medDeptMore; renderChips(); return; }
           state.dept = val;
+          /* 진료과를 고르면 '약국' 유형 선택은 해제한다 — 약국에는 진료과가 없다. */
+          if (val !== 'all' && state.medType === '약국') state.medType = 'all';
         }
         else if (group === 'price') state.price = val;
         else if (group === 'priceTheme') state.priceTheme = val;
@@ -6379,6 +6409,7 @@
         state.tier = 'all';
         state.kind = 'all';
         state.medical = 'all';
+        state.medType = 'all';
         state.dept = 'all';
         state.medDeptMore = false;
         state.price = 'all';
