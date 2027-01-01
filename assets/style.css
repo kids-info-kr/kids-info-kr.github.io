@@ -2351,6 +2351,46 @@ img {
   font-size: 0.6rem;
 }
 
+/* 📂 관광지 '체험·레포츠' 2단 세부 칩(2027-01-01 ac1): 1단 '체험·레포츠'를 눌렀을 때만 펼쳐지는 하위 칩 행.
+   1단(다크 활성)과 구분되게 코랄 톤 알약으로 두고, 360·320px에서 글자 잘림 없이 줄바꿈으로 들어가게 조인다. */
+.chip-group[data-chip-group="tourAct"] { gap: 4px; }
+.chip-group[data-chip-group="tourAct"] .chip-group-label {
+  min-width: 20px;
+  padding-top: 6px;
+  color: var(--brand-dark);
+}
+.chip-group[data-chip-group="tourAct"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="tourAct"] .chip {
+  min-height: 27px;
+  padding: 3px 6px;
+  font-size: 0.68rem;
+  letter-spacing: -0.02em;
+  border-color: rgba(242, 107, 78, 0.45);
+  background: var(--brand-soft);
+  color: #9A3412;
+}
+.chip-group[data-chip-group="tourAct"] .chip:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+.chip-group[data-chip-group="tourAct"] .chip.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.chip-group[data-chip-group="tourAct"] .chip-count {
+  margin-left: 2px;
+  padding: 0 4px 1px;
+  font-size: 0.6rem;
+}
+@media (max-width: 359px) {
+  .chip-group[data-chip-group="tourAct"] .chip {
+    padding: 3px 5px;
+    font-size: 0.65rem;
+    letter-spacing: -0.03em;
+  }
+}
+
 /* 공원·마트 탭처럼 칩이 많은 그룹: 모바일에서 칩을 살짝 더 조이고(공원),
    마트는 라벨을 위로 올려 공원 2~3줄 · 마트 3~4줄 안에 들어가게 한다. */
 .chip-group[data-chip-group="parkType"] .chip-row { gap: 3px; }

@@ -1448,7 +1448,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourAct: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2025,6 +2025,7 @@
         collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
           if (tourIsPetOnly(it)) return false;
           if (!tourKindMatch(state.tourKind, it)) return false;
+          if (state.tourKind === '체험·레포츠' && !tourActMatch(state.tourAct, it)) return false;
           return state.tourInfant !== 'inf' || tourHasInfant(it);
         });
       } else if (kind === 'vet') {
@@ -2183,6 +2184,7 @@
       state.parkType = 'all';
       state.libraryKind = 'all';
       state.tourKind = 'all';
+      state.tourAct = 'all';
       state.tourInfant = 'all';
       state.festStatus = 'all';
       state.festMonth = 'all';
@@ -2606,12 +2608,32 @@
         var tourFilters = ((data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }]).slice();
         tourFilters = tourFilters.concat(tourThemeFiltersFor(data.tabs.tour));
         var tourInfFilters = [{ id: 'all', label: '전체' }, { id: 'inf', label: '👶 영유아 편의' }];
+        /* 📂 '체험·레포츠' 2단 세부 칩(ac1) — 1단에서 '체험·레포츠'를 골랐을 때만 바로 아래에 펼친다.
+           다른 1단 칩으로 바꾸거나 전체/초기화하면 세부 선택은 all로 돌아가고 행도 숨는다.
+           이 지역·검색어·영유아 조건에서 0곳인 세부 칩은 숨기고(고른 칩은 남김), 고른 칩이 0곳이 되면 전체로 되돌린다. */
+        var tourActOpen = state.tourKind === '체험·레포츠';
+        var tourActCounts = null;
+        if (tourActOpen) {
+          var tourActBase = tourBase.filter(function (it) {
+            return tourKindMatch('체험·레포츠', it) && (state.tourInfant !== 'inf' || tourHasInfant(it));
+          });
+          tourActCounts = countChipOptions(tourActBase, TOUR_ACT_FILTERS, tourActMatch);
+          if (state.tourAct !== 'all' && !(tourActCounts[state.tourAct] > 0)) state.tourAct = 'all';
+        } else {
+          state.tourAct = 'all';
+        }
         html += chipGroupHtml('구분', tourFilters, 'tourKind', state.tourKind,
           countChipOptions(tourBase, tourFilters, tourKindMatch,
             function (it) { return state.tourInfant !== 'inf' || tourHasInfant(it); }));
+        if (tourActOpen) {
+          var tourActVisible = TOUR_ACT_FILTERS.filter(function (f) {
+            return f.id === 'all' || f.id === state.tourAct || tourActCounts[f.id] > 0;
+          });
+          html += chipGroupHtml('세부', tourActVisible, 'tourAct', state.tourAct, tourActCounts);
+        }
         html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
           countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
-            function (it) { return tourKindMatch(state.tourKind, it); }));
+            function (it) { return tourKindMatch(state.tourKind, it) && tourActMatch(state.tourAct, it); }));
         /* ↕️ 관광지 정렬 칩 1줄(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
         html += reviewSortChipsHtml('tourSort', state.tourSort);
       } else if (tabDef.kind === 'festival') {
@@ -3210,7 +3232,7 @@
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
         state.price, state.foodKind, state.foodReview, state.foodSort, state.playSort, state.tourSort, state.vetSort, state.studioSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
-        state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
+        state.tourKind, state.tourAct, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
       var sig = listPageSignature();
@@ -4198,6 +4220,40 @@
       { id: 'spa', label: '♨️ 온천·스파·찜질방' }
     ];
     var TOUR_THEME_IDS = { themepark: 1, farm: 1, zoo: 1, dogcafe: 1, doghotel: 1, water: 1, botanical: 1, expcenter: 1, camp: 1, craft: 1, exhibit: 1, activity: 1, spa: 1 };
+    /* 📂 관광지 '체험·레포츠' 세부 칩 11종(2027-01-01 ac1) — 1단 '체험·레포츠'를 눌렀을 때만 아래에 펼쳐지는 2단 드릴다운.
+       매칭 대상은 항목의 name + sub + intro(대소문자 무시). 다만 TourAPI 잡분류 '레저·승마·레일바이크'는
+       둘레길·스키샵·사격장까지 묶여 있는 포괄 버킷이라 sub에서 빼고 이름·소개로만 잡는다(오탐 방지).
+       '서프라이즈'·'카트리지' 같은 단어 안걸림은 부정형 전방탐색으로 막는다. */
+    var TOUR_ACT_SUB_GENERIC = '레저·승마·레일바이크';
+    var TOUR_ACT_FILTERS = [
+      { id: 'all', label: '전체' },
+      { id: 'camp', label: '🏕️ 캠핑·글램핑', re: /캠핑|글램핑|카라반|야영|오토캠핑/ },
+      { id: 'dive', label: '🤿 잠수풀·다이빙', re: /잠수풀|프리다이빙|프리다이브|스쿠버|다이빙풀/ },
+      { id: 'surf', label: '🏄 서핑·인공서핑', re: /서핑|웨이브파크|인공서핑|실내서핑|서프(?!라이즈)/ },
+      { id: 'water', label: '🛶 수상레저·요트', re: /카약|패들보드|요트|래프팅|수상레저|제트스키|바나나보트|웨이크보드/ },
+      { id: 'cart', label: '🏎️ 카트·루지·레일', re: /카트(?!리지)|루지|레일바이크|레이싱/ },
+      { id: 'sky', label: '🪂 패러·짚라인·케이블', re: /패러글라이딩|짚라인|짚트랙|케이블카|모노레일/ },
+      { id: 'horse', label: '🐴 승마·목장', re: /승마|목장/ },
+      { id: 'climb', label: '🧗 클라이밍·스포츠', re: /클라이밍|볼더링|실내암벽|트램폴린|양궁/ },
+      { id: 'ski', label: '🎿 스키·눈썰매·빙상', re: /스키장|눈썰매|스케이트|아이스링크|빙상/ },
+      { id: 'fish', label: '🎣 낚시·갯벌', re: /낚시|갯벌/ },
+      { id: 'shoot', label: '🎯 사격·서바이벌', re: /사격|서바이벌|레이저태그/ }
+    ];
+    var TOUR_ACT_MATCH = {};
+    for (var tourActIdx = 0; tourActIdx < TOUR_ACT_FILTERS.length; tourActIdx++) {
+      if (TOUR_ACT_FILTERS[tourActIdx].re) TOUR_ACT_MATCH[TOUR_ACT_FILTERS[tourActIdx].id] = TOUR_ACT_FILTERS[tourActIdx].re;
+    }
+    function tourActHay(it) {
+      var sub = String((it && it.sub) || '').trim();
+      if (sub === TOUR_ACT_SUB_GENERIC) sub = '';
+      return (String((it && it.name) || '') + ' ' + sub + ' ' + String((it && it.intro) || '')).toLowerCase();
+    }
+    function tourActMatch(id, it) {
+      if (!id || id === 'all') return true;
+      var re = TOUR_ACT_MATCH[id];
+      if (!re || !it) return false;
+      return re.test(tourActHay(it));
+    }
     /* 🎡 놀이공원·테마파크 — TourAPI의 sub '테마파크'에는 천문대·동물원·휴양림·농촌체험장까지 섞여 있어서 sub가 아니라 이름으로 판정한다(2026-12-29).
        이름에 테마파크·놀이공원·놀이동산·어뮤즈먼트가 있거나 아래 주요 놀이공원 브랜드면 잡고,
        다른 구분(스파·동물원·식물원·캠핑·눈썰매·박물관·체험관)이나 분점(~점)·카페·식당·숙박·주차장·키즈카페 이름은 뺀다.
@@ -4512,6 +4568,7 @@
         if (tourIsPetOnly(item)) return false;
         if (!districtMatch(item)) return false;
         if (!tourKindMatch(state.tourKind, item)) return false;
+        if (state.tourKind === '체험·레포츠' && !tourActMatch(state.tourAct, item)) return false;
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
@@ -5810,7 +5867,12 @@
         else if (group === 'parkingFee') state.parkingFee = val;
         else if (group === 'parkType') state.parkType = val;
         else if (group === 'libraryKind') state.libraryKind = val;
-        else if (group === 'tourKind') state.tourKind = val;
+        else if (group === 'tourKind') {
+          /* 다른 1단 칩으로 바꾸면 2단 세부 선택은 전체로 되돌린다(같은 칩을 다시 눌러 세부를 유지하는 건 그대로). */
+          if (state.tourKind !== val) state.tourAct = 'all';
+          state.tourKind = val;
+        }
+        else if (group === 'tourAct') state.tourAct = val;
         else if (group === 'tourInfant') state.tourInfant = val;
         else if (group === 'festStatus') state.festStatus = val;
         else if (group === 'festMonth') state.festMonth = val;
@@ -6095,6 +6157,7 @@
         state.parkType = 'all';
         state.libraryKind = 'all';
         state.tourKind = 'all';
+        state.tourAct = 'all';
         state.tourInfant = 'all';
         state.festStatus = 'all';
         state.festMonth = 'all';
