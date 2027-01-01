@@ -808,20 +808,24 @@
     }
     .mk-fly-period.is-up { color: #8A5A00; background: #FFF1C9; }
 
-    /* 공식 전단 보기 — 전단 탭 맨 위 1줄 3칸 큰 버튼 (2026-12-30 확대) */
-    .mk-fly-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+    /* 📰 공식 전단 바로보기 — 전단 탭 맨 위 제목 1줄 + 4칸 버튼 1줄 (2027-01-01 HTTP·Playwright 검증 링크) */
+    .mk-fly-links { max-width: 560px; margin-top: 10px; }
     .mk-fly-links[hidden] { display: none; }
+    .mk-fly-links-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0 2px 5px; }
+    .mk-fly-links-title { font-size: 0.74rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+    .mk-fly-links-new { font-size: 0.62rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+    .mk-fly-links-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     .mk-fly-link {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       min-width: 0;
-      min-height: 58px;
-      padding: 8px 4px 7px;
+      min-height: 46px;
+      padding: 6px 3px 5px;
       border: 1.5px solid var(--line-strong);
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--surface);
       text-align: center;
       text-decoration: none;
@@ -830,16 +834,16 @@
       transition: transform 0.12s, box-shadow 0.12s;
     }
     .mk-fly-link-name {
-      font-size: clamp(0.7rem, 3.3vw, 0.9rem);
+      font-size: clamp(0.66rem, 3.05vw, 0.84rem);
       font-weight: 900;
-      letter-spacing: -0.045em;
+      letter-spacing: -0.055em;
       line-height: 1.15;
       white-space: nowrap;
     }
     .mk-fly-link-go {
-      font-size: clamp(0.6rem, 2.9vw, 0.72rem);
+      font-size: clamp(0.54rem, 2.45vw, 0.64rem);
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.045em;
       line-height: 1.2;
       opacity: 0.86;
       white-space: nowrap;
@@ -847,6 +851,7 @@
     .mk-fly-link.is-emart { border-color: #E8CD6B; background: linear-gradient(160deg, #FFF9E3 0%, #FFF1C0 100%); color: #7A5900; }
     .mk-fly-link.is-lottemart { border-color: #F0B5B1; background: linear-gradient(160deg, #FEF1F0 0%, #FCDFDD 100%); color: #A3261F; }
     .mk-fly-link.is-homeplus_express { border-color: #A9CBE8; background: linear-gradient(160deg, #EEF5FC 0%, #DAEAFA 100%); color: #1D5C99; }
+    .mk-fly-link.is-traders { border-color: #B8C4D0; background: linear-gradient(160deg, #F4F7FA 0%, #E3EAF1 100%); color: #33475B; }
     .mk-fly-link:active { transform: translateY(1px); }
     .mk-tools[hidden] { display: none; }
 
@@ -861,7 +866,9 @@
       .mk-fly-chip { font-size: 0.62rem; gap: 2px; letter-spacing: -0.055em; }
       .mk-fly-intro { font-size: 0.62rem; letter-spacing: -0.02em; }
       .mk-fly-name { font-size: 0.8rem; }
-      .mk-fly-link { min-height: 54px; padding: 7px 3px 6px; gap: 1px; }
+      .mk-fly-links-title { font-size: 0.7rem; }
+      .mk-fly-links-new { font-size: 0.58rem; }
+      .mk-fly-link { min-height: 44px; padding: 5px 2px 4px; gap: 1px; }
       .mk-fl-cycle { font-size: 0.64rem; padding: 1px 5px; }
       .mk-fl-chip { font-size: 0.76rem; }
       .mk-fl-chip b { font-size: 0.84em; }
@@ -917,12 +924,13 @@
           </div>
         </div>
 
+        <div class="mk-fly-links" id="mkFlyLinks" hidden></div>
+
         <div class="mk-chips" id="mkChips" role="group" aria-label="부류 선택"></div>
         <div class="mk-lf-chips" id="mkLfChips" role="group" aria-label="자연산·양식 선택" hidden></div>
         <div class="mk-fl-chips" id="mkFlChips" role="group" aria-label="꽃 부류 선택 (전체·절화·관엽·난)" hidden></div>
         <div class="mk-fly-chips" id="mkFlyChips" role="group" aria-label="마트 선택 (전체·이마트·롯데마트·홈플러스 익스프레스)" hidden></div>
         <p class="mk-fly-intro" id="mkFlyIntro" hidden>12/31 유효 전단 · 홈플러스는 익스프레스 기준 · <a href="../mart/">휴무일 확인 →</a></p>
-        <div class="mk-fly-links" id="mkFlyLinks" hidden></div>
         <div class="mk-mkt-bar" id="mkMktBar" hidden>
           <select id="mkMkt" class="mk-mkt" aria-label="도매시장 선택"></select>
         </div>
@@ -1048,6 +1056,13 @@
       var MF_MARTS = MF.marts || [];
       var MF_BY_ID = {};
       for (var fi = 0; fi < MF_MARTS.length; fi++) MF_BY_ID[MF_MARTS[fi].id] = MF_MARTS[fi];
+      /* 📰 공식 전단 바로보기 버튼 (2027-01-01 HTTP·Playwright 검증) — 전단 탭 맨 위 4칸 */
+      var FLY_LINKS = [
+        { id: 'emart', name: '이마트', short: '이마트', go: '전단 보기 ↗', url: 'https://eapp.emart.com/leaflet/leafletView_EL.do?trcknCode=etc', title: '이마트 공식 전단 (전단광고)' },
+        { id: 'lottemart', name: '롯데마트', short: '롯데마트', go: '앱 전단 ↗', url: 'https://www.mlotte.net/', title: '롯데마트 공식 전단 (롯데마트GO 앱에서 열림)' },
+        { id: 'homeplus_express', name: '홈플러스 익스프레스', short: '홈플러스', go: '익스프레스 ↗', url: 'https://my.homeplus.co.kr/leaflet?storDivCd=E&storId=1019', title: '홈플러스 익스프레스 공식 전단' },
+        { id: 'traders', name: '트레이더스', short: '트레이더스', go: '전단 보기 ↗', url: 'https://eapp.emart.com/tradersclub/flyerImgView.do', title: '트레이더스 공식 전단 (트레이더스 행사)' }
+      ];
       var FLY_CHIPS = [
         { id: 'all', label: '전체' },
         { id: 'emart', label: '이마트' },
@@ -1733,16 +1748,17 @@
         }
         flyChipsEl.innerHTML = html;
       }
+      /* 📰 공식 전단 바로보기 — 2027-01-01 검증: 이마트·트레이더스는 전단 화면 직접 열림(200) · 롯데마트는 롯데마트GO 앱 전단 안내(공식 금주의 전단 주소) · 홈플러스 익스프레스는 국내 IP에서 열람(해외 IP 차단) */
       function buildFlyLinks() {
         if (!flyLinksEl || flyLinksEl.getAttribute('data-built')) return;
-        var html = '';
-        for (var i = 0; i < MF_MARTS.length; i++) {
-          var m = MF_MARTS[i];
-          var fname = m.id === 'homeplus_express' ? '홈플러스 익스프' : (m.short || m.name);
-          html += '<a class="mk-fly-link is-' + esc(m.id) + '" href="' + esc(m.officialUrl) + '" target="_blank" rel="noopener noreferrer" title="' +
-            esc(m.name + ' 공식 전단' + (m.period ? ' (' + m.period + ')' : '')) + '" aria-label="' +
-            esc(m.name) + ' 공식 전단 열기 (새 창)"><span class="mk-fly-link-name">' + esc(fname) + '</span><span class="mk-fly-link-go">공식 전단 →</span></a>';
+        var html = '<div class="mk-fly-links-head"><span class="mk-fly-links-title">📰 공식 전단 바로보기</span><span class="mk-fly-links-new" aria-hidden="true">새 창 ↗</span></div><div class="mk-fly-links-grid">';
+        for (var i = 0; i < FLY_LINKS.length; i++) {
+          var m = FLY_LINKS[i];
+          html += '<a class="mk-fly-link is-' + esc(m.id) + '" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="' +
+            esc(m.title) + '" aria-label="' +
+            esc(m.name) + ' 공식 전단 열기 (새 창)"><span class="mk-fly-link-name">' + esc(m.short) + '</span><span class="mk-fly-link-go">' + esc(m.go) + '</span></a>';
         }
+        html += '</div>';
         flyLinksEl.innerHTML = html;
         flyLinksEl.setAttribute('data-built', '1');
       }
