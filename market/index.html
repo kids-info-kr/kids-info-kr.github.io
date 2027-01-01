@@ -20,6 +20,20 @@
       gtag('config', 'G-R4KBYZNQVJ');
     })();
   </script>
+  <!-- 옛 마트 전단 링크(?tab=fly · #fly)는 /mart/?tab=fly 로 이동 (2027-01-01 마트 전단을 /mart/로 이전) -->
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search);
+        var t = String(p.get('tab') || '').toLowerCase();
+        var h = String(location.hash || '').replace('#', '').toLowerCase();
+        if (t === 'fly' || (!t && h === 'fly')) {
+          p.set('tab', 'fly');
+          location.replace('../mart/?' + p.toString());
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🏷️ 오늘의 농축수산·꽃 시세 — 고등어·갈치·한우·배추·사과·쌀·꽃 가격 | 오늘 뭐하고 놀지?</title>
@@ -638,221 +652,6 @@
     .mk-slim-market .mk-slim-go { flex: 0 0 auto; color: #D9531E; }
     .mk-slim-market:active { transform: translateY(1px); }
 
-    /* 🛒 이번 주 마트 전단 — 별도 버튼 · 마트 칩 · 컴팩트 리스트 (2026-12-29) */
-    .mk-subtabs-fly { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
-    .mk-tg.mk-tg-fly {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      width: 100%;
-      height: 40px;
-      margin-top: 0;
-      padding: 0 10px;
-      border: 1.5px solid #A9D8B8;
-      border-radius: 12px;
-      background: #EEF8F0;
-      color: #1E6B3C;
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(30, 107, 60, 0.12);
-      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
-    }
-    .mk-tg-fly .mk-fly-cnt {
-      flex: 0 0 auto;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #D6EEDD;
-      color: #1E6B3C;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.35;
-    }
-    .mk-tg-fly .mk-wm-arrow { font-size: 0.95em; font-weight: 800; line-height: 1; opacity: 0.75; }
-    .mk-tg.mk-tg-fly.is-active {
-      border-color: #1E7A44;
-      background: linear-gradient(105deg, #1E7A44 0%, #2E9B57 100%);
-      color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(30, 122, 68, 0.30);
-    }
-    .mk-tg-fly.is-active .mk-fly-cnt { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
-    .mk-tg-fly.is-active .mk-wm-arrow { opacity: 0.9; }
-    .mk-tg-fly:active { transform: translateY(1px); }
-
-    .mk-fly-chips {
-      display: grid;
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.78fr);
-      gap: 5px;
-      margin-top: 10px;
-    }
-    .mk-fly-chips[hidden] { display: none; }
-    .mk-fly-chip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-width: 0;
-      min-height: 34px;
-      padding: 6px 2px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--ink-soft);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: -0.045em;
-      line-height: 1.2;
-      white-space: nowrap;
-      box-shadow: var(--shadow-sm);
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-    .mk-fly-chip b { font-size: 0.88em; font-weight: 800; opacity: 0.72; font-variant-numeric: tabular-nums; }
-    .mk-fly-chip.is-active { background: #1E7A44; border-color: #1E7A44; color: #FFFFFF; }
-    .mk-fly-chip.is-active b { opacity: 0.9; }
-    .mk-fly-chip:active { transform: translateY(1px); }
-
-    .mk-fly-intro {
-      margin: 8px 2px 0;
-      font-size: 0.68rem;
-      font-weight: 600;
-      line-height: 1.5;
-      color: var(--muted);
-      letter-spacing: -0.01em;
-    }
-    .mk-fly-intro[hidden] { display: none; }
-    .mk-fly-intro a {
-      color: var(--brand-dark);
-      font-weight: 800;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      white-space: nowrap;
-    }
-
-    .mk-fly-card { padding: 7px 10px 6px; border-radius: 14px; }
-    .mk-fly-card.is-up { border-style: dashed; border-color: #E7C98E; background: #FFFCF5; }
-    .mk-fly-row1 { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; }
-    .mk-fly-row2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 6px; margin-top: 2px; min-width: 0; }
-    .mk-fly-mart {
-      flex: 0 0 auto;
-      padding: 1px 5px;
-      border-radius: 6px;
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-    .mk-fly-m-emart { background: #FFF1B8; color: #7A5900; }
-    .mk-fly-m-lottemart { background: #FDE2E1; color: #A3261F; }
-    .mk-fly-m-homeplus_express { background: #E1EEFB; color: #1D5C99; }
-    .mk-fly-deal {
-      flex: 0 0 auto;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #D94E28;
-      color: #FFFFFF;
-      font-size: 0.64rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-    .mk-fly-card.is-up .mk-fly-deal { background: #B5852A; }
-    .mk-fly-name {
-      margin: 0;
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.35;
-      color: var(--ink);
-      word-break: keep-all;
-    }
-    .mk-fly-spec { flex: 0 0 auto; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: -0.02em; white-space: nowrap; }
-    .mk-fly-price {
-      font-size: 1.02rem;
-      font-weight: 900;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .mk-fly-price small { font-size: 0.74em; font-weight: 800; margin-left: 1px; }
-    .mk-fly-price.mk-fly-tbd { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
-    .mk-fly-orig { font-size: 0.66rem; font-weight: 600; color: var(--muted); text-decoration: line-through; letter-spacing: -0.01em; white-space: nowrap; }
-    .mk-fly-cond {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: #8A4B00;
-      background: #FFF3DE;
-      border-radius: 999px;
-      padding: 2px 6px;
-      line-height: 1.3;
-      letter-spacing: -0.01em;
-    }
-    .mk-fly-period {
-      margin-left: auto;
-      font-size: 0.64rem;
-      font-weight: 800;
-      color: #1E6B3C;
-      background: #E6F4E9;
-      border-radius: 999px;
-      padding: 2px 6px;
-      line-height: 1.3;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-    }
-    .mk-fly-period.is-up { color: #8A5A00; background: #FFF1C9; }
-
-    /* 📰 공식 전단 바로보기 — 전단 탭 맨 위 제목 1줄 + 4칸 버튼 1줄 (2027-01-01 HTTP·Playwright 검증 링크) */
-    .mk-fly-links { max-width: 560px; margin-top: 10px; }
-    .mk-fly-links[hidden] { display: none; }
-    .mk-fly-links-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0 2px 5px; }
-    .mk-fly-links-title { font-size: 0.74rem; font-weight: 900; color: var(--ink); letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
-    .mk-fly-links-new { font-size: 0.62rem; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
-    .mk-fly-links-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-    .mk-fly-link {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      min-width: 0;
-      min-height: 46px;
-      padding: 6px 3px 5px;
-      border: 1.5px solid var(--line-strong);
-      border-radius: 12px;
-      background: var(--surface);
-      text-align: center;
-      text-decoration: none;
-      color: var(--ink-soft);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      transition: transform 0.12s, box-shadow 0.12s;
-    }
-    .mk-fly-link-name {
-      font-size: clamp(0.66rem, 3.05vw, 0.84rem);
-      font-weight: 900;
-      letter-spacing: -0.055em;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-    .mk-fly-link-go {
-      font-size: clamp(0.54rem, 2.45vw, 0.64rem);
-      font-weight: 800;
-      letter-spacing: -0.045em;
-      line-height: 1.2;
-      opacity: 0.86;
-      white-space: nowrap;
-    }
-    .mk-fly-link.is-emart { border-color: #E8CD6B; background: linear-gradient(160deg, #FFF9E3 0%, #FFF1C0 100%); color: #7A5900; }
-    .mk-fly-link.is-lottemart { border-color: #F0B5B1; background: linear-gradient(160deg, #FEF1F0 0%, #FCDFDD 100%); color: #A3261F; }
-    .mk-fly-link.is-homeplus_express { border-color: #A9CBE8; background: linear-gradient(160deg, #EEF5FC 0%, #DAEAFA 100%); color: #1D5C99; }
-    .mk-fly-link.is-traders { border-color: #B8C4D0; background: linear-gradient(160deg, #F4F7FA 0%, #E3EAF1 100%); color: #33475B; }
-    .mk-fly-link:active { transform: translateY(1px); }
     .mk-tools[hidden] { display: none; }
 
     @media (max-width: 335px) {
@@ -862,13 +661,6 @@
       .mk-tg { font-size: 0.82rem; letter-spacing: -0.045em; }
       .mk-tg.mk-tg-wm { font-size: 0.76rem; padding: 0 5px; gap: 3px; }
       .mk-tg.mk-tg-fl { font-size: 0.79rem; padding: 0 5px; gap: 3px; }
-      .mk-tg.mk-tg-fly { font-size: 0.84rem; }
-      .mk-fly-chip { font-size: 0.62rem; gap: 2px; letter-spacing: -0.055em; }
-      .mk-fly-intro { font-size: 0.62rem; letter-spacing: -0.02em; }
-      .mk-fly-name { font-size: 0.8rem; }
-      .mk-fly-links-title { font-size: 0.7rem; }
-      .mk-fly-links-new { font-size: 0.58rem; }
-      .mk-fly-link { min-height: 44px; padding: 5px 2px 4px; gap: 1px; }
       .mk-fl-cycle { font-size: 0.64rem; padding: 1px 5px; }
       .mk-fl-chip { font-size: 0.76rem; }
       .mk-fl-chip b { font-size: 0.84em; }
@@ -919,18 +711,12 @@
             <button type="button" class="mk-tg mk-tg-wm" data-se="wm" aria-pressed="false" aria-label="전국 도매시장 경락가 (전국 공영도매시장 실제 낙찰가)"><span class="mk-wm-lbl">🏬 전국 도매시장 경락가</span><span class="mk-wm-cnt" id="mkWmCnt" aria-hidden="true"></span><span class="mk-wm-arrow" aria-hidden="true">›</span></button>
             <button type="button" class="mk-tg mk-tg-fl" data-se="fl" aria-pressed="false" aria-label="꽃 시세 (화훼공판장 경매 단가)"><span class="mk-fl-lbl">🌸 꽃 시세</span><span class="mk-fl-cnt" id="mkFlCnt" aria-hidden="true"></span></button>
           </div>
-          <div class="mk-subtabs mk-subtabs-fly">
-            <button type="button" class="mk-tg mk-tg-fly" data-se="fly" aria-pressed="false" aria-label="이번 주 마트 전단 (이마트·롯데마트·홈플러스 익스프레스)"><span class="mk-fly-lbl">🛒 마트 전단</span><span class="mk-fly-cnt" id="mkFlyCnt" aria-hidden="true"></span><span class="mk-wm-arrow" aria-hidden="true">›</span></button>
-          </div>
         </div>
 
-        <div class="mk-fly-links" id="mkFlyLinks" hidden></div>
 
         <div class="mk-chips" id="mkChips" role="group" aria-label="부류 선택"></div>
         <div class="mk-lf-chips" id="mkLfChips" role="group" aria-label="자연산·양식 선택" hidden></div>
         <div class="mk-fl-chips" id="mkFlChips" role="group" aria-label="꽃 부류 선택 (전체·절화·관엽·난)" hidden></div>
-        <div class="mk-fly-chips" id="mkFlyChips" role="group" aria-label="마트 선택 (전체·이마트·롯데마트·홈플러스 익스프레스)" hidden></div>
-        <p class="mk-fly-intro" id="mkFlyIntro" hidden>12/31 유효 전단 · 홈플러스는 익스프레스 기준 · <a href="../mart/">휴무일 확인 →</a></p>
         <div class="mk-mkt-bar" id="mkMktBar" hidden>
           <select id="mkMkt" class="mk-mkt" aria-label="도매시장 선택"></select>
         </div>
@@ -966,7 +752,6 @@
         <p class="mk-note" id="mkLvNote" hidden>출처: 축산물품질평가원 · 공공데이터포털 15057912(축산물경락가격정보)·15073985(가금산물 일일거래가격정보) 기준 · 단위 원/kg, 계란 30개 · <a href="https://www.data.go.kr/data/15057912/openapi.do" target="_blank" rel="noopener noreferrer">공공데이터포털에서 보기 →</a></p>
         <p class="mk-note" id="mkWmNote" hidden>출처: aT 한국농수산식품유통공사 도매시장 통합홈페이지 · 공공데이터포털 15141809(전국 공영도매시장 정산정보)·15141818(표준코드) 기준 · 가격은 단위(상자·그물망 등)당 경락가 · 시장별 최근 정산일 · <a href="https://at.agromarket.kr/" target="_blank" rel="noopener noreferrer">aT 도매시장 통합홈페이지 →</a></p>
         <p class="mk-note" id="mkFlNote" hidden>출처: aT 화훼유통정보시스템(flower.at.or.kr) 일자별 경매결과 · 공판장·부류별 최근 경매일(1주일 내, 거래가 1~2품목뿐인 날은 직전 경매일) 기준 · 가격은 1단(속)당 경매 단가(원) · <a href="https://flower.at.or.kr/hab09/hab09.do" target="_blank" rel="noopener noreferrer">aT 일자별 경매결과 →</a></p>
-        <p class="mk-note" id="mkFlyNote" hidden>출처: 이마트(12/31~1/3) · 롯데마트(12/31~1/3) · 홈플러스 익스프레스(12/30~1/6) 공개 전단 · 2026-12-31 확인 기준 현재 유효한 행사만 · 신세계포인트·L.POINT·행사카드·멤버특가 조건과 점포별 재고에 따라 달라질 수 있음 · 점선 카드는 1/1~1/2 예정 행사(이마트 한우 등심·대게)</p>
 
         <!-- 🧳 하단 슬림 여행 제휴 바 (지역·할인 페이지와 같은 승인 링크·문구) -->
         <div class="bottom-aff-wrap">
@@ -1009,7 +794,6 @@
   <script src="../assets/data/livestock_prices.js?v=20261227ls"></script>
   <script src="../assets/data/wholesale_markets.js?v=20261227wm"></script>
   <script src="../assets/data/flower_prices.js?v=20261231fl"></script>
-  <script src="../assets/data/mart_flyers.js?v=20261231fly1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -1051,25 +835,6 @@
         { id: '관엽', label: '관엽' },
         { id: '난', label: '난' }
       ];
-      var MF = window.MART_FLYERS || { marts: [], items: [], updatedAt: '' };
-      var MF_ITEMS = MF.items || [];
-      var MF_MARTS = MF.marts || [];
-      var MF_BY_ID = {};
-      for (var fi = 0; fi < MF_MARTS.length; fi++) MF_BY_ID[MF_MARTS[fi].id] = MF_MARTS[fi];
-      /* 📰 공식 전단 바로보기 버튼 (2027-01-01 HTTP·Playwright 검증) — 전단 탭 맨 위 4칸 */
-      var FLY_LINKS = [
-        { id: 'emart', name: '이마트', short: '이마트', go: '전단 보기 ↗', url: 'https://eapp.emart.com/leaflet/leafletView_EL.do?trcknCode=etc', title: '이마트 공식 전단 (전단광고)' },
-        { id: 'lottemart', name: '롯데마트', short: '롯데마트', go: '앱 전단 ↗', url: 'https://www.mlotte.net/', title: '롯데마트 공식 전단 (롯데마트GO 앱에서 열림)' },
-        { id: 'homeplus_express', name: '홈플러스 익스프레스', short: '홈플러스', go: '익스프레스 ↗', url: 'https://my.homeplus.co.kr/leaflet?storDivCd=E&storId=1019', title: '홈플러스 익스프레스 공식 전단' },
-        { id: 'traders', name: '트레이더스', short: '트레이더스', go: '전단 보기 ↗', url: 'https://eapp.emart.com/tradersclub/flyerImgView.do', title: '트레이더스 공식 전단 (트레이더스 행사)' }
-      ];
-      var FLY_CHIPS = [
-        { id: 'all', label: '전체' },
-        { id: 'emart', label: '이마트' },
-        { id: 'lottemart', label: '롯데마트' },
-        { id: 'homeplus_express', label: '홈플러스 익스프레스' }
-      ];
-
       var GROUPS = (DATA.categories && DATA.categories.length) ? DATA.categories : [
         { id: 'fish', label: '수산물', emoji: '🐟' },
         { id: 'meat', label: '축산물', emoji: '🥩' },
@@ -1119,16 +884,14 @@
       var PH_FL = '장미, 국화, 호접란, 백합…';
       var WM_PAGE = 60;
       var FL_PAGE = 60;
-      var FLY_PAGE = 60;
       var HINT_RETAIL = '※ 상품(정품) 전국 평균';
       var HINT_WHOLESALE = '※ 도매 박스·단위 평균';
       var HINT_LIVE = '※ 노량진 1kg 원물 시세';
       var HINT_MEAT = '※ 산지·도매 경락 평균';
       var HINT_WM = '※ 공영도매시장 실제 낙찰가';
       var HINT_FL = '※ 화훼공판장 경매 단가';
-      var HINT_FLY = '2026-12-31 확인 기준';
 
-      var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name', wmMkt: 'all', wmShow: WM_PAGE, flMkt: 'all', flCat: 'all', flShow: FL_PAGE, flyMart: 'all', flyShow: FLY_PAGE };
+      var state = { se: 'retail', cat: 'fish', kind: 'all', q: '', sort: 'name', wmMkt: 'all', wmShow: WM_PAGE, flMkt: 'all', flCat: 'all', flShow: FL_PAGE };
 
       var chipsEl = document.getElementById('mkChips');
       var lfChipsEl = document.getElementById('mkLfChips');
@@ -1152,11 +915,6 @@
       var lvNoteEl = document.getElementById('mkLvNote');
       var wmNoteEl = document.getElementById('mkWmNote');
       var flNoteEl = document.getElementById('mkFlNote');
-      var flyChipsEl = document.getElementById('mkFlyChips');
-      var flyIntroEl = document.getElementById('mkFlyIntro');
-      var flyLinksEl = document.getElementById('mkFlyLinks');
-      var flyNoteEl = document.getElementById('mkFlyNote');
-      var flyCntEl = document.getElementById('mkFlyCnt');
       var toolsEl = document.getElementById('mkTools');
       var hintEl = document.getElementById('mkHint');
 
@@ -1197,17 +955,13 @@
       function isLive() { return state.se === 'livefish'; }
       function isWm() { return state.se === 'wm'; }
       function isFl() { return state.se === 'fl'; }
-      function isFly() { return state.se === 'fly'; }
       function modeOf() {
-        return isLive() ? 'livefish' : (isWm() ? 'wm' : (isFl() ? 'fl' : (isFly() ? 'fly' : 'market')));
+        return isLive() ? 'livefish' : (isWm() ? 'wm' : (isFl() ? 'fl' : 'market'));
       }
 
       function renderUpdated() {
         if (!updateEl) return;
-        if (isFly()) {
-          var mfUpd = MF.updatedAt || '';
-          updateEl.innerHTML = '기준일 <b>' + esc(mfUpd) + (mfUpd ? ' (' + esc(weekdayKo(mfUpd)) + ')' : '') + '</b> · 이마트 · 롯데마트 · 홈플러스 익스프레스 공식 전단';
-        } else if (isLive()) {
+        if (isLive()) {
           if (LF.updatedAt) {
             updateEl.innerHTML = '기준일 <b>' + esc(LF.updatedAt) + ' (' + esc(weekdayKo(LF.updatedAt)) + ')' +
               (LF.updatedTime ? ' ' + esc(LF.updatedTime) : '') + ' 갱신</b> · 노도시';
@@ -1727,113 +1481,24 @@
         }
       }
 
-      /* ── 🛒 이번 주 마트 전단 (이마트 · 롯데마트 · 홈플러스 익스프레스) ── */
-      function flyPool() {
-        if (state.flyMart === 'all') return MF_ITEMS.slice();
-        return MF_ITEMS.filter(function (it) { return it.mart === state.flyMart; });
-      }
-      function flyCount(mart) {
-        if (mart === 'all') return MF_ITEMS.length;
-        var n = 0;
-        for (var i = 0; i < MF_ITEMS.length; i++) if (MF_ITEMS[i].mart === mart) n++;
-        return n;
-      }
-      function renderFlyChips() {
-        var html = '';
-        for (var i = 0; i < FLY_CHIPS.length; i++) {
-          var c = FLY_CHIPS[i];
-          var on = state.flyMart === c.id;
-          html += '<button type="button" class="mk-fly-chip' + (on ? ' is-active' : '') + '" data-flymart="' + esc(c.id) +
-            '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + ' <b>' + flyCount(c.id) + '</b></button>';
-        }
-        flyChipsEl.innerHTML = html;
-      }
-      /* 📰 공식 전단 바로보기 — 2027-01-01 검증: 이마트·트레이더스는 전단 화면 직접 열림(200) · 롯데마트는 롯데마트GO 앱 전단 안내(공식 금주의 전단 주소) · 홈플러스 익스프레스는 국내 IP에서 열람(해외 IP 차단) */
-      function buildFlyLinks() {
-        if (!flyLinksEl || flyLinksEl.getAttribute('data-built')) return;
-        var html = '<div class="mk-fly-links-head"><span class="mk-fly-links-title">📰 공식 전단 바로보기</span><span class="mk-fly-links-new" aria-hidden="true">새 창 ↗</span></div><div class="mk-fly-links-grid">';
-        for (var i = 0; i < FLY_LINKS.length; i++) {
-          var m = FLY_LINKS[i];
-          html += '<a class="mk-fly-link is-' + esc(m.id) + '" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="' +
-            esc(m.title) + '" aria-label="' +
-            esc(m.name) + ' 공식 전단 열기 (새 창)"><span class="mk-fly-link-name">' + esc(m.short) + '</span><span class="mk-fly-link-go">' + esc(m.go) + '</span></a>';
-        }
-        html += '</div>';
-        flyLinksEl.innerHTML = html;
-        flyLinksEl.setAttribute('data-built', '1');
-      }
-      function flyCardHtml(it) {
-        var m = MF_BY_ID[it.mart] || {};
-        var badge = it.badge ? '<span class="mk-fly-deal">' + esc(it.badge) + '</span>' : '';
-        var spec = it.spec ? '<span class="mk-fly-spec">' + esc(it.spec) + '</span>' : '';
-        var price = isNum(it.price)
-          ? '<strong class="mk-fly-price">' + won(it.price) + '<small>원</small></strong>'
-          : '<strong class="mk-fly-price mk-fly-tbd">' + esc(it.priceNote || '전단 확인') + '</strong>';
-        var orig = isNum(it.origPrice) ? '<s class="mk-fly-orig">' + won(it.origPrice) + '원</s>' : '';
-        var cond = it.cond ? '<span class="mk-fly-cond">' + esc(it.cond) + '</span>' : '';
-        var per = it.period ? '<span class="mk-fly-period' + (it.upcoming ? ' is-up' : '') + '">' + esc(it.period) + '</span>' : '';
-        return '<article class="mk-card mk-fly-card' + (it.upcoming ? ' is-up' : '') + '" data-mart="' + esc(it.mart) + '" data-name="' + esc(it.name) + '">' +
-          '<div class="mk-fly-row1"><span class="mk-fly-mart mk-fly-m-' + esc(it.mart) + '">' + esc(m.short || m.name || it.mart) + '</span>' + badge +
-          '<h2 class="mk-fly-name">' + esc(it.name) + '</h2>' + spec + '</div>' +
-          '<div class="mk-fly-row2">' + price + orig + cond + per + '</div>' +
-          '</article>';
-      }
-      function renderFly() {
-        renderFlyChips();
-        buildFlyLinks();
-        var list = flyPool();
-        var total = list.length;
-        var show = Math.min(total, state.flyShow);
-        var html = '';
-        for (var x = 0; x < show; x++) html += flyCardHtml(list[x]);
-        if (total > show) html += '<button type="button" class="mk-more" data-more="fly">더 보기 (' + (total - show) + '개 남음)</button>';
-        listEl.innerHTML = html;
-
-        var m = state.flyMart === 'all' ? null : MF_BY_ID[state.flyMart];
-        if (m) {
-          countEl.innerHTML = '🛒 ' + esc(m.name) + ' <b>' + total + '</b>개' + (m.period ? ' · ' + esc(m.period) : '');
-        } else {
-          countEl.innerHTML = '🛒 마트 전단 <b>' + total + '</b>개 · ' + MF_MARTS.length + '곳';
-        }
-        if (!total) {
-          emptyEl.hidden = false;
-          emptyEl.textContent = '표시할 마트 전단 품목이 없어요.';
-        } else {
-          emptyEl.hidden = true;
-        }
-      }
-
       function render() {
         var live = isLive();
         var wm = isWm();
         var fl = isFl();
-        var fly = isFly();
-        chipsEl.hidden = live || wm || fl || fly;
+        chipsEl.hidden = live || wm || fl;
         lfChipsEl.hidden = !live;
         if (flChipsEl) flChipsEl.hidden = !fl;
-        if (flyChipsEl) flyChipsEl.hidden = !fly;
-        if (flyIntroEl) flyIntroEl.hidden = !fly;
-        if (flyNoteEl) flyNoteEl.hidden = !fly;
-        if (flyLinksEl) flyLinksEl.hidden = !fly;
-        if (toolsEl) toolsEl.hidden = fly;
+        if (toolsEl) toolsEl.hidden = false;
         if (mktBar) mktBar.hidden = !wm;
         if (flBar) flBar.hidden = !fl;
         if (lfNoteEl) lfNoteEl.hidden = !live;
         syncSortOptions(live ? 'livefish' : (wm ? 'wm' : (fl ? 'fl' : 'market')));
         searchEl.placeholder = live ? PH_LIVE : (wm ? PH_WM : (fl ? PH_FL : (state.cat === 'meat' ? PH_MEAT : PH_MARKET)));
         if (hintEl) {
-          hintEl.textContent = fly ? HINT_FLY : (live ? HINT_LIVE : (wm ? HINT_WM : (fl ? HINT_FL : (state.cat === 'meat' ? HINT_MEAT : (state.se === 'wholesale' ? HINT_WHOLESALE : HINT_RETAIL)))));
+          hintEl.textContent = live ? HINT_LIVE : (wm ? HINT_WM : (fl ? HINT_FL : (state.cat === 'meat' ? HINT_MEAT : (state.se === 'wholesale' ? HINT_WHOLESALE : HINT_RETAIL))));
         }
         renderUpdated();
 
-        if (fly) {
-          if (noteEl) noteEl.hidden = true;
-          if (lvNoteEl) lvNoteEl.hidden = true;
-          if (wmNoteEl) wmNoteEl.hidden = true;
-          if (flNoteEl) flNoteEl.hidden = true;
-          renderFly();
-          return;
-        }
         if (live) {
           if (noteEl) noteEl.hidden = true;
           if (lvNoteEl) lvNoteEl.hidden = true;
@@ -1968,18 +1633,6 @@
         });
       }
 
-      if (flyChipsEl) {
-        flyChipsEl.addEventListener('click', function (e) {
-          var btn = e.target.closest ? e.target.closest('.mk-fly-chip') : null;
-          if (!btn) return;
-          var mart = btn.getAttribute('data-flymart');
-          if (!mart || mart === state.flyMart) return;
-          state.flyMart = mart;
-          state.flyShow = FLY_PAGE;
-          render();
-        });
-      }
-
       tabsEl.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('.mk-tg') : null;
         if (!btn) return;
@@ -1994,7 +1647,6 @@
           state.kind = 'all';
           state.wmMkt = 'all'; state.wmShow = WM_PAGE;
           state.flMkt = 'all'; state.flCat = 'all'; state.flShow = FL_PAGE;
-          state.flyMart = 'all'; state.flyShow = FLY_PAGE;
           if (mktSel) mktSel.value = 'all';
           if (flMktSel) flMktSel.value = 'all';
           state.sort = (newMode === 'wm') ? 'amount' : (newMode === 'fl' ? 'qty' : 'name');
@@ -2014,7 +1666,6 @@
         if (!btn) return;
         if (isWm()) { state.wmShow += WM_PAGE; }
         else if (isFl()) { state.flShow += FL_PAGE; }
-        else if (isFly()) { state.flyShow += FLY_PAGE; }
         else return;
         render();
       });
@@ -2037,16 +1688,15 @@
       buildFlMktOptions();
       if (wmCntEl) wmCntEl.textContent = WM_MARKETS.length + '곳';
       if (flCntEl) flCntEl.textContent = FL_MARKETS.length + '곳';
-      if (flyCntEl) flyCntEl.textContent = MF_ITEMS.length + '개';
       render();
 
-      /* ?tab=fly (#fly) 로 들어오면 🛒 마트 전단 탭을 바로 연다 — /mart/ · 지역 마트 탭의 '이번 주 품목별 전단 보기 ›' 링크용 (2026-12-30 md1) */
+      /* ?tab=retail|wholesale|livefish|wm|fl 로 들어오면 해당 탭을 바로 연다 (2026-12-30 md1 · 2027-01-01 마트 전단(fly)은 /mart/로 이전) */
       (function () {
         var se = '';
         try { se = (new URLSearchParams(location.search)).get('tab') || ''; } catch (e1) { se = ''; }
         if (!se) se = String(location.hash || '').replace('#', '');
         se = String(se || '').toLowerCase();
-        if (['retail', 'wholesale', 'livefish', 'wm', 'fl', 'fly'].indexOf(se) === -1) return;
+        if (['retail', 'wholesale', 'livefish', 'wm', 'fl'].indexOf(se) === -1) return;
         if (state.se === se) return;
         var btn = tabsEl.querySelector('.mk-tg[data-se="' + se + '"]');
         if (btn) btn.click();
