@@ -1448,7 +1448,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourAct: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourSub: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2025,7 +2025,7 @@
         collect(data.tabs.tour && data.tabs.tour.items, tourHay, function (it) {
           if (tourIsPetOnly(it)) return false;
           if (!tourKindMatch(state.tourKind, it)) return false;
-          if (state.tourKind === '체험·레포츠' && !tourActMatch(state.tourAct, it)) return false;
+          if (!tourSubMatch(state.tourKind, state.tourSub, it)) return false;
           return state.tourInfant !== 'inf' || tourHasInfant(it);
         });
       } else if (kind === 'vet') {
@@ -2184,7 +2184,7 @@
       state.parkType = 'all';
       state.libraryKind = 'all';
       state.tourKind = 'all';
-      state.tourAct = 'all';
+      state.tourSub = 'all';
       state.tourInfant = 'all';
       state.festStatus = 'all';
       state.festMonth = 'all';
@@ -2608,32 +2608,46 @@
         var tourFilters = ((data.tabs.tour && data.tabs.tour.filters) || [{ id: 'all', label: '전체' }]).slice();
         tourFilters = tourFilters.concat(tourThemeFiltersFor(data.tabs.tour));
         var tourInfFilters = [{ id: 'all', label: '전체' }, { id: 'inf', label: '👶 영유아 편의' }];
-        /* 📂 '체험·레포츠' 2단 세부 칩(ac1) — 1단에서 '체험·레포츠'를 골랐을 때만 바로 아래에 펼친다.
+        /* 📂 1단 칩별 2단 '세부' 칩(2027-01-01 spot1) — TOUR_SUB_CFG에 정의된 1단 칩을 골랐을 때만 바로 아래에 펼친다.
            다른 1단 칩으로 바꾸거나 전체/초기화하면 세부 선택은 all로 돌아가고 행도 숨는다.
-           이 지역·검색어·영유아 조건에서 0곳인 세부 칩은 숨기고(고른 칩은 남김), 고른 칩이 0곳이 되면 전체로 되돌린다. */
-        var tourActOpen = state.tourKind === '체험·레포츠';
-        var tourActCounts = null;
-        if (tourActOpen) {
-          var tourActBase = tourBase.filter(function (it) {
-            return tourKindMatch('체험·레포츠', it) && (state.tourInfant !== 'inf' || tourHasInfant(it));
+           이 지역·검색어·영유아 조건에서 실제 갈래(전체 제외)가 2개 이상 있을 때만 행을 보여 주고,
+           0곳인 세부 칩은 숨기며(고른 칩은 남김) 고른 칩이 0곳이 되면 전체로 되돌린다. */
+        var tourSubFilters = tourSubFiltersFor(state.tourKind);
+        var tourSubOpen = false;
+        var tourSubCounts = null;
+        if (tourSubFilters) {
+          var tourSubBase = tourBase.filter(function (it) {
+            return tourKindMatch(state.tourKind, it) && (state.tourInfant !== 'inf' || tourHasInfant(it));
           });
-          tourActCounts = countChipOptions(tourActBase, TOUR_ACT_FILTERS, tourActMatch);
-          if (state.tourAct !== 'all' && !(tourActCounts[state.tourAct] > 0)) state.tourAct = 'all';
+          tourSubCounts = countChipOptions(tourSubBase, tourSubFilters, function (id, it) {
+            return tourSubMatch(state.tourKind, id, it);
+          });
+          var tourSubBranches = 0;
+          for (var tourSubI = 1; tourSubI < tourSubFilters.length; tourSubI++) {
+            if (tourSubCounts[tourSubFilters[tourSubI].id] > 0) tourSubBranches++;
+          }
+          var tourSubPicked = state.tourSub !== 'all' && tourSubCounts[state.tourSub] > 0;
+          if (tourSubBranches >= 2 || tourSubPicked) {
+            tourSubOpen = true;
+            if (state.tourSub !== 'all' && !(tourSubCounts[state.tourSub] > 0)) state.tourSub = 'all';
+          } else {
+            state.tourSub = 'all';
+          }
         } else {
-          state.tourAct = 'all';
+          state.tourSub = 'all';
         }
         html += chipGroupHtml('구분', tourFilters, 'tourKind', state.tourKind,
           countChipOptions(tourBase, tourFilters, tourKindMatch,
             function (it) { return state.tourInfant !== 'inf' || tourHasInfant(it); }));
-        if (tourActOpen) {
-          var tourActVisible = TOUR_ACT_FILTERS.filter(function (f) {
-            return f.id === 'all' || f.id === state.tourAct || tourActCounts[f.id] > 0;
+        if (tourSubOpen) {
+          var tourSubVisible = tourSubFilters.filter(function (f) {
+            return f.id === 'all' || f.id === state.tourSub || tourSubCounts[f.id] > 0;
           });
-          html += chipGroupHtml('세부', tourActVisible, 'tourAct', state.tourAct, tourActCounts);
+          html += chipGroupHtml('세부', tourSubVisible, 'tourSub', state.tourSub, tourSubCounts);
         }
         html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
           countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
-            function (it) { return tourKindMatch(state.tourKind, it) && tourActMatch(state.tourAct, it); }));
+            function (it) { return tourKindMatch(state.tourKind, it) && tourSubMatch(state.tourKind, state.tourSub, it); }));
         /* ↕️ 관광지 정렬 칩 1줄(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
         html += reviewSortChipsHtml('tourSort', state.tourSort);
       } else if (tabDef.kind === 'festival') {
@@ -3232,7 +3246,7 @@
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
         state.price, state.foodKind, state.foodReview, state.foodSort, state.playSort, state.tourSort, state.vetSort, state.studioSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
-        state.tourKind, state.tourAct, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
+        state.tourKind, state.tourSub, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
       var sig = listPageSignature();
@@ -4254,6 +4268,132 @@
       if (!re || !it) return false;
       return re.test(tourActHay(it));
     }
+
+    /* 📂 1단 칩별 2단 '세부' 칩 공통 설정(2027-01-01 spot1) — 1단 칩을 골랐을 때만 바로 아래에 코랄 '세부' 행을 펼친다.
+       상태는 state.tourSub 하나를 모든 1단 칩이 공유하고, 칩별 세부 갈래는 이 TOUR_SUB_CFG 한 곳에서 관리한다.
+       칩 항목의 매칭 규칙(항목 it의 name 소문자 기준):
+         · sub      : 이 sub 목록에 속할 때(같이 re가 있으면 이름도 re에 맞아야 함)
+         · emptyRe  : sub가 비어 있는 항목만 이름의 re로 보충
+         · anyRe    : sub와 무관하게 이름이 re면 포함(예: 체험마을·벽화)
+         · re(단독) : 이름이 re면 포함
+       '체험·레포츠'와 '액티비티'는 위 TOUR_ACT_FILTERS(체험·레포츠 11종, ac1)를 그대로 재사용한다. */
+    var TOUR_SUB_ALL = { id: 'all', label: '전체' };
+    var TOUR_SUB_MUSEUM = [
+      { id: 'museum', label: '🏛️ 박물관', re: /박물관|뮤지엄|민속관|유물관/i },
+      { id: 'art', label: '🖼️ 미술관', re: /미술관|아트뮤지엄/i },
+      { id: 'science', label: '🔭 과학관·천문', re: /과학관|과학체험|과학|천문대|천문과학|천문우주|천체|우주과학|로봇과학|수학문화관|에너지드림|에코센터|기상과학|항공우주/i },
+      { id: 'memorial', label: '🕯️ 기념관·문학관', re: /기념관|기념|문학관|문학촌|역사관|추모|독도|안보|평화관|생가|유적관|전쟁/i },
+      { id: 'gallery', label: '🎨 전시관·갤러리', re: /갤러리|화랑|전시관|전시장|전시홀|아트스페이스|아트센터|아트홀|아트리움|스페이스|전시체험관|홍보관/i },
+      { id: 'library', label: '📚 도서관·북카페', re: /도서관|북카페|책방|서점|책쉼|문고|책마을|책박물관/i }
+    ];
+    var TOUR_SUB_FARM = [
+      { id: 'fruit', label: '🍓 딸기·과일따기', re: /딸기|체리|블루베리|포도|사과|감귤|복숭아|자두|매실|대추|키위|수박|참외|오렌지|과일|베리|복분자|오디|무화과|석류|한라봉|샤인머스|감따기|알밤|밤줍|귤|자몽|레몬|열대과일|아보카도|바나나|파파야|망고/i },
+      { id: 'ranch', label: '🐄 목장·동물먹이', re: /목장|양떼|알파카|산양|염소|조랑말|동물농장|동물체험|아기동물|타조|사슴|승마|낙농|젖소|치즈|요거트|우유|송아지|한우|토끼|동물먹이|먹이체험|체험목장|양농장|양목장|동물원|동물교감|당나귀|말체험|낙타/i },
+      { id: 'crop', label: '🥔 텃밭·수확', re: /감자|고구마|옥수수|벼|쌀|보리|밀(?!양)|콩|채소|수확|농작물|텃밭|인삼|약초|버섯|호박|고추|마늘|양파|배추|당근|토마토|오이|상추|쌈채|산나물|더덕|도라지|생강|천마|표고|느타리|새송이|들깨|참깨|녹두|팥|메밀|감자캐기|고구마캐기/i },
+      { id: 'insect', label: '🐝 곤충·생태', re: /곤충|벌꿀|양봉|꿀벌|나비|장수풍뎅이|굼벵이|반딧불|지렁이|생태|숲|자연|물고기|다슬기|개구리|민물고기|철새|저어새|갯벌|습지|느티|은행나무|동굴|수생/i },
+      { id: 'herb', label: '🌿 허브·꽃·정원', re: /허브|꽃|정원|식물|원예|다육|선인장|야생화|수목|플라워|국화|장미|유채|해바라기|라벤더|수국|철쭉|진달래|매화|벚꽃|산수유|복사꽃|양귀비|동백|가든|화원|화훼|연꽃/i },
+      { id: 'village', label: '🏡 농촌체험마을', re: /마을|권역|부락|촌$|리$|마을회|살아보기|팜스테이|농촌체험|체험휴양/i }
+    ];
+    var TOUR_SUB_ZOO = [
+      { id: 'zoo', label: '🦁 동물원·사파리', sub: ['동물원', '테마파크'], anyRe: /동물원|사파리|동물공원|동물의\s*숲|주랜드/i },
+      { id: 'catdog', label: '🐱 강아지·고양이카페', sub: ['고양이카페'], anyRe: /강아지|애견|댕댕|도그|멍|견카페|엔젤독|애완|퍼피|아이조아펫/i },
+      { id: 'indoor', label: '🏠 실내동물원·미니동물원', re: /실내|쥬라리움|주렁주렁|테이블에이|헬로애니멀|와글와글|쥬쥬|플레이정글|토끼의\s*숲|신비동물원|쥬니버스|쥬민센터|쥬벅스|미니\s*동물원|작은\s*동물원|쥬니멀|쥬데이|쥬쥬핑/i },
+      { id: 'pasture', label: '🐑 양·알파카·목장', re: /알파카|양떼|양목장|목장|산양|염소|동물농장|아기동물|조랑말|타조|사슴|블랙노즈|토끼|양\s*농장|아기양|미니피그|양사육|양과|새별프렌즈/i },
+      { id: 'reptile', label: '🦎 파충류·이색동물', sub: ['파충류·이색동물'], anyRe: /파충|도마뱀|거북|수달|라쿤|미어캣|타란튤라|게코|악어|이구아나|너구리|카피바라|고슴도치|페럿|슈가글라이더|뱀|전갈|햄스터/i },
+      { id: 'bird', label: '🦜 조류·새', re: /앵무|버드|패럿|조류|공작|올빼미|부엉이|독수리|플라밍고|화조원|앵다방|따라쟁이|버드파크|새카페|새체험/i }
+    ];
+    var TOUR_SUB_AQUA = [
+      { id: 'aqua', label: '🐟 아쿠아리움·수족관', re: /아쿠아리움|수족관|잠수함|인터마린|씨라이프|CGN|아쿠아플라넷|아쿠아벤처|아쿠아홀릭스|바다|해양|아쿠아시티|디\.?\s*아쿠아|쿤아쿠아|브라오아쿠아|아쿠와조이|원탑아쿠아|아쿠아주주|메디피쉬/i },
+      { id: 'waterpark', label: '🏊 워터파크', re: /워터파크|워터킹덤|워터플레이|워터월드|워터피아|워터랜드|스플래시|캐리비안|오아시스|아쿠아필드|테르메덴|씨메르|원마운트|웅진플레이도시|클럽디|썬밸리|아일랜드캐슬|아라워터파크|오션월드|스파밸리|테르메|로만바스|양주SKY|통일워터파크/i },
+      { id: 'pool', label: '🛟 물놀이장·수영장', re: /물놀이|수영장|해수체험장|물놀이터|패밀리풀|워터풀/i }
+    ];
+    var TOUR_SUB_GARDEN = [
+      { id: 'arboretum', label: '🌲 수목원', re: /수목원/i },
+      { id: 'botanic', label: '🌿 식물원', re: /식물원|식물|열대|선인장|다육|야생화|허브|난/i },
+      { id: 'garden', label: '🌷 정원·가든', re: /정원|가든|숲/i }
+    ];
+    var TOUR_SUB_EXPCENTER = [
+      { id: 'safety', label: '🦺 안전·환경', re: /안전|소방|재난|교통|화재|지진|응급|119|경찰|물재생|환경|탄소|에너지|기상|재활용|생명|건강/i },
+      { id: 'science', label: '🤖 과학·디지털', re: /과학|로봇|코딩|디지털|메타버스|4차산업|VR|가상현실|드론|우주|천문|게임|IT|인공지능|전기|발명|모빌리티|자동차|미디어/i },
+      { id: 'culture', label: '🏯 전통·문화', re: /전통|역사|한옥|한지|한글|국악|옹기|사찰|음식|김치|막걸리|복식|선비|예절|한복|생활사|판잣집|공예|도자|독도|한문화|문화재/i },
+      { id: 'job', label: '🧑‍🍳 직업·어린이', re: /직업|키즈|어린이|금융|뷰티|식품|디자인|놀이터|콘텐츠|홈미디어|유\+|언플러그드|모터스튜디오/i }
+    ];
+    var TOUR_SUB_CAMP = [
+      { id: 'glamp', label: '⛺ 글램핑', re: /글램핑|글램프|글램|사파리텐트|텐트/i },
+      { id: 'caravan', label: '🚐 카라반', re: /카라반|캠핑카|캠핑트레일러|트레일러/i },
+      { id: 'auto', label: '🚙 오토캠핑', re: /오토캠핑|오토캠/i },
+      { id: 'camp', label: '🏕️ 일반야영·캠핑장', re: /야영|캠핑장|캠핑|캠프|캠핑존/i }
+    ];
+    var TOUR_SUB_CRAFT = [
+      { id: 'pottery', label: '🏺 도예·도자기', re: /도예|도자기|도자|세라믹|물레|화병|찻잔|그릇|접시/i },
+      { id: 'scent', label: '🕯️ 캔들·향수·비누', re: /캔들|향수|비누|디퓨저|석고|아로마|조향|퍼퓸|밀랍|왁스|방향제|향초|인센스/i },
+      { id: 'bake', label: '🍞 베이킹·쿠킹', re: /베이킹|쿠킹|요리|빵|쿠키|케이크|디저트|마카롱|떡|초콜릿|와인|커피|베이커리|브런치|쿠킹클래스|베이킹클래스/i },
+      { id: 'craft', label: '🧵 가죽·목공·라탄', re: /가죽|레더|목공|우드|카빙|라탄|대나무|짚|공예|목재|도마|그립톡|키링|키홀더|가방|지갑|우드버닝/i },
+      { id: 'metal', label: '💍 반지·액세서리·유리', re: /반지|액세서리|은공예|은점토|금속|유리|스테인드|쥬얼리|목걸이|팔찌|귀걸이|도금|실버|은세공|은가공|은반지|은주얼리/i },
+      { id: 'art', label: '🎨 드로잉·플라워', re: /드로잉|플라워|꽃|다꾸|그림|수채화|유화|캘리|서예|미술|테라리움|화훼|프레스|하바리움|보태니컬|염색|퀼트|자수|뜨개|미싱/i }
+    ];
+    var TOUR_SUB_SPA = [
+      { id: 'hot', label: '♨️ 온천·가족탕', re: /온천|온양|유황|탄산|약천|해수|노천|원탕|가족탕|족욕|황토탕|암홍염천|심천|광천수|용천|약수|냉천|석회천/i },
+      { id: 'spa', label: '💦 스파·워터스파', re: /스파|SPA|워터파크|아쿠아|테르메|리조트|썬스파|오션스파|힐링스파|스파랜드|스파월드|스파밸리|스파렉스|워터스파|스파텔|스파피아|스파캐슬|스파라스/i },
+      { id: 'jjim', label: '🧖 찜질방', re: /찜질|한증|불가마|숯가마|참숯|효소|황토방|해독|편백|건강랜드|힐링랜드|불한증|불맥|땀|건강원|웰빙|숯불|게르마|한증막/i },
+      { id: 'sauna', label: '🛁 사우나·목욕탕', re: /사우나|목욕|대중탕|탕$|탕\s|스포렉스|헬스|탕/i }
+    ];
+    var TOUR_SUB_CFG = {
+      '관광지': [
+        { id: 'hist', label: '🏛️ 역사유적', sub: ['역사유적', '기념·현충'], emptyRe: /유적|고택|서원|향교|왕릉|성곽|읍성|산성|고분|사적|관아|객사|사당|종묘|궁궐|석탑|마애불|생가|한옥마을|봉수대|옛터/i },
+        { id: 'temple', label: '🛕 사찰·종교', sub: ['사찰·종교', '템플스테이'], emptyRe: /(?:사|암|절)$|성당|교회|성원|성지|사찰|선원|법당|템플/i },
+        { id: 'sea', label: '🏖️ 해변·섬', sub: ['해변·섬'], re: /해수욕장|해변|비치|해안|갯벌|염전|몽돌|모래|조개|섬|도$|항($|\s|·|\()|포구|선착장|방파제|등대|유람선|낚시|바다|해수|해양|해맞이|해넘이|출렁|노을|일출|일몰|유원지|만$|포$|항구|나루|주상절리|바닷길|매미성|곶$|마리나/i },
+        { id: 'mountain', label: '🏞️ 산·계곡·휴양림', sub: ['산·계곡', '휴양림·공원'], emptyRe: /계곡|휴양림|산$|봉$|오름|폭포|숲/i },
+        { id: 'green', label: '🌳 공원·호수·생태', sub: ['도시공원', '생태·습지', '식물원·정원', '수목원'], emptyRe: /호수|저수지|댐|습지|생태|연못|폭포|유수지|수원지/i },
+        { id: 'village', label: '🌾 체험마을', sub: ['농어촌체험휴양마을', '체험마을', '문화관광마을'], anyRe: /체험마을/i },
+        { id: 'mural', label: '🏘️ 마을·벽화길', sub: ['마을·벽화길'], anyRe: /벽화/i },
+        { id: 'observ', label: '🔭 전망대·등대', sub: ['전망대·등대'], re: /전망대|등대|전망|스카이워크|스카이파크|스카이밸리|타워|출렁다리|하늘|망대|낙조대|조망|스카이184/i, emptyRe: /전망대|등대|타워|스카이/i },
+        { id: 'spa', label: '♨️ 온천·스파·사우나', sub: ['온천·스파', '찜질방·사우나', '목욕탕·사우나'] },
+        { id: 'cable', label: '🚡 케이블카·레저', sub: ['레저시설·케이블카'], re: /케이블카|곤도라|모노레일|레일바이크|레일크루즈|루지|코스터|스카이트레일|스카이바이크|짚라인|짚트랙|짚와이어|짚코스터|플라이웨이|패러글라이딩|승마|유람선|크루즈|요트|잠수함|황포돛배|뗏목|ATV|사발이|카트(?!리지)|서핑|카약|래프팅|수상레저|제트스키|스키|썰매|빙상|아이스링크|레저|열차|전동차|울렁다리|구름다리|출렁다리|스카이워크|스카이큐브|거북배|마리나/i, emptyRe: /케이블카|모노레일|레일바이크|루지|짚라인|유람선|요트/i }
+      ],
+      '문화·박물관': TOUR_SUB_MUSEUM,
+      'exhibit': TOUR_SUB_MUSEUM,
+      '체험·레포츠': { act: true },
+      'activity': { act: true },
+      'farm': TOUR_SUB_FARM,
+      'zoo': TOUR_SUB_ZOO,
+      'water': TOUR_SUB_AQUA,
+      'botanical': TOUR_SUB_GARDEN,
+      'expcenter': TOUR_SUB_EXPCENTER,
+      'camp': TOUR_SUB_CAMP,
+      'craft': TOUR_SUB_CRAFT,
+      'spa': TOUR_SUB_SPA
+    };
+    function tourSubFiltersFor(kind) {
+      var cfg = TOUR_SUB_CFG[kind];
+      if (!cfg) return null;
+      if (cfg.act) return TOUR_ACT_FILTERS;
+      return [TOUR_SUB_ALL].concat(cfg);
+    }
+    function tourSubFilterMatch(f, it) {
+      if (!f || !it) return false;
+      var sub = String(it.sub || '').trim();
+      var name = String(it.name || '').trim().toLowerCase();
+      var ok = false;
+      if (f.sub) {
+        if (f.sub.indexOf(sub) >= 0) ok = !f.re || f.re.test(name);
+        else if (!sub && f.emptyRe) ok = f.emptyRe.test(name);
+      } else if (f.re) {
+        ok = f.re.test(name);
+      }
+      if (!ok && f.anyRe && f.anyRe.test(name)) ok = true;
+      return ok;
+    }
+    function tourSubMatch(kind, id, it) {
+      if (!id || id === 'all') return true;
+      var cfg = TOUR_SUB_CFG[kind];
+      if (!cfg) return true;
+      if (cfg.act) return tourActMatch(id, it);
+      for (var i = 0; i < cfg.length; i++) {
+        if (cfg[i].id === id) return tourSubFilterMatch(cfg[i], it);
+      }
+      return false;
+    }
     /* 🎡 놀이공원·테마파크 — TourAPI의 sub '테마파크'에는 천문대·동물원·휴양림·농촌체험장까지 섞여 있어서 sub가 아니라 이름으로 판정한다(2026-12-29).
        이름에 테마파크·놀이공원·놀이동산·어뮤즈먼트가 있거나 아래 주요 놀이공원 브랜드면 잡고,
        다른 구분(스파·동물원·식물원·캠핑·눈썰매·박물관·체험관)이나 분점(~점)·카페·식당·숙박·주차장·키즈카페 이름은 뺀다.
@@ -4568,7 +4708,7 @@
         if (tourIsPetOnly(item)) return false;
         if (!districtMatch(item)) return false;
         if (!tourKindMatch(state.tourKind, item)) return false;
-        if (state.tourKind === '체험·레포츠' && !tourActMatch(state.tourAct, item)) return false;
+        if (!tourSubMatch(state.tourKind, state.tourSub, item)) return false;
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
@@ -5869,10 +6009,10 @@
         else if (group === 'libraryKind') state.libraryKind = val;
         else if (group === 'tourKind') {
           /* 다른 1단 칩으로 바꾸면 2단 세부 선택은 전체로 되돌린다(같은 칩을 다시 눌러 세부를 유지하는 건 그대로). */
-          if (state.tourKind !== val) state.tourAct = 'all';
+          if (state.tourKind !== val) state.tourSub = 'all';
           state.tourKind = val;
         }
-        else if (group === 'tourAct') state.tourAct = val;
+        else if (group === 'tourSub') state.tourSub = val;
         else if (group === 'tourInfant') state.tourInfant = val;
         else if (group === 'festStatus') state.festStatus = val;
         else if (group === 'festMonth') state.festMonth = val;
@@ -6157,7 +6297,7 @@
         state.parkType = 'all';
         state.libraryKind = 'all';
         state.tourKind = 'all';
-        state.tourAct = 'all';
+        state.tourSub = 'all';
         state.tourInfant = 'all';
         state.festStatus = 'all';
         state.festMonth = 'all';
