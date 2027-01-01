@@ -1208,6 +1208,50 @@
     { id: 'visitor', label: '방문자순' }
   ];
 
+  /* ↕️ 리뷰 정렬 칩 공통 도우미(2027-01-01 rs1) — 놀이터·키즈카페 · 관광지 · 반려동물 · 사진관 탭.
+     맛집·카페 정렬 칩(9758e62)과 같은 알약 스타일을 쓰되, 이 4개 탭은 '기본순'이 기본값이라 칩이 4개다.
+     기본값 '기본순'은 기존 순서를 그대로 둔다(무료·공공형 등 기존 탐색 흐름 유지).
+       합산순   = (블로그+방문자) 내림차순 → 동점 시 블로그 내림차순
+       블로그순 = 블로그 내림차순 → 동점 시 방문자 내림차순
+       방문자순 = 방문자 내림차순 → 동점 시 블로그 내림차순
+     리뷰가 0·null·undefined 인 곳은 값 0으로 보므로 어떤 정렬에서도 맨 뒤로 간다. */
+  var REVIEW_SORT_LIST = [
+    { id: 'base', label: '기본순' },
+    { id: 'sum', label: '합산순' },
+    { id: 'blog', label: '블로그순' },
+    { id: 'visitor', label: '방문자순' }
+  ];
+  function reviewSortChipsHtml(groupKey, current) {
+    var cur = current || 'base';
+    return '<div class="chip-group review-sort-group" data-chip-group="' + esc(groupKey) + '">' +
+      '<span class="chip-group-label">정렬</span>' +
+      '<div class="chip-row review-sort-row" role="group" aria-label="정렬" data-chip-group="' + esc(groupKey) + '">' +
+      REVIEW_SORT_LIST.map(function (s) {
+        var on = cur === s.id;
+        return '<button type="button" class="chip review-sort-chip' + (on ? ' is-active' : '') + '" data-filter-group="' + esc(groupKey) + '" data-filter="' + s.id +
+          '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(s.label) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function reviewSortItems(items, mode) {
+    if (!mode || mode === 'base') return items;
+    return items.slice().sort(function (a, b) {
+      var ab = Number(a.blogReviews) || 0, av = Number(a.visitorReviews) || 0;
+      var bb = Number(b.blogReviews) || 0, bv = Number(b.visitorReviews) || 0;
+      if (mode === 'blog') {
+        if (bb !== ab) return bb - ab;
+        return bv - av;
+      }
+      if (mode === 'visitor') {
+        if (bv !== av) return bv - av;
+        return bb - ab;
+      }
+      var ta = ab + av;
+      var tb = bb + bv;
+      if (tb !== ta) return tb - ta;
+      return bb - ab;
+    });
+  }
+
   /* ======================================================================
      📸 사진관 — 전국 사진관(사진관 · 셀프사진관 · 베이비·가족) 데이터는
      assets/data/studios_all.js 한 파일에 지역(시·도)별로 모아 두고
@@ -1404,7 +1448,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2130,6 +2174,10 @@
       state.foodKind = 'all';
       state.foodReview = 'all';
       state.foodSort = 'sum';
+      state.playSort = 'base';
+      state.tourSort = 'base';
+      state.vetSort = 'base';
+      state.studioSort = 'base';
       state.parkingKind = 'all';
       state.parkingFee = 'all';
       state.parkType = 'all';
@@ -2472,6 +2520,9 @@
           function (id, it) { return id === 'all' || it.kind === id; },
           function (it) { return activeTier === 'all' || it.tier === activeTier; });
         html += chipGroupHtml('종류', kindFilters, 'kind', state.kind, kindCounts);
+        /* ↕️ 정렬 칩 1줄(2027-01-01 rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 — 맛집·카페 정렬 칩과 같은 알약 스타일.
+           가격·종류·검색어·시·군·구 어느 조합에서도 바로 눌러 정렬하고, 고른 정렬은 필터를 바꿔도 유지된다. */
+        html += reviewSortChipsHtml('playSort', state.playSort);
       } else if (tabDef.kind === 'food') {
         if (!foodDataReady()) {
           chipsEl.innerHTML = '';
@@ -2561,6 +2612,8 @@
         html += chipGroupHtml('영유아 편의', tourInfFilters, 'tourInfant', state.tourInfant,
           countChipOptions(tourBase, tourInfFilters, function (id, it) { return id === 'all' || tourHasInfant(it); },
             function (it) { return tourKindMatch(state.tourKind, it); }));
+        /* ↕️ 관광지 정렬 칩 1줄(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
+        html += reviewSortChipsHtml('tourSort', state.tourSort);
       } else if (tabDef.kind === 'festival') {
         var festBase = districtQueryItems('festival', festivalHay);
         var ftoday = festivalToday();
@@ -2664,6 +2717,8 @@
           html += chipGroupHtml('조건', vetTabFilters, 'vetSub', state.vetSub,
             countChipOptions(vetSubBase, vetTabFilters, function (id, it) { return petVetDetailMatch(id, it, vetNow); }));
         }
+        /* ↕️ 반려동물 정렬 칩 1줄(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 — 동물병원·애견카페·미용·용품 등 모든 분류에 적용 */
+        html += reviewSortChipsHtml('vetSort', state.vetSort);
       } else if (tabDef.kind === 'studio') {
         var studioBase = districtQueryItems('studio', studioHay);
         var studioFilters = (data.tabs.studio && data.tabs.studio.filters) || STUDIO_FILTERS_DEFAULT;
@@ -2671,6 +2726,8 @@
           countChipOptions(studioBase, studioFilters, function (id, it) {
             return id === 'all' || (it.sub || '사진관') === id;
           }));
+        /* ↕️ 사진관 정렬 칩 1줄(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
+        html += reviewSortChipsHtml('studioSort', state.studioSort);
       } else {
         var priceTab = data.tabs.prices || {};
         var priceQ = normalize(state.query);
@@ -2962,6 +3019,8 @@
         if (state.kind !== 'all' && item.kind !== state.kind) return false;
         return matchHay(playHay(item), q);
       });
+      /* ↕️ 리뷰 정렬(rs1): 기본순(기본, 기존 순서 그대로) · 합산순 · 블로그순 · 방문자순 */
+      items = reviewSortItems(items, state.playSort);
       items = orderByNear(items);
       items = visitedLast(items, 'play-all');
 
@@ -3150,7 +3209,7 @@
     function listPageSignature() {
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
       return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
-        state.price, state.foodKind, state.foodReview, state.foodSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
+        state.price, state.foodKind, state.foodReview, state.foodSort, state.playSort, state.tourSort, state.vetSort, state.studioSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
         state.tourKind, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
     function listGridHtml(items, cardFn, unit) {
@@ -4456,6 +4515,8 @@
         if (state.tourInfant === 'inf' && !tourHasInfant(item)) return false;
         return matchHay(tourHay(item), q);
       });
+      /* ↕️ 리뷰 정렬(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
+      items = reviewSortItems(items, state.tourSort);
       items = orderByNear(items);
       items = visitedLast(items, 'tour');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
@@ -5258,6 +5319,8 @@
         if (!petVetDetailMatch(state.vetSub, item, vnow)) return false;
         return matchHay(petHay(item), q);
       });
+      /* ↕️ 리뷰 정렬(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 — 동물병원·애견시설 모두 리뷰가 없으면 맨 뒤 */
+      items = reviewSortItems(items, state.vetSort);
       items = orderByNear(items);
       items = visitedLast(items, 'vet');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
@@ -5310,6 +5373,8 @@
         if (state.studioKind !== 'all' && (item.sub || '사진관') !== state.studioKind) return false;
         return matchHay(studioHay(item), q);
       });
+      /* ↕️ 리뷰 정렬(rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 */
+      items = reviewSortItems(items, state.studioSort);
       items = orderByNear(items);
       items = visitedLast(items, 'studio');
       if (countEl) countEl.textContent = '결과 ' + items.length + '곳' + (state.district !== 'all' ? ' · ' + state.district : '');
@@ -5732,6 +5797,15 @@
             updateNearbyUi();
           }
         }
+        else if (group === 'playSort' || group === 'tourSort' || group === 'vetSort' || group === 'studioSort') {
+          state[group] = val;
+          /* 📍 내 주변순(거리순)이 켜져 있으면 거리순이 정렬을 덮어쓰므로, 정렬 칩을 누르면 거리순을 해제해
+             고른 정렬(기본순·합산순·블로그순·방문자순)이 바로 보이게 한다. */
+          if (nearbyActive()) {
+            geo = { mode: '', name: '', lat: null, lng: null };
+            updateNearbyUi();
+          }
+        }
         else if (group === 'parkingKind') state.parkingKind = val;
         else if (group === 'parkingFee') state.parkingFee = val;
         else if (group === 'parkType') state.parkType = val;
@@ -6012,6 +6086,10 @@
         state.foodKind = 'all';
         state.foodReview = 'all';
         state.foodSort = 'sum';
+        state.playSort = 'base';
+        state.tourSort = 'base';
+        state.vetSort = 'base';
+        state.studioSort = 'base';
         state.parkingKind = 'all';
         state.parkingFee = 'all';
         state.parkType = 'all';
