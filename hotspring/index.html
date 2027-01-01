@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- Google tag (gtag.js) — 자동 검증(Playwright: navigator.webdriver) · ?noga=1 이면 이 기기에서 계속 집계 제외(?noga=0 으로 해제) -->
+  <script>
+    (function () {
+      var noGa = false;
+      try {
+        if (/[?&]noga=1(&|$)/.test(location.search)) localStorage.setItem('yookaon_noga', '1');
+        else if (/[?&]noga=0(&|$)/.test(location.search)) localStorage.removeItem('yookaon_noga');
+        noGa = localStorage.getItem('yookaon_noga') === '1';
+      } catch (e) {
+        noGa = /[?&]noga=1(&|$)/.test(location.search);
+      }
+      if (navigator.webdriver || noGa) return;
+      var ga = document.createElement('script'); ga.async = true; ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-R4KBYZNQVJ'; document.head.appendChild(ga);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-R4KBYZNQVJ');
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>♨️ 전국 온천·가족탕 — 온천지역 438곳·가족탕 확인·요금·주소 | 오늘 뭐하고 놀지?</title>
+  <meta name="description" content="행정안전부·한국온천협회 「2026 전국 온천 현황」의 전국 17개 시·도 온천지역 438곳과 온천장·온천호텔·가족탕 431곳을 한곳에. 시·도별로 고르고 '가족탕만' 토글로 프라이빗 가족탕이 확인된 곳만 보며, 수질·온도·요금·주소·전화·네이버지도·카카오맵까지 바로 확인하세요.">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐하고 놀지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png?v=20261224w">
+  <link rel="canonical" href="https://kids-info-kr.github.io/hotspring/">
+  <meta property="og:title" content="♨️ 전국 온천·가족탕 — 오늘 뭐하고 놀지?">
+  <meta property="og:description" content="전국 17개 시·도 온천지역 438곳과 온천장·가족탕 431곳 — 가족탕 확인·수질·요금·지도 바로가기">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘 뭐하고 놀지?">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://kids-info-kr.github.io/hotspring/">
+  <meta property="og:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="하얀 원 속 검은 토끼와 함께 적힌 오늘 뭐하고 놀지? — 전국 17개 시·도 생활정보">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="♨️ 전국 온천·가족탕 — 오늘 뭐하고 놀지?">
+  <meta name="twitter:description" content="전국 17개 시·도 온천지역 438곳과 온천장·가족탕 431곳 — 가족탕 확인·수질·요금·지도 바로가기">
+  <meta name="twitter:image" content="https://kids-info-kr.github.io/assets/icons/og-share.png?v=20261225og3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=20261224w">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=20261224w">
+  <link rel="stylesheet" href="../assets/style.css?v=20261227w4">
+  <style>
+    /* ♨️ 전국 온천·가족탕 전용 스타일 (공통 토큰·헤더·푸터는 assets/style.css 그대로) */
+    .hs-main { padding-bottom: 28px; }
+
+    .hs-hero { padding: 14px 0 6px; }
+    .hs-hero .eyebrow { margin: 0 0 2px; }
+    .hs-hero h1 { margin: 0; font-size: clamp(1.22rem, 5.4vw, 1.5rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.25; color: var(--ink); }
+    .hs-src { margin: 4px 0 0; font-size: 0.7rem; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; line-height: 1.45; }
+
+    .hs-stats { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
+    .hs-stat { padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); font-size: 0.66rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; color: var(--ink-soft); white-space: nowrap; }
+    .hs-stat b { color: var(--brand-dark); font-weight: 900; }
+    .hs-stat.is-fam { background: var(--brand-soft); border-color: #F8C9B8; color: var(--brand-dark); }
+    .hs-stat.is-fam b { color: var(--brand-dark); }
+
+    /* 보기 전환 (온천·가족탕 / 공식 온천지역) */
+    .hs-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); box-shadow: var(--shadow-sm); }
+    .hs-sw { height: 40px; min-width: 0; border: 0; border-radius: 999px; background: transparent; font-family: inherit; font-size: clamp(0.72rem, 3.5vw, 0.9rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: var(--ink-soft); cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+    .hs-sw b { font-weight: 900; opacity: 0.85; }
+    .hs-sw.is-on { background: linear-gradient(105deg, #F26B4E 0%, #FF8E66 100%); color: #FFFFFF; box-shadow: 0 4px 10px rgba(242, 107, 78, 0.28); }
+    .hs-sw:active { transform: translateY(1px); }
+
+    .hs-pane { margin-top: 10px; }
+    .hs-controls { display: flex; flex-direction: column; gap: 6px; }
+    .hs-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hs-selwrap { position: relative; flex: 0 0 auto; }
+    .hs-sel { -webkit-appearance: none; appearance: none; height: 40px; max-width: 100%; padding: 0 26px 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; font-family: inherit; font-size: 0.84rem; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+    .hs-selarrow { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 0.66rem; color: var(--muted); }
+    .hs-search { flex: 1 1 auto; display: flex; align-items: center; gap: 4px; height: 40px; min-width: 0; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; }
+    .hs-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 0.84rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .hs-search input::placeholder { color: #B3A498; font-weight: 600; }
+    .hs-qclear { flex: 0 0 auto; width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--bg-soft); color: var(--muted); font-size: 0.68rem; font-weight: 900; line-height: 1; }
+    .hs-qclear[hidden] { display: none; }
+
+    .hs-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hs-chip { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-family: inherit; font-size: 0.76rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: var(--ink-soft); white-space: nowrap; cursor: pointer; }
+    .hs-chip.is-on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); box-shadow: 0 2px 7px rgba(242, 107, 78, 0.16); }
+    .hs-chip:active { transform: translateY(1px); }
+
+    .hs-count { margin: 8px 2px 0; font-size: 0.74rem; font-weight: 800; letter-spacing: -0.02em; color: var(--muted); line-height: 1.45; }
+    .hs-count b { color: var(--brand-dark); font-weight: 900; }
+
+    .hs-list { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
+
+    /* 시설 카드 */
+    .hs-card { min-width: 0; padding: 9px 11px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); }
+    .hs-card.is-fam { border-color: #F8C9B8; background: linear-gradient(105deg, #FFF5EF 0%, #FFFFFF 72%); }
+    .hs-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .hs-name { margin: 0 1px 0 0; font-size: 0.95rem; font-weight: 900; letter-spacing: -0.035em; line-height: 1.3; color: var(--ink); }
+    .hs-badge { flex: 0 0 auto; padding: 1.5px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.32; white-space: nowrap; }
+    .hs-badge.is-fam { background: var(--brand); color: #fff; }
+    .hs-badge.is-room { background: #FFD9C9; color: #B23B1E; }
+    .hs-badge.is-guess { background: var(--honey-soft); color: var(--honey-deep); }
+    .hs-badge.is-boyang { background: #DCEFE3; color: #1B6B43; }
+    .hs-loc { margin-left: auto; font-size: 0.66rem; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; }
+
+    .hs-mins { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; min-width: 0; }
+    .hs-mini { max-width: 100%; padding: 1px 6px; border-radius: 999px; font-size: 0.63rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.36; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--bg-soft); color: var(--ink-soft); }
+    .hs-mini.is-water { background: var(--sky-soft); color: var(--sky-deep); }
+    .hs-mini.is-temp { background: #FFE9DE; color: #C24A2B; }
+    .hs-mini.is-nofam { background: #F5EFE9; color: #A3947F; }
+    .hs-mini.is-kind { background: var(--mint-soft); color: var(--mint-deep); }
+
+    .hs-fam { margin: 4px 0 0; font-size: 0.73rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.42; color: var(--brand-dark); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hs-fam.is-guess { color: var(--honey-deep); font-weight: 700; }
+    .hs-price { margin: 3px 0 0; font-size: 0.71rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.42; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hs-hours { margin: 2px 0 0; font-size: 0.69rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .hs-addr { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; min-width: 0; }
+    .hs-addr span { flex: 1 1 auto; min-width: 0; font-size: 0.69rem; font-weight: 600; letter-spacing: -0.01em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hs-copy { flex: 0 0 auto; height: 22px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg-soft); font-family: inherit; font-size: 0.61rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-soft); }
+    .hs-copy:active { transform: translateY(1px); }
+
+    .hs-acts { display: flex; gap: 5px; margin-top: 7px; }
+    .hs-act { flex: 1 1 0; min-width: 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg-soft); font-size: 0.68rem; font-weight: 900; letter-spacing: -0.035em; line-height: 1.1; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .hs-act.is-tel { flex: 0 0 auto; padding: 0 9px; border-color: #BFE4D6; background: var(--mint-soft); color: var(--mint-deep); }
+    .hs-act.is-naver { border-color: #C7E3B5; background: #EAF6E2; color: #1E6B2F; }
+    .hs-act.is-kakao { border-color: #FFE08A; background: #FFF3C4; color: #6B4E00; }
+    .hs-act:active { transform: translateY(1px); }
+    .hs-act.is-off { opacity: 0.35; pointer-events: none; }
+
+    /* 공식 온천지역 목록 */
+    .hs-dlist { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+    .hs-drow { min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-sm); }
+    .hs-drow.is-live { border-color: #F8C9B8; background: linear-gradient(105deg, #FFF7F2 0%, #FFFFFF 75%); }
+    .hs-dtop { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .hs-dname { font-size: 0.85rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.3; color: var(--ink); }
+    .hs-dloc { margin-left: auto; font-size: 0.63rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .hs-daddr { margin: 2px 0 0; font-size: 0.66rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; color: var(--muted); }
+
+    .hs-more { display: block; width: 100%; height: 42px; margin-top: 8px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: #fff; font-family: inherit; font-size: 0.78rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink-soft); cursor: pointer; }
+    .hs-more[hidden] { display: none; }
+    .hs-more:active { background: var(--bg-soft); }
+    .hs-foot { margin: 8px 2px 0; font-size: 0.66rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.55; color: var(--muted); }
+    .hs-empty { margin: 0; padding: 22px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .hs-empty[hidden] { display: none; }
+
+    .hs-main .bottom-aff-wrap { margin-top: 16px; }
+  </style>
+</head>
+<body data-page="hotspring">
+  <a class="skip-link" href="#hsFacPane">온천·가족탕 목록으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="오늘 뭐하고 놀지? 홈">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <span class="brand-text">
+          <strong>오늘 뭐하고 놀지?</strong>
+          <small>전국 생활정보</small>
+        </span>
+      </a>
+      <button type="button" class="weather-pill" id="weatherPill" data-weather-pill aria-haspopup="dialog" aria-controls="weatherPopover" aria-expanded="false" aria-label="날씨 보기"><span class="wp-ic" aria-hidden="true">⛅</span><span class="wp-now" data-wp-now>날씨</span><span class="wp-more" data-wp-more></span></button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-back" href="../index.html">← 홈</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="hs-main">
+    <section class="hs-hero" aria-labelledby="hsTitle">
+      <div class="wrap">
+        <p class="eyebrow">전국 온천·가족탕</p>
+        <h1 id="hsTitle">♨️ 전국 온천·가족탕</h1>
+        <p class="hs-src">출처: 행정안전부·한국온천협회 「2026 전국 온천 현황」(2025-12-31 기준) · 가족탕·요금은 공개자료(2026-11~2027-01 확인)</p>
+        <p class="hs-stats" id="hsStats" aria-live="off"></p>
+        <div class="hs-switch" role="tablist" aria-label="보기 전환">
+          <button type="button" class="hs-sw is-on" id="hsTabFacBtn" role="tab" aria-selected="true" aria-controls="hsFacPane" data-hs-tab="fac">♨️ 온천·가족탕 <b id="hsTabFacN">431</b></button>
+          <button type="button" class="hs-sw" id="hsTabDistBtn" role="tab" aria-selected="false" aria-controls="hsDistPane" data-hs-tab="dist" tabindex="-1">📋 공식 온천지역 <b id="hsTabDistN">438</b></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ♨️ 온천·가족탕 시설 찾기 -->
+    <section class="wrap hs-pane" id="hsFacPane" aria-label="전국 온천·가족탕 시설 찾기">
+      <div class="hs-controls">
+        <div class="hs-row">
+          <span class="hs-selwrap">
+            <select id="hsRid" class="hs-sel" aria-label="시·도 선택"></select>
+            <span class="hs-selarrow" aria-hidden="true">▾</span>
+          </span>
+          <div class="hs-search">
+            <span aria-hidden="true">🔍</span>
+            <input id="hsQ" type="search" placeholder="온천명·지역·수질 검색" autocomplete="off" enterkeyhint="search" aria-label="온천·가족탕 시설 검색">
+            <button type="button" id="hsQClear" class="hs-qclear" aria-label="검색어 지우기" hidden>✕</button>
+          </div>
+        </div>
+        <div class="hs-chips" id="hsChips" role="group" aria-label="빠른 필터">
+          <button type="button" class="hs-chip" id="hsFamOnly" aria-pressed="false">🛁 가족탕만</button>
+          <button type="button" class="hs-chip" id="hsBoyang" aria-pressed="false">🏅 보양온천</button>
+        </div>
+      </div>
+      <p class="hs-count" id="hsCount" aria-live="polite"></p>
+      <div class="hs-list" id="hsList"></div>
+      <p class="hs-empty" id="hsEmpty" hidden>조건에 맞는 온천이 없어요. 시·도를 '전체'로 바꾸거나 검색어를 지워 보세요.</p>
+      <button type="button" class="hs-more" id="hsMore" hidden>더 보기 ▾</button>
+      <p class="hs-foot">※ 주소·전화·요금은 바뀔 수 있어요. 방문 전 전화로 확인하세요. 🛁 가족탕 = 프라이빗 가족탕(대실·객실) 확인, 🛁 객실 온천탕 = 객실 욕조에 온천수, '가족탕 추정' = 온천이용업소 등록만 확인된 곳.</p>
+    </section>
+
+    <!-- 📋 공식 온천지역 438 -->
+    <section class="wrap hs-pane" id="hsDistPane" hidden aria-label="전국 공식 온천지역 목록">
+      <div class="hs-controls">
+        <div class="hs-row">
+          <span class="hs-selwrap">
+            <select id="hsDRid" class="hs-sel" aria-label="시·도 선택 (온천지역)"></select>
+            <span class="hs-selarrow" aria-hidden="true">▾</span>
+          </span>
+          <div class="hs-search">
+            <span aria-hidden="true">🔍</span>
+            <input id="hsDQ" type="search" placeholder="온천지역명·시·군·구 검색" autocomplete="off" enterkeyhint="search" aria-label="온천지역 검색">
+            <button type="button" id="hsDQClear" class="hs-qclear" aria-label="검색어 지우기" hidden>✕</button>
+          </div>
+        </div>
+        <div class="hs-chips">
+          <button type="button" class="hs-chip" id="hsDLive" aria-pressed="false">♨️ 이용시설 있는 곳만</button>
+        </div>
+      </div>
+      <p class="hs-count" id="hsDCount" aria-live="polite"></p>
+      <div class="hs-dlist" id="hsDList"></div>
+      <p class="hs-empty" id="hsDEmpty" hidden>조건에 맞는 온천지역이 없어요.</p>
+      <button type="button" class="hs-more" id="hsDMore" hidden>더 보기 ▾</button>
+      <p class="hs-foot">※ 행정안전부·한국온천협회 「2026 전국 온천 현황」 지역별 세부 현황(2025-12-31 기준)을 그대로 옮겼어요. 온천지역은 온천원보호지구·온천공보호구역·지정절차 진행중을 모두 포함하며, '이용시설'은 온천이용업소 수예요.</p>
+    </section>
+
+    <!-- 🧳 하단 슬림 여행 제휴 바 (다른 페이지와 같은 승인 링크·문구) -->
+    <div class="wrap">
+      <div class="bottom-aff-wrap">
+        <div class="bottom-aff" data-bottom-affiliate="1">
+          <div class="bottom-aff-row">
+            <span class="bottom-aff-label">🧳 여행·숙소 특가</span>
+            <span class="bottom-aff-actions">
+              <a class="bottom-aff-btn is-mrt" href="https://myrealt.rip/1K6Xw1e" target="_blank" rel="noopener noreferrer sponsored" aria-label="마이리얼트립 여행·체험 특가 확인 (새 창)">마이리얼트립 특가 →</a>
+              <a class="bottom-aff-btn is-stay" data-stay-partner="trip" href="https://www.trip.com/t/SR7EB2rFhX2" target="_blank" rel="noopener noreferrer sponsored" aria-label="트립닷컴 숙소·호텔 최저가 확인 (새 창)">트립닷컴 숙소 →</a>
+            </span>
+          </div>
+          <p class="bottom-aff-note">※ 마이리얼트립·트립닷컴 파트너스 활동의 일환으로 일정 수수료를 제공받을 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/icons/icon-192.png?v=20261224w" alt="" class="brand-mark-img" width="192" height="192"></span>
+        <div>
+          <strong>오늘 뭐하고 놀지?</strong>
+          <p>전국 17개 시·도 생활정보</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="바닥글 메뉴">
+        <a href="../index.html">전국 허브</a>
+        <a href="../events/index.html">할인·행사</a>
+        <a href="../market/index.html">농축수산·꽃 시세</a>
+        <a href="../map/index.html">지도</a>
+      </nav>
+      <p class="footer-copy">© 2026 오늘 뭐하고 놀지? · 출처: 행정안전부·한국온천협회 「2026 전국 온천 현황」(2025-12-31 기준) · 가족탕·요금은 공개자료 2027-01-01 확인</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="hsToast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/data/hotspring_data.js?v=20270101hs1"></script>
+  <script src="../assets/weather.js?v=20261229sun2"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DATA = window.HOTSPRING_DATA || { meta: {}, regions: [], facilities: [], districts: [] };
+      var FAC = DATA.facilities || [];
+      var DIST = DATA.districts || [];
+      var REG = DATA.regions || [];
+      var REGMAP = {};
+      for (var i = 0; i < REG.length; i++) REGMAP[REG[i].id] = REG[i];
+
+      var PAGE = 30, DPAGE = 40;
+      var state = { tab: 'fac', rid: 'all', q: '', fam: false, boyang: false, limit: PAGE,
+                    dRid: 'all', dQ: '', dLive: false, dLimit: DPAGE };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var statsEl = $('hsStats'), tabFacN = $('hsTabFacN'), tabDistN = $('hsTabDistN');
+      var facPane = $('hsFacPane'), distPane = $('hsDistPane');
+      var ridEl = $('hsRid'), qEl = $('hsQ'), qClear = $('hsQClear');
+      var famBtn = $('hsFamOnly'), boyangBtn = $('hsBoyang');
+      var countEl = $('hsCount'), listEl = $('hsList'), emptyEl = $('hsEmpty'), moreEl = $('hsMore');
+      var dRidEl = $('hsDRid'), dQEl = $('hsDQ'), dQClear = $('hsDQClear'), dLiveBtn = $('hsDLive');
+      var dCountEl = $('hsDCount'), dListEl = $('hsDList'), dEmptyEl = $('hsDEmpty'), dMoreEl = $('hsDMore');
+      var toastEl = $('hsToast'), toastTmr = 0;
+
+      function toast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(function () { toastEl.classList.remove('is-show'); }, 1800);
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function low(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+      function nrm(s) { return String(s || '').toLowerCase().replace(/[\s()·\-\/,.]+/g, ''); }
+      function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+      function phoneOf(p) {
+        var m = String(p || '').match(/0\d{1,2}-\d{3,4}-\d{4}/);
+        return m ? m[0] : '';
+      }
+      function mapQuery(f) {
+        var r = REGMAP[f.rid] ? REGMAP[f.rid].label : '';
+        var parts = [f.search || f.name];
+        if (f.address) parts.push(f.address);
+        else if (f.district) parts.push(r + ' ' + f.district);
+        return parts.join(' ').replace(/\s+/g, ' ').trim();
+      }
+
+      // ---------- 상단 요약 ----------
+      (function renderStats() {
+        var t = DATA.meta.totals || {};
+        var famN = (t.familyYes || 0) + (t.familyRoom || 0);
+        statsEl.innerHTML =
+          '<span class="hs-stat">온천지역 <b>' + fmt(t.districts || DIST.length) + '</b>곳</span>' +
+          '<span class="hs-stat">시설 있는 지역 <b>' + fmt(t.districtsFacility || 0) + '</b></span>' +
+          '<span class="hs-stat">등록 시설 <b>' + fmt(t.facilities || FAC.length) + '</b></span>' +
+          '<span class="hs-stat is-fam">🛁 가족탕 확인 <b>' + fmt(famN) + '</b>곳</span>' +
+          '<span class="hs-stat">🏅 보양온천 <b>' + (t.baeoyang || 0) + '</b></span>';
+        tabFacN.textContent = fmt(FAC.length);
+        tabDistN.textContent = fmt(DIST.length);
+      })();
+
+      // ---------- 시·도 드롭다운 ----------
+      function regionOptions(sel, counts, allLabel) {
+        var html = '<option value="all">' + allLabel + ' · ' + fmt(counts.all) + '</option>';
+        for (var i = 0; i < REG.length; i++) {
+          var r = REG[i];
+          html += '<option value="' + r.id + '">' + r.label + ' · ' + fmt(counts[r.id] || 0) + '</option>';
+        }
+        sel.innerHTML = html;
+      }
+      var facCnt = { all: FAC.length }, distCnt = { all: DIST.length };
+      for (var fi = 0; fi < FAC.length; fi++) facCnt[FAC[fi].rid] = (facCnt[FAC[fi].rid] || 0) + 1;
+      for (var di = 0; di < DIST.length; di++) distCnt[DIST[di].rid] = (distCnt[DIST[di].rid] || 0) + 1;
+      regionOptions(ridEl, facCnt, '전국');
+      regionOptions(dRidEl, distCnt, '전국');
+
+      // ---------- 시설 정렬 ----------
+      var FRANK = { yes: 0, room: 1, guess: 2, na: 3, no: 4 };
+      function revBlog(f) { return f.reviews && f.reviews.blog ? f.reviews.blog : 0; }
+      var sortedFac = FAC.slice().sort(function (a, b) {
+        var ra = FRANK[a.family] == null ? 5 : FRANK[a.family], rb = FRANK[b.family] == null ? 5 : FRANK[b.family];
+        if (ra !== rb) return ra - rb;
+        var va = revBlog(a), vb = revBlog(b);
+        if (va !== vb) return vb - va;
+        return String(a.name).localeCompare(String(b.name), 'ko');
+      });
+
+      function facFiltered() {
+        var q = nrm(state.q);
+        var out = [];
+        for (var i = 0; i < sortedFac.length; i++) {
+          var f = sortedFac[i];
+          if (state.rid !== 'all' && f.rid !== state.rid) continue;
+          if (state.fam && f.family !== 'yes' && f.family !== 'room') continue;
+          if (state.boyang && !(f.badge && f.badge.indexOf('보양온천') >= 0)) continue;
+          if (q) {
+            var hay = nrm([f.name, f.district, f.cluster, f.kind, f.water, f.address, f.search].join(' '));
+            if (hay.indexOf(q) < 0) continue;
+          }
+          out.push(f);
+        }
+        return out;
+      }
+
+      function famBadge(f) {
+        if (f.family === 'yes') return '<span class="hs-badge is-fam">🛁 가족탕</span>';
+        if (f.family === 'room') return '<span class="hs-badge is-room">🛁 객실 온천탕</span>';
+        if (f.family === 'guess') return '<span class="hs-badge is-guess">가족탕 추정</span>';
+        return '';
+      }
+
+      function facCard(f) {
+        var reg = REGMAP[f.rid] ? REGMAP[f.rid].label : '';
+        var loc = reg + (f.district ? ' ' + f.district : '');
+        var isFam = f.family === 'yes' || f.family === 'room';
+        var h = '<article class="hs-card' + (isFam ? ' is-fam' : '') + '">';
+        h += '<div class="hs-top"><h3 class="hs-name">' + esc(f.name) + '</h3>' + famBadge(f);
+        if (f.badge && f.badge.indexOf('보양온천') >= 0) h += '<span class="hs-badge is-boyang">🏅 보양온천</span>';
+        h += '<span class="hs-loc">' + esc(loc) + '</span></div>';
+
+        var mins = '';
+        if (f.water) mins += '<span class="hs-mini is-water">💧 ' + esc(f.water) + '</span>';
+        if (f.temp && String(f.water || '').indexOf('℃') < 0) mins += '<span class="hs-mini is-temp">🌡 ' + esc(String(f.temp)).replace(/\.0$/, '') + '℃</span>';
+        if (f.family === 'no') mins += '<span class="hs-mini is-nofam">가족탕 없음</span>';
+        if (f.kind && f.kind !== '온천·스파') mins += '<span class="hs-mini is-kind">' + esc(f.kind) + '</span>';
+        if (mins) h += '<div class="hs-mins">' + mins + '</div>';
+
+        if ((isFam || f.family === 'guess') && f.familyNote) {
+          h += '<p class="hs-fam' + (f.family === 'guess' ? ' is-guess' : '') + '">' + (f.family === 'guess' ? '추정 · ' : '🛁 ') + esc(f.familyNote) + '</p>';
+        }
+        if (f.price) h += '<p class="hs-price">💰 ' + esc(f.price) + '</p>';
+        if (f.hours) h += '<p class="hs-hours">🕒 ' + esc(f.hours) + '</p>';
+        if (f.address) {
+          h += '<p class="hs-addr"><span>📍 ' + esc(f.address) + '</span><button type="button" class="hs-copy" data-copy="' + esc(f.address) + '">복사</button></p>';
+        }
+        var ph = phoneOf(f.phone);
+        var q = mapQuery(f);
+        h += '<div class="hs-acts">';
+        if (ph) h += '<a class="hs-act is-tel" href="tel:' + ph.replace(/[^0-9+]/g, '') + '" aria-label="' + esc(f.name) + ' 전화 ' + esc(ph) + '">📞 ' + esc(ph) + '</a>';
+        if (f.placeUrl) h += '<a class="hs-act is-naver" href="' + esc(f.placeUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(f.name) + ' 네이버 지도 (새 창)">🗺 네이버지도</a>';
+        else h += '<a class="hs-act is-naver" href="https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(f.name) + ' 네이버 지도 검색 (새 창)">🗺 네이버지도</a>';
+        h += '<a class="hs-act is-kakao" href="https://map.kakao.com/link/search/' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(f.name) + ' 카카오맵 검색 (새 창)">🧭 카카오맵</a>';
+        h += '</div></article>';
+        return h;
+      }
+
+      function renderFac() {
+        var list = facFiltered();
+        var shown = list.slice(0, state.limit);
+        var html = '';
+        for (var i = 0; i < shown.length; i++) html += facCard(shown[i]);
+        listEl.innerHTML = html;
+        emptyEl.hidden = list.length > 0;
+        moreEl.hidden = list.length <= state.limit;
+        moreEl.textContent = '더 보기 ▾ (' + fmt(list.length - state.limit) + '곳 남음)';
+        var famN = 0;
+        for (var k = 0; k < list.length; k++) if (list[k].family === 'yes' || list[k].family === 'room') famN++;
+        var where = state.rid === 'all' ? '전국' : (REGMAP[state.rid] ? REGMAP[state.rid].label : '');
+        countEl.innerHTML = where + ' 온천 <b>' + fmt(list.length) + '곳</b>' +
+          (state.fam ? ' · 🛁 가족탕 <b>' + fmt(famN) + '곳</b>' : '') +
+          ' · 지금 <b>' + fmt(shown.length) + '곳</b> 표시';
+      }
+
+      // ---------- 공식 온천지역 ----------
+      function dFiltered() {
+        var q = nrm(state.dQ);
+        var out = [];
+        for (var i = 0; i < DIST.length; i++) {
+          var d = DIST[i];
+          if (state.dRid !== 'all' && d.rid !== state.dRid) continue;
+          if (state.dLive && !(d.fac > 0)) continue;
+          if (q) {
+            var hay = nrm([d.name, d.district, d.addr, REGMAP[d.rid] ? REGMAP[d.rid].label : ''].join(' '));
+            if (hay.indexOf(q) < 0) continue;
+          }
+          out.push(d);
+        }
+        return out;
+      }
+
+      function distRow(d) {
+        var reg = REGMAP[d.rid] ? REGMAP[d.rid].label : '';
+        var live = d.fac > 0;
+        var h = '<article class="hs-drow' + (live ? ' is-live' : '') + '">';
+        h += '<div class="hs-dtop"><span class="hs-dname">' + esc(d.name) + '</span>';
+        if (live) h += '<span class="hs-badge is-fam">♨️ 시설 ' + d.fac + '곳</span>';
+        h += '<span class="hs-dloc">' + esc(reg + (d.district ? ' ' + d.district : '')) + '</span></div>';
+        var mins = '';
+        if (d.water) mins += '<span class="hs-mini is-water">💧 ' + esc(d.water) + '</span>';
+        if (d.temp && String(d.water || '').indexOf('℃') < 0) mins += '<span class="hs-mini is-temp">🌡 ' + esc(String(d.temp)).replace(/\.0$/, '') + '℃</span>';
+        if (d.ph) mins += '<span class="hs-mini">pH ' + esc(d.ph) + '</span>';
+        if (d.annual) mins += '<span class="hs-mini">연간 ' + fmt(d.annual) + '천명</span>';
+        if (mins) h += '<div class="hs-mins">' + mins + '</div>';
+        if (d.addr) h += '<p class="hs-daddr">📍 ' + esc(d.addr) + '</p>';
+        h += '</article>';
+        return h;
+      }
+
+      function renderDist() {
+        var list = dFiltered();
+        var shown = list.slice(0, state.dLimit);
+        var html = '';
+        for (var i = 0; i < shown.length; i++) html += distRow(shown[i]);
+        dListEl.innerHTML = html;
+        dEmptyEl.hidden = list.length > 0;
+        dMoreEl.hidden = list.length <= state.dLimit;
+        dMoreEl.textContent = '더 보기 ▾ (' + fmt(list.length - state.dLimit) + '곳 남음)';
+        var liveN = 0;
+        for (var k = 0; k < list.length; k++) if (list[k].fac > 0) liveN++;
+        var where = state.dRid === 'all' ? '전국' : (REGMAP[state.dRid] ? REGMAP[state.dRid].label : '');
+        dCountEl.innerHTML = where + ' 온천지역 <b>' + fmt(list.length) + '곳</b> · 이용시설 있는 곳 <b>' + fmt(liveN) + '곳</b> · 지금 <b>' + fmt(shown.length) + '곳</b> 표시';
+      }
+
+      // ---------- 탭 전환 ----------
+      function setTab(tab) {
+        state.tab = tab === 'dist' ? 'dist' : 'fac';
+        var btns = document.querySelectorAll('.hs-sw');
+        for (var i = 0; i < btns.length; i++) {
+          var on = btns[i].getAttribute('data-hs-tab') === state.tab;
+          btns[i].classList.toggle('is-on', on);
+          btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+          btns[i].tabIndex = on ? 0 : -1;
+        }
+        facPane.hidden = state.tab !== 'fac';
+        distPane.hidden = state.tab !== 'dist';
+        if (state.tab === 'fac') renderFac(); else renderDist();
+      }
+      var swWrap = document.querySelector('.hs-switch');
+      swWrap.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.hs-sw') : null;
+        if (!b) return;
+        setTab(b.getAttribute('data-hs-tab'));
+      });
+      swWrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var next = state.tab === 'fac' ? 'dist' : 'fac';
+        setTab(next);
+        var nb = document.querySelector('.hs-sw[data-hs-tab="' + next + '"]');
+        if (nb) nb.focus();
+      });
+
+      // ---------- 이벤트 ----------
+      ridEl.addEventListener('change', function () { state.rid = ridEl.value; state.limit = PAGE; renderFac(); });
+      qEl.addEventListener('input', function () { state.q = qEl.value; state.limit = PAGE; qClear.hidden = !qEl.value; renderFac(); });
+      qClear.addEventListener('click', function () { qEl.value = ''; state.q = ''; qClear.hidden = true; state.limit = PAGE; renderFac(); qEl.focus(); });
+      famBtn.addEventListener('click', function () {
+        state.fam = !state.fam; famBtn.classList.toggle('is-on', state.fam); famBtn.setAttribute('aria-pressed', state.fam ? 'true' : 'false');
+        state.limit = PAGE; renderFac();
+      });
+      boyangBtn.addEventListener('click', function () {
+        state.boyang = !state.boyang; boyangBtn.classList.toggle('is-on', state.boyang); boyangBtn.setAttribute('aria-pressed', state.boyang ? 'true' : 'false');
+        state.limit = PAGE; renderFac();
+      });
+      moreEl.addEventListener('click', function () { state.limit += PAGE; renderFac(); });
+
+      dRidEl.addEventListener('change', function () { state.dRid = dRidEl.value; state.dLimit = DPAGE; renderDist(); });
+      dQEl.addEventListener('input', function () { state.dQ = dQEl.value; state.dLimit = DPAGE; dQClear.hidden = !dQEl.value; renderDist(); });
+      dQClear.addEventListener('click', function () { dQEl.value = ''; state.dQ = ''; dQClear.hidden = true; state.dLimit = DPAGE; renderDist(); dQEl.focus(); });
+      dLiveBtn.addEventListener('click', function () {
+        state.dLive = !state.dLive; dLiveBtn.classList.toggle('is-on', state.dLive); dLiveBtn.setAttribute('aria-pressed', state.dLive ? 'true' : 'false');
+        state.dLimit = DPAGE; renderDist();
+      });
+      dMoreEl.addEventListener('click', function () { state.dLimit += DPAGE; renderDist(); });
+
+      // 주소 복사
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.hs-copy') : null;
+        if (!b) return;
+        var text = b.getAttribute('data-copy') || '';
+        var done = function () { toast('주소를 복사했어요 📋'); };
+        var fail = function () { toast('복사가 안 되면 주소를 길게 눌러 직접 복사해 주세요'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            try {
+              var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              var ok = document.execCommand('copy'); document.body.removeChild(ta); ok ? done() : fail();
+            } catch (er) { fail(); }
+          });
+        } else {
+          try {
+            var ta2 = document.createElement('textarea'); ta2.value = text; ta2.setAttribute('readonly', ''); ta2.style.position = 'fixed'; ta2.style.opacity = '0';
+            document.body.appendChild(ta2); ta2.select();
+            var ok2 = document.execCommand('copy'); document.body.removeChild(ta2); ok2 ? done() : fail();
+          } catch (er2) { fail(); }
+        }
+      });
+
+      // 첫 화면
+      setTab('fac');
+    })();
+  </script>
+  <script src="../assets/scroll-top.js?v=20261227st1" defer></script>
+  <script src="../assets/ga-events.js?v=20261229ga2" defer></script>
+</body>
+</html>
