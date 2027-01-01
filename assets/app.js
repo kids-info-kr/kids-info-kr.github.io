@@ -1448,7 +1448,7 @@
 
     var data = null;
     var meta = null;
-    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourSub: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
+    var state = { tab: 'play-all', tier: 'all', kind: 'all', medical: 'all', dept: 'all', medDeptMore: false, price: 'all', priceTheme: 'all', foodKind: 'all', foodReview: 'all', foodSort: 'sum', playSort: 'base', playSub: 'all', tourSort: 'base', vetSort: 'base', studioSort: 'base', parkingKind: 'all', parkingFee: 'all', parkType: 'all', libraryKind: 'all', tourKind: 'all', tourSub: 'all', tourInfant: 'all', festStatus: 'all', festMonth: 'all', festKind: 'all', martFilter: 'all', martMode: 'mart', marketFilter: 'all', vetKind: 'all', vetSub: 'all', studioKind: 'all', district: 'all', query: '' };
     var parkingIndex = null;
     /* 카드 목록 탭(관광지·주차장·공원·놀이터·맛집·도서관·동물병원·축제·마트·병원·약국)은
        한 번에 수백~수천 장을 그리면 모바일이 버벅여서, 처음 60곳만 그리고
@@ -2176,6 +2176,7 @@
       state.foodReview = 'all';
       state.foodSort = 'sum';
       state.playSort = 'base';
+      state.playSub = 'all';
       state.tourSort = 'base';
       state.vetSort = 'base';
       state.studioSort = 'base';
@@ -2505,23 +2506,56 @@
 
       if (tabDef.kind === 'play') {
         var playBase = districtQueryItems('play', playHay);
+        var activeTier = tabDef.tier || state.tier;
+        /* 📂 놀이터·키즈카페 2단 '세부' 칩(2027-01-01 play1) — PLAY_SUB_CFG에 정의된 '종류' 칩(공공 놀이터·실내 키즈카페·체험형 놀이공간)을 골랐을 때만
+           바로 아래에 코랄 '세부' 행을 펼친다(관광지 TOUR_SUB_CFG와 같은 패턴). 다른 종류 칩으로 바꾸거나 전체/초기화하면 세부 선택은 all로 돌아가고 행도 숨는다.
+           이 지역·검색어·가격 조건에서 실제 갈래(전체 제외)가 2개 이상 있을 때만 행을 보여 주고, 0곳인 세부 칩은 숨기며(고른 칩은 남김) 고른 칩이 0곳이 되면 전체로 되돌린다. */
+        var playSubFilters = playSubFiltersFor(state.kind);
+        var playSubOpen = false;
+        var playSubCounts = null;
+        if (playSubFilters) {
+          var playSubBase = playBase.filter(function (it) {
+            return it.kind === state.kind && (activeTier === 'all' || it.tier === activeTier);
+          });
+          playSubCounts = countChipOptions(playSubBase, playSubFilters, function (id, it) {
+            return playSubMatch(state.kind, id, it);
+          });
+          var playSubBranches = 0;
+          for (var playSubI = 1; playSubI < playSubFilters.length; playSubI++) {
+            if (playSubCounts[playSubFilters[playSubI].id] > 0) playSubBranches++;
+          }
+          var playSubPicked = state.playSub !== 'all' && playSubCounts[state.playSub] > 0;
+          if (playSubBranches >= 2 || playSubPicked) {
+            playSubOpen = true;
+            if (state.playSub !== 'all' && !(playSubCounts[state.playSub] > 0)) state.playSub = 'all';
+          } else {
+            state.playSub = 'all';
+          }
+        } else {
+          state.playSub = 'all';
+        }
         if (!tabDef.tier) {
           var tierFilters = [{ id: 'all', label: '전체' }].concat(TIER_LIST.map(function (t) {
             return { id: t.id, label: t.label };
           }));
           var tierCounts = countChipOptions(playBase, tierFilters,
             function (id, it) { return id === 'all' || it.tier === id; },
-            function (it) { return state.kind === 'all' || it.kind === state.kind; });
+            function (it) { return (state.kind === 'all' || it.kind === state.kind) && playSubMatch(state.kind, state.playSub, it); });
           html += chipGroupHtml('가격', tierFilters, 'tier', state.tier, tierCounts);
         }
         var kindFilters = [{ id: 'all', label: '전체' }].concat(KIND_LIST.map(function (k) {
           return { id: k, label: k };
         }));
-        var activeTier = tabDef.tier || state.tier;
         var kindCounts = countChipOptions(playBase, kindFilters,
           function (id, it) { return id === 'all' || it.kind === id; },
           function (it) { return activeTier === 'all' || it.tier === activeTier; });
         html += chipGroupHtml('종류', kindFilters, 'kind', state.kind, kindCounts);
+        if (playSubOpen) {
+          var playSubVisible = playSubFilters.filter(function (f) {
+            return f.id === 'all' || f.id === state.playSub || playSubCounts[f.id] > 0;
+          });
+          html += chipGroupHtml('세부', playSubVisible, 'playSub', state.playSub, playSubCounts);
+        }
         /* ↕️ 정렬 칩 1줄(2027-01-01 rs1): 기본순(기본) · 합산순 · 블로그순 · 방문자순 — 맛집·카페 정렬 칩과 같은 알약 스타일.
            가격·종류·검색어·시·군·구 어느 조합에서도 바로 눌러 정렬하고, 고른 정렬은 필터를 바꿔도 유지된다. */
         html += reviewSortChipsHtml('playSort', state.playSort);
@@ -3053,6 +3087,7 @@
         if (tabDef.tier && item.tier !== tabDef.tier) return false;
         if (!tabDef.tier && state.tier !== 'all' && item.tier !== state.tier) return false;
         if (state.kind !== 'all' && item.kind !== state.kind) return false;
+        if (!playSubMatch(state.kind, state.playSub, item)) return false;
         return matchHay(playHay(item), q);
       });
       /* ↕️ 리뷰 정렬(rs1): 기본순(기본, 기존 순서 그대로) · 합산순 · 블로그순 · 방문자순 */
@@ -3244,7 +3279,7 @@
        같은 조건에서 '더 보기'를 누르면 60곳씩 늘린다. */
     function listPageSignature() {
       var nearKey = nearbyActive() ? (geo.mode + '|' + geo.lat + '|' + geo.lng) : '';
-      return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.medical, state.dept,
+      return [state.tab, (data && data.id) || '', state.district, state.query, state.tier, state.kind, state.playSub, state.medical, state.dept,
         state.price, state.foodKind, state.foodReview, state.foodSort, state.playSort, state.tourSort, state.vetSort, state.studioSort, state.parkingKind, state.parkingFee, state.parkType, state.libraryKind,
         state.tourKind, state.tourSub, state.tourInfant, state.festStatus, state.festMonth, state.festKind, state.martFilter, state.martMode, state.marketFilter, state.vetKind, state.vetSub, state.studioKind, nearKey].join('|');
     }
@@ -4391,6 +4426,63 @@
       if (cfg.act) return tourActMatch(id, it);
       for (var i = 0; i < cfg.length; i++) {
         if (cfg[i].id === id) return tourSubFilterMatch(cfg[i], it);
+      }
+      return false;
+    }
+
+    /* 📂 놀이터·키즈카페 탭 2단 '세부' 칩(2027-01-01 play1) — '종류' 칩을 골랐을 때만 바로 아래에 코랄 '세부' 행을 펼친다(관광지 TOUR_SUB_CFG와 같은 패턴).
+       상태는 state.playSub 하나를 모든 '종류' 칩이 공유한다. 놀이터 데이터에는 tour의 sub 대신 type(시설 유형 설명)이 있어서
+       type 목록(tp)·type 정규식(tpRe)·이름 정규식(re) 중 하나라도 걸리면 그 갈래로 보고, 위에서부터 먼저 걸리는 한 갈래에만 넣는다(겹치지 않는 분할).
+       마지막 갈래는 규칙이 없는 포괄(나머지 전부)이라 갈래별 개수 합이 '종류' 칸 수와 항상 같다. 이름 정규식은 이름을 소문자로 바꿔 /i 로 검사한다.
+       · 공공 놀이터: 실내 어린이놀이터 · 자연휴양림·야영장 · 하천·물놀이 · 도로휴게·유원지 · 어린이공원·도시공원(포괄)
+       · 실내 키즈카페: 공동육아·육아지원 · 공공형·서울형 키즈카페 · 키즈풀·워터·수영장 · 트램폴린·점핑 · 무인·파티룸 · 드로잉·미술·슬라임 · 대형·일반 키즈카페(포괄)
+       · 체험형 놀이공간: 유아숲·정원·수목원 · 장난감도서관·유아교육 · 박물관·도서관·체험관 · 수영·스포츠·놀이체험(포괄) */
+    var PLAY_SUB_ALL = { id: 'all', label: '전체' };
+    var PLAY_SUB_CFG = {
+      '공공 놀이터': [
+        { id: 'indoor', label: '🏠 실내 어린이놀이터', tp: ['공공 어린이놀이터 (도시공원) (실내)', '야영장 어린이놀이시설 (실내)', '자연휴양림 어린이놀이시설 (실내)', '도로휴게시설 어린이놀이터 (실내)'] },
+        { id: 'forest', label: '🌲 자연휴양림·야영장', tp: ['야영장 어린이놀이시설', '자연휴양림 어린이놀이시설'] },
+        { id: 'water', label: '💧 하천·물놀이', tp: ['하천·물놀이 어린이놀이터'] },
+        { id: 'rest', label: '🛣️ 도로휴게·유원지', tp: ['도로휴게시설 어린이놀이터', '유원지 어린이놀이시설'] },
+        { id: 'park', label: '🛝 어린이공원·도시공원' }
+      ],
+      '실내 키즈카페': [
+        { id: 'care', label: '🧸 공동육아·육아지원', tpRe: /공동육아나눔터|육아종합지원센터|아이사랑꿈터/i },
+        { id: 'pub', label: '🏛️ 공공형·서울형 키즈카페', tpRe: /^(?:서울형 키즈카페|공공 실내 키즈카페|공공 실내놀이터|공공 실내 놀이터|공공 실내놀이체험실|공공형 실내놀이터|공공형 실내|공항 키즈존)/i },
+        { id: 'water', label: '🏊 키즈풀·워터·수영장', re: /키즈풀|워터|수영|물놀이|아쿠아|풀장/i },
+        { id: 'trampo', label: '🤸 트램폴린·점핑', tp: ['민간 실내 키즈카페 (방방·바운스)'], re: /트램폴린|점핑|방방|바운스|에어바운스|점프/i },
+        { id: 'party', label: '🤫 무인·파티룸', tp: ['민간 실내 키즈카페 (키즈파티룸)', '민간 실내 키즈카페 (프라이빗 키즈룸·공간대여)', '민간 실내 키즈카페 (시골집 놀이 공간대여)'], re: /무인|파티룸|프라이빗|대관|공간\s*대여/i },
+        { id: 'art', label: '🎨 드로잉·미술·슬라임', re: /드로잉|미술|슬라임|촉감|밀가루|오감|블록|블럭|레고|클레이|도예|공예|베이킹|쿠킹|요리|비즈|소마|원목|퍼즐/i },
+        { id: 'general', label: '🏰 대형·일반 키즈카페' }
+      ],
+      '체험형 놀이공간': [
+        { id: 'forest', label: '🌲 유아숲·정원·수목원', tp: ['유아숲체험원 (숲 놀이터)', '유아숲체험원 어린이놀이터 (기찬자연휴양림)', '어린이 숲체험 놀이터 (공공)', '자연체험 놀이터 (가창힐링하우스)', '정원', '수목원', '어린이 환경생태교육관 (공공)'] },
+        { id: 'toy', label: '🧸 장난감도서관·유아교육', tp: ['공공 장난감도서관', '유아교육진흥원 놀이공간', '유아체험센터 (놀밥)', '공공 유아 체험교육원 (충남교육청)'], re: /장난감도서관|유아교육진흥원|유아체험센터/i },
+        { id: 'edu', label: '🏛️ 박물관·도서관·체험관', tp: ['박물관 어린이 놀이공간', '공공도서관 어린이 놀이공간', '과학관 어린이 놀이공간', '부산 어린이 복합문화공간 (들락날락)', '체험형 놀이센터', '어린이 체험관'], tpRe: /박물관|도서관|과학관|체험관|체험장|체험교육|교육관|전시|독도|선거|한글|직업|안전|소리|역사|환경 ?체험|식품|건강|교통|학습관|라운지|복합문화|문화예술|평화공원|체험 ?공간|체험공간|창의|4·3|학습놀이터|동화체험/i },
+        { id: 'active', label: '🏊 수영·스포츠·놀이체험' }
+      ]
+    };
+    function playSubFiltersFor(kind) {
+      var cfg = PLAY_SUB_CFG[kind];
+      if (!cfg) return null;
+      return [PLAY_SUB_ALL].concat(cfg);
+    }
+    function playSubBranchMatch(f, it) {
+      if (!f || !it) return false;
+      if (!f.tp && !f.tpRe && !f.re) return true;   /* 규칙 없는 마지막 갈래 = 나머지 전부 */
+      var tp = String(it.type || '').trim();
+      var name = String(it.name || '').trim().toLowerCase();
+      if (f.tp && f.tp.indexOf(tp) >= 0) return true;
+      if (f.tpRe && f.tpRe.test(tp)) return true;
+      if (f.re && f.re.test(name)) return true;
+      return false;
+    }
+    function playSubMatch(kind, id, it) {
+      if (!id || id === 'all') return true;
+      var cfg = PLAY_SUB_CFG[kind];
+      if (!cfg) return true;
+      for (var i = 0; i < cfg.length; i++) {
+        if (playSubBranchMatch(cfg[i], it)) return cfg[i].id === id;
       }
       return false;
     }
@@ -5974,7 +6066,12 @@
         var group = chip.getAttribute('data-filter-group');
         var val = chip.getAttribute('data-filter');
         if (group === 'tier') state.tier = val;
-        else if (group === 'kind') state.kind = val;
+        else if (group === 'kind') {
+          /* 다른 '종류' 칩으로 바꾸면 2단 세부 선택은 전체로 되돌린다(같은 칩을 다시 눌러 세부를 유지하는 건 그대로). */
+          if (state.kind !== val) state.playSub = 'all';
+          state.kind = val;
+        }
+        else if (group === 'playSub') state.playSub = val;
         else if (group === 'medical') state.medical = val;
         else if (group === 'medDept') {
           /* '더보기 ▾'는 진료과 필터를 바꾸지 않고 나머지 5개 진료과 칩만 펼치거나 접는다. */
@@ -6289,6 +6386,7 @@
         state.foodReview = 'all';
         state.foodSort = 'sum';
         state.playSort = 'base';
+        state.playSub = 'all';
         state.tourSort = 'base';
         state.vetSort = 'base';
         state.studioSort = 'base';

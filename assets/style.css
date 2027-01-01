@@ -2351,16 +2351,20 @@ img {
   font-size: 0.6rem;
 }
 
-/* 📂 관광지 탭 2단 '세부' 칩(2027-01-01 ac1 → spot1 공통): 1단 칩(관광지·문화·박물관·체험농장·온천 등)을 눌렀을 때만 펼쳐지는 하위 칩 행.
+/* 📂 관광지·놀이터·키즈카페 탭 2단 '세부' 칩(2027-01-01 ac1 → spot1 공통 → play1): 1단 칩(관광지·문화·박물관·체험농장·온천 등, 놀이터·키즈카페는 '종류' 칩)을 눌렀을 때만 펼쳐지는 하위 칩 행.
    1단(다크 활성)과 구분되게 코랄 톤 알약으로 두고, 360·320px에서 글자 잘림 없이 줄바꿈으로 들어가게 조인다. */
-.chip-group[data-chip-group="tourSub"] { gap: 4px; }
-.chip-group[data-chip-group="tourSub"] .chip-group-label {
+.chip-group[data-chip-group="tourSub"],
+.chip-group[data-chip-group="playSub"] { gap: 4px; }
+.chip-group[data-chip-group="tourSub"] .chip-group-label,
+.chip-group[data-chip-group="playSub"] .chip-group-label {
   min-width: 20px;
   padding-top: 6px;
   color: var(--brand-dark);
 }
-.chip-group[data-chip-group="tourSub"] .chip-row { gap: 3px; }
-.chip-group[data-chip-group="tourSub"] .chip {
+.chip-group[data-chip-group="tourSub"] .chip-row,
+.chip-group[data-chip-group="playSub"] .chip-row { gap: 3px; }
+.chip-group[data-chip-group="tourSub"] .chip,
+.chip-group[data-chip-group="playSub"] .chip {
   min-height: 27px;
   padding: 3px 6px;
   font-size: 0.68rem;
@@ -2369,22 +2373,26 @@ img {
   background: var(--brand-soft);
   color: #9A3412;
 }
-.chip-group[data-chip-group="tourSub"] .chip:hover {
+.chip-group[data-chip-group="tourSub"] .chip:hover,
+.chip-group[data-chip-group="playSub"] .chip:hover {
   border-color: var(--brand);
   color: var(--brand-dark);
 }
-.chip-group[data-chip-group="tourSub"] .chip.is-active {
+.chip-group[data-chip-group="tourSub"] .chip.is-active,
+.chip-group[data-chip-group="playSub"] .chip.is-active {
   background: var(--brand);
   border-color: var(--brand);
   color: #fff;
 }
-.chip-group[data-chip-group="tourSub"] .chip-count {
+.chip-group[data-chip-group="tourSub"] .chip-count,
+.chip-group[data-chip-group="playSub"] .chip-count {
   margin-left: 2px;
   padding: 0 4px 1px;
   font-size: 0.6rem;
 }
 @media (max-width: 359px) {
-  .chip-group[data-chip-group="tourSub"] .chip {
+  .chip-group[data-chip-group="tourSub"] .chip,
+  .chip-group[data-chip-group="playSub"] .chip {
     padding: 3px 5px;
     font-size: 0.65rem;
     letter-spacing: -0.03em;
