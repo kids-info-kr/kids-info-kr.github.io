@@ -143,39 +143,48 @@
 }
 .mc-brand-chip:active { transform: translateY(1px); }
 
-/* ---------- 다이소 핫템·품번 모음 바로가기 (2026-12-30 · mart2) ----------
-   브랜드 칩 7개는 320px에서 넘치므로 칩 줄에 넣지 않고, 필터 아래 전체폭 알약 1줄 */
-.mc-daiso-pill {
+/* ---------- 🛒 쿠팡이랑 가격비교 바로가기 (2027-01-01 · 다이소 핫템 버튼 교체) ----------
+   필터 아래 전체폭 슬림 알약 1줄 + 바로 아래 쿠팡 파트너스 고지 1줄 */
+.mc-coupang-pill {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   width: 100%;
-  min-height: 42px;
+  min-height: 37px;
   margin-top: 7px;
-  padding: 7px 12px;
-  border: 1.5px solid #EE9F87;
+  padding: 5px 12px;
+  border: 1.5px solid #F6A77E;
   border-radius: 999px;
-  background: linear-gradient(180deg, #FF7355 0%, #E8553A 100%);
+  background: linear-gradient(180deg, #FF8A3D 0%, #F2620F 100%);
   color: #FFFFFF;
-  font-size: clamp(0.78rem, 3.6vw, 0.9rem);
+  font-size: clamp(0.76rem, 3.5vw, 0.88rem);
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 3px 9px rgba(232, 85, 58, 0.28);
+  box-shadow: 0 3px 8px rgba(242, 98, 15, 0.26);
   transition: filter 0.15s, box-shadow 0.15s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
-.mc-daiso-pill:hover,
-.mc-daiso-pill:focus-visible { filter: brightness(1.04); box-shadow: 0 4px 11px rgba(232, 85, 58, 0.34); }
-.mc-daiso-pill:active { transform: translateY(1px); }
-.mc-daiso-pill .mc-daiso-ic { flex: 0 0 auto; font-size: 1.02em; line-height: 1; letter-spacing: 0; }
-.mc-daiso-pill .mc-daiso-tx { min-width: 0; }
-.mc-daiso-pill .mc-daiso-go { flex: 0 0 auto; margin-left: 1px; font-size: 1.3em; font-weight: 900; line-height: 1; }
+.mc-coupang-pill:hover,
+.mc-coupang-pill:focus-visible { filter: brightness(1.04); box-shadow: 0 4px 11px rgba(242, 98, 15, 0.32); }
+.mc-coupang-pill:active { transform: translateY(1px); }
+.mc-coupang-pill .mc-coupang-ic { flex: 0 0 auto; font-size: 1.02em; line-height: 1; letter-spacing: 0; }
+.mc-coupang-pill .mc-coupang-tx { min-width: 0; }
+.mc-coupang-pill .mc-coupang-go { flex: 0 0 auto; margin-left: 1px; font-size: 1.3em; font-weight: 900; line-height: 1; }
+.mc-coupang-disclosure {
+  margin: 4px 0 0;
+  font-size: clamp(8px, 2.28vw, 10px);
+  line-height: 1.45;
+  letter-spacing: -0.045em;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
 @media (min-width: 640px) {
-  .mc-daiso-pill { max-width: 420px; margin-left: auto; margin-right: auto; }
+  .mc-coupang-pill { max-width: 420px; margin-left: auto; margin-right: auto; }
 }
 
 /* ---------- 🏷️ 진행·예정 마트 할인·전단 (2026-12-30 · md1) ----------
