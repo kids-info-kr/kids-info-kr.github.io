@@ -326,8 +326,8 @@ window.EVENTS_TODAY = {
       startDate: '2026-12-31',
       endDate: '2027-01-03',
       where: "🏪 롯데마트·롯데슈퍼·롯데마트 맥스·제타 매장 · 💳 행사카드 · 🅻 엘포인트(L.POINT) · 📱 롯데마트GO 앱 룰렛 쿠폰",
-      url: 'https://www.newspim.com/news/view/20261230000098',
-      source: '롯데마트 발표·뉴스핌'
+      url: 'https://www.mlotte.net/',
+      source: '롯데마트 공식(앱 전단)'
     },
     {
       id: 'homeplus-express-newyear-2027',
