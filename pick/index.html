@@ -62,13 +62,16 @@
     .pk-sub b { color: var(--brand-dark); font-weight: 900; }
 
     .pk-ctrl { margin-top: 8px; }
-    /* 🎯 한 곳만 | 🧭 당일 코스 | 🏙️ 도시 뽑기 — 3칸 스위치 (제목 바로 아래) */
+    /* 🏙️ 도시 뽑기 | 🧭 당일 코스 | 🎯 한 곳만 — 3칸 스위치 (제목 바로 아래 · 큰 범위 → 작은 범위) */
     .pk-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 3px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--line); }
     .pk-mode { height: 34px; padding: 0 4px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink-soft); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pk-mode.is-on { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 4px rgba(120, 90, 60, 0.18); }
     /* 조건 선택 — 초슬림 1줄 칩 · 드롭다운 (시·도 + 시·군·구 2열) */
     .pk-selrow { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 6px; }
     .pk-selwrap { position: relative; display: block; min-width: 0; }
+    /* 🏙️ 도시 뽑기 — 시·도 하나만 고르므로 시·군·구 칸 숨기고 시·도 풀폭 */
+    .pk-city-mode .pk-selrow { grid-template-columns: minmax(0, 1fr); }
+    .pk-city-mode .pk-selrow .pk-selwrap + .pk-selwrap { display: none; }
     .pk-select { width: 100%; height: 42px; padding: 0 26px 0 10px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #fff; font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; outline: none; -webkit-appearance: none; appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
     .pk-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
     .pk-select:disabled { background: var(--bg-soft); color: var(--muted); border-style: dashed; opacity: 1; }
@@ -78,11 +81,12 @@
     .pk-course-hint[hidden] { display: none; }
     .pk-city-mode #pkThemes, .pk-city-mode .pk-quick { display: none; }
 
-    .pk-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-    .pk-chip { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 0.68rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    /* 종류 칩 — 반듯한 4×2 그리드 (320px에서도 1줄 유지) */
+    .pk-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+    .pk-chip { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; border: 1px solid var(--line-strong); background: #fff; border-radius: 10px; padding: 4px 2px; font: inherit; font-size: clamp(0.58rem, 2.9vw, 0.68rem); font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pk-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
 
-    .pk-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .pk-quick { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 5px; margin-top: 4px; }
     .pk-qchip { flex: 0 0 auto; border: 1.5px dashed var(--line-strong); background: var(--bg-soft); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pk-qchip.is-on { border-style: solid; border-color: var(--mint); background: var(--mint-soft); color: var(--mint-deep); }
 
@@ -135,7 +139,9 @@
 
     /* 🏙️ 도시 뽑기 결과 */
     .pk-city-name { font-size: clamp(1.36rem, 6.2vw, 1.74rem); }
-    .pk-city-stats { margin: 8px 0 0; font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.55; word-break: keep-all; }
+    .pk-city-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0 0; }
+    .pk-city-stat { display: inline-flex; align-items: center; white-space: nowrap; padding: 3px 7px; border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--line); font-size: 0.68rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.3; }
+    .pk-city-total { display: inline-flex; align-items: center; white-space: nowrap; padding: 3px 8px; border-radius: 9px; background: var(--brand-soft); font-size: 0.68rem; font-weight: 900; color: var(--brand-dark); letter-spacing: -0.02em; line-height: 1.3; }
     .pk-city-stats b { color: var(--brand-dark); font-weight: 900; }
     .pk-city-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
 
@@ -173,7 +179,6 @@
       .pk-select { font-size: 0.78rem; padding: 0 22px 0 9px; }
       .pk-selarrow { right: 8px; }
       .pk-mode { font-size: 0.76rem; }
-      .pk-chip { font-size: 0.64rem; padding: 3px 7px; }
       .pk-badge { font-size: 0.63rem; padding: 3px 7px; }
       .pk-fact { font-size: 0.73rem; }
     }
@@ -209,9 +214,9 @@
         <h1 id="pkTitle">🎲 오늘 어디 가지?</h1>
         <p class="pk-sub">지역·종류를 고르고 버튼 한 번 — 전국 17개 시·도 실제 데이터에서 <b id="pkSubB">오늘 갈 곳 한 곳</b><span id="pkSubTail">을 뽑아 드려요</span></p>
         <div class="pk-modes" id="pkModes" role="group" aria-label="뽑기 방식">
-          <button type="button" class="pk-mode is-on" data-mode="single" aria-pressed="true">🎯 한 곳만</button>
-          <button type="button" class="pk-mode" data-mode="course" aria-pressed="false">🧭 당일 코스</button>
           <button type="button" class="pk-mode" data-mode="city" aria-pressed="false">🏙️ 도시 뽑기</button>
+          <button type="button" class="pk-mode" data-mode="course" aria-pressed="false">🧭 당일 코스</button>
+          <button type="button" class="pk-mode is-on" data-mode="single" aria-pressed="true">🎯 한 곳만</button>
         </div>
       </div>
     </section>
@@ -230,8 +235,8 @@
 
       <div class="pk-chips" id="pkThemes" role="group" aria-label="종류 선택">
         <button type="button" class="pk-chip is-on" data-theme="all" aria-pressed="true">전체</button>
-        <button type="button" class="pk-chip" data-theme="play" aria-pressed="false">🛝 놀이터·키즈카페</button>
-        <button type="button" class="pk-chip" data-theme="tour" aria-pressed="false">🎡 관광지·나들이</button>
+        <button type="button" class="pk-chip" data-theme="play" aria-pressed="false">🛝 놀이터·키카</button>
+        <button type="button" class="pk-chip" data-theme="tour" aria-pressed="false">🎡 관광·나들이</button>
         <button type="button" class="pk-chip" data-theme="park" aria-pressed="false">🌳 공원</button>
         <button type="button" class="pk-chip" data-theme="food" aria-pressed="false">🍖 맛집</button>
         <button type="button" class="pk-chip" data-theme="cafe" aria-pressed="false">☕ 카페</button>
@@ -1407,10 +1412,10 @@
       for (var i = 0; i < CITY_CATS.length; i++) {
         var n = arr[i] || 0;
         total += n;
-        if (n > 0) bits.push(CITY_CATS[i] + ' ' + fmt(n));
+        if (n > 0) bits.push('<span class="pk-city-stat">' + CITY_CATS[i] + ' ' + fmt(n) + '</span>');
       }
       if (!total) return '';
-      return '<p class="pk-city-stats">' + bits.join(' · ') + ' — 모두 <b>' + fmt(total) + '곳</b></p>';
+      return '<p class="pk-city-stats">' + bits.join('') + '<span class="pk-city-total">총 <b>' + fmt(total) + '곳</b></span></p>';
     }
     function cityCardHtml(c) {
       var meta = metaOf(c.rid);
