@@ -23,7 +23,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎲 오늘 어디 가지? 랜덤 뽑기 — 전국 17개 시·도에서 오늘 갈 곳 한 곳 | 오늘 뭐하고 놀지?</title>
-  <meta name="description" content="오늘 어디 가지? 지역과 종류를 고르고 🎲 버튼 한 번 — 놀이터·키즈카페, 관광지·나들이, 공원, 맛집·카페, 축제·공연, 도서관 실제 데이터에서 오늘 갈 곳 한 곳을 랜덤으로 뽑아 드려요. 무료·실내 조건도 고를 수 있어요.">
+  <meta name="description" content="오늘 어디 가지? 지역과 종류를 고르고 🎲 버튼 한 번 — 놀이터·키즈카페, 관광지·나들이, 공원, 맛집, 카페, 축제·공연, 도서관 실제 데이터에서 오늘 갈 곳 한 곳을 랜덤으로 뽑아 드려요. 🏙️ 도시 뽑기로 어느 도시로 갈지도 정하고, 무료·실내 조건도 고를 수 있어요.">
   <meta name="theme-color" content="#FFF9F0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -62,8 +62,8 @@
     .pk-sub b { color: var(--brand-dark); font-weight: 900; }
 
     .pk-ctrl { margin-top: 8px; }
-    /* 🎯 한 곳만 | 🧭 당일 코스 — 2칸 스위치 (제목 바로 아래) */
-    .pk-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 3px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--line); }
+    /* 🎯 한 곳만 | 🧭 당일 코스 | 🏙️ 도시 뽑기 — 3칸 스위치 (제목 바로 아래) */
+    .pk-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 3px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--line); }
     .pk-mode { height: 34px; padding: 0 4px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink-soft); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pk-mode.is-on { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 4px rgba(120, 90, 60, 0.18); }
     /* 조건 선택 — 초슬림 1줄 칩 · 드롭다운 (시·도 + 시·군·구 2열) */
@@ -76,6 +76,7 @@
     .pk-course-mode #pkThemes { display: none; }
     .pk-course-hint { margin: 5px 0 0; font-size: 0.7rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
     .pk-course-hint[hidden] { display: none; }
+    .pk-city-mode #pkThemes, .pk-city-mode .pk-quick { display: none; }
 
     .pk-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
     .pk-chip { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 0.68rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -131,6 +132,12 @@
     .pk-act.is-detail { background: var(--sky-soft); border-color: #C6DEF7; color: var(--sky-deep); }
     .pk-act.is-again { background: var(--honey-soft); border-color: #F2DDA8; color: var(--honey-deep); }
     .pk-act.is-share { background: var(--mint-soft); border-color: #C5E8DF; color: var(--mint-deep); }
+
+    /* 🏙️ 도시 뽑기 결과 */
+    .pk-city-name { font-size: clamp(1.36rem, 6.2vw, 1.74rem); }
+    .pk-city-stats { margin: 8px 0 0; font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.55; word-break: keep-all; }
+    .pk-city-stats b { color: var(--brand-dark); font-weight: 900; }
+    .pk-city-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
 
     /* 🧭 당일 코스 결과 */
     .pk-course { margin-top: 10px; }
@@ -204,6 +211,7 @@
         <div class="pk-modes" id="pkModes" role="group" aria-label="뽑기 방식">
           <button type="button" class="pk-mode is-on" data-mode="single" aria-pressed="true">🎯 한 곳만</button>
           <button type="button" class="pk-mode" data-mode="course" aria-pressed="false">🧭 당일 코스</button>
+          <button type="button" class="pk-mode" data-mode="city" aria-pressed="false">🏙️ 도시 뽑기</button>
         </div>
       </div>
     </section>
@@ -225,7 +233,8 @@
         <button type="button" class="pk-chip" data-theme="play" aria-pressed="false">🛝 놀이터·키즈카페</button>
         <button type="button" class="pk-chip" data-theme="tour" aria-pressed="false">🎡 관광지·나들이</button>
         <button type="button" class="pk-chip" data-theme="park" aria-pressed="false">🌳 공원</button>
-        <button type="button" class="pk-chip" data-theme="food" aria-pressed="false">☕ 맛집·카페</button>
+        <button type="button" class="pk-chip" data-theme="food" aria-pressed="false">🍖 맛집</button>
+        <button type="button" class="pk-chip" data-theme="cafe" aria-pressed="false">☕ 카페</button>
         <button type="button" class="pk-chip" data-theme="festival" aria-pressed="false">🎟️ 축제·공연</button>
         <button type="button" class="pk-chip" data-theme="library" aria-pressed="false">📚 도서관</button>
       </div>
@@ -247,6 +256,7 @@
         <span class="pk-slot-name" id="pkSlotName">…</span>
       </div>
       <article class="pk-card" id="pkCard" hidden aria-live="polite"></article>
+      <article class="pk-card" id="pkCityCard" hidden aria-live="polite"></article>
       <div class="pk-course" id="pkCourse" hidden aria-live="polite"></div>
       <p class="pk-empty" id="pkEmpty">🎲 버튼을 누르면 오늘 갈 한 곳을 뽑아 드려요</p>
     </section>
@@ -300,11 +310,17 @@
       play:     { id: 'play',     tab: 'play',     label: '🛝 놀이터·키즈카페', short: '놀이터',    group: 'main',  hash: 'play-all' },
       tour:     { id: 'tour',     tab: 'tour',     label: '🎡 관광지·나들이',   short: '관광지',    group: 'extra', hash: 'tour' },
       park:     { id: 'park',     tab: 'park',     label: '🌳 공원',            short: '공원',      group: 'extra', hash: 'park' },
-      food:     { id: 'food',     tab: 'food',     label: '☕ 맛집·카페',       short: '맛집',      group: 'food',  hash: 'food' },
+      food:     { id: 'food',     tab: 'food',     label: '🍖 맛집',            short: '맛집',      group: 'food',  hash: 'food', onlyKind: 'food' },
+      cafe:     { id: 'cafe',     tab: 'food',     label: '☕ 카페',            short: '카페',      group: 'food',  hash: 'food', onlyKind: 'cafe' },
       festival: { id: 'festival', tab: 'festival', label: '🎟️ 축제·공연',       short: '축제·공연', group: 'extra', hash: 'festival' },
       library:  { id: 'library',  tab: 'library',  label: '📚 도서관',          short: '도서관',    group: 'extra', hash: 'library' }
     };
-    var THEME_IDS = ['play', 'tour', 'park', 'food', 'festival', 'library'];
+    var THEME_IDS = ['play', 'tour', 'park', 'food', 'cafe', 'festival', 'library'];
+
+    /* 🏙️ 도시 뽑기 — 시·도별 시·군·구가 가진 장소 수 (2027-01-02 데이터 기준)
+       값 순서: [🛝 놀이터·키즈카페, 🎡 관광지, 🍖 맛집, ☕ 카페, 🌳 공원, 📚 도서관, 🎟️ 축제·공연] */
+    var CITY_CATS = ['🛝 놀이터', '🎡 관광지', '🍖 맛집', '☕ 카페', '🌳 공원', '📚 도서관', '🎟️ 축제'];
+    var CITY_STATS = {"seoul":{"노원구":[88,88,593,214,4,34,4],"강서구":[102,90,881,301,152,36,8],"양천구":[82,80,396,150,96,17,4],"송파구":[103,99,1173,399,137,12,55],"서초구":[50,102,1020,341,128,10,93],"강남구":[77,156,1811,536,146,27,28],"강동구":[72,69,533,183,74,8,3],"관악구":[94,86,624,182,75,38,2],"마포구":[84,126,1490,555,90,15,96],"중랑구":[46,59,338,102,58,6,1],"동작구":[81,68,509,146,52,12,2],"은평구":[49,79,430,163,105,72,1],"광진구":[64,84,672,212,43,34,19],"서대문구":[52,82,447,178,67,15,87],"구로구":[65,85,448,164,66,14,14],"중구":[19,161,1000,328,38,19,46],"동대문구":[50,66,436,146,54,0,4],"영등포구":[48,97,1016,352,51,27,20],"금천구":[49,55,251,97,52,27,3],"성동구":[39,87,646,287,48,24,22],"성북구":[53,96,437,179,53,17,9],"용산구":[35,146,725,279,49,16,13],"도봉구":[35,66,235,107,29,31,0],"강북구":[41,70,302,109,53,7,5],"종로구":[22,350,1083,436,43,15,237]},"gyeonggi":{"화성시":[163,5,0,0,0,0,6],"평택시":[135,150,588,172,535,13,15],"남양주시":[137,203,745,323,172,13,3],"시흥시":[126,140,556,209,200,29,5],"의정부시":[88,91,483,186,133,19,4],"용인시 기흥구":[56,75,379,162,157,9,0],"고양시 덕양구":[101,115,608,213,142,13,9],"김포시":[137,156,554,227,189,7,6],"부천시":[78,5,0,0,0,0,19],"수원시 권선구":[85,73,342,126,144,7,0],"오산시":[93,68,243,75,118,7,3],"파주시":[106,263,626,255,173,21,7],"광주시":[76,137,341,137,66,16,3],"용인시 수지구":[59,61,320,160,103,7,0],"양주시":[80,152,289,107,100,10,1],"하남시":[82,74,453,166,80,9,4],"안양시 동안구":[64,53,521,178,84,6,2],"안산시 단원구":[75,135,490,171,130,15,0],"수원시 영통구":[77,78,599,207,89,8,0],"이천시":[63,114,188,74,44,5,5],"안산시 상록구":[57,65,219,90,111,12,0],"용인시 처인구":[41,164,313,120,80,10,0],"의왕시":[50,60,166,83,62,13,0],"수원시 장안구":[63,67,284,98,58,6,0],"고양시 일산서구":[45,72,262,115,59,6,6],"군포시":[60,56,266,110,123,42,3],"광명시":[49,76,392,141,84,6,7],"구리시":[68,62,221,90,61,8,4],"안양시 만안구":[42,65,227,93,51,5,4],"성남시 분당구":[80,90,929,302,230,19,23],"수원시 팔달구":[34,93,551,203,42,5,0],"고양시 일산동구":[48,81,505,201,80,6,11],"안성시":[59,156,162,81,75,18,3],"과천시":[55,64,95,30,33,4,2],"동두천시":[49,66,57,23,40,5,0],"여주시":[31,140,104,46,24,9,1],"성남시 수정구":[47,57,255,93,53,11,6],"양평군":[35,259,139,77,36,12,1],"포천시":[32,220,158,65,48,7,1],"가평군":[26,281,153,73,18,4,0],"부천시 원미구":[54,65,668,237,89,19,0],"성남시 중원구":[29,47,134,52,79,10,0],"연천군":[18,135,17,17,17,2,0],"화성시 동탄구":[88,74,595,181,279,9,0],"부천시 소사구":[28,35,142,71,63,9,0],"부천시 오정구":[18,46,109,37,43,8,0],"화성시 만세구":[40,155,211,72,166,13,0],"화성시 병점구":[15,43,176,53,6,5,0],"화성시 효행구":[25,78,119,50,138,5,0],"수원시":[1,0,0,0,1,0,26],"용인시":[1,0,0,0,0,0,12],"안산시":[0,0,0,0,0,0,13]},"incheon":{"서구":[59,0,0,0,14,12,0],"남동구":[92,100,602,233,157,13,16],"연수구":[103,96,681,215,116,24,13],"미추홀구":[57,68,393,145,70,14,1],"부평구":[71,69,567,231,102,58,1],"계양구":[63,87,235,124,66,8,4],"영종구":[73,109,346,126,111,0,5],"강화군":[15,259,125,65,7,3,0],"중구":[22,0,0,0,5,28,0],"검단구":[40,55,232,74,0,0,3],"서해구":[67,82,493,172,87,63,7],"제물포구":[11,131,166,72,18,4,1],"옹진군":[11,101,14,12,0,9,0],"동구":[9,0,0,0,0,5,0],"영종중구":[1,0,0,0,0,0,0]},"gangwon":{"춘천시":[85,256,418,170,147,11,9],"원주시":[80,221,379,175,165,9,7],"강릉시":[39,298,505,220,86,11,4],"홍천군":[28,201,56,31,27,5,1],"동해시":[35,103,79,63,57,7,0],"속초시":[34,133,379,118,32,4,2],"삼척시":[21,169,66,33,24,3,0],"인제군":[23,165,23,7,17,6,1],"철원군":[24,129,20,10,22,4,1],"양구군":[18,96,5,2,11,8,0],"영월군":[19,260,31,11,20,4,0],"횡성군":[22,142,39,11,31,11,0],"평창군":[17,242,80,24,24,8,2],"정선군":[14,126,30,12,36,3,0],"태백시":[14,110,19,9,21,3,0],"고성군":[9,143,51,31,29,3,0],"화천군":[6,115,3,1,11,3,1],"양양군":[7,186,106,32,8,5,0]},"chungnam":{"아산시":[74,193,304,120,0,7,5],"천안시 서북구":[119,114,501,154,113,8,3],"당진시":[76,187,126,59,148,13,2],"천안시 동남구":[84,192,306,135,77,13,3],"서산시":[69,183,114,56,89,9,4],"보령시":[43,197,103,40,56,11,0],"예산군":[44,163,59,40,52,2,3],"홍성군":[25,144,68,27,78,7,1],"논산시":[37,195,62,19,55,7,1],"태안군":[27,273,80,43,6,3,1],"공주시":[28,227,113,63,21,4,3],"금산군":[16,130,19,16,7,10,1],"부여군":[14,154,27,12,25,1,0],"서천군":[13,133,14,6,22,2,0],"계룡시":[10,43,21,10,25,2,0],"청양군":[8,84,4,5,11,2,0]},"chungbuk":{"충주시":[74,222,138,64,119,8,7],"청주시 흥덕구":[77,71,379,139,151,6,0],"청주시 청원구":[64,88,239,79,103,6,0],"제천시":[41,236,85,42,68,8,6],"진천군":[27,111,41,19,36,4,3],"청주시 상당구":[51,141,285,106,90,4,0],"청주시 서원구":[40,64,196,85,88,2,0],"음성군":[28,106,36,19,46,6,0],"증평군":[15,66,20,10,30,2,0],"단양군":[27,150,59,13,25,3,0],"괴산군":[19,181,13,8,24,2,0],"옥천군":[20,110,27,17,18,3,0],"영동군":[13,100,6,2,3,38,1],"보은군":[16,112,14,4,6,2,0],"청주시":[1,0,0,0,0,0,30]},"daejeon":{"유성구":[109,104,628,205,161,25,11],"서구":[94,93,664,244,112,6,33],"대덕구":[43,75,122,46,87,6,0],"동구":[40,91,185,79,59,8,2],"중구":[46,85,333,125,60,51,12]},"sejong":{"all":[141,163,399,170,199,24,6]},"jeonbuk":{"전주시 덕진구":[83,85,351,138,110,19,0],"익산시":[67,174,228,82,104,9,2],"군산시":[60,150,232,91,145,22,3],"전주시 완산구":[48,146,496,217,139,22,0],"남원시":[30,176,31,20,14,23,0],"완주군":[32,151,68,28,65,13,0],"김제시":[22,132,21,22,0,2,0],"정읍시":[23,149,28,27,15,17,0],"진안군":[17,123,7,4,6,1,0],"고창군":[15,141,30,10,15,10,0],"임실군":[13,109,6,14,13,9,0],"부안군":[13,136,34,18,12,8,0],"무주군":[8,151,20,8,11,7,0],"순창군":[8,116,4,4,1,11,0],"장수군":[11,96,2,0,3,2,0],"전주시":[1,0,0,0,0,0,18]},"jeonnam":{"여수시":[49,192,265,129,161,9,8],"순천시":[73,156,224,88,159,11,2],"목포시":[19,101,201,77,105,25,4],"광양시":[52,126,70,35,302,18,0],"나주시":[47,134,72,31,109,7,0],"완도군":[23,121,5,1,10,3,0],"해남군":[24,143,11,11,54,3,0],"무안군":[37,96,60,30,20,35,1],"고흥군":[17,130,5,4,23,2,0],"구례군":[16,129,15,8,21,3,0],"담양군":[12,127,83,70,133,13,0],"영광군":[17,107,12,9,3,3,0],"화순군":[18,144,39,24,9,15,0],"보성군":[9,123,13,6,11,5,0],"장흥군":[11,100,5,2,10,3,0],"함평군":[10,83,8,6,13,11,0],"곡성군":[10,137,9,5,17,4,0],"영암군":[9,104,4,5,7,5,0],"장성군":[12,115,11,27,3,5,0],"진도군":[5,120,10,2,40,3,0],"강진군":[6,109,4,4,10,1,0],"신안군":[2,125,3,2,2,4,0]},"gwangju":{"북구":[120,108,351,133,247,99,17],"광산구":[99,114,466,152,375,9,3],"서구":[69,77,388,132,173,85,6],"남구":[31,96,136,62,106,79,2],"동구":[22,96,220,80,87,55,4]},"gyeongbuk":{"구미시":[96,135,338,129,177,11,8],"포항시 북구":[63,124,252,89,113,28,0],"경산시":[45,102,226,98,128,2,0],"경주시":[48,335,387,209,58,7,4],"포항시 남구":[49,127,188,61,92,21,0],"안동시":[45,211,100,39,70,7,7],"문경시":[26,118,30,21,28,17,1],"영주시":[35,133,28,19,71,7,0],"영천시":[21,140,26,10,25,4,0],"김천시":[29,101,56,24,42,9,1],"상주시":[24,148,27,11,35,9,2],"예천군":[25,103,16,4,46,3,0],"칠곡군":[29,123,60,39,82,6,1],"의성군":[18,100,4,3,2,2,0],"울진군":[15,105,28,8,17,10,0],"성주군":[13,112,3,9,18,2,0],"영덕군":[13,100,34,10,26,3,1],"청도군":[12,154,24,33,8,5,0],"청송군":[12,99,19,0,1,2,0],"봉화군":[10,90,1,2,6,1,0],"고령군":[13,99,4,4,10,2,1],"영양군":[10,63,0,0,5,4,1],"울릉군":[1,62,12,3,9,1,0],"군위군":[2,0,0,0,0,0,0],"포항시":[0,0,0,0,0,0,8]},"gyeongnam":{"양산시":[76,130,319,115,157,9,1],"김해시":[167,159,479,174,283,51,5],"진주시":[56,144,273,77,182,75,9],"창원시 의창구":[71,80,161,73,127,24,3],"창원시 진해구":[65,88,134,57,98,7,3],"거제시":[72,219,250,110,77,29,6],"창원시 마산회원구":[60,52,91,46,72,20,2],"창원시 성산구":[66,70,356,111,94,22,6],"밀양시":[37,217,41,24,28,6,0],"통영시":[38,169,92,43,32,5,22],"사천시":[28,128,59,29,12,4,2],"창원시 마산합포구":[36,98,137,58,78,10,0],"거창군":[21,146,9,12,14,2,0],"함안군":[23,112,26,24,28,2,0],"남해군":[22,174,61,35,3,2,0],"의령군":[15,83,7,4,32,1,0],"창녕군":[12,116,9,8,10,3,0],"합천군":[14,138,10,4,4,17,0],"함양군":[8,119,6,2,5,10,0],"고성군":[9,127,11,8,12,4,0],"산청군":[6,159,11,9,14,3,0],"하동군":[8,162,19,12,4,12,0]},"busan":{"기장군":[71,122,314,130,153,9,4],"북구":[53,55,200,68,82,7,0],"강서구":[74,81,199,76,86,35,13],"부산진구":[61,78,724,229,28,19,11],"해운대구":[63,107,641,210,60,9,36],"사하구":[62,74,166,58,62,18,0],"사상구":[43,48,150,50,33,19,2],"동래구":[30,62,304,92,61,3,2],"연제구":[26,47,217,67,32,9,0],"남구":[31,78,252,78,48,36,10],"금정구":[25,67,228,92,37,3,3],"영도구":[25,79,75,39,17,20,2],"수영구":[17,73,426,173,23,5,3],"서구":[21,62,67,25,9,22,0],"동구":[18,79,133,52,6,3,11],"중구":[12,68,192,70,8,5,8]},"daegu":{"북구":[70,91,402,140,111,56,10],"달서구":[98,88,551,179,181,53,8],"달성군":[83,150,228,96,97,47,1],"동구":[51,135,405,128,113,17,6],"수성구":[62,104,552,149,91,10,8],"남구":[28,62,140,46,23,4,5],"서구":[22,54,86,20,32,24,0],"중구":[17,101,579,193,17,26,28],"군위군":[7,95,13,8,3,4,0]},"ulsan":{"울주군":[114,163,134,98,124,14,0],"남구":[68,90,430,122,109,54,11],"북구":[34,87,181,76,78,9,5],"중구":[42,89,155,65,113,47,6],"동구":[28,69,113,50,71,27,0]},"jeju":{"제주시":[113,917,1077,416,202,44,12],"서귀포시":[64,806,669,195,69,33,1]}};
 
     /* 실내 매칭 키워드 — 이름·분류·특징·태그 같은 실제 필드에 이 낱말이 있을 때만 '실내'로 본다. */
     var INDOOR_KWS = [
@@ -335,6 +351,7 @@
     var slotEl = document.getElementById('pkSlot');
     var slotNameEl = document.getElementById('pkSlotName');
     var cardEl = document.getElementById('pkCard');
+    var cityCardEl = document.getElementById('pkCityCard');
     var emptyEl = document.getElementById('pkEmpty');
     var recentWrap = document.getElementById('pkRecentWrap');
     var recentList = document.getElementById('pkRecent');
@@ -346,12 +363,15 @@
     var busy = false;
     var current = null;
     var currentCourse = null;
+    var currentCity = null;
+    var excludedCity = {};
     var excluded = {};
     var excludedCourse = {};
     var lastKey = '';
     var recent = [];
     var NEAR_N = 10;            /* 당일 코스 — 기준점에서 가까운 순 상위 N곳 중 하나를 뽑는다 */
     var DISTRICT_PLACEHOLDER = '시·군·구 (시·도 선택)';
+    var DISTRICT_CITY_PLACEHOLDER = '시·군·구 (랜덤 뽑기)';
 
     /* 로딩 상태 — 지역 파일은 조건에 필요할 때만 하나씩 지연 로드 */
     var loaded = { main: {}, extra: {}, extraTabs: {}, food: {} };
@@ -550,6 +570,11 @@
       var dRegion = sel.region && sel.region !== 'all' ? sel.region : '';
       return items.filter(function (it) {
         if (!it || !it.name) return false;
+        if (tab === 'food') {
+          var okKind = sel.onlyKind || (sel.theme === 'cafe' ? 'cafe' : (sel.theme === 'food' ? 'food' : ''));
+          if (okKind === 'cafe' && it.kind !== 'cafe') return false;
+          if (okKind === 'food' && it.kind === 'cafe') return false;
+        }
         if (tab === 'tour' && isPetOnlyTour(it)) return false;   /* 애견 전용 업소는 관광지에서 제외 (지역 페이지와 동일) */
         if (tab === 'festival') {
           var end = String(it.end || '');
@@ -644,9 +669,9 @@
       list.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
       return list;
     }
-    function setDistrictDisabled() {
+    function setDistrictDisabled(text) {
       if (!districtSel) return;
-      districtSel.innerHTML = '<option value="all">' + DISTRICT_PLACEHOLDER + '</option>';
+      districtSel.innerHTML = '<option value="all">' + (text || DISTRICT_PLACEHOLDER) + '</option>';
       districtSel.value = 'all';
       districtSel.disabled = true;
     }
@@ -682,27 +707,30 @@
       fillDistricts(regionId, cur);
       if (districtSel.value !== cur) saveCond();
     }
-    function syncDistrictForRegion(keep) {
+    function syncDistrictForRegion(keep, cb) {
       var rid = regionSel ? regionSel.value : 'all';
-      if (!rid || rid === 'all') { setDistrictDisabled(); saveCond(); return; }
+      if (!rid || rid === 'all') { setDistrictDisabled(); saveCond(); if (cb) cb(); return; }
       if (loaded.main[rid] || loaded.extra[rid]) {
         fillDistricts(rid, keep);
         saveCond();
+        if (cb) cb();
         return;
       }
       setDistrictLoading();
       ensureData(rid, 'main', function (ok) {
         if (!regionSel || regionSel.value !== rid) return;
-        if (!ok) { setDistrictDisabled(); saveCond(); return; }
+        if (!ok) { setDistrictDisabled(); saveCond(); if (cb) cb(); return; }
         fillDistricts(rid, keep);
         saveCond();
+        if (cb) cb();
       });
     }
 
     /* ---------- 시도 계획 ---------- */
     function canMatch(themeId, sel) {
-      if (themeId === 'food' && sel.free) return false;   /* 맛집·카페에는 무료 필드가 없다 */
-      if (themeId === 'park' && sel.indoor) return false; /* 공원에는 실내 필드가 없다 */
+      if ((themeId === 'food' || themeId === 'cafe') && sel.free) return false;   /* 맛집·카페에는 무료 필드가 없다 */
+      if (themeId === 'food' && sel.indoor) return false;                         /* 식당에는 '실내' 조건이 따로 없다 (카페만 해당) */
+      if (themeId === 'park' && sel.indoor) return false;                         /* 공원에는 실내 필드가 없다 */
       return true;
     }
     function hasCountFor(themeId, meta) {
@@ -744,7 +772,9 @@
         ensureData(a.region, th.group, function (ok) {
           if (!ok) { next(); return; }
           var items = getTabItems(a.region, th.tab);
-          var pool = filterItems(th.tab, items, sel);
+          var selT = sel;
+          if (th.onlyKind) selT = { mode: sel.mode, region: sel.region, district: sel.district, theme: sel.theme, free: sel.free, indoor: sel.indoor, onlyKind: th.onlyKind };
+          var pool = filterItems(th.tab, items, selT);
           if (!pool.length) { next(); return; }
           cb({ regionId: a.region, meta: meta, theme: th.id, tab: th.tab, pool: pool });
         });
@@ -990,7 +1020,7 @@
 
     /* ---------- 카드 ---------- */
     function cardHtml(cur) {
-      var res = cur.res, it = cur.item, meta = res.meta, tab = res.tab, th = THEMES[tab];
+      var res = cur.res, it = cur.item, meta = res.meta, tab = res.tab, th = THEMES[res.theme || tab];
       var badges = '';
       badges += '<span class="pk-badge is-region">📍 ' + esc(meta.name) + (it.district ? ' · ' + esc(it.district) : '') + '</span>';
       badges += '<span class="pk-badge is-theme">' + th.label + '</span>';
@@ -1046,6 +1076,7 @@
       cardEl.innerHTML = cardHtml(cur);
       emptyEl.hidden = true;
       slotEl.hidden = true;
+      if (cityCardEl) cityCardEl.hidden = true;
       cardEl.hidden = false;
       cardEl.classList.remove('is-pop');
       void cardEl.offsetWidth;
@@ -1056,7 +1087,7 @@
     /* ---------- 🧭 코스 카드 ---------- */
     var STOP_NO = ['①', '②', '③'];
     function stopHtml(stop, res) {
-      var it = stop.it, tab = stop.tab, th = THEMES[tab];
+      var it = stop.it, tab = stop.tab, th = (tab === 'food' && it.kind === 'cafe') ? THEMES.cafe : THEMES[tab];
       var badges = '<span class="pk-stop-no" aria-hidden="true">' + STOP_NO[stop.no - 1] + '</span>' +
         '<span class="pk-stop-role">' + esc(stop.role) + '</span>' +
         '<span class="pk-badge is-theme">' + th.label + '</span>';
@@ -1097,6 +1128,7 @@
         '</div>';
       courseEl.hidden = false;
       cardEl.hidden = true;
+      if (cityCardEl) cityCardEl.hidden = true;
       emptyEl.hidden = true;
       slotEl.hidden = true;
       if (animate !== false) {
@@ -1155,13 +1187,16 @@
       }).join('');
       recentWrap.hidden = !recent.length;
     }
-    function pushRecent(cur) {
-      var res = cur.res, it = cur.item, th = THEMES[res.tab];
-      recent = recent.filter(function (r) { return r.k !== cur.key; });
-      recent.unshift({ k: cur.key, name: it.name, region: res.meta.name, short: th.short });
+    function pushRecentEntry(k, name, region, short) {
+      recent = recent.filter(function (r) { return r.k !== k; });
+      recent.unshift({ k: k, name: name, region: region, short: short });
       recent = recent.slice(0, MAX_RECENT);
       saveRecent();
       renderRecent();
+    }
+    function pushRecent(cur) {
+      var res = cur.res, it = cur.item, th = THEMES[res.theme || res.tab];
+      pushRecentEntry(cur.key, it.name, res.meta.name, th.short);
     }
 
     /* ---------- 상태 ---------- */
@@ -1172,6 +1207,7 @@
     }
     function updateSkip() { skipBtn.hidden = !(current && activeMode === 'single'); }
     function defaultStatus() {
+      if (activeMode === 'city') return '🏙️ 시·도를 고르고 버튼을 누르면 그 안에서 도시 한 곳을 뽑아 드려요';
       return activeMode === 'course'
         ? '🧭 시·도를 고르고 버튼을 누르면 가까운 3곳 코스를 짜 드려요'
         : '조건을 고르고 🎲 버튼을 눌러 보세요';
@@ -1179,13 +1215,16 @@
     function updateEmpty() {
       if (!emptyEl) return;
       var hasCard = cardEl && !cardEl.hidden;
+      var hasCity = cityCardEl && !cityCardEl.hidden;
       var hasCourse = courseEl && !courseEl.hidden;
       var hasSlot = slotEl && !slotEl.hidden;
-      if (hasCard || hasCourse || hasSlot) { emptyEl.hidden = true; return; }
+      if (hasCard || hasCity || hasCourse || hasSlot) { emptyEl.hidden = true; return; }
       emptyEl.hidden = false;
-      emptyEl.textContent = activeMode === 'course'
-        ? '🧭 버튼을 누르면 가까운 3곳으로 당일 코스를 짜 드려요'
-        : '🎲 버튼을 누르면 오늘 갈 한 곳을 뽑아 드려요';
+      emptyEl.textContent = activeMode === 'city'
+        ? '🎲 버튼을 누르면 오늘 갈 도시를 뽑아 드려요'
+        : (activeMode === 'course'
+          ? '🧭 버튼을 누르면 가까운 3곳으로 당일 코스를 짜 드려요'
+          : '🎲 버튼을 누르면 오늘 갈 한 곳을 뽑아 드려요');
     }
     function invalidateCourse() {
       excludedCourse = {};
@@ -1194,9 +1233,11 @@
       if (courseEl) { courseEl.hidden = true; courseEl.innerHTML = ''; }
       if (activeMode === 'course') updateEmpty();
     }
-    function setMode(mode) {
-      activeMode = mode === 'course' ? 'course' : 'single';
+    function setMode(mode, keepDistrict) {
+      var prevMode = activeMode;
+      activeMode = (mode === 'course' || mode === 'city') ? mode : 'single';
       var course = activeMode === 'course';
+      var city = activeMode === 'city';
       var btns = modesEl ? modesEl.querySelectorAll('[data-mode]') : [];
       for (var i = 0; i < btns.length; i++) {
         var on = btns[i].getAttribute('data-mode') === activeMode;
@@ -1204,13 +1245,19 @@
         btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
       document.body.classList.toggle('pk-course-mode', course);
+      document.body.classList.toggle('pk-city-mode', city);
       if (courseHintEl) courseHintEl.hidden = !course;
-      if (subBEl) subBEl.textContent = course ? '가까운 3곳 당일 코스' : '오늘 갈 곳 한 곳';
+      if (subBEl) subBEl.textContent = city ? '오늘 갈 도시 한 곳' : (course ? '가까운 3곳 당일 코스' : '오늘 갈 곳 한 곳');
       if (subTailEl) subTailEl.textContent = course ? '를 짜 드려요' : '을 뽑아 드려요';
-      if (drawBtn) drawBtn.innerHTML = course
-        ? '<span class="pk-draw-emoji" aria-hidden="true">🧭</span> 오늘 당일 코스 짜기'
-        : '<span class="pk-draw-emoji" aria-hidden="true">🎲</span> 오늘 여기 어때?';
+      if (drawBtn) drawBtn.innerHTML = city
+        ? '<span class="pk-draw-emoji" aria-hidden="true">🎲</span> 오늘 어느 도시 가지?'
+        : (course
+          ? '<span class="pk-draw-emoji" aria-hidden="true">🧭</span> 오늘 당일 코스 짜기'
+          : '<span class="pk-draw-emoji" aria-hidden="true">🎲</span> 오늘 여기 어때?');
+      if (regionSel && regionSel.options.length) regionSel.options[0].textContent = city ? '🇰🇷 전국 전체' : '🇰🇷 전국 랜덤';
+      if (city) setDistrictDisabled(DISTRICT_CITY_PLACEHOLDER);
       cardEl.hidden = !(activeMode === 'single' && current);
+      if (cityCardEl) cityCardEl.hidden = !(city && currentCity);
       if (courseEl) courseEl.hidden = !(course && currentCourse);
       if (slotEl) slotEl.hidden = true;
       if (emptyEl && /조건에 맞는/.test(emptyEl.textContent || '')) emptyEl.textContent = '';
@@ -1218,6 +1265,7 @@
       updateEmpty();
       setStatus(defaultStatus());
       saveCond();
+      if (prevMode === 'city' && !city && !keepDistrict) syncDistrictForRegion('all');
     }
 
     /* ---------- 뽑기 ---------- */
@@ -1227,6 +1275,7 @@
       if (reduce) { done(); return; }
       slotEl.hidden = false;
       cardEl.hidden = true;
+      if (cityCardEl) cityCardEl.hidden = true;
       emptyEl.hidden = true;
       var names = [];
       var copy = res.pool.slice();
@@ -1273,7 +1322,7 @@
           lastKey = chosen.key;
           renderCard(current);
           pushRecent(current);
-          setStatus(res.meta.name + ' · ' + THEMES[res.tab].label + ' — 조건에 맞는 ' + fmt(res.pool.length) + '곳 중 한 곳!');
+          setStatus(res.meta.name + ' · ' + THEMES[res.theme || res.tab].label + ' — 조건에 맞는 ' + fmt(res.pool.length) + '곳 중 한 곳!');
           busy = false;
           setBusyUi(false);
           updateSkip();
@@ -1314,6 +1363,149 @@
           setBusyUi(false);
           updateSkip();
         });
+      });
+    }
+
+    /* ---------- 🏙️ 도시 뽑기 ---------- */
+    /* 시·도별 도시(시·군·구) 목록 — 시·군·구 드롭다운과 같은 규칙으로 common.js REGIONS.districts 를 정리한 것.
+       전국 선택 시에도 별도 파일을 받지 않고 바로 뽑는다. (세종은 동 단위 대신 한 도시로) */
+    function cityGroups() {
+      var groups = {};
+      REGIONS.forEach(function (m) {
+        var meta = metaOf(m.id), seen = {}, list = [];
+        if (m.id === 'sejong') {
+          groups[m.id] = [{ rid: 'sejong', name: '세종특별자치시', district: 'all' }];
+          return;
+        }
+        (m.districts || []).forEach(function (x) {
+          var v = stripSidoTokens(String(x == null ? '' : x).replace(/\s+/g, ' ').trim().split(' '), meta).join(' ');
+          if (!v || seen[v]) return;
+          if (DONG_TAIL_RE.test(v)) return;
+          if (/시$/.test(v) && v.length < 3) return;
+          if (!/(시|군|구)$/.test(v)) return;
+          seen[v] = 1;
+          list.push({ rid: m.id, name: v, district: v });
+        });
+        list.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+        groups[m.id] = list;
+      });
+      return groups;
+    }
+    function cityListFor(rid) {
+      var g = cityGroups();
+      if (rid && rid !== 'all') return g[rid] || [];
+      var all = [];
+      REGIONS.forEach(function (m) { all = all.concat(g[m.id] || []); });
+      return all;
+    }
+    function cityKey(c) { return c.rid + '|' + c.district; }
+    function cityStatsHtml(c) {
+      var t = CITY_STATS && CITY_STATS[c.rid];
+      var arr = t && t[c.district];
+      if (!arr) return '';
+      var bits = [], total = 0;
+      for (var i = 0; i < CITY_CATS.length; i++) {
+        var n = arr[i] || 0;
+        total += n;
+        if (n > 0) bits.push(CITY_CATS[i] + ' ' + fmt(n));
+      }
+      if (!total) return '';
+      return '<p class="pk-city-stats">' + bits.join(' · ') + ' — 모두 <b>' + fmt(total) + '곳</b></p>';
+    }
+    function cityCardHtml(c) {
+      var meta = metaOf(c.rid);
+      return '<div class="pk-badges">' +
+          '<span class="pk-badge is-region">📍 ' + esc(meta.name) + '</span>' +
+          '<span class="pk-badge is-theme">🏙️ 도시 뽑기</span>' +
+        '</div>' +
+        '<h2 class="pk-name pk-city-name">' + esc(c.name) + '</h2>' +
+        cityStatsHtml(c) +
+        '<div class="pk-city-acts">' +
+          '<button type="button" class="pk-act is-map" data-pk-city="course">🧭 이 도시 당일 코스</button>' +
+          '<button type="button" class="pk-act is-detail" data-pk-city="single">🎯 이 도시 한 곳 뽑기</button>' +
+          '<button type="button" class="pk-act is-again" data-pk-city="again">🎲 다른 도시</button>' +
+          '<a class="pk-act" href="../region/index.html?id=' + encodeURIComponent(c.rid) + '">📍 지역 페이지 보기</a>' +
+        '</div>';
+    }
+    function renderCityCard(c) {
+      if (!cityCardEl) return;
+      cityCardEl.innerHTML = cityCardHtml(c);
+      emptyEl.hidden = true;
+      slotEl.hidden = true;
+      cardEl.hidden = true;
+      if (courseEl) courseEl.hidden = true;
+      cityCardEl.hidden = false;
+      cityCardEl.classList.remove('is-pop');
+      void cityCardEl.offsetWidth;
+      cityCardEl.classList.add('is-pop');
+      try { cityCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    function runCitySlot(list, chosen, done) {
+      var reduce = false;
+      try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      if (reduce) { done(); return; }
+      slotEl.hidden = false;
+      cardEl.hidden = true;
+      if (courseEl) courseEl.hidden = true;
+      if (cityCardEl) cityCardEl.hidden = true;
+      emptyEl.hidden = true;
+      var copy = list.slice(), names = [], n = Math.min(10, copy.length);
+      for (var i = 0; i < n; i++) names.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0].name);
+      var k = 0;
+      slotNameEl.textContent = names[0] || chosen.name;
+      var tmr = setInterval(function () { k = (k + 1) % names.length; slotNameEl.textContent = names[k]; }, 70);
+      setTimeout(function () {
+        clearInterval(tmr);
+        slotNameEl.textContent = chosen.name;
+        setTimeout(function () { slotEl.hidden = true; done(); }, 90);
+      }, 420);
+    }
+    function doCityDraw(excludeCurrent) {
+      if (busy) return;
+      var list = cityListFor(regionSel ? regionSel.value : 'all');
+      if (!list.length) { setStatus('도시 목록을 찾지 못했어요'); return; }
+      if (excludeCurrent && currentCity) excludedCity[cityKey(currentCity)] = 1;
+      var pool = list.filter(function (c) { return !excludedCity[cityKey(c)]; });
+      if (!pool.length) {
+        excludedCity = {};
+        pool = (list.length > 1 && currentCity) ? list.filter(function (c) { return cityKey(c) !== cityKey(currentCity); }) : list;
+      }
+      var chosen = pool[Math.floor(Math.random() * pool.length)];
+      busy = true;
+      setBusyUi(true);
+      setStatus('🏙️ 도시 고르는 중…');
+      runCitySlot(list, chosen, function () {
+        currentCity = chosen;
+        renderCityCard(chosen);
+        pushRecentEntry(cityKey(chosen), chosen.name, metaOf(chosen.rid).name, '도시');
+        setStatus(metaOf(chosen.rid).name + ' ' + chosen.name + ' — 오늘은 여기 어때요?');
+        busy = false;
+        setBusyUi(false);
+        updateSkip();
+      });
+    }
+    /* 도시 카드의 '이 도시 당일 코스'·'이 도시 한 곳 뽑기' — 시·도·시·군·구를 세팅하고 바로 뽑는다 */
+    function launchCity(c, mode) {
+      if (!c || busy) return;
+      busy = true;
+      setBusyUi(true);
+      setStatus('⏳ ' + metaOf(c.rid).name + ' ' + c.name + ' 준비 중…');
+      current = null;
+      cardEl.hidden = true;
+      cardEl.innerHTML = '';
+      excluded = {};
+      excludedCourse = {};
+      invalidateCourse();
+      regionSel.value = c.rid;
+      setTheme('all');
+      freeBtn.classList.remove('is-on'); freeBtn.setAttribute('aria-pressed', 'false');
+      indoorBtn.classList.remove('is-on'); indoorBtn.setAttribute('aria-pressed', 'false');
+      setMode(mode, true);
+      syncDistrictForRegion(c.district, function () {
+        busy = false;
+        setBusyUi(false);
+        if (mode === 'course') doCourseDraw(false);
+        else doDraw(false);
       });
     }
 
@@ -1373,8 +1565,8 @@
         indoorBtn.classList.toggle('is-on', !!cond.indoor);
         indoorBtn.setAttribute('aria-pressed', cond.indoor ? 'true' : 'false');
       }
-      if (cond && cond.mode === 'course') setMode('course');
-      syncDistrictForRegion(cond && cond.district ? cond.district : 'all');
+      if (cond && (cond.mode === 'course' || cond.mode === 'city')) setMode(cond.mode);
+      if (!(cond && cond.mode === 'city')) syncDistrictForRegion(cond && cond.district ? cond.district : 'all');
     }
 
     function restoreRecent() {
@@ -1400,6 +1592,8 @@
     function bind() {
       if (regionSel) regionSel.addEventListener('change', function () {
         invalidateCourse();
+        excludedCity = {};
+        if (activeMode === 'city') { setDistrictDisabled(DISTRICT_CITY_PLACEHOLDER); saveCond(); setStatus(defaultStatus()); return; }
         syncDistrictForRegion('all');
       });
       if (districtSel) districtSel.addEventListener('change', function () {
@@ -1438,7 +1632,8 @@
       bindQuick(indoorBtn);
 
       drawBtn.addEventListener('click', function () {
-        if (activeMode === 'course') doCourseDraw(false);
+        if (activeMode === 'city') doCityDraw(false);
+        else if (activeMode === 'course') doCourseDraw(false);
         else doDraw(false);
       });
       skipBtn.addEventListener('click', function () { doDraw(true); });
@@ -1450,6 +1645,16 @@
         if (a === 'again') doDraw(false);
         else if (a === 'share') shareCurrent();
       });
+
+      if (cityCardEl) {
+        cityCardEl.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('[data-pk-city]') : null;
+          if (!b || !currentCity) return;
+          var a = b.getAttribute('data-pk-city');
+          if (a === 'again') doCityDraw(true);
+          else if (a === 'course' || a === 'single') launchCity(currentCity, a);
+        });
+      }
 
       if (courseEl) {
         courseEl.addEventListener('click', function (e) {
