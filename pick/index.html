@@ -529,6 +529,7 @@
         if (tab === 'play') return 1.6;
         if (tab === 'tour') {
           if (it.zoo || it.farm || it.expcenter || it.animal) return 8;
+          if (it.inf) return 8;   /* 수유실·유모차 대여 등 영유아 편의 정보가 있는 곳 */
           if (TOUR_KID_SUBS[sub]) return 6;
           if (kidName(it)) return 8;
           if (sub === '박물관·미술관' || sub === '도시공원' || sub === '휴양림·공원' || sub === '수목원' || sub === '식물원·정원') return 2;
