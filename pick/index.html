@@ -79,12 +79,19 @@
     .pk-course-mode #pkThemes { display: none; }
     .pk-course-hint { margin: 5px 0 0; font-size: 0.7rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
     .pk-course-hint[hidden] { display: none; }
-    .pk-city-mode #pkThemes, .pk-city-mode .pk-quick { display: none; }
+    .pk-city-mode #pkThemes, .pk-city-mode .pk-quick, .pk-city-mode #pkWho, .pk-city-mode .pk-who-label { display: none; }
+
+    /* 👥 누구랑 동행 칩 — 5칸 1줄 (360·320px에서도 넘침 0) */
+    .pk-who-label { margin: 9px 0 0; font-size: 0.68rem; font-weight: 900; color: var(--muted); letter-spacing: -0.02em; line-height: 1.3; }
+    .pk-who { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 3px; }
+    .pk-wchip { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; height: 30px; padding: 0 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font: inherit; font-size: clamp(0.6rem, 2.9vw, 0.7rem); font-weight: 800; color: var(--ink-soft); letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pk-wchip.is-on { background: var(--sky); border-color: var(--sky); color: #fff; box-shadow: 0 2px 6px rgba(63, 134, 187, 0.22); }
 
     /* 종류 칩 — 반듯한 4×2 그리드 (320px에서도 1줄 유지) */
     .pk-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
     .pk-chip { display: flex; align-items: center; justify-content: center; min-width: 0; width: 100%; border: 1px solid var(--line-strong); background: #fff; border-radius: 10px; padding: 4px 2px; font: inherit; font-size: clamp(0.58rem, 2.9vw, 0.68rem); font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pk-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .pk-chip:disabled { opacity: 0.32; cursor: not-allowed; }
 
     .pk-quick { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 5px; margin-top: 4px; }
     .pk-qchip { flex: 0 0 auto; border: 1.5px dashed var(--line-strong); background: var(--bg-soft); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); letter-spacing: -0.02em; line-height: 1.35; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -233,6 +240,15 @@
         </span>
       </div>
 
+      <p class="pk-who-label" id="pkWhoLabel">👥 누구랑</p>
+      <div class="pk-who" id="pkWho" role="group" aria-labelledby="pkWhoLabel">
+        <button type="button" class="pk-wchip is-on" data-who="all" aria-pressed="true">전체</button>
+        <button type="button" class="pk-wchip" data-who="kids" aria-pressed="false">아이랑</button>
+        <button type="button" class="pk-wchip" data-who="couple" aria-pressed="false">커플</button>
+        <button type="button" class="pk-wchip" data-who="friends" aria-pressed="false">친구</button>
+        <button type="button" class="pk-wchip" data-who="parents" aria-pressed="false">부모님</button>
+      </div>
+
       <div class="pk-chips" id="pkThemes" role="group" aria-label="종류 선택">
         <button type="button" class="pk-chip is-on" data-theme="all" aria-pressed="true">전체</button>
         <button type="button" class="pk-chip" data-theme="play" aria-pressed="false">🛝 놀이터·키카</button>
@@ -348,6 +364,7 @@
     var subBEl = document.getElementById('pkSubB');
     var subTailEl = document.getElementById('pkSubTail');
     var themesEl = document.getElementById('pkThemes');
+    var whoEl = document.getElementById('pkWho');
     var freeBtn = document.getElementById('pkFree');
     var indoorBtn = document.getElementById('pkIndoor');
     var drawBtn = document.getElementById('pkDraw');
@@ -364,6 +381,7 @@
     var toastEl = document.getElementById('pkToast');
 
     var activeTheme = 'all';
+    var activeWho = 'all';
     var activeMode = 'single';
     var busy = false;
     var current = null;
@@ -403,6 +421,229 @@
       return null;
     }
 
+    /* ---------- 👥 누구랑 (동행) — 커플·친구·부모님은 키즈카페·놀이터·어린이/유아 전용 시설 100% 제외 ---------- */
+    var WHO_LABEL = { all: '전체', kids: '아이랑', couple: '커플', friends: '친구', parents: '부모님' };
+    var KID_NAME_RE = /(키즈|어린이|유아|아동|장난감|트램폴린|베이비|쥬니어|주니어|아기)/;
+    /* 아이랑 — 체험농장·동물원·체험관·도서관·수목원 등 아이와 가기 좋은 관광지 분류 */
+    var TOUR_KID_SUBS = {
+      '체험농장':1, '딸기체험':1, '목장·동물체험':1, '동물원':1, '체험관':1, '체험관·학습장':1, '안전체험관':1,
+      '생태·환경체험관':1, '문화·전통체험관':1, '전시·과학체험관':1, '도서관·문화원':1, '아쿠아리움':1, '아쿠아리움·과학관':1,
+      '도자기·도예':1, '베이킹·쿠킹':1, '공예·예술체험':1, '목공':1, '테마파크':1, '워터파크':1, '눈썰매·스키':1,
+      '농촌체험마을':1, '농어촌체험휴양마을':1, '체험마을':1, '어촌·체험마을':1, '갯벌체험':1, '수상레저·물놀이':1,
+      '박물관·미술관':1, '과학관':1, '아이스링크·스케이트':1, '빙상장':1, '인라인·롤러스케이트장':1, '수목원':1,
+      '식물원·정원':1, '도시공원':1, '휴양림·공원':1, '체험학교·도서관':1, '템플스테이':1, '전통체험':1, '파충류·이색동물':1
+    };
+    /* 커플 — 카페·전시·공방·전망대·온천·수목원·축제/공연 */
+    var TOUR_COUPLE_SUBS = {
+      '박물관·미술관':1, '미술관·전시관':1, '공방·원데이':1, '도자기·도예':1, '가죽공예':1, '목공':1, '향수·조향':1, '캔들':1,
+      '반지·금속공예':1, '플라워':1, '베이킹·쿠킹':1, '전망대·등대':1, '온천·스파':1, '찜질방·사우나':1, '목욕탕·사우나':1,
+      '수목원':1, '식물원·정원':1, '해변·섬':1, '마을·벽화길':1, '테마파크':1, '유람선·요트':1, '레저시설·케이블카':1,
+      '사찰·종교':1, '역사유적':1, '기념관·역사관':1, '문화공간':1, '공연·영상관':1, '문학관':1, '관광특구·단지':1, '전통체험':1,
+      '캘리·회화':1, '유리공예':1, '섬유·자수':1, '공예·예술체험':1, '케이블카':1, '모노레일':1, '기념관·음악관':1, '안보·전시':1
+    };
+    /* 친구 — 레포츠·액티비티(서핑·잠수풀·카트·루지·클라이밍·사격·캠핑)·축제 */
+    var TOUR_FRIENDS_SUBS = {
+      '서핑':1, '실내서핑·인공서핑':1, '잠수풀·프리다이빙':1, '잠수풀·실내서핑':1, '수상레저·물놀이':1, '수상레저':1, '카약·카누':1,
+      '카트·ATV':1, '루지·짚코스터':1, '클라이밍·암벽':1, '사격·양궁':1, '캠핑장':1, '글램핑·카라반':1, '야영장':1,
+      '카라반·캠핑장':1, '리조트·글램핑':1, '레저·승마·레일바이크':1, '레저시설·케이블카':1, '레포츠파크':1, '테마파크':1,
+      '워터파크':1, '눈썰매·스키':1, '빙상장':1, '아이스링크·스케이트':1, '인라인·롤러스케이트장':1, '방탈출':1, '볼링':1,
+      '오락실·게임장':1, '항공레저·패러글라이딩':1, '항공레저':1, '짚라인':1, '번지점프':1, '유람선·요트':1, '낚시터':1,
+      '승마':1, '승마장':1, 'VR체험':1, '보드게임':1, '빙어·송어·얼음낚시':1, '송어 낚시·체험':1, '레일바이크':1, '케이블카':1
+    };
+    /* 부모님 — 온천·보양·사찰·역사유적·수목원·공원·전망대 처럼 걷기 편한 곳 */
+    var TOUR_PARENTS_SUBS = {
+      '온천·스파':1, '찜질방·사우나':1, '목욕탕·사우나':1, '사찰·종교':1, '역사유적':1, '기념·현충':1, '기념관·역사관':1,
+      '기념관·음악관':1, '수목원':1, '식물원·정원':1, '도시공원':1, '휴양림·공원':1, '생태·습지':1, '전망대·등대':1,
+      '마을·벽화길':1, '관광특구·단지':1, '문학관':1, '안보·전시':1, '템플스테이':1, '전통체험':1, '유람선·요트':1,
+      '레저시설·케이블카':1, '케이블카':1, '모노레일':1, '기차역·휴게소':1, '문화공간':1, '공연장·회관':1, '박물관·미술관':1,
+      '미술관·전시관':1, '산·계곡':1, '탐방로·길':1, '레일바이크':1
+    };
+    /* 부모님 — 격한 레포츠(잠수풀·클라이밍·사격·트램폴린 등) 100% 제외 */
+    var TOUR_ROUGH_SUBS = {
+      '잠수풀·프리다이빙':1, '잠수풀·실내서핑':1, '실내서핑·인공서핑':1, '서핑':1, '클라이밍·암벽':1, '사격·양궁':1, '번지점프':1,
+      '짚라인':1, '루지·짚코스터':1, '카트·ATV':1, '항공레저·패러글라이딩':1, '항공레저':1, '수상레저·물놀이':1, '수상레저':1,
+      '카약·카누':1, '워터파크':1, '눈썰매·스키':1, '아이스링크·스케이트':1, '빙상장':1, '인라인·롤러스케이트장':1, '승마':1, '승마장':1,
+      '레포츠파크':1, '레저·체험':1
+    };
+    var ROUGH_NAME_RE = /(트램폴린|클라이밍|암벽|사격|양궁|서핑|잠수|프리다이빙|번지|짚라인|루지|짚코스터|카트|ATV|패러글라이딩|워터파크|승마)/;
+    var FRIEND_FOOD_TYPES = {
+      '육류·고기요리':1, '돼지고기구이':1, '소고기구이':1, '곱창·막창·양':1, '족발·보쌈':1, '닭갈비':1, '정육식당':1, '양꼬치':1,
+      '스테이크·립':1, '양갈비':1, '고기뷔페':1, '닭발':1, '찜닭':1, '오리요리':1, '돼지고기':1, '소고기':1, '샤브샤브':1, '닭볶음탕':1
+    };
+    var FRIEND_BAR_TYPES = { '이자카야':1, '술집':1, '바(BAR)':1, '요리주점':1, '맥주·호프':1, '포장마차':1 };
+    var PARENT_FOOD_TYPES = {
+      '한식':1, '한정식':1, '국밥':1, '백반·가정식':1, '곰탕·설렁탕':1, '해장국':1, '칼국수·만두':1, '순대·순댓국':1, '감자탕':1,
+      '백숙·삼계탕':1, '보리밥':1, '쌈밥':1, '죽':1, '두부요리':1, '추어탕':1, '갈비탕':1, '비빔밥':1, '향토음식':1, '전·빈대떡':1,
+      '만두':1, '국수':1, '냉면':1, '막국수':1, '생선구이':1, '해물·생선요리':1, '매운탕·해물탕':1, '전복요리':1, '장어·먹장어요리':1,
+      '조개요리':1, '게요리':1, '대게요리':1, '복어요리':1, '아귀찜·해물찜':1, '오리요리':1, '닭요리':1, '닭볶음탕':1, '찜닭':1,
+      '사철·영양탕':1, '기사식당':1, '이북음식':1, '해산물뷔페':1, '한식뷔페':1
+    };
+    function whoOf(sel) { return (sel && WHO_LABEL[sel.who]) ? sel.who : 'all'; }
+    function whoLocksPlay(who) { return who === 'couple' || who === 'friends' || who === 'parents'; }
+    function kidName(it) { return KID_NAME_RE.test(String((it && it.name) || '')); }
+    function isKidsFestival(it) { return !!(it && (it.kind === 'kids' || it.isKids)); }
+    function isRoughTour(it) {
+      var sub = String((it && it.sub) || '');
+      if (TOUR_ROUGH_SUBS[sub]) return true;
+      return ROUGH_NAME_RE.test(String((it && it.name) || ''));
+    }
+    /* 하드 제외 — 커플·친구·부모님: 키즈카페·놀이터(play 탭 전체)·어린이/유아 전용 시설, 부모님은 격한 레포츠까지. 아이랑: 노키즈존 제외 */
+    function whoAllow(who, tab, it) {
+      if (!who || who === 'all') return true;
+      if (who === 'kids') {
+        if (tab === 'food' && it.noKidsZone === true) return false;
+        return true;
+      }
+      if (tab === 'play') return false;
+      if (tab === 'tour') {
+        if (kidName(it)) return false;
+        if (who === 'parents' && isRoughTour(it)) return false;
+        return true;
+      }
+      if (tab === 'festival') {
+        if (isKidsFestival(it) || kidName(it)) return false;
+        return true;
+      }
+      if (tab === 'park') {
+        if (it.parkType === '어린이공원' || kidName(it)) return false;
+        return true;
+      }
+      if (tab === 'library') {
+        if (it.ltype === '어린이도서관' || kidName(it)) return false;
+        return true;
+      }
+      return true;
+    }
+    function reviewWeightOf(it) {
+      var tot = (Number(it.blogReviews) || 0) + (Number(it.visitorReviews) || 0);
+      if (tot >= 3000) return 5;
+      if (tot >= 2000) return 4;
+      if (tot >= 1000) return 2.5;
+      return 1;
+    }
+    /* 우선순위 가중치 — 뽑을 때 이 값에 비례해 자주 나온다 */
+    function whoWeight(who, tab, it) {
+      if (!who || who === 'all') return 1;
+      var sub = String(it.sub || '');
+      if (who === 'kids') {
+        if (tab === 'play') return 1.6;
+        if (tab === 'tour') {
+          if (it.zoo || it.farm || it.expcenter || it.animal) return 8;
+          if (TOUR_KID_SUBS[sub]) return 6;
+          if (kidName(it)) return 8;
+          if (sub === '박물관·미술관' || sub === '도시공원' || sub === '휴양림·공원' || sub === '수목원' || sub === '식물원·정원') return 2;
+          return 1;
+        }
+        if (tab === 'festival') return isKidsFestival(it) ? 20 : 1;
+        if (tab === 'food') {
+          if (it.kidsFriendly === true) return it.kind === 'cafe' ? 10 : 8;
+          return 1;
+        }
+        if (tab === 'park') {
+          if (it.parkType === '어린이공원') return 5;
+          if (it.play) return 4;
+          return 1;
+        }
+        if (tab === 'library') return it.ltype === '어린이도서관' ? 6 : 1;
+        return 1;
+      }
+      if (who === 'couple') {
+        if (tab === 'tour') {
+          if (TOUR_COUPLE_SUBS[sub]) return 6;
+          if (sub === '해변·섬' || sub === '산·계곡' || sub === '탐방로·길') return 2.5;
+          return 1;
+        }
+        if (tab === 'food') {
+          if (it.kind === 'cafe') return reviewWeightOf(it) * 1.3;
+          return reviewWeightOf(it);
+        }
+        if (tab === 'festival') return 3;
+        if (tab === 'park') return it.parkType === '어린이공원' ? 0.8 : 1.5;
+        return 1;
+      }
+      if (who === 'friends') {
+        if (tab === 'tour') {
+          if (TOUR_FRIENDS_SUBS[sub]) return 7;
+          if (sub === '해변·섬' || sub === '산·계곡' || sub === '탐방로·길') return 2.5;
+          return 1;
+        }
+        if (tab === 'food') {
+          if (it.kind === 'cafe') return reviewWeightOf(it);
+          var w = FRIEND_FOOD_TYPES[it.type] ? 4 : 1;
+          if (FRIEND_BAR_TYPES[it.type]) w *= 3;
+          return w * reviewWeightOf(it);
+        }
+        if (tab === 'festival') return 3;
+        if (tab === 'park') return it.parkType === '어린이공원' ? 0.8 : 1.5;
+        return 1;
+      }
+      if (who === 'parents') {
+        if (tab === 'tour') {
+          if (TOUR_PARENTS_SUBS[sub]) return 6;
+          if (sub === '해변·섬' || sub === '산·계곡' || sub === '탐방로·길') return 2;
+          return 1;
+        }
+        if (tab === 'food') {
+          if (it.kind === 'cafe') return 1;
+          return PARENT_FOOD_TYPES[it.type] ? 5 : 1;
+        }
+        if (tab === 'festival') return 1.5;
+        if (tab === 'park') return it.parkType === '어린이공원' ? 0.8 : 2;
+        return 1;
+      }
+      return 1;
+    }
+    function weightedPick(arr, wf) {
+      var n = arr.length, i, w, total = 0, ws = new Array(n);
+      for (i = 0; i < n; i++) { w = Number(wf(arr[i])); if (!(w > 0)) w = 0; ws[i] = w; total += w; }
+      if (!(total > 0)) return arr[Math.floor(Math.random() * n)];
+      var r = Math.random() * total;
+      for (i = 0; i < n; i++) { r -= ws[i]; if (r < 0) return arr[i]; }
+      return arr[n - 1];
+    }
+    function weightedSample(arr, n, wf) {
+      var pool = arr.slice(), ws = new Array(pool.length), i;
+      for (i = 0; i < pool.length; i++) { var w = Number(wf(pool[i])); ws[i] = (w > 0) ? w : 0; }
+      var out = [], want = Math.min(n, pool.length);
+      for (var k = 0; k < want; k++) {
+        var total = 0;
+        for (i = 0; i < pool.length; i++) total += ws[i];
+        var idx;
+        if (total > 0) {
+          var r = Math.random() * total; idx = pool.length - 1;
+          for (i = 0; i < pool.length; i++) { r -= ws[i]; if (r < 0) { idx = i; break; } }
+        } else {
+          idx = Math.floor(Math.random() * pool.length);
+        }
+        out.push(pool[idx]);
+        pool.splice(idx, 1); ws.splice(idx, 1);
+      }
+      return out;
+    }
+    function themeWeightFor(who, themeId) {
+      if (who === 'kids') {
+        if (themeId === 'play') return 6;
+        if (themeId === 'tour') return 3;
+        if (themeId === 'festival') return 2;
+        if (themeId === 'park') return 2;
+        return 1;
+      }
+      return 1;
+    }
+    /* 아이랑은 놀이터·키즈카페(play)가 먼저 나오도록 가중 순서, 나머지는 기존과 같은 무작위 순서 */
+    function orderThemes(themes, who) {
+      if (who !== 'kids') return shuffle(themes.slice());
+      var bag = [];
+      themes.forEach(function (t) {
+        var n = Math.max(1, Math.round(themeWeightFor(who, t)));
+        for (var i = 0; i < n; i++) bag.push(t);
+      });
+      shuffle(bag);
+      var seen = {}, out = [];
+      bag.forEach(function (t) { if (!seen[t]) { seen[t] = 1; out.push(t); } });
+      return out;
+    }
+
     /* ---------- 토스트 ---------- */
     var toastTmr = 0;
     function toast(msg) {
@@ -420,6 +661,7 @@
         region: regionSel && regionSel.value ? regionSel.value : 'all',
         district: (districtSel && !districtSel.disabled && districtSel.value) ? districtSel.value : 'all',
         theme: activeTheme,
+        who: activeWho,
         free: freeBtn.classList.contains('is-on'),
         indoor: indoorBtn.classList.contains('is-on')
       };
@@ -733,6 +975,7 @@
 
     /* ---------- 시도 계획 ---------- */
     function canMatch(themeId, sel) {
+      if (whoLocksPlay(whoOf(sel)) && themeId === 'play') return false;  /* 커플·친구·부모님은 놀이터·키즈카페 제외 */
       if ((themeId === 'food' || themeId === 'cafe') && sel.free) return false;   /* 맛집·카페에는 무료 필드가 없다 */
       if (themeId === 'food' && sel.indoor) return false;                         /* 식당에는 '실내' 조건이 따로 없다 (카페만 해당) */
       if (themeId === 'park' && sel.indoor) return false;                         /* 공원에는 실내 필드가 없다 */
@@ -746,10 +989,16 @@
     }
     function planAttempts(sel) {
       var list = [];
+      var who = whoOf(sel);
       var themes = THEME_IDS.filter(function (t) { return canMatch(t, sel); });
       if (!themes.length) return list;
+      var autoThemes = themes;
+      /* 커플·친구·부모님 — 테마 '전체' 자동 뽑기에서는 도서관을 빼고 관광지·공원·맛집·카페·축제·공연에서 뽑는다 (도서관 칩을 직접 누르면 그대로 동작) */
+      if (sel.theme === 'all' && whoLocksPlay(who)) {
+        autoThemes = themes.filter(function (t) { return t !== 'library'; });
+      }
       if (sel.region !== 'all') {
-        var ts = sel.theme === 'all' ? shuffle(themes.slice()) : [sel.theme];
+        var ts = sel.theme === 'all' ? orderThemes(autoThemes, who) : [sel.theme];
         ts.forEach(function (t) { list.push({ region: sel.region, theme: t }); });
         return list;
       }
@@ -758,7 +1007,7 @@
         cands.slice(0, 3).forEach(function (m) { list.push({ region: m.id, theme: sel.theme }); });
         return list;
       }
-      var ts2 = shuffle(themes.slice()).slice(0, 4);
+      var ts2 = orderThemes(autoThemes, who).slice(0, 4);
       var ms = shuffle(REGIONS.slice()).slice(0, 4);
       for (var i = 0; i < Math.min(ts2.length, ms.length); i++) list.push({ region: ms[i].id, theme: ts2[i] });
       return list;
@@ -780,8 +1029,12 @@
           var selT = sel;
           if (th.onlyKind) selT = { mode: sel.mode, region: sel.region, district: sel.district, theme: sel.theme, free: sel.free, indoor: sel.indoor, onlyKind: th.onlyKind };
           var pool = filterItems(th.tab, items, selT);
+          var who = whoOf(sel);
+          if (who !== 'all' && pool.length) {
+            pool = pool.filter(function (it) { return whoAllow(who, th.tab, it); });
+          }
           if (!pool.length) { next(); return; }
-          cb({ regionId: a.region, meta: meta, theme: th.id, tab: th.tab, pool: pool });
+          cb({ regionId: a.region, meta: meta, theme: th.id, tab: th.tab, pool: pool, who: who });
         });
       }
       next();
@@ -800,7 +1053,12 @@
       if (!cands.length) cands = res.pool.filter(function (it) { return !excluded[k(it)]; });
       if (!cands.length) cands = res.pool.filter(function (it) { return k(it) !== lastKey; });
       if (!cands.length) cands = res.pool;
-      var it = cands[Math.floor(Math.random() * cands.length)];
+      var it;
+      if (res.who && res.who !== 'all') {
+        it = weightedPick(cands, function (x) { return whoWeight(res.who, tab, x); });
+      } else {
+        it = cands[Math.floor(Math.random() * cands.length)];
+      }
       return { item: it, key: k(it) };
     }
 
@@ -828,6 +1086,7 @@
     /* 탭별 후보 — 좌표가 있는 항목만. d 에는 시·군·구(미지정이면 'all')를 붙여 둔다. */
     function coursePool(regionId, sel) {
       var dSel = sel.district && sel.district !== 'all' ? sel.district : 'all';
+      var who = whoOf(sel);
       var selA = { region: regionId, district: 'all', theme: 'all', free: sel.free, indoor: sel.indoor };   /* ① 놀러 가기 — 무료·실내 칩 적용 */
       var selB = { region: regionId, district: 'all', theme: 'all', free: false, indoor: false };
       function wrap(tab, items) {
@@ -835,13 +1094,15 @@
         for (var i = 0; i < items.length; i++) {
           var it = items[i];
           if (!it || !it.name || !hasCoord(it)) continue;
+          if (who !== 'all' && !whoAllow(who, tab, it)) continue;   /* 커플·친구·부모님 — 키즈카페·놀이터·어린이 전용 제외 */
           out.push({ tab: tab, it: it, d: dSel === 'all' ? 'all' : districtOf(it, regionId) });
         }
         return out;
       }
+      var usePlay = !whoLocksPlay(who);   /* 커플·친구·부모님은 코스 ①을 관광지·체험·전시·온천 등으로 */
       return {
-        district: dSel,
-        play: wrap('play', filterItems('play', getTabItems(regionId, 'play'), selA)),
+        district: dSel, who: who,
+        play: usePlay ? wrap('play', filterItems('play', getTabItems(regionId, 'play'), selA)) : [],
         tour: wrap('tour', filterItems('tour', getTabItems(regionId, 'tour'), selA)),
         food: wrap('food', filterItems('food', getTabItems(regionId, 'food'), selB)),
         park: wrap('park', filterItems('park', getTabItems(regionId, 'park'), selB))
@@ -856,6 +1117,7 @@
     function makeCourse(regionId, sel) {
       var meta = metaOf(regionId);
       var P = coursePool(regionId, sel);
+      var who = P.who || 'all';
       var d = P.district;
       function inD(x) { return d === 'all' || x.d === d; }
 
@@ -875,12 +1137,16 @@
       /* 기준점 1곳을 랜덤으로 뽑되, 8곳을 뽑아 보고 그중 맛집이 가장 가까운 곳을 고른다
          (산골 관광지 하나가 뽑혀 밥집이 25km 밖이 되는 일을 줄임). */
       var anchor = null, anchorNearest = Infinity;
-      var gOrder = shuffle(groups.slice());
+      var gOrder = (who === 'kids' && aPlay.length && aTour.length)
+        ? shuffle([aPlay, aPlay, aTour])      /* 아이랑 — 놀이터·키즈카페를 2:1로 우선 */
+        : shuffle(groups.slice());
       for (var gi = 0; gi < gOrder.length && !anchor; gi++) {
         var g = gOrder[gi];
         var fresh = g.filter(function (x) { return !excludedCourse[courseKey(x.tab, x.it)]; });
         if (!fresh.length) { excludedCourse = {}; fresh = g; }
-        var samples = shuffle(fresh.slice()).slice(0, 8);
+        var samples = (who === 'all')
+          ? shuffle(fresh.slice()).slice(0, 8)
+          : weightedSample(fresh, 8, function (x) { return whoWeight(who, x.tab, x.it); });
         for (var si = 0; si < samples.length; si++) {
           var cand = samples[si];
           var near = Infinity;
@@ -895,7 +1161,11 @@
 
       lunchCands = lunchCands.filter(function (x) { return courseKey(x.tab, x.it) !== courseKey(anchor.tab, anchor.it); });
       if (!lunchCands.length) return null;
-      var lunchPick = pickRandom(nearTop(lunchCands, anchor.it, NEAR_N));
+      var nearN = who === 'all' ? NEAR_N : 20;
+      var lunchTop = nearTop(lunchCands, anchor.it, nearN);
+      var lunchPick = (who === 'all')
+        ? pickRandom(lunchTop)
+        : weightedPick(lunchTop, function (p) { return whoWeight(who, 'food', p.x.it); });
       var lunch = lunchPick.x;
 
       /* ③ 쉬어 가기 — ②에서 가까운 카페 또는 공원 (①·②와 중복 제외). */
@@ -907,11 +1177,14 @@
       var restCands = restAll.filter(function (x) { return inD(x) && notUsed(x); });
       if (!restCands.length) restCands = restAll.filter(notUsed);
       if (!restCands.length) return null;
-      var restPick = pickRandom(nearTop(restCands, lunch.it, NEAR_N));
+      var restTop = nearTop(restCands, lunch.it, nearN);
+      var restPick = (who === 'all')
+        ? pickRandom(restTop)
+        : weightedPick(restTop, function (p) { return whoWeight(who, p.x.tab, p.x.it); });
       var rest = restPick.x;
 
       return {
-        regionId: regionId, meta: meta, district: d,
+        regionId: regionId, meta: meta, district: d, who: who,
         stops: [
           { no: 1, role: '놀러 가기', tab: anchor.tab, it: anchor.it, km: null, from: null },
           { no: 2, role: '밥 먹기', tab: lunch.tab, it: lunch.it, km: lunchPick.km, from: 1 },
@@ -1327,7 +1600,7 @@
           lastKey = chosen.key;
           renderCard(current);
           pushRecent(current);
-          setStatus(res.meta.name + ' · ' + THEMES[res.theme || res.tab].label + ' — 조건에 맞는 ' + fmt(res.pool.length) + '곳 중 한 곳!');
+          setStatus(res.meta.name + ' · ' + THEMES[res.theme || res.tab].label + (res.who && res.who !== 'all' ? ' · ' + WHO_LABEL[res.who] : '') + ' — 조건에 맞는 ' + fmt(res.pool.length) + '곳 중 한 곳!');
           busy = false;
           setBusyUi(false);
           updateSkip();
@@ -1363,7 +1636,7 @@
         runCourseSlot(res, function () {
           currentCourse = res;
           renderCourse(res);
-          setStatus(res.meta.name + (res.district !== 'all' ? ' ' + res.district : '') + ' · 3곳 코스 완성!');
+          setStatus(res.meta.name + (res.district !== 'all' ? ' ' + res.district : '') + ' · 3곳 코스 완성!' + (res.who && res.who !== 'all' ? ' (' + WHO_LABEL[res.who] + ')' : ''));
           busy = false;
           setBusyUi(false);
           updateSkip();
@@ -1563,6 +1836,7 @@
       var cond = null;
       try { cond = JSON.parse(localStorage.getItem(COND_KEY) || 'null'); } catch (e) {}
       if (cond) {
+        if (cond.who && WHO_LABEL[cond.who]) setWho(cond.who);
         if (cond.region && (cond.region === 'all' || metaOf(cond.region))) regionSel.value = cond.region;
         if (cond.theme && (cond.theme === 'all' || THEMES[cond.theme])) setTheme(cond.theme);
         freeBtn.classList.toggle('is-on', !!cond.free);
@@ -1584,7 +1858,32 @@
       renderRecent();
     }
 
+    function setWho(id) {
+      if (!WHO_LABEL[id]) id = 'all';
+      activeWho = id;
+      var btns = whoEl ? whoEl.querySelectorAll('[data-who]') : [];
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-who') === id;
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      /* 커플·친구·부모님 — 놀이터·키즈카페(play) 테마 칩 잠금 */
+      var lockPlay = whoLocksPlay(id);
+      var playBtn = themesEl ? themesEl.querySelector('[data-theme="play"]') : null;
+      if (playBtn) {
+        playBtn.disabled = lockPlay;
+        playBtn.classList.toggle('is-off', lockPlay);
+        playBtn.setAttribute('aria-disabled', lockPlay ? 'true' : 'false');
+      }
+      if (lockPlay && activeTheme === 'play') setTheme('all');
+      if (courseHintEl) courseHintEl.textContent = lockPlay
+        ? '🎡 관광지·전시·체험 → ☕ 맛집 → 🌿 카페·공원 순으로 가까운 3곳을 짜요'
+        : '🎡 관광지·놀이터 → ☕ 맛집 → 🌿 카페·공원 순으로 가까운 3곳을 짜요';
+      saveCond();
+    }
+
     function setTheme(id) {
+      if (id === 'play' && whoLocksPlay(activeWho)) id = 'all';
       activeTheme = id;
       var btns = themesEl.querySelectorAll('[data-theme]');
       for (var i = 0; i < btns.length; i++) {
@@ -1614,10 +1913,21 @@
           setMode(m);
         });
       }
+      if (whoEl) {
+        whoEl.addEventListener('click', function (e) {
+          var b = e.target && e.target.closest ? e.target.closest('[data-who]') : null;
+          if (!b) return;
+          var id = b.getAttribute('data-who');
+          if (id === activeWho) return;
+          setWho(id);
+          invalidateCourse();
+          saveCond();
+        });
+      }
       if (themesEl) {
         themesEl.addEventListener('click', function (e) {
           var b = e.target && e.target.closest ? e.target.closest('[data-theme]') : null;
-          if (!b) return;
+          if (!b || b.disabled) return;
           setTheme(b.getAttribute('data-theme'));
           invalidateCourse();
           saveCond();
