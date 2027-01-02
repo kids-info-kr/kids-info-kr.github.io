@@ -2,7 +2,7 @@
    오늘 뭐하고 놀지? — 🎁 오늘의 할인·행사 데이터 (2027-01-02 KST 확인)
    --------------------------------------------------------------------------
    · events/index.html 이 읽어서 endDate < 오늘(KST) 인 항목은 자동으로 숨긴다.
-   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|theme|benefit) · title
+   · 각 항목: id · brand · cat(bakery|food|mart|fuel|membership|benefit|first|theme) · title
               condition(핵심 조건 1~2줄) · startDate · endDate(YYYY-MM-DD)
               where(참여 채널 강조: 앱·매장·홈페이지 등) · url(공식 또는 보도 출처) · source(출처 이름)
    · 기간·조건은 행사 진행처 사정으로 바뀔 수 있다. 새로 확인한 날짜는
@@ -966,9 +966,9 @@ window.EVENTS_TODAY = {
       brand: '신용카드 신규발급',
       cat: 'benefit',
       pin: 1,
-      title: '신용카드 신규발급 캐시백 비교 (128종 · 1월 갱신 예정)',
-      condition: '12월(~12/31) 기준 비교표 · 새 달 이벤트는 각 카드사 앱에서 확인해 주세요 · 우리 사이트에서 경로별 실수령 한눈에 비교',
-      startDate: '2026-12-01',
+      title: '신용카드 신규발급 캐시백 비교 (126종 · 1월 기준)',
+      condition: '1/1 기준 비교표 · 최대 24.5만 원(모니모페이카드 등) · 새 달 이벤트는 각 카드사 앱에서 확인해 주세요 · 우리 사이트에서 경로별 실수령 한눈에 비교',
+      startDate: '2027-01-01',
       endDate: '2027-01-31',
       where: "💳 우리 사이트에서 한눈에 비교",
       url: '../money/#card',
@@ -1051,6 +1051,163 @@ window.EVENTS_TODAY = {
       where: '💻 T.Station.com 제휴회원 가입 · 💳 신한카드(개인 신용·체크)',
       url: 'https://www.shinhancard.com/pconts/html/benefit/event/2015293_2239.html',
       source: '신한카드 공식'
+    },
+    /* ── 🆕 첫구매 (신규 가입·첫 구매·100원딜) ─────────────────── */
+    {
+      id: 'gmarket-welcome-coupon-jan',
+      brand: 'G마켓',
+      cat: 'first',
+      title: '웰컴·컴백 쿠폰 — 10% 최대 3,000원 + 4,000원',
+      condition: '1/1~1/31 · 당월 신규가입 또는 일정 기간 미구매 고객(ID당 각 1장) · 10% 쿠폰(2만원 이상, 최대 3,000원) + 4,000원(2만원 이상) · 이달 말일까지 · 도서·상품권·e쿠폰 제외 · 조기 종료 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: '📱 G마켓 앱 · 💻 쿠폰존',
+      url: 'https://mg.gmarket.co.kr/CouponZone',
+      source: 'G마켓 공식 쿠폰존'
+    },
+    {
+      id: 'pulmuone-new-member-jan',
+      brand: '풀무원샵',
+      cat: 'first',
+      title: '신규회원 쿠폰 3,000원·5,000원 — 가입 시 자동 발급',
+      condition: '1/1~1/31 · 가입 시 자동 발급 — 3,000원(1만원 이상 결제)·5,000원(5만원 이상 결제) · 발급일부터 30일 이내 · 최초 가입 1회(탈퇴 후 재가입 불가) · 일부 상품 제외',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: '📱 풀무원샵 앱 · 💻 shop.pulmuone.co.kr',
+      url: 'https://shop.pulmuone.co.kr/events/reply/benefit',
+      source: '풀무원샵 공식 1월 이달의 혜택'
+    },
+    {
+      id: 'oliveyoung-first-purchase-pack-jan',
+      brand: '올리브영',
+      cat: 'first',
+      title: '앱 첫 구매 쿠폰팩 + 첫 구매 전용 100원·990원 딜',
+      condition: '1/1~1/31 · 온라인몰 구매 이력 없는 회원 선착순 · 1만원 이상 함께 주문 시 첫 구매 상품 1개 100원·990원 · 2,000원(2천원 초과)·무료배송(3천원 이상)·보너스 4,000원(4만원 이상)',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: '📱 올리브영 앱',
+      url: 'https://www.oliveyoung.co.kr/store/main/getEventList.do',
+      source: '올리브영 공식 이벤트'
+    },
+    {
+      id: 'kurly-shinhan-first-12000',
+      brand: '컬리 × 신한카드',
+      cat: 'first',
+      title: '컬리가 처음이라면 12,000원 — 컬리멤버스 첫 구독 3개월 100원',
+      condition: '1/1~1/31 · 신한카드(신용·체크) 결제 · 첫 구매 12,000원 또는 웰컴백 10,000원(2만원 이상, 각 1종만 다운) · 컬리멤버스 첫 구독 3개월 100원 · 전 고객 3,000원(6만원 이상)',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+      where: '📱 신한카드 이벤트 · 💳 신한카드 결제',
+      url: 'https://www.shinhancard.com/pconts/html/benefit/event/2015307_2239.html',
+      source: '신한카드 공식 이벤트'
+    },
+    {
+      id: 'lotteeatz-shinhan-narasarang-5000',
+      brand: '롯데잇츠 × 신한은행',
+      cat: 'first',
+      title: '신한 나라사랑카드 신규 발급 + 롯데잇츠 신규 가입 시 잇츠마일 5,000',
+      condition: '11/16~1/31 · 신한나라사랑카드 신규 발급 + 롯데잇츠 신규 가입 시 5,000 잇츠마일(기존 1,000) · 신한 슈퍼SOL에서 쿠폰 받아 롯데잇츠에 등록 · ID당 1회 · 롯데리아·엔제리너스·크리스피크림 쿠폰 교환 · 카드 발급 시 롯데리아 모짜렐라 버거 세트 기프티콘',
+      startDate: '2026-11-16',
+      endDate: '2027-01-31',
+      where: '📱 신한 슈퍼SOL 앱 · 📱 롯데잇츠 앱',
+      url: 'https://newspim.com/news/view/20261116000795',
+      source: '신한은행 보도자료·뉴스핌'
+    },
+    {
+      id: 'dongwonmall-new-member-welcome',
+      brand: '동원몰',
+      cat: 'first',
+      title: '신규회원 웰컴 50% 쿠폰 + 가입 10% 쿠폰',
+      condition: 'APP전용 신규회원 웰컴 50% 쿠폰(밴드배송·밴드프레시 각 2만원 이상, 최대 1만원) · 신규가입 10% 쿠폰(1만원 이상 결제, 최대 1만원) + 1,000원 쇼핑지원금 · 쿠폰 다운로드 후 30일 이내 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 동원몰 앱 · 💻 dongwonmall.com',
+      url: 'https://www.dongwonmall.com/benefit/coupon.do',
+      source: '동원몰 공식 쿠폰·회원혜택'
+    },
+    {
+      id: 'cjthemarket-first-50',
+      brand: 'CJ더마켓',
+      cat: 'first',
+      title: '첫 구매 초특가 50% 쿠폰 — 햇반·비비고 등 1개 상품',
+      condition: 'CJ더마켓 구매 이력이 없는 고객만 · 첫구매혜택 페이지 상품 중 1개에만 적용 · 발급 후 30일 이내 · 첫구매혜택 이벤트에서 쿠폰 받기 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 CJ더마켓 앱 · 💻 cjthemarket.com',
+      url: 'https://www.cjthemarket.com/the/event/first-purchase/',
+      source: 'CJ더마켓 공식'
+    },
+    {
+      id: 'wellife-new-member-coupon',
+      brand: '대상웰라이프',
+      cat: 'first',
+      title: '신규회원 가입축하 3,000원 쿠폰 (전 카테고리)',
+      condition: '회원가입 시 전 카테고리 3,000원 쿠폰 자동 발급 · 다운로드 시점부터 30일 이내 · 가입 페이지 안내 신규회원 쿠폰팩 최대 12,000원 · 일부 상품 제외 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '💻 wellife.co.kr · 📱 대상웰라이프 앱',
+      url: 'https://www.wellife.co.kr/coupon-zone',
+      source: '대상웰라이프 공식 쿠폰존'
+    },
+    {
+      id: 'oasis-welcome-coupon-10000',
+      brand: '오아시스마켓',
+      cat: 'first',
+      title: '신규회원 웰컴 쿠폰 10,000원 — 가입 즉시 첫 구매 전용',
+      condition: '가입 즉시 첫 구매 전용 웰컴 쿠폰 10,000원 자동 발급 · 쿠폰 사용 조건·기한은 쿠폰함 안내 확인 · 친구 추천 시 나도 친구도 10,000원 쿠폰 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 오아시스마켓 앱 · 💻 oasis.co.kr',
+      url: 'https://www.oasis.co.kr/event/openPromotion/5',
+      source: '오아시스마켓 공식'
+    },
+    {
+      id: 'kurly-first-purchase-coupon',
+      brand: '컬리',
+      cat: 'first',
+      title: '첫 구매 쿠폰 3종 중 1장 — 앱 전용 최대 1만 2천원',
+      condition: '가입 후 구매 이력 없는 회원의 첫 주문 한정 · 앱 전용 최대 1만 2천원(4만원 이상)·9천원, 앱·웹 공용 최대 2천원 중 1장 · 발급 후 3일 이내 · 탬버린즈·러쉬·가전·분유 등 제외 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 컬리 앱 · 💻 컬리 웹(2천원권)',
+      url: 'https://event.kurly.com/lego/event/2026/1228/seol-early',
+      source: '컬리 공식 이벤트'
+    },
+    {
+      id: 'starbucks-welcome-first-americano',
+      brand: '스타벅스',
+      cat: 'first',
+      title: 'Welcome 등급 첫 구매 시 아메리카노 Tall 무료 쿠폰',
+      condition: '스타벅스 카드 등록 후 Welcome 등급 첫 구매(방문별 적립) 다음 날 카페 아메리카노 Tall 무료 쿠폰 · 유효 30일 · 신규 회원 1회만(탈퇴 후 재가입 시 재발급 불가) · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 스타벅스 앱 · 🏪 매장',
+      url: 'https://www.starbucks.co.kr/msr/msreward/level_benefit.do',
+      source: '스타벅스 공식 리워드 안내'
+    },
+    {
+      id: 'mcdonalds-app-join-bulgogi-1500',
+      brand: '맥도날드',
+      cat: 'first',
+      title: '앱 가입 시 불고기버거 1,500원 쿠폰 + 매주 전용 쿠폰',
+      condition: '앱 신규 가입 시 불고기버거 1,500원 쿠폰 지급 · 매장·M오더만(딜리버리 불가) · 매주 전용 쿠폰 + 100원당 5포인트 적립 · 상시·변동 가능',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 맥도날드 앱 · 🏪 매장·M오더',
+      url: 'https://www.mcdonalds.co.kr/kor/promotion/list',
+      source: '맥도날드 앱 안내'
+    },
+    {
+      id: '11st-first-welcome-coupon-pack',
+      brand: '11번가',
+      cat: 'first',
+      title: '첫 구매 웰컴 쿠폰팩 4종 — 첫 구매·슈팅배송 각 5,000원',
+      condition: '신규 가입·첫 구매 고객 자동 발급(본인인증) · 앱 전용 · 첫 구매 5,000원(2만원 이상) · 슈팅배송 5,000원(2만원 이상) · 패션 10%·우아럭스 5% · ID당 1회, 발급 월 말일까지',
+      startDate: '2027-01-01',
+      endDate: '2027-12-31',
+      where: '📱 11번가 앱 전용',
+      url: 'https://promo.11st.co.kr/view/p/20240801-welcome',
+      source: '11번가 공식'
     }
   ]
 };

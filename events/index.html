@@ -72,7 +72,7 @@
       letter-spacing: -0.01em;
     }
 
-    /* 분류 칩 — 3×2 균일 격자(이모지+라벨+숫자) + 3번째 줄 2칸(💰 금융·혜택)+1칸(🎢 테마파크), 320px에서도 줄바꿈 없이 한 칸에 들어간다 */
+    /* 분류 칩 — 9칩 3×3 균일 격자(이모지+라벨+숫자), 320px에서도 줄바꿈 없이 한 칸에 들어간다 */
     .ev-chips {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -109,8 +109,6 @@
       color: #FFFFFF;
     }
     .ev-chip.is-active b { opacity: 0.9; }
-    /* 8칩: 7번째(💰 금융·혜택)가 2칸, 8번째(🎢 테마파크)가 1칸으로 마지막 줄을 채운다 */
-    .ev-chip:nth-last-child(2):nth-child(3n+1) { grid-column: span 2; }
     .ev-chip:active { transform: translateY(1px); }
     @media (max-width: 335px) {
       .ev-chip { font-size: 0.73rem; padding: 8px 2px; gap: 2px; letter-spacing: -0.04em; }
@@ -179,6 +177,7 @@
     .ev-cat[data-cat="membership"] { background: var(--rose-soft); color: var(--rose-deep); }
     .ev-cat[data-cat="theme"] { background: #E9E4FF; color: #5B46B8; }
     .ev-cat[data-cat="benefit"] { background: var(--honey-soft); color: var(--honey-deep); }
+    .ev-cat[data-cat="first"] { background: #E8F5D4; color: #4C7A1B; }
 
     .ev-dday {
       flex: 0 0 auto;
@@ -397,7 +396,7 @@
     </div>
   </footer>
 
-  <script src="../assets/data/events_today.js?v=20270101ev2"></script>
+  <script src="../assets/data/events_today.js?v=20270102first1"></script>
   <script src="../assets/weather.js?v=20261229sun2"></script>
   <script>
     (function () {
@@ -412,6 +411,7 @@
         { id: 'fuel', label: '주유', emoji: '⛽' },
         { id: 'membership', label: '멤버십', emoji: '📱' },
         { id: 'benefit', label: '금융·혜택', emoji: '💰' },
+        { id: 'first', label: '첫구매', emoji: '🆕' },
         { id: 'theme', label: '테마파크', emoji: '🎢' }
       ];
       var CAT_LABEL = {};
